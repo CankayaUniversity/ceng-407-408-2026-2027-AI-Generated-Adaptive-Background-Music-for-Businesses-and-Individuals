@@ -118,6 +118,7 @@ apps/demo/
   accept only a 32-character hex id, so no path tricks.
 - Only the **first** planned prompt is generated per capture (credits).
 - Docker: add `volumes: ["./data:/app/data"]` to `compose.yaml` so tracks survive restarts.
+- On Linux, Docker creates a missing `data/` as root and the container (uid 1000) cannot write to it; `data/.gitkeep` keeps the folder in the repo, and if it is still missing, `mkdir apps/demo/data` is enough.
 - Page: "Generating '<title>' (1:30)…" while it runs, then the "Last 5 songs" list.
 - Done when a 6th generation removes the oldest file and the list shows 5.
 
