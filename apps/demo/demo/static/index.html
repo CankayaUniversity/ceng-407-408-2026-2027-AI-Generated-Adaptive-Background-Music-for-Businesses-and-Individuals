@@ -112,6 +112,43 @@
       font-size: 13px;
       color: var(--muted);
     }
+    #gen-status { margin: 0 0 12px; color: var(--muted); }
+    #gen-status.error { color: var(--error); }
+    #gen-status[hidden], ol.songs[hidden], #songs-empty[hidden] { display: none; }
+    ol.songs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    ol.songs button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-weight: 400;
+    }
+    ol.songs button:hover { border-color: var(--muted); }
+    ol.songs button[aria-current="true"] { border-color: var(--accent); }
+    ol.songs .title { font-weight: 600; }
+    ol.songs .meta { color: var(--muted); font-size: 13px; margin-left: 8px; }
+    ol.songs .summary { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .player {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 16px;
+      background: #000;
+      border-top: 1px solid var(--line);
+    }
+    .player .now { flex: 0 1 320px; min-width: 0; }
+    .player .now span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #player-title { font-weight: 600; }
+    #player-summary { color: var(--muted); font-size: 13px; }
+    .player audio { flex: 1; min-width: 0; }
   </style>
 </head>
 <body>
@@ -154,13 +191,22 @@
       <ol id="plan-list" class="plan" hidden></ol>
     </section>
 
-    <section class="todo">
+    <section>
       <h2>Last 5 songs <span class="step">step 4</span></h2>
-      Generated tracks, newest first.
+      <p id="gen-status" role="status" hidden></p>
+      <p id="songs-empty" class="muted">Generated tracks appear here, newest first. Only the plan's first song is generated after each capture.</p>
+      <ol id="song-list" class="songs" hidden></ol>
     </section>
-
-    <!-- Step 5: fixed bottom player bar. -->
   </main>
+
+  <!-- Simple bottom player on the native <audio> controls; step 5 replaces it with the full bar. -->
+  <footer class="player">
+    <div class="now">
+      <span id="player-title">Nothing playing</span>
+      <span id="player-summary">Pick a song from the list.</span>
+    </div>
+    <audio id="audio" controls preload="metadata"></audio>
+  </footer>
 
   <script>
     const video = document.getElementById("video");
@@ -318,7 +364,8 @@
         renderPlan(plan);
         const planSeconds = ((performance.now() - started) / 1000).toFixed(1);
         setStatus(`Mood ready in ${moodSeconds} s, plan in ${planSeconds} s.`);
-        // Step 4 continues the pipeline here with plan.prompts[0].
+        // Step 4: credits are scarce, so only the first planned song is ever generated.
+        startGeneration(plan.prompts[0], mood.summary);
       } catch (err) {
         setStatus(err.message, true);
       } finally {
@@ -363,6 +410,167 @@
       planEmpty.hidden = false;
     }
 
+    // ---- Step 4: generation and the last 5 songs ------------------------------
+    const genStatus = document.getElementById("gen-status");
+    const songList = document.getElementById("song-list");
+    const songsEmpty = document.getElementById("songs-empty");
+    const audio = document.getElementById("audio");
+    const POLL_MS = 3000;
+    let tracks = [];
+    let currentId = null;
+    let pollTimer = null;
+    let tickTimer = null;
+    let skipNote = "";
+
+    function setGenStatus(text, isError = false) {
+      genStatus.textContent = text;
+      genStatus.classList.toggle("error", isError);
+      genStatus.hidden = !text;
+    }
+
+    function stopTimers() {
+      clearTimeout(pollTimer);
+      clearInterval(tickTimer);
+      pollTimer = tickTimer = null;
+    }
+
+    // Plain-language messages for the errors POST /api/generate can answer with.
+    async function generateError(res) {
+      const body = await res.json().catch(() => ({}));
+      const detail = typeof body.detail === "string" ? body.detail : "";
+      switch (res.status) {
+        case 409: return `Another track is still being generated; wait for it to finish. ${detail}`.trim();
+        case 503: return `Music generation is not set up: ${detail || "ELEVENLABS_API_KEY or ELEVENLABS_MODEL_ID is missing in apps/demo/.env"}`;
+        case 422: {
+          const bad = Array.isArray(body.detail) ? body.detail.map((e) => e.msg).join("; ") : detail;
+          return `The planned song was rejected (the length must be 1:00 to 5:00): ${bad}`;
+        }
+        default: return detail || `Generation failed (HTTP ${res.status})`;
+      }
+    }
+
+    async function startGeneration(song, summary) {
+      const body = {
+        title: song.title,
+        prompt: song.prompt,
+        length_ms: song.length_ms,
+        instrumental: song.instrumental,
+        summary: summary || "",
+      };
+      let job;
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (res.status === 409 && pollTimer) {
+          // The page is already following that generation: keep its line and just note the skip.
+          skipNote = `'${song.title}' was not generated: one track at a time.`;
+          return;
+        }
+        if (!res.ok) {
+          setGenStatus(await generateError(res), true);
+          return;
+        }
+        job = await res.json();
+      } catch (err) {
+        setGenStatus(`Could not start generating: ${err.message}`, true);
+        return;
+      }
+      // Only one generation runs on the server, so any earlier one has finished by now.
+      stopTimers();
+      skipNote = "";
+      const started = performance.now();
+      const label = `Generating '${job.title}' (${formatLength(job.length_ms)})…`;
+      const tick = () => {
+        const seconds = Math.round((performance.now() - started) / 1000);
+        setGenStatus(`${label} ${seconds} s${skipNote ? ` (${skipNote})` : ""}`);
+      };
+      tick();
+      tickTimer = setInterval(tick, 1000);
+      pollTimer = setTimeout(() => pollJob(job.job_id), POLL_MS);
+    }
+
+    async function pollJob(jobId) {
+      let job;
+      try {
+        const res = await fetch(`/api/generate/${encodeURIComponent(jobId)}`);
+        if (res.status === 404) {
+          stopTimers();
+          setGenStatus("The server no longer knows this generation (was it restarted?).", true);
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        job = await res.json();
+      } catch {
+        // A network hiccup: keep the "Generating…" line and ask again next time.
+        pollTimer = setTimeout(() => pollJob(jobId), POLL_MS);
+        return;
+      }
+      if (job.status === "generating") {
+        pollTimer = setTimeout(() => pollJob(jobId), POLL_MS);
+        return;
+      }
+      stopTimers();
+      if (job.status === "failed") {
+        setGenStatus(`'${job.title}' failed: ${job.error || "unknown error"}`, true);
+        return;
+      }
+      setGenStatus(`'${job.title}' is ready.`);
+      await loadTracks();
+      const fresh = tracks.find((t) => t.id === job.track.id) || job.track;
+      playTrack(fresh, true);
+    }
+
+    async function loadTracks() {
+      try {
+        const res = await fetch("/api/tracks");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        tracks = await res.json();
+      } catch (err) {
+        setGenStatus(`Could not load the song list: ${err.message}`, true);
+        return;
+      }
+      renderTracks();
+    }
+
+    // Titles, prompts and summaries come from the LLM: textContent only, never innerHTML.
+    function renderTracks() {
+      songList.replaceChildren(...tracks.map((track) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("aria-current", String(track.id === currentId));
+        const title = document.createElement("span");
+        title.className = "title";
+        title.textContent = track.title || "Untitled";
+        const meta = document.createElement("span");
+        meta.className = "meta";
+        meta.textContent = `${formatLength(track.length_ms)} · ${new Date(track.created_at).toLocaleTimeString()}`;
+        const summary = document.createElement("span");
+        summary.className = "summary";
+        summary.textContent = track.summary || track.prompt;
+        btn.append(title, meta, summary);
+        btn.addEventListener("click", () => playTrack(track, true));
+        li.append(btn);
+        return li;
+      }));
+      songList.hidden = tracks.length === 0;
+      songsEmpty.hidden = tracks.length > 0;
+    }
+
+    function playTrack(track, autoplay) {
+      currentId = track.id;
+      audio.src = `/tracks/${encodeURIComponent(track.id)}.mp3`;
+      document.getElementById("player-title").textContent = track.title || "Untitled";
+      document.getElementById("player-summary").textContent = track.summary || track.prompt;
+      renderTracks();
+      // Browsers may block playing without a recent click; the native controls still work then.
+      if (autoplay) audio.play().catch(() => {});
+    }
+
+    loadTracks();
     startCamera();
   </script>
 </body>
