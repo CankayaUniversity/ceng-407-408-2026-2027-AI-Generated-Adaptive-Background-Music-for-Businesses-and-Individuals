@@ -76,8 +76,10 @@
     ol.plan { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
     ol.plan[hidden] { display: none; }
     ol.plan li { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+    ol.plan .head { display: flex; align-items: center; gap: 8px; }
     ol.plan .title { font-weight: 600; }
-    ol.plan .meta { color: var(--muted); font-size: 13px; margin-left: 8px; }
+    ol.plan .meta { color: var(--muted); font-size: 13px; }
+    ol.plan .generate { margin-left: auto; padding: 4px 14px; font-size: 13px; white-space: nowrap; }
     ol.plan p { margin: 6px 0 0; }
     .axes { display: grid; gap: 14px; margin-top: 4px; }
     .axes[hidden], #mood-details[hidden] { display: none; }
@@ -268,7 +270,7 @@
     <section>
       <h2>Last 5 songs <span class="step">step 4</span></h2>
       <p id="gen-status" role="status" hidden></p>
-      <p id="songs-empty" class="muted">Generated tracks appear here, newest first. Only the plan's first song is generated after each capture.</p>
+      <p id="songs-empty" class="muted">Generated tracks appear here, newest first. The plan's first song is generated after each capture; press Generate on any other planned song to add it.</p>
       <ol id="song-list" class="songs" hidden></ol>
     </section>
   </main>
@@ -472,7 +474,8 @@
         renderPlan(plan);
         const planSeconds = ((performance.now() - started) / 1000).toFixed(1);
         setStatus(`Mood ready in ${moodSeconds} s, plan in ${planSeconds} s.`);
-        // Step 4: credits are scarce, so only the first planned song is ever generated.
+        // Step 4: credits are scarce, so only the first planned song is generated on its own;
+        // the others wait for their Generate button.
         startGeneration(plan.prompts[0], mood.summary);
       } catch (err) {
         setStatus(err.message, true);
@@ -484,6 +487,12 @@
     // ---- Step 3: prompt plan -------------------------------------------------
     const planList = document.getElementById("plan-list");
     const planEmpty = document.getElementById("plan-empty");
+    // One entry per planned song: { song, button }. Songs are compared by object, so a new plan
+    // never inherits the state of the previous one.
+    let planEntries = [];
+    const generatedSongs = new WeakSet();
+    let activeSong = null;   // the planned song the server is generating right now
+    let starting = false;    // a POST /api/generate is on its way
 
     function formatLength(ms) {
       const total = Math.round(ms / 1000);
@@ -493,26 +502,56 @@
     // Text from the LLM goes in through textContent only, never innerHTML,
     // so a strange title or prompt can never run as HTML.
     function renderPlan(plan) {
-      const items = plan.prompts.map((song) => {
+      planEntries = plan.prompts.map((song) => {
         const li = document.createElement("li");
+        const head = document.createElement("div");
+        head.className = "head";
         const title = document.createElement("span");
         title.className = "title";
         title.textContent = song.title;
         const meta = document.createElement("span");
         meta.className = "meta";
         meta.textContent = `${formatLength(song.length_ms)} · ${song.instrumental ? "instrumental" : "with vocals"}`;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "generate";
+        button.addEventListener("click", () => {
+          // Inside the click, before any await, so the finished track may autoplay (see unlockAudio).
+          unlockAudio();
+          startGeneration(song, lastMood ? lastMood.summary : "");
+        });
+        head.append(title, meta, button);
         const text = document.createElement("p");
         text.textContent = song.prompt;
-        li.append(title, meta, text);
-        return li;
+        li.append(head, text);
+        return { song, button, li };
       });
-      planList.replaceChildren(...items);
+      planList.replaceChildren(...planEntries.map((entry) => entry.li));
       planList.hidden = false;
       planEmpty.hidden = true;
+      updatePlanButtons();
+    }
+
+    // The server makes one track at a time, so every Generate button waits while one is running.
+    function updatePlanButtons() {
+      const busy = starting || pollTimer !== null;
+      for (const { song, button } of planEntries) {
+        if (song === activeSong) {
+          button.textContent = "Generating…";
+          button.disabled = true;
+        } else if (generatedSongs.has(song)) {
+          button.textContent = "Generated";
+          button.disabled = true;
+        } else {
+          button.textContent = "Generate";
+          button.disabled = busy;
+        }
+      }
     }
 
     // Empty the list again, so a new capture never shows the previous plan next to a new mood.
     function clearPlan() {
+      planEntries = [];
       planList.replaceChildren();
       planList.hidden = true;
       planEmpty.hidden = false;
@@ -566,6 +605,8 @@
         summary: summary || "",
       };
       let job;
+      starting = true;
+      updatePlanButtons();
       try {
         const res = await fetch("/api/generate", {
           method: "POST",
@@ -585,10 +626,14 @@
       } catch (err) {
         setGenStatus(`Could not start generating: ${err.message}`, true);
         return;
+      } finally {
+        starting = false;
+        updatePlanButtons();
       }
       // Only one generation runs on the server, so any earlier one has finished by now.
       stopTimers();
       skipNote = "";
+      activeSong = song;
       const started = performance.now();
       const label = `Generating '${job.title}' (${formatLength(job.length_ms)})…`;
       const tick = () => {
@@ -598,6 +643,14 @@
       tick();
       tickTimer = setInterval(tick, 1000);
       pollTimer = setTimeout(() => pollJob(job.job_id), POLL_MS);
+      updatePlanButtons();
+    }
+
+    // The generation that activeSong belongs to is over; ready marks it as generated.
+    function finishActiveSong(ready) {
+      if (ready && activeSong) generatedSongs.add(activeSong);
+      activeSong = null;
+      updatePlanButtons();
     }
 
     async function pollJob(jobId) {
@@ -606,6 +659,7 @@
         const res = await fetch(`/api/generate/${encodeURIComponent(jobId)}`);
         if (res.status === 404) {
           stopTimers();
+          finishActiveSong(false);
           setGenStatus("The server no longer knows this generation (was it restarted?).", true);
           return;
         }
@@ -621,6 +675,7 @@
         return;
       }
       stopTimers();
+      finishActiveSong(job.status !== "failed");
       if (job.status === "failed") {
         setGenStatus(`'${job.title}' failed: ${job.error || "unknown error"}`, true);
         return;
