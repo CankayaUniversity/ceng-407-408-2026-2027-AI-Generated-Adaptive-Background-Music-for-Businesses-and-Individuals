@@ -132,23 +132,97 @@
     ol.songs .title { font-weight: 600; }
     ol.songs .meta { color: var(--muted); font-size: 13px; margin-left: 8px; }
     ol.songs .summary { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+    /* ---- Step 5: bottom player ---------------------------------------------- */
     .player {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
       align-items: center;
       gap: 16px;
-      padding: 12px 16px;
+      padding: 10px 16px;
       background: #000;
       border-top: 1px solid var(--line);
     }
-    .player .now { flex: 0 1 320px; min-width: 0; }
-    .player .now span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .player .now { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .cover {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #3a3a3c, #1c1c1e);
+      color: var(--muted);
+      font-size: 24px;
+    }
+    .player .info { min-width: 0; }
+    .player .info span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     #player-title { font-weight: 600; }
     #player-summary { color: var(--muted); font-size: 13px; }
-    .player audio { flex: 1; min-width: 0; }
+    .controls { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+    .buttons { display: flex; align-items: center; gap: 16px; }
+    .player button.icon {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 50%;
+    }
+    .player button.icon:hover:not(:disabled) { color: var(--text); }
+    .player button.icon.main { width: 36px; height: 36px; background: var(--accent); color: #000; }
+    .player button.icon.main:hover:not(:disabled) { transform: scale(1.05); color: #000; }
+    .player svg { width: 18px; height: 18px; fill: currentColor; }
+    /* SVG elements have no .hidden property: the script toggles the attribute, this rule hides it. */
+    .player svg[hidden] { display: none; }
+    .seek { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 560px; }
+    .seek .time {
+      flex: none;
+      min-width: 36px;
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    #time-current { text-align: right; }
+    .volume { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    .player input#volume { flex: none; width: 110px; }
+    /* Thin bars that fill white up to the thumb, like a streaming player. */
+    .player input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      min-width: 0;
+      height: 4px;
+      margin: 0;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) var(--fill, 0%), #4a4a4c var(--fill, 0%));
+      cursor: pointer;
+    }
+    .player input[type="range"]:disabled { cursor: default; opacity: 0.5; }
+    .player input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .player input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    @media (max-width: 640px) {
+      .player { grid-template-columns: minmax(0, 1fr) auto; }
+      .volume { display: none; }
+      .seek { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
@@ -199,13 +273,45 @@
     </section>
   </main>
 
-  <!-- Simple bottom player on the native <audio> controls; step 5 replaces it with the full bar. -->
-  <footer class="player">
+  <!-- Step 5: bottom player. One <audio> element, driven by the custom controls below. -->
+  <footer class="player" aria-label="Music player">
     <div class="now">
-      <span id="player-title">Nothing playing</span>
-      <span id="player-summary">Pick a song from the list.</span>
+      <div class="cover" aria-hidden="true">♪</div>
+      <div class="info">
+        <span id="player-title">Nothing playing</span>
+        <span id="player-summary">Pick a song from the list.</span>
+      </div>
     </div>
-    <audio id="audio" controls preload="metadata"></audio>
+
+    <div class="controls">
+      <div class="buttons">
+        <button id="prev" class="icon" type="button" aria-label="Previous" disabled>
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg>
+        </button>
+        <button id="play" class="icon main" type="button" aria-label="Play" disabled>
+          <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="icon-pause" viewBox="0 0 24 24" hidden><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+        <button id="next" class="icon" type="button" aria-label="Next" disabled>
+          <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+        </button>
+      </div>
+      <div class="seek">
+        <span id="time-current" class="time">0:00</span>
+        <input id="seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Seek" disabled>
+        <span id="time-total" class="time">0:00</span>
+      </div>
+    </div>
+
+    <div class="volume">
+      <button id="mute" class="icon" type="button" aria-label="Mute">
+        <svg id="icon-volume" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+        <svg id="icon-muted" viewBox="0 0 24 24" hidden><path d="M3 9v6h4l5 5V4L7 9zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>
+      </button>
+      <input id="volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+    </div>
+
+    <audio id="audio" preload="metadata"></audio>
   </footer>
 
   <script>
@@ -347,6 +453,8 @@
 
     captureBtn.addEventListener("click", async () => {
       if (!video.videoWidth) return;
+      // Step 5: must run inside the click, before any await, so Safari lets the new track autoplay later.
+      unlockAudio();
       captureBtn.disabled = true;
       try {
         const blob = await grabFrame();
@@ -558,17 +666,156 @@
       }));
       songList.hidden = tracks.length === 0;
       songsEmpty.hidden = tracks.length > 0;
+      updateButtons();
     }
 
+    // ---- Step 5: player ------------------------------------------------------
+    const playBtn = document.getElementById("play");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const muteBtn = document.getElementById("mute");
+    const seekBar = document.getElementById("seek");
+    const volumeBar = document.getElementById("volume");
+    const timeCurrent = document.getElementById("time-current");
+    const timeTotal = document.getElementById("time-total");
+    let seeking = false;
+
+    function formatSeconds(seconds) {
+      return Number.isFinite(seconds) ? formatLength(seconds * 1000) : "0:00";
+    }
+
+    // The white part of a range bar ends at the thumb.
+    function paintRange(input) {
+      const max = Number(input.max) || 0;
+      const pct = max > 0 ? (Number(input.value) / max) * 100 : 0;
+      input.style.setProperty("--fill", `${pct}%`);
+    }
+
+    function currentIndex() {
+      return tracks.findIndex((t) => t.id === currentId);
+    }
+
+    function updateButtons() {
+      const has = tracks.length > 0;
+      playBtn.disabled = !has && !audio.src;
+      prevBtn.disabled = !has;
+      nextBtn.disabled = !has;
+    }
+
+    // Called from renderTracks(), so the buttons follow every change to the list.
     function playTrack(track, autoplay) {
       currentId = track.id;
       audio.src = `/tracks/${encodeURIComponent(track.id)}.mp3`;
       document.getElementById("player-title").textContent = track.title || "Untitled";
       document.getElementById("player-summary").textContent = track.summary || track.prompt;
+      document.title = `${track.title || "Untitled"} · Adaptive Music Demo`;
+      seekBar.value = 0;
+      seekBar.max = track.length_ms ? track.length_ms / 1000 : 0;
+      timeCurrent.textContent = "0:00";
+      timeTotal.textContent = track.length_ms ? formatLength(track.length_ms) : "0:00";
+      paintRange(seekBar);
       renderTracks();
-      // Browsers may block playing without a recent click; the native controls still work then.
+      // Browsers may block playing without a recent click; the play button still works then.
       if (autoplay) audio.play().catch(() => {});
     }
+
+    // The list is newest first; "next" walks down it and wraps, so background music never stops.
+    function step(offset, autoplay = true) {
+      if (tracks.length === 0) return;
+      const i = currentIndex();
+      const start = i === -1 ? (offset > 0 ? -1 : 0) : i;
+      const target = (start + offset + tracks.length) % tracks.length;
+      playTrack(tracks[target], autoplay);
+    }
+
+    function togglePlay() {
+      if (!audio.src) {
+        if (tracks.length) playTrack(tracks[0], true);
+        return;
+      }
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    }
+
+    // Safari only lets a page play audio after a click has started some playback. A muted play and
+    // pause inside the Capture click unlocks it, without interrupting a song that is already playing.
+    function unlockAudio() {
+      if (!audio.paused || !audio.src) return;
+      const wasMuted = audio.muted;
+      audio.muted = true;
+      audio.play()
+        .then(() => audio.pause())
+        .catch(() => {})
+        .finally(() => { audio.muted = wasMuted; });
+    }
+
+    playBtn.addEventListener("click", togglePlay);
+    nextBtn.addEventListener("click", () => step(1));
+    // Like most players: past the first 3 seconds, "previous" restarts the current song.
+    prevBtn.addEventListener("click", () => {
+      if (audio.src && audio.currentTime > 3) audio.currentTime = 0;
+      else step(-1);
+    });
+
+    audio.addEventListener("play", () => {
+      document.getElementById("icon-play").toggleAttribute("hidden", true);
+      document.getElementById("icon-pause").toggleAttribute("hidden", false);
+      playBtn.setAttribute("aria-label", "Pause");
+    });
+    audio.addEventListener("pause", () => {
+      document.getElementById("icon-play").toggleAttribute("hidden", false);
+      document.getElementById("icon-pause").toggleAttribute("hidden", true);
+      playBtn.setAttribute("aria-label", "Play");
+    });
+    audio.addEventListener("ended", () => step(1));
+    audio.addEventListener("loadedmetadata", () => {
+      if (Number.isFinite(audio.duration)) {
+        seekBar.max = audio.duration;
+        timeTotal.textContent = formatSeconds(audio.duration);
+      }
+      seekBar.disabled = false;
+      paintRange(seekBar);
+    });
+    audio.addEventListener("timeupdate", () => {
+      if (seeking) return;
+      seekBar.value = audio.currentTime;
+      timeCurrent.textContent = formatSeconds(audio.currentTime);
+      paintRange(seekBar);
+    });
+    audio.addEventListener("error", () => {
+      if (audio.src) setGenStatus("This song could not be played (was it removed from the last 5?).", true);
+    });
+
+    // While dragging, only the label moves; the jump happens when the thumb is let go.
+    seekBar.addEventListener("input", () => {
+      seeking = true;
+      timeCurrent.textContent = formatSeconds(Number(seekBar.value));
+      paintRange(seekBar);
+    });
+    seekBar.addEventListener("change", () => {
+      audio.currentTime = Number(seekBar.value);
+      seeking = false;
+    });
+
+    function showVolume() {
+      const silent = audio.muted || audio.volume === 0;
+      document.getElementById("icon-volume").toggleAttribute("hidden", silent);
+      document.getElementById("icon-muted").toggleAttribute("hidden", !silent);
+      muteBtn.setAttribute("aria-label", audio.muted ? "Unmute" : "Mute");
+      volumeBar.value = audio.muted ? 0 : audio.volume;
+      paintRange(volumeBar);
+    }
+    volumeBar.addEventListener("input", () => {
+      audio.volume = Number(volumeBar.value);
+      audio.muted = audio.volume === 0;
+    });
+    muteBtn.addEventListener("click", () => {
+      if (audio.muted && audio.volume === 0) audio.volume = 0.5;
+      audio.muted = !audio.muted;
+    });
+    audio.addEventListener("volumechange", showVolume);
+    showVolume();
+    paintRange(seekBar);
 
     loadTracks();
     startCamera();
