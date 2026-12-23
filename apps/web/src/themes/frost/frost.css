@@ -544,11 +544,11 @@
   }
 
   .astryx-layout-panel {
-    background-color: transparent;
+    background-color: light-dark(var(--color-data-blue-1), var(--color-accent-muted));
   }
 
   .astryx-side-nav {
-    background-color: transparent;
+    background-color: light-dark(var(--color-data-blue-1), var(--color-accent-muted));
   }
 
   .astryx-text-input {
