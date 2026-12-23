@@ -1,177 +1,154 @@
-# AGENTS.md
+# Agent instructions
 
-Guide for every agent (and human) writing code in this repository. Read this first, then the
-`AGENTS.md` of the app you are working in (`apps/web/AGENTS.md`, `apps/api/AGENTS.md`).
+This app makes and plays music that fits a room. A user takes a photo. The app finds the mood, makes songs for it and plays them in a player with a Spotify layout. The users are venues and homes in Türkiye. It is a free student research project (CENG 407/408, Çankaya University).
 
-## Project
-An uploaded image or a periodic webcam snapshot is turned into a mood, the mood previews matching tracks from the user's library, and after approval the system generates a varied playlist and streams it back.
+Read the file for your part before you work:
 
-### Pipeline
+| File | Content |
+| --- | --- |
+| `TASKS.md` | Open tasks in build order, and the done rule |
+| `apps/web/AGENTS.md` | Pages, words, animation, responsive layout, visual tests |
+| `apps/api/AGENTS.md` | API, sign-in, security, data, behaviour, background work, models |
 
-1. **Extract mood.** FastAPI sends the image to an OpenAI-compatible LLM endpoint chosen by the operator and
-   asks for structured output: three axes in `[-1, 1]`, namely `valence` (sad to happy), `texture`
-   (acoustic to electronic) and `energy` (calm to energetic), plus a short summary and tags.
-2. **Preview matches.** While the user tunes sliders, a plain SQL Euclidean-distance query in
-   PostgreSQL returns the top 3 library tracks. No vector extension is needed for 3 dimensions.
-3. **Plan prompts.** After approval the same LLM writes 5 (default) to 25 varied song prompts.
-   The maximum depends on the user's tier. Prompts follow the ElevenLabs Music prompting guides.
-4. **Generate.** A worker runs the generation jobs asynchronously against ElevenLabs Music (in
-   batches where the API allows) and stores the MP3s in SeaweedFS (S3 API).
-5. **Adapt.** Periodic webcam adaptation regenerates without asking for approval. The user can
-   still open the sliders and tune manually at any time.
+## Rules that you never break
 
-## Repository layout
+1. **Write no comments.** This applies to code, tests, styles, SQL and config. It includes docstrings, TODO notes, section titles, commented-out code and lint suppressions. A comment such as "this is safe" is not proof. If code is not clear, change the names or the structure. If you want to say that code works, write a test. If a decision needs a reason, write it in the pull request. Only generated files can contain comments.
+2. **Show no technical details to users.** Outside the admin area, nothing tells how the product works inside. This applies to pages, messages, API answers, headers, file names and page source. `apps/web/AGENTS.md` has the word list and the two exceptions.
+3. **Do not write an API from memory.** Read the documentation of the installed version first. Your training data is older than these packages.
+4. **Give proof.** Say that something works only after you ran it and saw the result. Put the command and the result in the pull request. Say what you did not test.
+5. **Finish the work.** No stubs, no placeholder text, no fake data in product code, no disabled tests, no skipped checks.
+6. **Check access on the server for each request.** A hidden button is not protection.
+7. **Never save a photo of a room.** It stays in memory and out of files, logs, tests and the database. Keep secrets out of the repository and the logs.
+8. **Never send an artist name to a model.** Artist names are only a choice on the onboarding page. The app changes them to style words.
+9. **Keep old things out.** Delete code, files, packages and text that have no use. Do not write about removed things.
+10. **Do not guess.** If the code and the documentation do not give the answer, ask the operator. Ask before you add a package or a top-level folder.
 
-Everything lives in this one monorepo under the `CankayaUniversity` GitHub org. Do not create
-side repositories. Put new code where this table says; if nothing fits, ask before inventing a
-new top-level folder.
+## Versions
+
+Use these versions or newer. The lockfiles pin the exact versions.
+
+| Part | Versions |
+| --- | --- |
+| Web | Node.js 26, Next.js 16.5, React 19.3, TypeScript 5.9, CSS Modules |
+| Web packages | Base UI 1.10, Motion 15, Sonner 2, `@dnd-kit/react` 0.5, Virtuoso 4.18, Zustand 5.1, TanStack Query 5.108, openapi-fetch 0.17, openapi-react-query 0.5, next-intl 4.17, NumberFlow 0.6, Recharts 3.11, clsx 2.1 |
+| Web tools | ESLint 9.39, ESLint Stylistic 6.1, Prettier 3.10, Vitest 5.1, Playwright 1.66, axe 4.14, openapi-typescript 7.13 |
+| API | Python 3.14, FastAPI 0.168, Pydantic 2.14, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3, Procrastinate 3.12, Authlib 1.10, argon2-cffi 25.1, cryptography 51, Pillow 13, httpx 0.29, openai 3.76, boto3 1.45, Uvicorn 0.58 |
+| API tools | uv 0.13, Ruff 0.17, mypy 2.5, pytest 9.2 |
+| Data | PostgreSQL 18.7, SeaweedFS 4.59 |
+| Music | ElevenLabs API for the demo. Google Lyria or ACE Music v1 Flash can replace it |
+| Local models | Qwen4-35B-A3B in llama.cpp, FLUX.2 klein 4B |
+| Operation | Docker Compose, Caddy 2.11 |
+
+Two tools stay on an older major version. `openapi-typescript` accepts only TypeScript 5. Three plugins of `eslint-config-next` do not accept ESLint 10. Update both when this changes.
+
+## Layout
 
 ```text
 .
-├── AGENTS.md                 # this file (CLAUDE.md and GEMINI.md point here)
-├── README.md                 # human-facing overview and quick start
-├── compose.yaml              # postgres 18.6 + seaweedfs 4.53 (api, worker, web added later)
-├── secrets/                  # Docker secret files, git-ignored; created by infra/init-secrets.sh
+├── .claude/skills/               animation, accessibility, web quality
+├── .github/workflows/            CI
 ├── apps/
-│   ├── web/                  # Next.js 16 (App Router) + React 19 + Astryx design system
-│   │   ├── src/app/          #   routes, layouts, providers (Theme + AppShell)
-│   │   ├── src/features/     #   one folder per product feature (mood/, playlists/, player/, admin/ ...)
-│   │   ├── src/themes/frost/ #   custom Astryx theme (Neutral + slight blue-grey)
-│   │   ├── src/astryx-themes.ts  # GENERATED by `astryx theme add/use`; never edit
-│   │   └── scripts/          #   repo scripts for the web app (palette generator)
-│   ├── demo/                 # standalone one-page pipeline demo (`demo` branch); read its AGENTS.md
-│   └── api/                  # [planned] FastAPI service + worker, one uv project
-│       ├── AGENTS.md         #   backend goals and proposed layout (read it)
-│       ├── src/app/
-│       │   ├── main.py, worker.py
-│       │   ├── core/          # config, database, exceptions, security, logging
-│       │   ├── accounts/      # auth/  users/
-│       │   ├── admin/         # settings/  setup/  audit/  (all config, edited on the web)
-│       │   ├── mood/          # analysis/  sessions/  (+ vector.py)
-│       │   ├── music/         # library/  prompting/  generation/  playlists/  streaming/
-│       │   │                  # each feature: router.py schemas.py models.py service.py tasks.py …
-│       │   └── clients/       # llm/  elevenlabs/  storage/
-│       ├── alembic/          #   migrations
-│       └── tests/            #   mirrors src/app
-├── infra/
-│   ├── init-secrets.sh       #   creates secrets/ for local development
-│   ├── postgres/             #   [planned] init scripts
-│   └── seaweedfs/            #   [planned] extra config
-├── docs/
-│   ├── adr/                  # architecture decision records, NNNN-title.md
-│   └── elevenlabs-prompting.md  # [planned]
-└── .github/                  # CI workflows, PR template
+│   ├── api/
+│   │   ├── app/
+│   │   │   ├── admin/            settings, reports, jobs, logs
+│   │   │   ├── auth/             sign-up, login, Google, email links
+│   │   │   ├── clients/          language model, music, covers, mail, storage
+│   │   │   ├── core/             config, database, errors, queue, security
+│   │   │   ├── locales/          tr.json, en.json for errors and emails
+│   │   │   ├── moods/            photo, mood, automatic mode
+│   │   │   ├── notifications/    song ready, new follower, announcement
+│   │   │   ├── player/           plays, listening history
+│   │   │   ├── playlists/        playlists, folders, likes, forks
+│   │   │   ├── search/           search, Home, Explore
+│   │   │   ├── songs/            new songs, lyrics, covers, downloads
+│   │   │   ├── users/            onboarding, profiles, followers, settings
+│   │   │   ├── main.py           starts the API
+│   │   │   └── worker.py         starts the workers
+│   │   ├── migrations/           database changes
+│   │   └── tests/                same folders as app/
+│   └── web/
+│       ├── public/               icons and pictures
+│       ├── src/
+│       │   ├── app/
+│       │   │   ├── (auth)/       login, sign-up, onboarding
+│       │   │   ├── (landing)/    landing page, legal pages
+│       │   │   ├── (main)/       all pages with the sidebar and the player
+│       │   │   └── admin/        admin panel
+│       │   ├── components/       parts that two or more features use
+│       │   ├── features/         one folder for each part of the app
+│       │   ├── lib/              API client, generated types, formats
+│       │   └── locales/          tr.json, en.json
+│       └── tests/
+│           ├── browser/          the app in a real browser, with screenshots
+│           └── unit/             single functions and components
+├── docs/                         reports of the team
+├── scripts/                      secrets, checks, backup
+├── AGENTS.md
+├── README.md
+├── TASKS.md
+└── compose.yaml                  starts all services
 ```
 
-Rules for the layout:
+- A part of the app has the same folder name in the API and in the web app.
+- The web app talks to the API only over HTTP. The TypeScript types come from the API schema. Do not write them by hand.
+- There is no `.env` file. `scripts/create-secrets.sh` makes the secrets for the database, the storage and the encryption in `secrets/`, which is not in Git. An admin enters all other settings and keys in the app.
+- Only the team writes in `docs/`. If a report is different from the `AGENTS.md` files or `TASKS.md`, do not follow the report.
 
-- Apps never import each other's source. `web` talks to `api` only over HTTP. Shared contracts
-  are the API's OpenAPI schema. Generate TypeScript types from it; do not hand-copy them.
-- Each app owns its own dependency manifest and lockfile (`apps/web/package-lock.json`,
-  `apps/api/uv.lock`). There are no root-level npm workspaces.
-- Nothing is hard-coded, and everything is configured by the admin in the web app: providers,
-  models, API keys, limits and plans. It is stored in Postgres with secrets encrypted. Only
-  the `postgres_password` and `app_encryption_keys` Docker secrets live outside, in `secrets/`
-  (created by `infra/init-secrets.sh`). There is no `.env` file. Details
-  are in `apps/api/AGENTS.md` and ADR 0003.
-- Generated files carry a "generated" header. Regenerate them; never hand-edit them.
+## How to do a task
 
-## Toolchain
+1. Take the first open task in `TASKS.md`. Read the code that it touches.
+2. Create a branch from an up-to-date `main`.
+3. Write the test first for access, limits, budget and job states.
+4. Do the API first, then the web.
+5. Run lint, types, tests and build.
+6. Use the feature in a real browser at 375 and 1440 pixels. Look at each new screenshot.
+7. Read your own change one time. Remove comments, technical words, unused code and guesses.
+8. Delete the task line from `TASKS.md` and open a pull request.
 
-| Area | Tool | Version policy |
-| --- | --- | --- |
-| Web runtime | Node.js | 26 LTS (`engines` in `apps/web/package.json`); Next 16 needs at least 20.9, Astryx CLI at least 22.13 |
-| Web | Next.js, React, Astryx (`@astryxdesign/*`), StyleX | latest stable |
-| API | Python 3.13+, FastAPI, uv | latest stable |
-| Database | PostgreSQL | 18 (latest stable) |
-| Object storage | SeaweedFS (S3 API) | latest stable |
-| Containers | Docker Compose | — |
+## Code style
 
-Prefer the latest stable release of every dependency. Pin exact versions through lockfiles, not by
-hand.
+- Put one blank line between the steps of a function, between JSX elements and between groups of fields.
+- Use full, common words for folders, files and code. Give each function one task and each file one component.
+- Use a maximum of 20 statements in a Python function and 150 lines in a web file.
+- Use strict types. Do not use `any` or a cast to hide an error.
+- Share code only when two places use it.
 
-### Running the web app
+```python
+def publish_playlist(session: Session, user: User, playlist_id: str) -> Playlist:
+    playlist = find_own_playlist(session, user, playlist_id)
 
-```bash
-cd apps/web
-npm install
-npm run dev            # http://localhost:3000
-npm run typecheck      # next typegen + tsc
-npm run lint
-npm run build
-npx astryx doctor --built .   # must report 0 failures before a UI change is delivered
+    private_songs = find_songs_that_must_stay_private(session, playlist)
+
+    if private_songs:
+        raise SongsMustStayPrivate(private_songs)
+
+    playlist.visibility = Visibility.PUBLIC
+
+    session.commit()
+
+    return playlist
 ```
 
-To change the theme, edit `src/themes/frost/frostTheme.ts`, then run `npm run theme:build`. To
-change the tint itself, edit `scripts/generate-frost-palette.mjs`, then run
-`npm run theme:palette && npm run theme:build`.
+```tsx
+export function PlaylistHeader({ playlist }: PlaylistHeaderProps) {
+  const { play } = usePlayer()
 
-Fonts are self-hosted through `src/themes/frost/frost.fonts.css` (`@font-face` pointing at
-`src/themes/frost/fonts/`, which also holds the licence). The UI font is Host Grotesk (OFL). Never
-load fonts through a remote CSS `@import` or a Google Fonts `<link>`: Next.js drops remote
-`@import`, and self-hosting keeps visitors' browsers from contacting Google. Astryx doctor only
-counts fonts declared in `<slug>.fonts.css`, so keep them there rather than in `next/font`. To
-change the font, swap the files and `@font-face` rules, update `typography` in `frostTheme.ts`,
-then run `npm run theme:build`.
+  return (
+    <header className={styles.header}>
+      <Cover image={playlist.cover} title={playlist.title} />
 
-## Source control: GitHub Flow
+      <h1>{playlist.title}</h1>
 
-The strategy is **GitHub Flow**, chosen by the project team.
+      <PlayButton onPlay={() => play(playlist)} />
+    </header>
+  )
+}
+```
 
-- `main` is always releasable and protected. Nobody pushes to it directly, agents included.
-- Every change goes on a short-lived branch cut from an up-to-date `main`:
-  - `feat/<scope>-<short-desc>`: new behaviour, e.g. `feat/api-mood-extraction`
-  - `fix/<scope>-<short-desc>`: bug fixes
-  - `docs/...`, `chore/...`, `refactor/...`, `test/...`, `ci/...`
-  - `<scope>` is `web`, `api`, `infra`, `docs` or `repo`.
-  - Tool-named prefixes such as `codex/` or `claude/` are not allowed.
-- Push early and open a pull request against `main`. A PR must have:
-  - a description of what and why, with the issue linked if there is one;
-  - green CI;
-  - at least one approving review from a human team member.
-  The reviewer merges only after the project operator approves.
-- Merge with **squash merge**. The squash title follows Conventional Commits. Delete the branch
-  after merging.
-- Keep PRs small and single-purpose. Split cross-app work (`web` + `api`) into separate PRs
-  when each can land on its own; land the API side first.
-- Rebase your own unpushed branch on `main` as often as you like. Pushed, shared history is not
-  rewritten. Force-pushes to shared branches, deleting remote branches and skipping hooks all
-  need the operator's approval first.
-- Releases (course milestones and demos) are tags on `main`: `vMAJOR.MINOR.PATCH` with release
-  notes. Tag only when the operator asks.
+## Git
 
-### Commits
-
-- Use Conventional Commits: `type(scope): summary`, written in the imperative mood. For example,
-  `feat(api): extract mood axes from image via LLM`.
-- Make each commit one coherent step that builds and passes tests on its own. Keep refactors,
-  formatting and behaviour changes in separate commits.
-- Use the summary for what the commit does and the body for why.
-- Commit under the human operator's git identity, never as an AI author. Name the agent role in
-  a trailer:
-
-  ```text
-  feat(web): add mood slider preview
-
-  Agent-Role: coder
-  ```
-
-- No AI tool (Claude, Codex or any other) may appear as an author, committer or contributor.
-  Never add `Co-Authored-By` or other AI attribution trailers or signatures to commits or PRs.
-- Never commit secrets, the `secrets/` folder, `.env` files, build output, `node_modules`, `.next`, virtualenvs or
-  generated media. Keep `.gitignore` current.
-
-### Recommended GitHub settings (operator applies; agents never change them)
-
-- Branch protection on `main`: require a PR, 1 approval, passing status checks and a linear
-  history; disallow force-push and deletion.
-- Allow squash merge only; enable "automatically delete head branches".
-
-## Working agreements for agents
-
-- Read the app-level `AGENTS.md` before touching an app. In `apps/web` that means following the
-  Astryx rules (no raw `<div>`, tokens instead of hex or px, start from templates). Never edit
-  inside the `nextjs-agent-rules` or `ASTRYX` marker blocks, because the tools regenerate them.
-- When unsure about scope, a library choice or a strategy, ask the operator rather than guessing.
-- Leave the tree clean. Before you open a PR, lint, typecheck, run the tests and build the app
-  you changed.
+- `main` is always ready to release. Never push to it. Work on short branches: `feat/web-player`, `fix/api-login`, `docs/…`, `chore/…`, `refactor/…`, `test/…`, `ci/…`.
+- Use Conventional Commits: `feat(api): add password reset`. One commit is one step that passes the tests.
+- Open small pull requests against `main`. Each one needs green CI and the approval of a team member. Use squash merge.
+- Commit with the identity of the human operator and the trailer `Agent-Role: coder`. Never add an AI name, a `Co-Authored-By` line or a "generated by" line.
+- Get approval before you force-push, delete a remote branch or skip a hook.

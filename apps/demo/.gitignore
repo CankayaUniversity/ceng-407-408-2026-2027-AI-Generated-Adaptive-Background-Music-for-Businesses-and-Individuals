@@ -1,3 +1,0 @@
-# Generated tracks and tracks.json stay local; .gitkeep keeps the folder in the repo.
-data/*
-!data/.gitkeep

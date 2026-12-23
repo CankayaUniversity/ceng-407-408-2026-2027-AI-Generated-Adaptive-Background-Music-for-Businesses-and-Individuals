@@ -7,7 +7,9 @@ Each tool needs:
 """
 
 from pathlib import Path
+import os
 import subprocess
+import sys
 
 WORKDIR = Path.cwd()
 
@@ -151,16 +153,19 @@ def safe_path(p: str) -> Path:
 
 def run_bash(command: str) -> str:
     """
-    Execute shell command with safety checks.
+    Execute a shell command with an explicit user-approval boundary.
 
-    Safety features:
-    - Blocks obviously dangerous commands
+    Operational limits (not a security sandbox):
+    - Requires approval unless AGENT_ALLOW_SHELL=1
     - 60 second timeout
     - Output truncated to 50KB
     """
-    dangerous = ["rm -rf /", "sudo", "shutdown", "reboot", "> /dev/"]
-    if any(d in command for d in dangerous):
-        return "Error: Dangerous command blocked"
+    if os.getenv("AGENT_ALLOW_SHELL") != "1":
+        if not sys.stdin.isatty():
+            return "Error: Shell execution needs an interactive approval or AGENT_ALLOW_SHELL=1"
+        answer = input(f"Allow shell command? [y/N] {command}\n> ").strip().lower()
+        if answer not in ("y", "yes"):
+            return "Error: Shell command declined"
 
     try:
         result = subprocess.run(
@@ -168,7 +173,7 @@ def run_bash(command: str) -> str:
             shell=True,
             cwd=WORKDIR,
             capture_output=True,
-            text=True, errors="replace",
+            text=True,
             timeout=60
         )
         output = (result.stdout + result.stderr).strip()
@@ -190,7 +195,7 @@ def run_read_file(path: str, limit: int = None) -> str:
     - Output truncated to 50KB
     """
     try:
-        text = safe_path(path).read_text(encoding="utf-8")
+        text = safe_path(path).read_text()
         lines = text.splitlines()
 
         if limit and limit < len(lines):
@@ -215,7 +220,7 @@ def run_write_file(path: str, content: str) -> str:
     try:
         fp = safe_path(path)
         fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_text(content, encoding="utf-8")
+        fp.write_text(content)
         return f"Wrote {len(content)} bytes to {path}"
 
     except Exception as e:
@@ -233,13 +238,13 @@ def run_edit_file(path: str, old_text: str, new_text: str) -> str:
     """
     try:
         fp = safe_path(path)
-        content = fp.read_text(encoding="utf-8")
+        content = fp.read_text()
 
         if old_text not in content:
             return f"Error: Text not found in {path}"
 
         new_content = content.replace(old_text, new_text, 1)
-        fp.write_text(new_content, encoding="utf-8")
+        fp.write_text(new_content)
         return f"Edited {path}"
 
     except Exception as e:
