@@ -1,0 +1,13 @@
+.logo {
+  display: inline-flex;
+  gap: 0.625rem;
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-accent);
+}

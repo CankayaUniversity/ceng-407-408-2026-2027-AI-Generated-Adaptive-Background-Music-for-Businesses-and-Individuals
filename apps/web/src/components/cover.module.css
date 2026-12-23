@@ -1,0 +1,70 @@
+.cover {
+  display: block;
+  width: 100%;
+  border-radius: 14%;
+}
+
+.skyStart {
+  stop-color: var(--tone-light);
+}
+
+.skyEnd {
+  stop-color: var(--tone-soft);
+}
+
+.backWave {
+  fill: var(--tone-soft);
+  opacity: 0.9;
+}
+
+.middleWave {
+  fill: var(--tone-strong);
+  opacity: 0.85;
+}
+
+.frontWave {
+  fill: var(--tone-deep);
+  opacity: 0.6;
+}
+
+.blue {
+  --tone-light: #dbecff;
+  --tone-soft: #78beff;
+  --tone-strong: #2694fe;
+  --tone-deep: #004cbc;
+}
+
+.green {
+  --tone-light: #d6fee4;
+  --tone-soft: #8ef7aa;
+  --tone-strong: #24bb5e;
+  --tone-deep: #138546;
+}
+
+.orange {
+  --tone-light: #ffe6cf;
+  --tone-soft: #fdb876;
+  --tone-strong: #fd9537;
+  --tone-deep: #d66100;
+}
+
+.teal {
+  --tone-light: #d7fcf8;
+  --tone-soft: #6ce6d8;
+  --tone-strong: #0db7af;
+  --tone-deep: #0c9293;
+}
+
+.violet {
+  --tone-light: #e8e8fb;
+  --tone-soft: #b3b0fe;
+  --tone-strong: #9081ff;
+  --tone-deep: #6b1efd;
+}
+
+.yellow {
+  --tone-light: #fdf6ba;
+  --tone-soft: #fcec85;
+  --tone-strong: #fbce03;
+  --tone-deep: #d69804;
+}

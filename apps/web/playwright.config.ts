@@ -22,6 +22,7 @@ const allSizes: Size[] = [
 function projectsFor(browserName: Browser, sizes: Size[]) {
   return sizes.map(([width, height]) => ({
     name: `${browserName} ${width}x${height}`,
+    testIgnore: 'camera.spec.ts',
     use: { browserName, viewport: { width, height } },
   }))
 }
@@ -38,5 +39,17 @@ export default defineConfig({
     ...projectsFor('chromium', allSizes),
     ...projectsFor('firefox', phoneAndDesktop),
     ...projectsFor('webkit', phoneAndDesktop),
+
+    {
+      name: 'camera',
+      testMatch: 'camera.spec.ts',
+      use: {
+        browserName: 'chromium',
+        permissions: ['camera'],
+        launchOptions: {
+          args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+        },
+      },
+    },
   ],
 })

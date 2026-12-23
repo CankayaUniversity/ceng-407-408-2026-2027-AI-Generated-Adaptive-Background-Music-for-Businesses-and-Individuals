@@ -30,7 +30,7 @@ Use these versions or newer. The lockfiles pin the exact versions.
 | Part | Versions |
 | --- | --- |
 | Web | Node.js 26, Next.js 16.5, React 19.3, TypeScript 5.9, CSS Modules |
-| Web packages | Base UI 1.10, Motion 15, Sonner 2, `@dnd-kit/react` 0.5, Virtuoso 4.18, Zustand 5.1, TanStack Query 5.108, openapi-fetch 0.17, openapi-react-query 0.5, next-intl 4.17, NumberFlow 0.6, Recharts 3.11, clsx 2.1 |
+| Web packages | Heroicons 2.2, Base UI 1.10, Motion 15, Sonner 2, `@dnd-kit/react` 0.5, Virtuoso 4.18, Zustand 5.1, TanStack Query 5.108, openapi-fetch 0.17, openapi-react-query 0.5, next-intl 4.17, NumberFlow 0.6, Recharts 3.11, clsx 2.1 |
 | Web tools | ESLint 9.39, ESLint Stylistic 6.1, Prettier 3.10, Vitest 5.1, Playwright 1.66, axe 4.14, openapi-typescript 7.13 |
 | API | Python 3.14, FastAPI 0.168, Pydantic 2.14, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3, Procrastinate 3.12, Authlib 1.10, argon2-cffi 25.1, cryptography 51, Pillow 13, httpx2 2.18, openai 3.76, boto3 1.45, Uvicorn 0.58 |
 | API tools | uv 0.13, Ruff 0.17, mypy 2.5, pytest 9.2 |
@@ -80,7 +80,7 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 │       └── tests/
 │           ├── browser/          the app in a real browser, with screenshots
 │           └── unit/             single functions and components
-├── docs/                         reports of the team
+├── docs/                         reports of the team, pictures of the design
 ├── scripts/                      secrets, checks, backup
 ├── AGENTS.md
 ├── README.md
@@ -93,7 +93,7 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 - A part of the app has the same folder name in the API and in the web app.
 - The web app talks to the API only over HTTP. The TypeScript types come from the API schema. Do not write them by hand.
 - There is no `.env` file. `scripts/create-secrets.sh` makes the secrets for the database, the storage and the encryption in `secrets/`, which is not in Git. An admin enters all other settings and keys in the app.
-- Only the team writes in `docs/`. If a report is different from the `AGENTS.md` files or `TASKS.md`, do not follow the report.
+- `docs/` has no rules and no plans. If a report is different from the `AGENTS.md` files or `TASKS.md`, do not follow the report.
 
 ## Commands
 

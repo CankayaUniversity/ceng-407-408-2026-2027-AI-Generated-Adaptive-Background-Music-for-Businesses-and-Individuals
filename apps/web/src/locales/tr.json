@@ -1,6 +1,155 @@
 {
   "app": {
-    "name": "Adaptive Music",
-    "description": "Mekânınıza uyan müzik."
+    "name": "Moodtrack",
+    "description": "Mekânınızın havasına uyan müzik."
+  },
+  "landing": {
+    "title": "Mekânınızın havasına uyan müzik",
+    "description": "Moodtrack mekânınızın havasını anlar ve ona özel şarkılar yapar.",
+    "open": "Moodtrack’i aç"
+  },
+  "notFound": {
+    "title": "Böyle bir sayfa yok",
+    "description": "Bağlantı eski ya da yanlış olabilir.",
+    "action": "Başa dön"
+  },
+  "navigation": {
+    "label": "Ana menü",
+    "skip": "İçeriğe geç",
+    "createHeading": "Oluştur",
+    "home": "Ana sayfa",
+    "search": "Ara",
+    "explore": "Keşfet",
+    "library": "Kitaplık",
+    "history": "Dinleme geçmişi",
+    "notifications": "Bildirimler",
+    "create": "Müzik yap",
+    "mood": "Ortam analizi",
+    "moodShort": "Ortam"
+  },
+  "home": {
+    "title": "Merhaba",
+    "description": "Ortamınıza uyan müzik.",
+    "analyze": "Ortamı analiz et",
+    "generate": "Müzik yap",
+    "noSongs": "Henüz şarkı yok",
+    "noSongsDescription": "Bir hava seçin ve ilk şarkınızı yapın.",
+    "noMood": "Henüz analiz yok",
+    "noMoodDescription": "Fotoğraf çekin veya yükleyin, ortamın havası burada görünsün."
+  },
+  "search": {
+    "title": "Ara",
+    "description": "Şarkılar, çalma listeleri ve kişiler.",
+    "explore": "Keşfet",
+    "field": "Şarkı, çalma listesi ve kişi ara",
+    "example": "“caz”, “kahve” veya bir isim yazın",
+    "nothing": "“{words}” için sonuç yok."
+  },
+  "explore": {
+    "title": "Keşfet",
+    "description": "Popüler şarkılar, çalma listeleri ve profiller.",
+    "popular": "Popüler şarkılar",
+    "empty": "Henüz herkese açık şarkı yok."
+  },
+  "library": {
+    "title": "Kitaplık",
+    "description": "Çalma listeleriniz, beğenileriniz ve şarkılarınız.",
+    "history": "Dinleme geçmişi",
+    "playlists": "Çalma listeleri",
+    "empty": "Çalma listeleriniz burada görünür."
+  },
+  "history": {
+    "title": "Dinleme geçmişi",
+    "description": "Dinlediğiniz şarkılar.",
+    "played": "Dinlenenler",
+    "empty": "Henüz bir şey yok. Dinlediğiniz şarkılar burada görünür."
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "description": "Şarkılarınızdan ve takip ettiklerinizden haberler.",
+    "recent": "Son bildirimler",
+    "empty": "Bildiriminiz yok."
+  },
+  "moodAxes": {
+    "valence": {
+      "label": "Duygu",
+      "veryLow": "Hüzünlü",
+      "low": "Düşünceli",
+      "middle": "Nötr",
+      "high": "Neşeli",
+      "veryHigh": "Coşkulu"
+    },
+    "energy": {
+      "label": "Enerji",
+      "veryLow": "Sakin",
+      "low": "Rahat",
+      "middle": "Dengeli",
+      "high": "Canlı",
+      "veryHigh": "Enerjik"
+    },
+    "texture": {
+      "label": "Doku",
+      "veryLow": "Akustik",
+      "low": "Daha çok akustik",
+      "middle": "Karışık",
+      "high": "Daha çok elektronik",
+      "veryHigh": "Elektronik"
+    }
+  },
+  "create": {
+    "title": "Müzik yap",
+    "description": "Bir havayı yeni şarkılardan oluşan bir listeye dönüştürün.",
+    "options": "Hava ve seçenekler",
+    "startFrom": "Başlangıç",
+    "startingPoints": {
+      "morningCoffee": "Sabah kahvesi",
+      "lunchRush": "Öğle yoğunluğu",
+      "eveningLounge": "Akşam keyfi",
+      "lateNightBar": "Gece barı",
+      "focus": "Odaklanma"
+    },
+    "vibe": "Havayı anlatın",
+    "optional": "İsteğe bağlı",
+    "vibeExample": "Yağmurlu akşam, masalarda mumlar, sakin sohbetler",
+    "length": "Şarkı süresi",
+    "minutes": "{count} dk",
+    "plan": "5 şarkı planla",
+    "noSongs": "Henüz şarkı yok",
+    "noSongsDescription": "Bir hava seçin ve şarkılarınızı planlayın. Şarkılar yapılmadan önce planı görürsünüz."
+  },
+  "mood": {
+    "title": "Ortam analizi",
+    "description": "Mekânınızı gösterin, havasını görün ve müziğe dönüştürün.",
+    "readRoom": "Ortamı okuyalım",
+    "readRoomDescription": "Fotoğraf, kamera veya kendi sözlerinizle.",
+    "source": "Mekânınızı nasıl göstermek istersiniz?",
+    "upload": "Fotoğraf yükle",
+    "cameraTab": "Kamera",
+    "words": "Anlat",
+    "photo": {
+      "choose": "Fotoğrafı buraya bırakın veya seçmek için tıklayın",
+      "limits": "JPG, PNG veya WebP, en fazla 10 MB",
+      "chosen": "Seçtiğiniz fotoğraf",
+      "remove": "Fotoğrafı kaldır",
+      "again": "Yeniden çek",
+      "wrongType": "Bu dosya burada açılmıyor. JPG, PNG veya WebP bir fotoğraf seçin.",
+      "tooLarge": "Bu fotoğraf 10 MB’tan büyük. Daha küçük bir fotoğraf seçin."
+    },
+    "camera": {
+      "picture": "Kameranın canlı görüntüsü",
+      "off": "Kamera kapalı.",
+      "start": "Kamerayı aç",
+      "stop": "Kapat",
+      "take": "Fotoğraf çek",
+      "blocked": "Tarayıcı kamerayı engelliyor. Adres çubuğundan izin verin veya fotoğraf yükleyin.",
+      "missing": "Bu cihazda kamera yok. Fotoğraf yükleyin.",
+      "busy": "Kamerayı başka bir uygulama kullanıyor. O uygulamayı kapatıp yeniden deneyin."
+    },
+    "describe": "Ortamı anlatın",
+    "describeExample": "Yağmurlu akşam, masalarda mumlar, sessizce konuşan birkaç çift",
+    "privacy": "Fotoğrafınızı saklamayız ve kişileri incelemeyiz.",
+    "analyze": "Ortamı analiz et",
+    "noMood": "Henüz analiz yok",
+    "noMoodDescription": "Bir fotoğraf ekleyin veya ortamı anlatın."
   }
 }
