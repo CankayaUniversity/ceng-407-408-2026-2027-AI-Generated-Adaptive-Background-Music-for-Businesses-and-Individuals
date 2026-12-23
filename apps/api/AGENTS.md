@@ -7,7 +7,11 @@ Read `/AGENTS.md` first. This folder holds one FastAPI service and its workers. 
 - Each part has one folder in `app/` with `router.py`, `schemas.py`, `models.py`, `service.py` and, if it has background work, `tasks.py`.
 - The router checks the access and calls one service function. The service holds the rules. Only `clients/` talks to other systems.
 - The code is synchronous. Only the photo reader is asynchronous.
-- Alembic makes each database change. A migration that is on `main` never changes.
+- Alembic makes each database change. A migration that is on `main` never changes. This command makes a new file:
+
+```bash
+docker compose run --rm --user "$(id -u)" --volume ./apps/api/migrations:/api/migrations api alembic revision --autogenerate --message "add users"
+```
 
 ## Routes
 
@@ -42,7 +46,8 @@ Read `/AGENTS.md` first. This folder holds one FastAPI service and its workers. 
 - Logs have a request id. They never have passwords, cookies, email addresses, photos, lyrics or keys.
 - Responses have a content security policy, HSTS, `nosniff`, a referrer policy and camera access only for this site.
 - The audit log accepts only new rows. A database trigger stops changes.
-- CI checks the packages for known problems and the repository for secrets.
+- The database and the storage are in a private network. The web app cannot reach them.
+- `scripts/check.sh` must check the packages for known problems and the repository for secrets.
 
 ## Secrets
 
@@ -171,9 +176,19 @@ The app has one music interface. `app/clients/music/` has one client for each mu
 - The app stops at the monthly budget from the first paid song.
 - Qwen4-35B-A3B uses the RTX 2000 Ada (16 GB) and a part of the main memory. ACE Music uses the RTX 4000 Ada (20 GB).
 - ACE Music has no login and answers only on its own computer. Its worker shares its network. No other service can reach it. Never publish its port.
-- Turn off the thinking mode for photos. The target is an answer in less than 10 seconds.
 - Read the free GPU memory before each task. Other programs use the same cards.
 - Read the documentation before you write a client: [ACE Music](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/API.md), [Google Lyria](https://ai.google.dev/gemini-api/docs/music-generation), [ElevenLabs](https://elevenlabs.io/docs/api-reference/music/compose-detailed-stream) and [Qwen](https://huggingface.co/Qwen/Qwen4-35B-A3B).
+
+Language models:
+
+- One client with the `openai` package talks to all language models: the local Qwen in llama.cpp, DeepSeek and each other service in OpenAI format.
+- Photos and text can have different models. For example, `deepseek-flash` reads pictures, but `deepseek-v4-pro` does not.
+- Turn off the thinking mode for photos. The target is an answer in less than 10 seconds.
+- Each service turns off thinking in its own way. Thus the admin can add extra request fields, for example `{"thinking": {"type": "disabled"}}` for DeepSeek.
+- Ask for JSON with `json_object` and show an example in the request, because DeepSeek does not accept `json_schema`.
+- Check each answer with Pydantic. If it is blank or wrong, ask one more time.
+- The test button sends a text and a picture. Permit a model for photos only after it reads the picture correctly.
+- DeepSeek describes its format in its [API documentation](https://api-docs.deepseek.com).
 
 Licence rules:
 

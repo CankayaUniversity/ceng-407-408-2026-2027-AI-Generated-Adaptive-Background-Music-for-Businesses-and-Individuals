@@ -32,12 +32,12 @@ Use these versions or newer. The lockfiles pin the exact versions.
 | Web | Node.js 26, Next.js 16.5, React 19.3, TypeScript 5.9, CSS Modules |
 | Web packages | Base UI 1.10, Motion 15, Sonner 2, `@dnd-kit/react` 0.5, Virtuoso 4.18, Zustand 5.1, TanStack Query 5.108, openapi-fetch 0.17, openapi-react-query 0.5, next-intl 4.17, NumberFlow 0.6, Recharts 3.11, clsx 2.1 |
 | Web tools | ESLint 9.39, ESLint Stylistic 6.1, Prettier 3.10, Vitest 5.1, Playwright 1.66, axe 4.14, openapi-typescript 7.13 |
-| API | Python 3.14, FastAPI 0.168, Pydantic 2.14, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3, Procrastinate 3.12, Authlib 1.10, argon2-cffi 25.1, cryptography 51, Pillow 13, httpx 0.29, openai 3.76, boto3 1.45, Uvicorn 0.58 |
+| API | Python 3.14, FastAPI 0.168, Pydantic 2.14, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3, Procrastinate 3.12, Authlib 1.10, argon2-cffi 25.1, cryptography 51, Pillow 13, httpx2 2.18, openai 3.76, boto3 1.45, Uvicorn 0.58 |
 | API tools | uv 0.13, Ruff 0.17, mypy 2.5, pytest 9.2 |
 | Data | PostgreSQL 18.7, SeaweedFS 4.59 |
 | Music | ElevenLabs API for the demo. Google Lyria or ACE Music v1 Flash can replace it |
 | Local models | Qwen4-35B-A3B in llama.cpp, FLUX.2 klein 4B |
-| Operation | Docker Compose, Caddy 2.11 |
+| Operation | Docker Compose, Mailpit 1.35, Caddy 2.11 |
 
 Two tools stay on an older major version. `openapi-typescript` accepts only TypeScript 5. Three plugins of `eslint-config-next` do not accept ESLint 10. Update both when this changes.
 
@@ -46,7 +46,6 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 ```text
 .
 ├── .claude/skills/               animation, accessibility, web quality
-├── .github/workflows/            CI
 ├── apps/
 │   ├── api/
 │   │   ├── app/
@@ -86,13 +85,28 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 ├── AGENTS.md
 ├── README.md
 ├── TASKS.md
-└── compose.yaml                  starts all services
+├── compose.override.yaml         development: live reload and a local mailbox
+└── compose.yaml                  all services, as users get them
 ```
 
+- The tree is the target. Make a folder when it gets its first real file. Never add a blank file, also no `__init__.py`.
 - A part of the app has the same folder name in the API and in the web app.
 - The web app talks to the API only over HTTP. The TypeScript types come from the API schema. Do not write them by hand.
 - There is no `.env` file. `scripts/create-secrets.sh` makes the secrets for the database, the storage and the encryption in `secrets/`, which is not in Git. An admin enters all other settings and keys in the app.
 - Only the team writes in `docs/`. If a report is different from the `AGENTS.md` files or `TASKS.md`, do not follow the report.
+
+## Commands
+
+| Work | Command |
+| --- | --- |
+| Make the secrets, one time | `scripts/create-secrets.sh` |
+| Start with live reload | `docker compose up --build --watch` |
+| Start as users get it | `docker compose --file compose.yaml up --build` |
+| Run all checks | `scripts/check.sh` |
+| Run the checks of one part | `scripts/check.sh web`, `scripts/check.sh api` or `scripts/check.sh browser` |
+| Repair the format | `npm run format` in `apps/web`, `uv run ruff format` in `apps/api` |
+
+The app is on `http://localhost:3000` and the mailbox is on `http://localhost:8025`. If port 3000 is in use, put `WEB_PORT=3001` before the command.
 
 ## How to do a task
 
@@ -100,7 +114,7 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 2. Create a branch from an up-to-date `main`.
 3. Write the test first for access, limits, budget and job states.
 4. Do the API first, then the web.
-5. Run lint, types, tests and build.
+5. Run `scripts/check.sh`. It runs lint, types, tests, the build and the browser tests.
 6. Use the feature in a real browser at 375 and 1440 pixels. Look at each new screenshot.
 7. Read your own change one time. Remove comments, technical words, unused code and guesses.
 8. Delete the task line from `TASKS.md` and open a pull request.
@@ -147,8 +161,9 @@ export function PlaylistHeader({ playlist }: PlaylistHeaderProps) {
 
 ## Git
 
-- `main` is always ready to release. Never push to it. Work on short branches: `feat/web-player`, `fix/api-login`, `docs/…`, `chore/…`, `refactor/…`, `test/…`, `ci/…`.
+- `main` is always ready to release. Never push to it. Work on short branches: `feat/web-player`, `fix/api-login`, `docs/…`, `chore/…`, `refactor/…`, `test/…`.
 - Use Conventional Commits: `feat(api): add password reset`. One commit is one step that passes the tests.
-- Open small pull requests against `main`. Each one needs green CI and the approval of a team member. Use squash merge.
+- Open small pull requests against `main`. Each one needs a full pass of `scripts/check.sh` and the approval of a team member. Use squash merge.
+- There is no CI on GitHub. Do not add workflows. Put the result of `scripts/check.sh` in the pull request.
 - Commit with the identity of the human operator and the trailer `Agent-Role: coder`. Never add an AI name, a `Co-Authored-By` line or a "generated by" line.
 - Get approval before you force-push, delete a remote branch or skip a hook.
