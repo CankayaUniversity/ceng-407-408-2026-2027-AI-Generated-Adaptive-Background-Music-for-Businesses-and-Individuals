@@ -4,24 +4,30 @@ import type {ReactNode} from 'react';
 import {Avatar} from '@astryxdesign/core/Avatar';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Card} from '@astryxdesign/core/Card';
+import {ClickableCard} from '@astryxdesign/core/ClickableCard';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, StackItem, VStack} from '@astryxdesign/core/Layout';
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
-import {BuildingStorefrontIcon, MapPinIcon, MusicalNoteIcon} from '@heroicons/react/24/outline';
+import {
+  BuildingStorefrontIcon,
+  MapPinIcon,
+  MusicalNoteIcon,
+  QueueListIcon,
+  SpeakerWaveIcon,
+  UserGroupIcon,
+  UserPlusIcon,
+} from '@heroicons/react/24/outline';
 import type {Person} from './api';
 
-const PALETTES = ['blue', 'purple', 'teal', 'pink', 'orange', 'shamrock'] as const;
-
-/** Each profile keeps its own cover colour, picked from its username. */
-function coverStyle(username: string) {
-  const sum = [...username].reduce((total, c) => total + c.charCodeAt(0), 0);
-  const palette = PALETTES[sum % PALETTES.length];
-  const tone = (step: 1 | 2 | 3) => `var(--color-data-${palette}-${step})`;
-  return {background: `linear-gradient(120deg, ${tone(1)} 0%, ${tone(2)} 55%, ${tone(3)} 100%)`};
-}
+/** The blue cover, the same on every profile, with a few faded notes as decoration. */
+const coverStyle = {
+  background:
+    'linear-gradient(120deg, var(--color-data-blue-2) 0%, var(--color-data-blue-3) 55%, var(--color-data-blue-4) 100%)',
+};
+const noteStyle = {color: 'var(--color-background-card)', opacity: 0.35};
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -37,29 +43,55 @@ const avatarRing = {
   borderRadius: 'var(--radius-full)',
 } as const;
 
+export type ProfileTab = 'songs' | 'playlists' | 'followers' | 'following';
+
 /** Cover, avatar, name, about text and numbers at the top of a profile. */
 export function ProfileHeader({
   person,
   songs,
   playlists,
   actions,
+  onSelect,
 }: {
   person: Person;
   songs: number;
   playlists: number;
   actions: ReactNode;
+  /** Opens a tab when its number is clicked; without it the numbers only show. */
+  onSelect?: (tab: ProfileTab) => void;
 }) {
   const stats = [
-    {label: songs === 1 ? 'Song' : 'Songs', value: songs},
-    {label: playlists === 1 ? 'Playlist' : 'Playlists', value: playlists},
-    {label: person.followers === 1 ? 'Follower' : 'Followers', value: person.followers},
-    {label: 'Following', value: person.following},
-  ];
+    {tab: 'songs', label: songs === 1 ? 'Song' : 'Songs', value: songs, icon: MusicalNoteIcon},
+    {
+      tab: 'playlists',
+      label: playlists === 1 ? 'Playlist' : 'Playlists',
+      value: playlists,
+      icon: QueueListIcon,
+    },
+    {
+      tab: 'followers',
+      label: person.followers === 1 ? 'Follower' : 'Followers',
+      value: person.followers,
+      icon: UserGroupIcon,
+    },
+    {tab: 'following', label: 'Following', value: person.following, icon: UserPlusIcon},
+  ] as const;
   const isBusiness = person.kind === 'business';
 
   return (
     <Card padding={0} elevation="low">
-      <VStack paddingBlock={10} style={coverStyle(person.username)} aria-hidden />
+      <HStack
+        gap={6}
+        paddingInline={6}
+        paddingBlock={8}
+        hAlign="end"
+        vAlign="center"
+        style={coverStyle}
+        aria-hidden>
+        <Icon icon={MusicalNoteIcon} size="md" style={noteStyle} />
+        <Icon icon={MusicalNoteIcon} size="lg" style={noteStyle} />
+        <Icon icon={SpeakerWaveIcon} size="lg" style={noteStyle} />
+      </HStack>
       <VStack gap={4} paddingInline={6} paddingBlock={5}>
         {/* Avatar, then the name, then the buttons; on a narrow screen they stack. */}
         <HStack gap={4} vAlign="start" wrap="wrap">
@@ -110,14 +142,29 @@ export function ProfileHeader({
 
         {/* Four in a row, or two by two on a phone. */}
         <Grid columns={{minWidth: 130, max: 4}} gap={3}>
-          {stats.map(stat => (
-            <Card key={stat.label} variant="muted" padding={3}>
-              <VStack gap={0} hAlign="center">
+          {stats.map(stat => {
+            const body = (
+              <VStack gap={1} hAlign="center">
+                <Icon icon={stat.icon} color="accent" />
                 <Heading level={2}>{stat.value}</Heading>
                 <Text type="supporting">{stat.label}</Text>
               </VStack>
-            </Card>
-          ))}
+            );
+            return onSelect ? (
+              <ClickableCard
+                key={stat.tab}
+                label={`Show ${stat.label.toLowerCase()}: ${stat.value}`}
+                variant="muted"
+                padding={3}
+                onClick={() => onSelect(stat.tab)}>
+                {body}
+              </ClickableCard>
+            ) : (
+              <Card key={stat.tab} variant="muted" padding={3}>
+                {body}
+              </Card>
+            );
+          })}
         </Grid>
       </VStack>
     </Card>

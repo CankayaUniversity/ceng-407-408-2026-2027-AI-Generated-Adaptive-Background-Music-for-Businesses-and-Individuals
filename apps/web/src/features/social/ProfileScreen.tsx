@@ -11,15 +11,22 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, Layout, LayoutContent, VStack} from '@astryxdesign/core/Layout';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {
+  CheckIcon,
   EyeSlashIcon,
+  FlagIcon,
   MusicalNoteIcon,
+  NoSymbolIcon,
+  PencilSquareIcon,
   QueueListIcon,
+  ShareIcon,
+  SparklesIcon,
   UserGroupIcon,
+  UserPlusIcon,
 } from '@heroicons/react/24/outline';
 import {message, social} from './api';
 import {FollowButton, PeopleList, PlaylistGrid, SongList} from './lists';
 import {Page} from './Page';
-import {ProfileHeader} from './ProfileHeader';
+import {ProfileHeader, type ProfileTab} from './ProfileHeader';
 import {useResource} from './useResource';
 
 /** A tab's content: the list, or a friendly note with an icon when there is nothing. */
@@ -57,8 +64,9 @@ function Panel({
 export function ProfileScreen() {
   const username = useSearchParams().get('name') ?? '';
   const page = useResource(() => social.profile(username), username);
-  const [tab, setTab] = useState('songs');
+  const [tab, setTab] = useState<ProfileTab>('songs');
   const [error, setError] = useState<string | null>(null);
+  const [isCopied, setIsCopied] = useState(false);
   const data = page.data;
 
   if (!data) {
@@ -66,15 +74,47 @@ export function ProfileScreen() {
   }
   const {person} = data;
 
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setIsCopied(true);
+      window.setTimeout(() => setIsCopied(false), 2000);
+    } catch {
+      setError('The link could not be copied. Copy it from the address bar.');
+    }
+  };
+
+  const shareButton = (
+    <Button
+      label={isCopied ? 'Link copied' : 'Share'}
+      size="sm"
+      variant="secondary"
+      icon={<Icon icon={isCopied ? CheckIcon : ShareIcon} />}
+      onClick={share}
+    />
+  );
+
   const actions = person.isMe ? (
-    <Button label="Edit profile" variant="secondary" href="/profile/edit" as={NextLink} />
+    <>
+      <Button
+        label="Edit profile"
+        size="sm"
+        variant="primary"
+        icon={<Icon icon={PencilSquareIcon} />}
+        href="/profile/edit"
+        as={NextLink}
+      />
+      {shareButton}
+    </>
   ) : (
     <>
       <FollowButton key={String(person.isFollowing)} person={person} onChange={page.reload} />
+      {shareButton}
       <Button
         label={person.isBlocked ? 'Unblock' : 'Block'}
         size="sm"
         variant="ghost"
+        icon={<Icon icon={NoSymbolIcon} />}
         onClick={async () => {
           try {
             await social.block(person.username, !person.isBlocked);
@@ -88,6 +128,7 @@ export function ProfileScreen() {
         label="Report"
         size="sm"
         variant="ghost"
+        icon={<Icon icon={FlagIcon} />}
         href={`/report?type=user&id=${person.username}&title=${encodeURIComponent(person.name)}`}
         as={NextLink}
       />
@@ -107,6 +148,7 @@ export function ProfileScreen() {
               songs={data.tracks.length}
               playlists={data.playlists.length}
               actions={actions}
+              onSelect={data.isHidden ? undefined : setTab}
             />
             {data.isHidden ? (
               <Panel
@@ -119,11 +161,11 @@ export function ProfileScreen() {
             ) : (
               <VStack gap={4}>
                 <HStack>
-                  <TabList value={tab} onChange={setTab}>
-                    <Tab value="songs" label="Songs" />
-                    <Tab value="playlists" label="Playlists" />
-                    <Tab value="followers" label="Followers" />
-                    <Tab value="following" label="Following" />
+                  <TabList value={tab} onChange={v => setTab(v as ProfileTab)}>
+                    <Tab value="songs" label="Songs" icon={<Icon icon={MusicalNoteIcon} size="sm" />} />
+                    <Tab value="playlists" label="Playlists" icon={<Icon icon={QueueListIcon} size="sm" />} />
+                    <Tab value="followers" label="Followers" icon={<Icon icon={UserGroupIcon} size="sm" />} />
+                    <Tab value="following" label="Following" icon={<Icon icon={UserPlusIcon} size="sm" />} />
                   </TabList>
                 </HStack>
                 {tab === 'songs' && (
@@ -136,7 +178,13 @@ export function ProfileScreen() {
                     }
                     actions={
                       person.isMe ? (
-                        <Button label="Generate a song" variant="primary" href="/generate" as={NextLink} />
+                        <Button
+                          label="Generate a song"
+                          variant="primary"
+                          icon={<Icon icon={SparklesIcon} />}
+                          href="/generate"
+                          as={NextLink}
+                        />
                       ) : undefined
                     }>
                     <SongList songs={data.tracks} />

@@ -13,7 +13,7 @@ import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {Text} from '@astryxdesign/core/Text';
-import {QueueListIcon} from '@heroicons/react/24/outline';
+import {CheckIcon, QueueListIcon, UserPlusIcon} from '@heroicons/react/24/outline';
 import {PauseIcon, PlayIcon} from '@heroicons/react/24/solid';
 import {FavoriteIcon} from '../player/FavoriteIcon';
 import {MoodArt} from '../mood/MoodArt';
@@ -154,6 +154,7 @@ export function FollowButton({person, onChange}: {person: Person; onChange?: () 
   return (
     <Button
       label={isFollowing ? 'Following' : 'Follow'}
+      icon={<Icon icon={isFollowing ? CheckIcon : UserPlusIcon} />}
       size="sm"
       variant={isFollowing ? 'secondary' : 'primary'}
       isLoading={isBusy}
