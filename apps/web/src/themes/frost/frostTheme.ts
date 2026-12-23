@@ -97,7 +97,7 @@ export const frostTheme = defineTheme({
     'app-shell': {
       base: {
         background:
-          'linear-gradient(180deg, var(--color-data-blue-1) 0%, var(--color-background-body) 65%)',
+          'linear-gradient(180deg, light-dark(var(--color-data-blue-1), var(--color-accent-muted)) 0%, var(--color-background-body) 65%)',
       },
     },
     'layout-content': {base: {backgroundColor: 'transparent'}},
