@@ -4,6 +4,7 @@ import type {ReactNode} from 'react';
 import {Avatar} from '@astryxdesign/core/Avatar';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Card} from '@astryxdesign/core/Card';
+import {Grid} from '@astryxdesign/core/Grid';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, StackItem, VStack} from '@astryxdesign/core/Layout';
@@ -24,8 +25,17 @@ function coverStyle(username: string) {
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Pulls the avatar up so that half of it sits on the cover. */
-const overlap = {marginTop: 'calc(-1 * var(--spacing-12))'};
+/**
+ * Pulls the avatar up over the cover. Its initials sit on a see-through fill, so it
+ * gets an opaque ring behind it; without one the cover shows through the circle.
+ */
+const avatarRing = {
+  marginTop: 'calc(-1 * var(--spacing-12))',
+  position: 'relative',
+  alignSelf: 'flex-start',
+  background: 'var(--color-background-card)',
+  borderRadius: 'var(--radius-full)',
+} as const;
 
 /** Cover, avatar, name, about text and numbers at the top of a profile. */
 export function ProfileHeader({
@@ -51,42 +61,44 @@ export function ProfileHeader({
     <Card padding={0} elevation="low">
       <VStack paddingBlock={10} style={coverStyle(person.username)} aria-hidden />
       <VStack gap={4} paddingInline={6} paddingBlock={5}>
-        <HStack gap={4} vAlign="end" hAlign="between" wrap="wrap">
-          <VStack style={overlap}>
+        {/* Avatar, then the name, then the buttons; on a narrow screen they stack. */}
+        <HStack gap={4} vAlign="start" wrap="wrap">
+          <VStack padding={1} style={avatarRing}>
             <Avatar name={person.name} size={128} tooltip={false} />
           </VStack>
+          <StackItem size="fill">
+            <VStack gap={1}>
+              <HStack gap={2} vAlign="center" wrap="wrap">
+                <Heading level={1}>{person.name}</Heading>
+                {person.isSample && <Badge variant="neutral" label="Sample" />}
+              </HStack>
+              <HStack gap={4} vAlign="center" wrap="wrap">
+                <Text color="secondary">@{person.username}</Text>
+                <HStack gap={1} vAlign="center">
+                  <Icon
+                    icon={isBusiness ? BuildingStorefrontIcon : MusicalNoteIcon}
+                    size="sm"
+                    color="secondary"
+                  />
+                  <Text color="secondary">
+                    {isBusiness ? capitalize(person.venueType) || 'Business' : 'Listener'}
+                  </Text>
+                </HStack>
+                {person.city && (
+                  <HStack gap={1} vAlign="center">
+                    <Icon icon={MapPinIcon} size="sm" color="secondary" />
+                    <Text color="secondary">{person.city}</Text>
+                  </HStack>
+                )}
+              </HStack>
+            </VStack>
+          </StackItem>
           <HStack gap={2} wrap="wrap">
             {actions}
           </HStack>
         </HStack>
 
-        <VStack gap={1}>
-          <HStack gap={2} vAlign="center" wrap="wrap">
-            <Heading level={1}>{person.name}</Heading>
-            {person.isSample && <Badge variant="neutral" label="Sample" />}
-          </HStack>
-          <HStack gap={4} vAlign="center" wrap="wrap">
-            <Text color="secondary">@{person.username}</Text>
-            <HStack gap={1} vAlign="center">
-              <Icon
-                icon={isBusiness ? BuildingStorefrontIcon : MusicalNoteIcon}
-                size="sm"
-                color="secondary"
-              />
-              <Text color="secondary">
-                {isBusiness ? capitalize(person.venueType) || 'Business' : 'Listener'}
-              </Text>
-            </HStack>
-            {person.city && (
-              <HStack gap={1} vAlign="center">
-                <Icon icon={MapPinIcon} size="sm" color="secondary" />
-                <Text color="secondary">{person.city}</Text>
-              </HStack>
-            )}
-          </HStack>
-        </VStack>
-
-        {person.bio && <Text type="large">{person.bio}</Text>}
+        {person.bio && <Text>{person.bio}</Text>}
 
         {person.genres.length > 0 && (
           <HStack gap={2} wrap="wrap">
@@ -96,18 +108,17 @@ export function ProfileHeader({
           </HStack>
         )}
 
-        <HStack gap={3} wrap="wrap">
+        {/* Four in a row, or two by two on a phone. */}
+        <Grid columns={{minWidth: 130, max: 4}} gap={3}>
           {stats.map(stat => (
-            <StackItem key={stat.label} size="fill">
-              <Card variant="muted" padding={3}>
-                <VStack gap={0} hAlign="center">
-                  <Heading level={2}>{stat.value}</Heading>
-                  <Text type="supporting">{stat.label}</Text>
-                </VStack>
-              </Card>
-            </StackItem>
+            <Card key={stat.label} variant="muted" padding={3}>
+              <VStack gap={0} hAlign="center">
+                <Heading level={2}>{stat.value}</Heading>
+                <Text type="supporting">{stat.label}</Text>
+              </VStack>
+            </Card>
           ))}
-        </HStack>
+        </Grid>
       </VStack>
     </Card>
   );
