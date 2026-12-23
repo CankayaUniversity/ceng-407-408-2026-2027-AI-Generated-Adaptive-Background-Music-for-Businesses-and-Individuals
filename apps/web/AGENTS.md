@@ -1,41 +1,117 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Web instructions
 
-## This is NOT the Next.js you know
+Read `/AGENTS.md` first. Next.js changed after your training. Before you write code, search `node_modules/next/dist/docs/llms.txt` in this folder and read the page for your topic.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Pages and data
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+- `(landing)`, `(auth)`, `(main)` and `admin` each have one layout. Each page with the sidebar and the player is in `(main)`, so that the music continues when the page changes.
+- Landing, legal, song, playlist and profile pages are public. They are Server Components with a title, a description and a share image. Song, playlist and profile pages are in `(main)`, because a visitor can play music there.
+- Each other page checks the session on the server. A check in the layout is not sufficient, because a layout does not run again when the page changes.
+- Signed-in pages load data in the browser with TanStack Query and the typed client in `src/lib/api`. The browser asks for the progress of a song each 2 seconds.
+- Add `'use client'` only to the component that needs it.
+- All text is in `src/locales/tr.json` and `src/locales/en.json`. Turkish is the default. A test fails when a key is missing in one file.
+- If you add `proxy.ts`, exclude `/api`. Next.js cuts request bodies at 10 MB there and gives no error.
+- There is no design system package. `src/app/globals.css` holds the colours, sizes and motion curves as CSS variables. Each component has one CSS module.
 
-<!-- END:nextjs-agent-rules -->
+| Need | Use |
+| --- | --- |
+| Dialog, menu, popover, select, slider, tabs, tooltip, drawer | Base UI |
+| Short message at the edge of the page | Sonner |
+| Layout animation, exit animation, gesture | Motion |
+| Drag to change the order | dnd kit |
+| Long list | Virtuoso |
+| Number that changes | NumberFlow |
+| Chart in the admin area | Recharts |
+| All other things | Native HTML and CSS |
 
-<!-- ASTRYX:START -->
-Astryx v0.7.14 · 174 components
-CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).
+## Player
 
-SETUP (once, in app entry e.g. main.tsx) — without these, components render unstyled:
-  import "@astryxdesign/core/reset.css";
-  import "@astryxdesign/core/astryx.css";
+- Zustand holds the state of the player.
+- A saved song is always loaded as the next song. A new song takes its place when it is ready in time.
+- Two audio elements and the Web Audio clock make the fade, so that a hidden tab does not break it.
+- The player keeps the last 10 songs in memory and repeats them when the connection stops.
+- Each song has a measured loudness. The player sets all songs to the same level.
 
-WORKFLOW — start every page from a template, never from scratch:
-1. `astryx build "<idea>"` — names the template to scaffold from and the parts it lacks.
-2. `astryx template <name> <path>` — scaffold it; keep its frame, gap and padding; replace the content.
-3. `astryx template <Block>` for parts it lacks; `astryx component <Name>` to read props before using one.
-Changing an existing page? Keep it: skip step 2 and add blocks/components inside its sections.
-Before you deliver a build, run `astryx doctor --built <dir>`; don't deliver it if it fails.
+## Words on the page
 
-RULES:
-- No <div> — components handle all layout and spacing.
-- Read `astryx docs layout` before changing a template's frame.
-- Dense data = rows (Table, List/Item), not Card-wrapped lists. Badge = counts only.
-- Style with component props first, then tokens (var(--color-*|--spacing-*|--radius-*)). No raw hex/px. No StyleX/Tailwind compiler here — don't use xstyle/utility classes directly. Some templates use StyleX and need a compiler plugin; see `astryx docs styling-overview`.
-- Palettes and custom colors go through the theme, never :root overrides. Run `astryx theme add <slug>` to import; `theme eject <slug>` only forks source. See `astryx docs theme`.
-- SELF-CHECK: re-read the file; replace any raw <div>/<span>, imported .css/@apply, or hardcoded #hex/px with the component or a token.
+Speak about music, rooms and people. Never speak about the system.
 
-`astryx help` lists every command. Key ones beyond the workflow:
-  search "<query>"   find any component / hook / doc / template
-  discover <words>   integrations you could add
-  docs <topic>       getting-started, principles, tokens, theme … (`astryx docs` lists all)
-  docs cli           commands and API reference
-  docs authoring     build an integration package, and every field it holds
-  upgrade --from <old version> --apply   run after a dependency bump
-<!-- ASTRYX:END -->
+| Do not show | Show |
+| --- | --- |
+| "Prompt" | "Describe the music" |
+| "Valence 0.4, texture −0.8" | "Cheerful, acoustic" |
+| "Your job is queued" | "Your song is next" |
+| "Generating audio, step 3 of 8" | "Making your song" and a progress bar |
+| "Error 500", "Request timed out" | "Something went wrong. Try again." |
+| "Daily generation limit reached" | "You made all your songs for today. New songs tomorrow." |
+
+- Do not use these words outside the admin area: names of models, companies, packages and services; LLM, model, prompt, token, seed, inference, job, worker, server, API, GPU, database, cache, timeout, storage.
+- "AI" is permitted for a feature, for example "AI lyrics". Do not say which AI.
+- "Queue" is permitted only for the list of next songs.
+- "Google" is permitted only for the sign-in.
+- The rule also applies to alt text, page titles, page source, API answers, response headers, download names, console messages and source maps.
+- Exception 1: when ACE Music makes the songs, its licence requires a visible "ACE Music" link to `https://acemusic.ai` on each screen that makes or plays music. Put it in the sidebar, and on the phone in the create page and the full-screen player.
+- Exception 2: the privacy page names each company that receives personal data.
+- The leak test opens all pages and API answers and searches for these words.
+
+## Animation
+
+The skills in `.claude/skills` have the exact rules and recipes. Use the skill before you write the animation. If a skill cannot start, read its `SKILL.md`.
+
+| Work | Skill |
+| --- | --- |
+| One new animation | `animate` |
+| Several elements that move together, page entrance, view change | `choreograph` |
+| Swipe, drag, sheet, change of order | `gestures` |
+| Press, hover, focus, popover, small details | `emil-design-eng` |
+| Messages with Sonner | `ask-sonner` |
+| Phone behaviour | `mobile-native` |
+| Lost frames | `animation-performance` |
+| Before each pull request with UI | `interrupt-ui`, `fix-layout-shift`, `break-ui`, `review-animations` |
+| Landing and public pages | `seo`, `core-web-vitals`, `accessibility` |
+
+- First ask if it must move. Name the purpose: feedback, place, state or a smooth change. If there is no purpose, do not animate.
+- No animation for keyboard actions and for actions that a user repeats all day: play, pause, next, seek and volume.
+- Animate only `transform` and `opacity`. Never use `transition: all`.
+- Enter and leave with `cubic-bezier(0.23, 1, 0.32, 1)`. Move on the screen with `cubic-bezier(0.77, 0, 0.175, 1)`. Open a drawer with `cubic-bezier(0.32, 0.72, 0, 1)`. Never use `ease-in`.
+- Press: 100 to 160 ms. Tooltip: 125 to 200 ms. Menu: 150 to 250 ms. Dialog and drawer: 200 to 500 ms. All other UI: less than 300 ms.
+- A menu grows from its button. Start from a scale of 0.95, never from 0.
+- The user can stop or reverse each animation at any time. A click never waits for an animation.
+- With `prefers-reduced-motion`, keep the fade and remove the movement.
+- Put hover effects inside `@media (hover: hover) and (pointer: fine)`.
+- Use special motion only for rare moments: the first song, the end of onboarding and the festive themes.
+
+## Responsive layout
+
+- Each page works from 320 to 2560 pixels, in portrait and landscape, with a mouse, a finger and a keyboard.
+- No page scrolls to the side. No text or button is cut or covered.
+- Below 768 pixels: bottom tabs, mini player, full-screen player, lists in place of tables, drawers in place of menus.
+- From 768 pixels: small sidebar. From 1024 pixels: full sidebar. From 1280 pixels: Now Playing panel.
+- Use container queries in the main area, because the sidebar and the panel change its width.
+- Touch targets are 44 by 44 pixels or larger. Inputs use 16 pixels or more, so that iOS does not zoom.
+- Use `dvh` for full height and `env(safe-area-inset-*)` for the edges of the phone.
+- Long titles end with an ellipsis. The full title is on the song page.
+- Pictures have a fixed ratio, so that the page does not jump.
+
+## Visual tests
+
+Each page and each state has a Playwright screenshot test in `tests/browser`. CI fails when a page has none.
+
+| Browser | Sizes |
+| --- | --- |
+| Chromium | 320×568, 375×812, 430×932, 844×390, 768×1024, 1024×768, 1440×900, 1920×1080 |
+| Firefox and WebKit | 375×812, 1440×900 |
+
+- States: full, empty, loading, error and worst case. Worst case means long Turkish titles, one-letter names, missing covers and large numbers.
+- Use fixed data, a fixed clock and loaded fonts. Stop the animations. Run the tests in the Playwright container, so that each computer gives the same picture.
+- Each test also checks: no scroll to the side, no covered button, no axe error, no technical word.
+- Test each festive theme and the reduced motion setting on the main pages.
+- Open each new or changed screenshot and look at it. A green test only shows that nothing changed. Write what you saw in the pull request.
+- Never update a screenshot to make a test green before you know why it changed.
+- Safari on an iPhone and Chrome on an Android phone need a check by a person. Ask for it. Do not say that you did it.
+
+## Accessibility and speed
+
+- WCAG 2.2 AA: all controls have a name, work with the keyboard and show the focus.
+- The landing page has a Lighthouse score of 90 or more on a phone.
+- LCP is less than 2.5 seconds, INP is less than 200 ms and CLS is less than 0.1.
