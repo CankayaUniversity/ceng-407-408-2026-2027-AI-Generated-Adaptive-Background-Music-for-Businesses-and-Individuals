@@ -1,6 +1,155 @@
 {
   "app": {
-    "name": "Adaptive Music",
-    "description": "Music that fits your room."
+    "name": "Moodtrack",
+    "description": "Music that fits the mood of your place."
+  },
+  "landing": {
+    "title": "Music that fits the mood of your place",
+    "description": "Moodtrack reads the mood of your place and makes songs for it.",
+    "open": "Open Moodtrack"
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "description": "The link is old or not correct.",
+    "action": "Back to the start"
+  },
+  "navigation": {
+    "label": "Main menu",
+    "skip": "Go to the content",
+    "createHeading": "Create",
+    "home": "Home",
+    "search": "Search",
+    "explore": "Explore",
+    "library": "Library",
+    "history": "Listening history",
+    "notifications": "Notifications",
+    "create": "Generate",
+    "mood": "Mood analysis",
+    "moodShort": "Mood"
+  },
+  "home": {
+    "title": "Hello",
+    "description": "Music matched to your mood.",
+    "analyze": "Analyze mood",
+    "generate": "Generate",
+    "noSongs": "No songs yet",
+    "noSongsDescription": "Choose a mood and make your first song.",
+    "noMood": "No mood yet",
+    "noMoodDescription": "Take or upload a photo, and your mood appears here."
+  },
+  "search": {
+    "title": "Search",
+    "description": "Songs, playlists and people.",
+    "explore": "Explore",
+    "field": "Search for songs, playlists and people",
+    "example": "Try “jazz”, “coffee” or a name",
+    "nothing": "Nothing found for “{words}”."
+  },
+  "explore": {
+    "title": "Explore",
+    "description": "Popular songs, playlists and profiles.",
+    "popular": "Popular songs",
+    "empty": "There are no public songs yet."
+  },
+  "library": {
+    "title": "Library",
+    "description": "Your playlists, likes and songs.",
+    "history": "Listening history",
+    "playlists": "Playlists",
+    "empty": "Your playlists appear here."
+  },
+  "history": {
+    "title": "Listening history",
+    "description": "The songs that you played.",
+    "played": "Played",
+    "empty": "Nothing yet. Songs that you play appear here."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "News about your songs and the people that you follow.",
+    "recent": "Recent",
+    "empty": "You have no notifications."
+  },
+  "moodAxes": {
+    "valence": {
+      "label": "Valence",
+      "veryLow": "Sad",
+      "low": "Thoughtful",
+      "middle": "Neutral",
+      "high": "Cheerful",
+      "veryHigh": "Joyful"
+    },
+    "energy": {
+      "label": "Energy",
+      "veryLow": "Calm",
+      "low": "Relaxed",
+      "middle": "Balanced",
+      "high": "Lively",
+      "veryHigh": "Energetic"
+    },
+    "texture": {
+      "label": "Texture",
+      "veryLow": "Acoustic",
+      "low": "Mostly acoustic",
+      "middle": "Mixed",
+      "high": "Mostly electronic",
+      "veryHigh": "Electronic"
+    }
+  },
+  "create": {
+    "title": "Generate music",
+    "description": "Turn a mood into a playlist of new songs.",
+    "options": "Mood and options",
+    "startFrom": "Start from",
+    "startingPoints": {
+      "morningCoffee": "Morning coffee",
+      "lunchRush": "Lunch rush",
+      "eveningLounge": "Evening lounge",
+      "lateNightBar": "Late-night bar",
+      "focus": "Focus"
+    },
+    "vibe": "Describe the vibe",
+    "optional": "Optional",
+    "vibeExample": "Rainy evening, candles on the tables, quiet conversations",
+    "length": "Song length",
+    "minutes": "{count} min",
+    "plan": "Plan 5 songs",
+    "noSongs": "No songs yet",
+    "noSongsDescription": "Choose a mood and plan your songs. You see the plan before the songs are made."
+  },
+  "mood": {
+    "title": "Mood analysis",
+    "description": "Show your place, see its mood and turn it into music.",
+    "readRoom": "Read the room",
+    "readRoomDescription": "Use a photo, the camera or your own words.",
+    "source": "How do you want to show your place?",
+    "upload": "Upload photo",
+    "cameraTab": "Camera",
+    "words": "Describe",
+    "photo": {
+      "choose": "Drop a photo here or click to choose",
+      "limits": "JPG, PNG or WebP, up to 10 MB",
+      "chosen": "The photo that you chose",
+      "remove": "Remove photo",
+      "again": "Take again",
+      "wrongType": "This file does not work here. Choose a JPG, PNG or WebP photo.",
+      "tooLarge": "This photo is larger than 10 MB. Choose a smaller one."
+    },
+    "camera": {
+      "picture": "Live picture of the camera",
+      "off": "The camera is off.",
+      "start": "Start camera",
+      "stop": "Stop",
+      "take": "Take photo",
+      "blocked": "The browser blocks the camera. Allow it in the address bar, or upload a photo.",
+      "missing": "There is no camera on this device. Upload a photo.",
+      "busy": "Another app uses the camera. Close that app and try again."
+    },
+    "describe": "Describe the room",
+    "describeExample": "Rainy evening, candles on the tables, a few couples talking quietly",
+    "privacy": "We do not save your photo, and we do not look at people.",
+    "analyze": "Analyze mood",
+    "noMood": "No mood yet",
+    "noMoodDescription": "Add a photo or describe the room."
   }
 }

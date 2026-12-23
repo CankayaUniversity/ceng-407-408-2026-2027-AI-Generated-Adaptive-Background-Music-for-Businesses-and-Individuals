@@ -1,12 +1,52 @@
 .page {
   display: grid;
-  gap: 0.5rem;
-  place-content: center;
+  grid-template-rows: auto 1fr;
   min-height: 100dvh;
-  padding: 1.5rem;
+  padding: 1rem 1.5rem;
+}
+
+.hero {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding-block: 2rem;
   text-align: center;
 }
 
+.covers {
+  display: grid;
+  grid-template-columns: 3fr 4fr 3fr;
+  gap: 1rem;
+  align-items: end;
+  width: min(100%, 32rem);
+  margin-bottom: 2.5rem;
+}
+
+.title {
+  max-width: 20ch;
+  font-size: clamp(1.75rem, 1.25rem + 2.5vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
 .description {
+  max-width: 44ch;
+  margin-block: 0.75rem 1.5rem;
   color: var(--color-text-soft);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  text-wrap: balance;
+}
+
+@media (max-height: 30rem) {
+  .covers {
+    width: min(100%, 16rem);
+    margin-bottom: 1.25rem;
+  }
+
+  .hero {
+    padding-block: 1rem;
+  }
 }

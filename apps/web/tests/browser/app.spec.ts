@@ -1,0 +1,101 @@
+import { expect, test } from '@playwright/test'
+
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: 'language', value: 'en', url: baseURL }])
+})
+
+test('the page follows the chosen language', async ({ context, page }) => {
+  await page.goto('/home')
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+
+  await context.clearCookies()
+  await page.reload()
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
+})
+
+test('the API answers on the address of the web app', async ({ request }) => {
+  const response = await request.get('/api/health')
+
+  expect(await response.json()).toEqual({ status: 'ok' })
+})
+
+test('the menu opens each page and marks it', async ({ page }) => {
+  await page.goto('/home')
+
+  const menu = page.getByRole('navigation', { name: 'Main menu' })
+
+  for (const name of ['Search', 'Generate', 'Library', /^Mood/, 'Home']) {
+    await menu.getByRole('link', { name }).click()
+
+    await expect(menu.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
+  }
+})
+
+test('a mood bar shows a word from red to green and no number', async ({ page }) => {
+  await page.goto('/create')
+
+  const valence = page.getByRole('slider', { name: 'Valence' })
+  const card = page.getByRole('region').or(page.locator('section')).filter({ has: valence }).first()
+
+  await expect(valence).toHaveAttribute('aria-valuetext', 'Neutral')
+
+  await valence.fill('-1')
+  await expect(card.getByText('Sad', { exact: true })).toHaveCSS('color', 'rgb(198, 40, 40)')
+
+  await valence.fill('1')
+  await expect(card.getByText('Joyful', { exact: true })).toHaveCSS('color', 'rgb(21, 122, 60)')
+
+  await expect(card).not.toContainText(/\d[.,]\d|→|—/)
+})
+
+test('a starting point moves the three bars', async ({ page }) => {
+  await page.goto('/create')
+  await page.getByRole('button', { name: 'Lunch rush' }).click()
+
+  await expect(page.getByRole('slider', { name: 'Valence' })).toHaveAttribute(
+    'aria-valuetext',
+    'Joyful',
+  )
+
+  await expect(page.getByRole('slider', { name: 'Energy' })).toHaveAttribute(
+    'aria-valuetext',
+    'Energetic',
+  )
+
+  await expect(page.getByRole('slider', { name: 'Texture' })).toHaveAttribute(
+    'aria-valuetext',
+    'Mixed',
+  )
+})
+
+test('a photo shows a preview, and a wrong file shows a message', async ({ page }) => {
+  await page.goto('/mood')
+
+  const field = page.getByLabel(/drop a photo here/i)
+
+  await field.setInputFiles({
+    name: 'notes.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('notes'),
+  })
+
+  await expect(page.getByRole('main').getByRole('alert')).toContainText(
+    'Choose a JPG, PNG or WebP photo',
+  )
+
+  const pixel =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+
+  await field.setInputFiles({
+    name: 'room.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(pixel, 'base64'),
+  })
+
+  await expect(page.getByAltText('The photo that you chose')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Remove photo' }).click()
+  await expect(field).toBeVisible()
+})
