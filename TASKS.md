@@ -71,6 +71,8 @@ AUTH
 * Artist names are only text. No photos, no album covers, no copy of a voice. A name never goes to a model.
 
 VENUE PHOTO AND MOOD
+- One client in OpenAI format for the local model, DeepSeek and other services
+- The admin enters address, key, model and extra fields, one time for photos and one time for text
 - Take a photo with the camera: live picture, front and rear camera, take again
 - Ask for the camera with a clear reason
 - Help text for each camera problem: blocked, missing, in use by another app
