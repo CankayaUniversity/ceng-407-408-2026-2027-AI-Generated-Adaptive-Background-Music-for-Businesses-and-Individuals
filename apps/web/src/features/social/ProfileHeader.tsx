@@ -144,11 +144,11 @@ export function ProfileHeader({
         <Grid columns={{minWidth: 130, max: 4}} gap={3}>
           {stats.map(stat => {
             const body = (
-              <VStack gap={1} hAlign="center">
+              <HStack gap={2} vAlign="center" hAlign="center">
                 <Icon icon={stat.icon} color="accent" />
-                <Heading level={2}>{stat.value}</Heading>
+                <Heading level={3}>{stat.value}</Heading>
                 <Text type="supporting">{stat.label}</Text>
-              </VStack>
+              </HStack>
             );
             return onSelect ? (
               <ClickableCard
