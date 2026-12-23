@@ -1,6 +1,6 @@
 # Web instructions
 
-Read `/AGENTS.md` first. Next.js changed after your training. Before you write code, search `node_modules/next/dist/docs/llms.txt` in this folder and read the page for your topic.
+Read `/AGENTS.md` first. Next.js changed after your training. Before you write code, search `node_modules/next/dist/docs/llms.txt` in this folder and read the page for your topic. If `node_modules` is missing, run `npm ci`.
 
 ## Pages and data
 
@@ -9,7 +9,7 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 - Each other page checks the session on the server. A check in the layout is not sufficient, because a layout does not run again when the page changes.
 - Signed-in pages load data in the browser with TanStack Query and the typed client in `src/lib/api`. The browser asks for the progress of a song each 2 seconds.
 - Add `'use client'` only to the component that needs it.
-- All text is in `src/locales/tr.json` and `src/locales/en.json`. Turkish is the default. A test fails when a key is missing in one file.
+- All text is in `src/locales/tr.json` and `src/locales/en.json`. Turkish is the default, and the cookie `language` holds the choice of the user. A test fails when a key is missing in one file.
 - If you add `proxy.ts`, exclude `/api`. Next.js cuts request bodies at 10 MB there and gives no error.
 - There is no design system package. `src/app/globals.css` holds the colours, sizes and motion curves as CSS variables. Each component has one CSS module.
 
