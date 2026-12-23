@@ -92,6 +92,17 @@ export const frostTheme = defineTheme({
 
   // Neutral lifts secondary text on selected fills; keep that, on the tinted ramp.
   components: {
+    // A soft blue at the top of every page, fading into the light page colour. The page's own
+    // layout area is see-through so the shell's gradient shows behind it.
+    'app-shell': {
+      base: {
+        background:
+          'linear-gradient(180deg, var(--color-data-blue-1) 0%, var(--color-background-body) 65%)',
+      },
+    },
+    'layout-content': {base: {backgroundColor: 'transparent'}},
+    'layout-panel': {base: {backgroundColor: 'transparent'}},
+    'side-nav': {base: {backgroundColor: 'transparent'}},
     // Field insets: text inputs and text areas get the same 12px inline padding
     // as Selector, so typed text and placeholders start on one line across a
     // form instead of sitting against the border.
