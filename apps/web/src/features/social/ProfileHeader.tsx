@@ -13,21 +13,50 @@ import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {
   BuildingStorefrontIcon,
+  HeartIcon,
   MapPinIcon,
+  MicrophoneIcon,
   MusicalNoteIcon,
+  PlayCircleIcon,
   QueueListIcon,
+  RadioIcon,
   SpeakerWaveIcon,
   UserGroupIcon,
   UserPlusIcon,
 } from '@heroicons/react/24/outline';
 import type {Person} from './api';
 
-/** The blue cover, the same on every profile, with a few faded notes as decoration. */
+/** The blue cover, the same on every profile. */
 const coverStyle = {
+  // Tall enough for two loose rows of icons.
+  height: 'calc(var(--spacing-12) * 2.5)',
+  position: 'relative',
+  overflow: 'hidden',
   background:
     'linear-gradient(120deg, var(--color-data-blue-2) 0%, var(--color-data-blue-3) 55%, var(--color-data-blue-4) 100%)',
-};
-const noteStyle = {color: 'var(--color-background-card)', opacity: 0.35};
+} as const;
+
+// Music icons scattered over the cover: left %, top %, tilt in degrees, size, icon.
+// The places are fixed, so the pattern does not jump around between visits.
+const DECORATIONS = [
+  [3, 14, -18, 'md', MusicalNoteIcon],
+  [9, 62, 12, 'sm', PlayCircleIcon],
+  [15, 24, 20, 'sm', RadioIcon],
+  [22, 56, -10, 'lg', SpeakerWaveIcon],
+  [28, 10, 8, 'sm', HeartIcon],
+  [34, 44, -22, 'md', MicrophoneIcon],
+  [40, 72, 16, 'sm', MusicalNoteIcon],
+  [45, 18, -6, 'lg', MusicalNoteIcon],
+  [52, 54, 24, 'sm', QueueListIcon],
+  [58, 8, -14, 'sm', PlayCircleIcon],
+  [63, 66, -20, 'md', RadioIcon],
+  [69, 30, 14, 'md', MusicalNoteIcon],
+  [75, 70, 6, 'sm', HeartIcon],
+  [80, 12, -24, 'sm', MicrophoneIcon],
+  [85, 46, 18, 'lg', SpeakerWaveIcon],
+  [91, 16, 10, 'sm', MusicalNoteIcon],
+  [94, 68, -12, 'sm', QueueListIcon],
+] as const;
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -80,18 +109,22 @@ export function ProfileHeader({
 
   return (
     <Card padding={0} elevation="low">
-      <HStack
-        gap={6}
-        paddingInline={6}
-        paddingBlock={8}
-        hAlign="end"
-        vAlign="center"
-        style={coverStyle}
-        aria-hidden>
-        <Icon icon={MusicalNoteIcon} size="md" style={noteStyle} />
-        <Icon icon={MusicalNoteIcon} size="lg" style={noteStyle} />
-        <Icon icon={SpeakerWaveIcon} size="lg" style={noteStyle} />
-      </HStack>
+      <VStack style={coverStyle} aria-hidden>
+        {DECORATIONS.map(([left, top, tilt, size, icon]) => (
+          <VStack
+            key={`${left}-${top}`}
+            style={{
+              position: 'absolute',
+              left: `${left}%`,
+              top: `${top}%`,
+              transform: `rotate(${tilt}deg)`,
+              color: 'var(--color-background-card)',
+              opacity: 0.4,
+            }}>
+            <Icon icon={icon} size={size} color="inherit" />
+          </VStack>
+        ))}
+      </VStack>
       <VStack gap={4} paddingInline={6} paddingBlock={5}>
         {/* Avatar, then the name, then the buttons; on a narrow screen they stack. */}
         <HStack gap={4} vAlign="start" wrap="wrap">
