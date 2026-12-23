@@ -1,0 +1,38 @@
+services:
+  web:
+    build:
+      target: development
+
+    develop:
+      watch:
+        - action: rebuild
+          path: apps/web/package-lock.json
+        - action: sync
+          path: apps/web
+          target: /web
+          initial_sync: true
+
+  api:
+    build:
+      target: development
+
+    develop:
+      watch:
+        - action: rebuild
+          path: apps/api/uv.lock
+        - action: sync
+          path: apps/api
+          target: /api
+          initial_sync: true
+
+  migrations:
+    build:
+      target: development
+
+  mail:
+    image: axllent/mailpit:v1.35.1
+
+    ports:
+      - "127.0.0.1:8025:8025"
+
+    networks: [public]
