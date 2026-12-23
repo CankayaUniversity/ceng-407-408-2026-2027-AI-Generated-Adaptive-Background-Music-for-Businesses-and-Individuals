@@ -1,0 +1,5 @@
+.next
+AGENTS.md
+Dockerfile
+next-env.d.ts
+node_modules

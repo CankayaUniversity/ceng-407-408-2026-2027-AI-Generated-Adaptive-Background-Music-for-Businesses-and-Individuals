@@ -1,40 +1,30 @@
 Work from top to bottom. Delete a line when its pull request is merged. The done rule is at the end.
 
 FOUNDATION
-- Create compose.yaml. Each service gets only the secrets that it needs from scripts/create-secrets.sh
-- Use no .env file. Only the secrets are outside the app, and an admin enters all other settings in the app
-- Create the web app: Next.js, TypeScript, CSS Modules, strict lint rules
-- Create the API: Python 3.14, FastAPI, SQLAlchemy, Alembic, strict types
-- Start web, API, workers, database, storage and a local mailbox with one command
-- Publish only the web port
-- Send /api requests from the web app to the API, with one address and one cookie
-- Make the TypeScript types from the API schema. CI fails when they are old
-- Set up the four task queues and the daily clean-up
-- Set up private storage for audio and pictures
+- Make the TypeScript types from the API schema. scripts/check.sh fails when they are old
+- Start the workers with the same command as the app, with the four task queues and the daily clean-up
+- Save audio and pictures in the private storage, and read them only through the API
 - Save API keys encrypted in the database. An admin can write a key but never read it
 - Use one error format with a message that the user can understand
-- Put all text in Turkish and English files
 - Set the colours, sizes and motion curves in one style file, dark theme
 - Build the page frame: sidebar, top bar, main area, player bar, bottom tabs on phones
-- Put the name of the app in one place, so that the team can change it
+- Choose the name of the app. "Adaptive Music" in the two text files is a working name
 - Add sample users, songs, playlists and covers for local work
 - Add sample models that need no GPU and no key
-- Set up CI: lint, types, tests, build, browser tests
-- Write the commands for start, lint, tests and build in AGENTS.md
 
 CHECKS FOR AGENTS
-- Reject comments in CI: TypeScript, Python, CSS, SQL and config files
+- Reject comments: TypeScript, Python, CSS, SQL and config files. This also rejects "type: ignore"
 - Reject comments with a hook, directly after an agent writes a file
-- Reject lint suppressions
-- Enforce blank lines between steps and between JSX elements
+- Enforce blank lines between the steps of a Python function
 - Leak test: search all pages, API answers, headers and page source for technical words
 - Access test: fail when a route has no access rule
 - Screenshot test: fail when a page or a state has no screenshot
-- Text test: fail when a Turkish or English text is missing
 - Package test: fail when a package has a known security problem
 - Secret test: fail when a key or a password is in the repository
 - Ask the repository admin to protect main and to turn on secret scanning with push protection
 - Update the packages and the skills each month
+
+* All checks run in scripts/check.sh. There is no CI on GitHub.
 
 LOCAL MODELS
 - Run Qwen4-35B-A3B on the RTX 2000 Ada (16 GB), with a part of the model in main memory
@@ -81,6 +71,8 @@ AUTH
 * Artist names are only text. No photos, no album covers, no copy of a voice. A name never goes to a model.
 
 VENUE PHOTO AND MOOD
+- One client in OpenAI format for the local model, DeepSeek and other services
+- The admin enters address, key, model and extra fields, one time for photos and one time for text
 - Take a photo with the camera: live picture, front and rear camera, take again
 - Ask for the camera with a clear reason
 - Help text for each camera problem: blocked, missing, in use by another app

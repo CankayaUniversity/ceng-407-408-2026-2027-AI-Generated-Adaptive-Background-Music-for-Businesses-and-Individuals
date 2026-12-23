@@ -12,4 +12,13 @@ A user takes a photo of a room. The app finds the mood of the room, makes songs 
 | Reports | `docs` | Vision, architecture and literature review |
 | Rules | `AGENTS.md` | Rules for people and agents |
 
+## Start
+
+1. Install Docker.
+2. Run `scripts/create-secrets.sh` one time.
+3. Run `docker compose up --build --watch`.
+4. Open <http://localhost:3000>.
+
+## Music
+
 The demo makes its music with ElevenLabs. Another service or a local model can replace it.
