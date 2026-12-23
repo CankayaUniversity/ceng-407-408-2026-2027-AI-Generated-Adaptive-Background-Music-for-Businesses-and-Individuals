@@ -1,0 +1,16 @@
+.heading {
+  margin-bottom: 0.5rem;
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.startingPoints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sliders {
+  display: grid;
+  gap: 1rem;
+}

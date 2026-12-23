@@ -1,0 +1,37 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding: env(safe-area-inset-top) 0.25rem 0 1rem;
+  background: var(--color-surface);
+}
+
+.link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: inherit;
+}
+
+.link svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.link span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 48rem) {
+  .bar {
+    display: none;
+  }
+}

@@ -1,9 +1,32 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  --color-background: #111317;
-  --color-text: #f1f3f7;
-  --color-text-soft: #a9b0bd;
+  --color-page: light-dark(#eff1f4, #171c21);
+  --color-page-top: light-dark(#dbecff, #324a60);
+  --color-surface: light-dark(#ffffff, #21272d);
+  --color-quiet: light-dark(#eff1f4b3, #171c21b3);
+  --color-text: light-dark(#000000, #ffffff);
+  --color-text-soft: light-dark(#41484f, #a5acb3);
+
+  --color-accent: light-dark(#1352cc, #83b8ff);
+  --color-accent-hover: light-dark(#0f45ad, #a1caff);
+  --color-on-accent: light-dark(#ffffff, #0d1216);
+
+  --color-fill: light-dark(#0000000f, #ffffff1a);
+  --color-fill-hover: light-dark(#0000001a, #ffffff29);
+  --color-line: light-dark(#0000000d, #ffffff14);
+  --color-line-strong: light-dark(#d0d5da, #4c535b);
+
+  --color-mood-1: light-dark(#c62828, #ff9d94);
+  --color-mood-2: light-dark(#b4480a, #ffb072);
+  --color-mood-3: light-dark(#8a6400, #f6d155);
+  --color-mood-4: light-dark(#4b7a12, #b7dc72);
+  --color-mood-5: light-dark(#157a3c, #6fdb95);
+
+  --radius-card: 0.75rem;
+  --radius-control: 0.625rem;
+
+  -webkit-tap-highlight-color: transparent;
 }
 
 * {
@@ -12,6 +35,21 @@
 }
 
 body {
-  background: var(--color-background);
+  background: var(--color-page);
   color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(var(--color-page-top), var(--color-page) 65%);
+  content: '';
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }

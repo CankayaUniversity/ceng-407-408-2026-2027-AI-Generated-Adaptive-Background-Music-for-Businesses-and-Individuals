@@ -1,0 +1,116 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: none;
+  width: 4rem;
+  height: 100dvh;
+  padding: 0.5rem;
+  overflow-y: auto;
+  background: var(--color-surface);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  height: 2.5rem;
+  margin-bottom: 0.75rem;
+  padding-inline: 0.875rem;
+  clip-path: inset(0 0.875rem 0 0);
+}
+
+.group {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.heading {
+  height: 1px;
+  margin: 0.75rem 0.5rem;
+  overflow: hidden;
+  background: var(--color-line-strong);
+  color: transparent;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  color: inherit;
+  text-decoration: none;
+}
+
+.link svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.link span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.link[aria-current] {
+  background: var(--color-fill);
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover:not([aria-current]) {
+    background: var(--color-line);
+  }
+}
+
+@media (min-width: 48rem) {
+  .sidebar {
+    display: block;
+  }
+}
+
+@media (min-width: 64rem) {
+  .sidebar {
+    width: 16.25rem;
+  }
+
+  .logo {
+    padding-inline: 0.5rem;
+    clip-path: none;
+  }
+
+  .heading {
+    height: auto;
+    margin: 1rem 0.5rem 0.25rem;
+    background: none;
+    color: var(--color-text-soft);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  .link {
+    gap: 0.625rem;
+    justify-content: start;
+    min-height: 2rem;
+    padding-inline: 0.5rem;
+  }
+
+  .link svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .link span {
+    position: static;
+    clip-path: none;
+  }
+}
+
+@media (min-width: 64rem) and (pointer: coarse) {
+  .link {
+    min-height: 2.75rem;
+  }
+}
