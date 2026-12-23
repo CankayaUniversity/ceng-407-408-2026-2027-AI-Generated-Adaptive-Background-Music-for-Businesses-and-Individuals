@@ -1,0 +1,98 @@
+[project]
+name = "api"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20",
+    "fastapi>=0.168",
+    "psycopg[binary]>=3.3",
+    "sqlalchemy>=2.1",
+    "uvicorn>=0.58",
+]
+
+[tool.uv]
+package = false
+
+[tool.alembic]
+script_location = "%(here)s/migrations"
+prepend_sys_path = ["%(here)s"]
+file_template = "%%(year)d_%%(month).2d_%%(day).2d_%%(slug)s"
+
+[[tool.alembic.post_write_hooks]]
+name = "lint"
+type = "exec"
+executable = "%(here)s/.venv/bin/ruff"
+options = "check --fix --no-cache --quiet REVISION_SCRIPT_FILENAME"
+
+[[tool.alembic.post_write_hooks]]
+name = "format"
+type = "exec"
+executable = "%(here)s/.venv/bin/ruff"
+options = "format --no-cache --quiet REVISION_SCRIPT_FILENAME"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "A",
+    "ANN",
+    "ARG",
+    "ASYNC",
+    "B",
+    "BLE",
+    "C4",
+    "DTZ",
+    "E",
+    "ERA",
+    "F",
+    "FAST",
+    "FURB",
+    "G",
+    "I",
+    "LOG",
+    "N",
+    "PERF",
+    "PGH",
+    "PIE",
+    "PL",
+    "PT",
+    "PTH",
+    "RET",
+    "RSE",
+    "RUF",
+    "S",
+    "SIM",
+    "T20",
+    "UP",
+    "W",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "S101"]
+
+[tool.ruff.lint.pylint]
+max-statements = 20
+
+[tool.mypy]
+strict = true
+warn_unreachable = true
+explicit_package_bases = true
+files = ["app", "migrations", "tests"]
+
+[tool.pytest]
+minversion = "9.0"
+strict = true
+addopts = ["--import-mode=importlib"]
+filterwarnings = ["error"]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18",
+    "mypy>=2.5",
+    "pytest>=9.2",
+    "ruff>=0.17",
+]

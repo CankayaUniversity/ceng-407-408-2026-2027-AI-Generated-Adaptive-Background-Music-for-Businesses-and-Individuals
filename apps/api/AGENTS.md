@@ -7,7 +7,11 @@ Read `/AGENTS.md` first. This folder holds one FastAPI service and its workers. 
 - Each part has one folder in `app/` with `router.py`, `schemas.py`, `models.py`, `service.py` and, if it has background work, `tasks.py`.
 - The router checks the access and calls one service function. The service holds the rules. Only `clients/` talks to other systems.
 - The code is synchronous. Only the photo reader is asynchronous.
-- Alembic makes each database change. A migration that is on `main` never changes.
+- Alembic makes each database change. A migration that is on `main` never changes. This command makes a new file:
+
+```bash
+docker compose run --rm --user "$(id -u)" --volume ./apps/api/migrations:/api/migrations api alembic revision --autogenerate --message "add users"
+```
 
 ## Routes
 
@@ -42,6 +46,7 @@ Read `/AGENTS.md` first. This folder holds one FastAPI service and its workers. 
 - Logs have a request id. They never have passwords, cookies, email addresses, photos, lyrics or keys.
 - Responses have a content security policy, HSTS, `nosniff`, a referrer policy and camera access only for this site.
 - The audit log accepts only new rows. A database trigger stops changes.
+- The database and the storage are in a private network. The web app cannot reach them.
 - CI checks the packages for known problems and the repository for secrets.
 
 ## Secrets
