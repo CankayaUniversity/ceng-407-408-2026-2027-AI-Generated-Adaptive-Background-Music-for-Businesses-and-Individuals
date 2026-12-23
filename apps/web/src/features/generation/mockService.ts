@@ -17,6 +17,7 @@ import type {Track} from '../player/types';
 import type {GenerationRequest, GenerationService, PlannedPrompt} from './types';
 
 const FAIL_RATE = 0.12;
+const SONG_COUNT = 5;
 
 const acousticSets = [
   'Rhodes piano, brushed drums, upright bass',
@@ -76,16 +77,15 @@ function describePrompt(mood: MoodVector, index: number, request: GenerationRequ
       : mood.energy > 0.35
         ? pick(upbeatGenres, index)
         : pick(midGenres, index);
-  const vocals = request.vocals === 'vocals' ? 'soft wordless vocals' : 'instrumental';
   const context = request.description.trim() ? `, fits: ${request.description.trim()}` : '';
-  return `${bpm} BPM, ${key}, ${instruments}, ${genre}, ${vocals}${context}`;
+  return `${bpm} BPM, ${key}, ${instruments}, ${genre}, instrumental${context}`;
 }
 
 export const mockGenerationService: GenerationService = {
   async planPrompts(request) {
     await wait(1200);
     const seed = Math.floor(Math.random() * 100);
-    return Array.from({length: request.count}, (_, i): PlannedPrompt => {
+    return Array.from({length: SONG_COUNT}, (_, i): PlannedPrompt => {
       // Vary the mood slightly per song so the playlist does not sound uniform.
       const drift = (((i * 37) % 7) - 3) / 20;
       const mood = {

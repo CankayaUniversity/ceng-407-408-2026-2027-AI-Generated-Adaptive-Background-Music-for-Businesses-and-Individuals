@@ -13,8 +13,8 @@ import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/Segment
 import {AdjustmentsHorizontalIcon, SparklesIcon} from '@heroicons/react/24/outline';
 import type {MoodAxis, MoodVector} from '../mood/types';
 import {describeValue} from '../mood/axisMeaning';
-import type {GenerationRequest, VocalMode} from './types';
-import {MIN_SONGS, PLAN_SONG_LIMIT} from './service';
+import type {GenerationRequest} from './types';
+import {SONGS_PER_PLAN} from './service';
 
 export const moodPresets: Array<{label: string; mood: MoodVector}> = [
   {label: 'Morning coffee', mood: {valence: 0.5, energy: -0.3, texture: -0.6}},
@@ -109,7 +109,7 @@ export function GenerationSettingsCard({
 
         <TextArea
           label="Describe the vibe"
-          description="Optional. Added to every song prompt."
+          description="Optional. Sent to the AI together with the mood."
           placeholder="e.g. rainy evening, candles on the tables, quiet conversations"
           rows={2}
           maxLength={200}
@@ -119,42 +119,20 @@ export function GenerationSettingsCard({
 
         <Divider />
 
-        <Slider
-          label={`Number of songs · ${request.count}`}
-          description={`Your plan allows up to ${PLAN_SONG_LIMIT} songs per playlist.`}
-          min={MIN_SONGS}
-          max={PLAN_SONG_LIMIT}
-          value={request.count}
-          isDisabled={isLocked}
-          onChange={(v: number) => onChange({...request, count: v})}
-        />
-
-        <HStack gap={6} wrap="wrap">
-          <VStack gap={2}>
-            <Text weight="medium">Vocals</Text>
-            <SegmentedControl
-              label="Vocals"
-              value={request.vocals}
-              onChange={v => onChange({...request, vocals: v as VocalMode})}>
-              <SegmentedControlItem value="instrumental" label="Instrumental" />
-              <SegmentedControlItem value="vocals" label="With vocals" />
-            </SegmentedControl>
-          </VStack>
-          <VStack gap={2}>
-            <Text weight="medium">Song length</Text>
-            <SegmentedControl
-              label="Song length"
-              value={String(request.durationSec)}
-              onChange={v => onChange({...request, durationSec: Number(v)})}>
-              {durations.map(d => (
-                <SegmentedControlItem key={d.value} value={d.value} label={d.label} />
-              ))}
-            </SegmentedControl>
-          </VStack>
-        </HStack>
+        <VStack gap={2}>
+          <Text weight="medium">Song length</Text>
+          <SegmentedControl
+            label="Song length"
+            value={String(request.durationSec)}
+            onChange={v => onChange({...request, durationSec: Number(v)})}>
+            {durations.map(d => (
+              <SegmentedControlItem key={d.value} value={d.value} label={d.label} />
+            ))}
+          </SegmentedControl>
+        </VStack>
 
         <Button
-          label={`Plan ${request.count} songs`}
+          label={`Plan ${SONGS_PER_PLAN} songs`}
           variant="primary"
           size="lg"
           width="100%"

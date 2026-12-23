@@ -58,10 +58,10 @@ export function moodDistance(a: MoodVector, b: MoodVector): number {
 }
 
 /** Tracks ordered by mood distance; `match` is 100% for identical moods. */
-export function closestTracks(mood: MoodVector, count = 3) {
+export function closestTracks(mood: MoodVector, count = 3, tracks: Track[] = libraryTracks) {
   // The largest possible distance in the [-1, 1]^3 cube.
   const maxDistance = Math.sqrt(12);
-  return libraryTracks
+  return tracks
     .map(track => {
       const distance = moodDistance(mood, track.mood);
       return {track, distance, match: Math.round((1 - distance / maxDistance) * 100)};

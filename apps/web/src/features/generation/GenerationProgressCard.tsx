@@ -26,6 +26,8 @@ import type {GenerationJob, PlannedPrompt} from './types';
 
 function statusLine(job: GenerationJob) {
   switch (job.status) {
+    case 'planned':
+      return <Text type="supporting">Planned</Text>;
     case 'queued':
       return (
         <HStack gap={1.5} vAlign="center">
@@ -59,14 +61,14 @@ function statusLine(job: GenerationJob) {
   }
 }
 
-/** Step 2: one row per song while it generates; ready songs can be played. */
+/** Step 2: one row per planned song; each is generated on its own and can then be played. */
 export function GenerationProgressCard({
   prompts,
   jobs,
   mood,
   playingId,
   onTogglePlay,
-  onRetry,
+  onGenerate,
   onStartOver,
 }: {
   prompts: PlannedPrompt[];
@@ -74,13 +76,15 @@ export function GenerationProgressCard({
   mood: MoodVector;
   playingId: string | null;
   onTogglePlay: (promptId: string) => void;
-  onRetry: (promptId: string) => void;
+  /** Generates a planned song, or tries a failed one again. */
+  onGenerate: (promptId: string) => void;
   onStartOver: () => void;
 }) {
   const list = prompts.map(p => jobs[p.id]).filter(Boolean);
   const ready = list.filter(j => j.status === 'ready').length;
   const failed = list.filter(j => j.status === 'failed').length;
-  const isDone = ready + failed === list.length;
+  // The server makes one song at a time.
+  const isBusy = list.some(j => j.status === 'generating' || j.status === 'queued');
 
   return (
     <Card padding={5}>
@@ -88,9 +92,9 @@ export function GenerationProgressCard({
         <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
           <HStack gap={2} vAlign="center">
             <Icon icon={MusicalNoteIcon} color="accent" />
-            <Heading level={3}>{isDone ? 'Your Playlist' : 'Generating'}</Heading>
+            <Heading level={3}>{isBusy ? 'Generating' : 'Your Playlist'}</Heading>
           </HStack>
-          {isDone && (
+          {!isBusy && (
             <Button
               label="New playlist"
               size="sm"
@@ -107,12 +111,12 @@ export function GenerationProgressCard({
             isLabelHidden
             value={ready}
             max={list.length}
-            variant={isDone && failed === 0 ? 'success' : 'accent'}
+            variant={ready === list.length ? 'success' : 'accent'}
           />
           <Text type="supporting">
             {ready} of {list.length} ready
             {failed > 0 ? ` · ${failed} failed` : ''}
-            {!isDone ? ' · you can play songs as soon as they are ready' : ''}
+            {isBusy ? ' · a song takes a minute or two' : ''}
           </Text>
         </VStack>
 
@@ -138,13 +142,14 @@ export function GenerationProgressCard({
                       icon={<Icon icon={isPlaying ? PauseIcon : PlayIcon} />}
                       onClick={() => onTogglePlay(p.id)}
                     />
-                  ) : job.status === 'failed' ? (
+                  ) : job.status === 'planned' || job.status === 'failed' ? (
                     <Button
-                      label="Retry"
+                      label={job.status === 'failed' ? 'Retry' : 'Generate'}
                       size="sm"
                       variant="secondary"
-                      icon={<Icon icon={ArrowPathIcon} />}
-                      onClick={() => onRetry(p.id)}
+                      icon={<Icon icon={job.status === 'failed' ? ArrowPathIcon : MusicalNoteIcon} />}
+                      isDisabled={isBusy}
+                      onClick={() => onGenerate(p.id)}
                     />
                   ) : undefined
                 }

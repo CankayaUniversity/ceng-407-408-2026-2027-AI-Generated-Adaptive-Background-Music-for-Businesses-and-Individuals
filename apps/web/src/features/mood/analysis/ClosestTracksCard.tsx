@@ -1,6 +1,5 @@
 'use client';
 
-import {useState} from 'react';
 import {Card} from '@astryxdesign/core/Card';
 import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Heading} from '@astryxdesign/core/Heading';
@@ -12,13 +11,18 @@ import {QueueListIcon} from '@heroicons/react/24/outline';
 import {PauseIcon, PlayIcon} from '@heroicons/react/24/solid';
 import {MoodArt} from '../MoodArt';
 import {closestTracks} from '../../music/library';
+import {usePlayer} from '../../player/PlayerProvider';
 import {formatDuration} from '../../player/types';
 import type {MoodVector} from '../types';
 
-/** Live preview: the library tracks nearest to the (tuned) mood. */
+/** Live preview: the generated songs nearest to the (tuned) mood. */
 export function ClosestTracksCard({mood}: {mood: MoodVector}) {
-  const [playingId, setPlayingId] = useState<string | null>(null);
-  const matches = closestTracks(mood, 3);
+  const {tracks, current, isPlaying: isPlayerOn, toggle} = usePlayer();
+  const matches = closestTracks(mood, 3, tracks.filter(t => t.isMoodKnown));
+
+  if (matches.length === 0) {
+    return null;
+  }
 
   return (
     <Card padding={5}>
@@ -32,7 +36,7 @@ export function ClosestTracksCard({mood}: {mood: MoodVector}) {
         </VStack>
         <List hasDividers edge="flush">
           {matches.map(({track, match}) => {
-            const isPlaying = playingId === track.id;
+            const isPlaying = isPlayerOn && current?.id === track.id;
             return (
               <ListItem
                 key={track.id}
@@ -45,7 +49,7 @@ export function ClosestTracksCard({mood}: {mood: MoodVector}) {
                     label={isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
                     variant={isPlaying ? 'primary' : 'secondary'}
                     icon={<Icon icon={isPlaying ? PauseIcon : PlayIcon} />}
-                    onClick={() => setPlayingId(isPlaying ? null : track.id)}
+                    onClick={() => toggle(track)}
                   />
                 }
               />

@@ -49,7 +49,8 @@ const footerItems = [
 ];
 
 export function AppNav() {
-  const pathname = usePathname();
+  // The static build adds a trailing slash to every page.
+  const pathname = usePathname().replace(/(.)\/$/, '$1');
 
   return (
     <SideNav

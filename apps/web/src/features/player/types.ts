@@ -7,6 +7,8 @@ export interface Track {
   credit: string;
   durationSec: number;
   mood: MoodVector;
+  /** False when the song's mood was not recorded and `mood` is only a neutral stand-in. */
+  isMoodKnown?: boolean;
   /** The ElevenLabs Music prompt the track was generated from. */
   prompt: string;
 }

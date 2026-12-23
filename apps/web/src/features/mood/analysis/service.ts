@@ -1,9 +1,9 @@
 /**
- * The analysis service the UI uses. Swap the mock for the real implementation
- * here; nothing else in the web app needs to change.
+ * The analysis service the UI uses. `mockAnalysisService` has the same shape
+ * and works without a server.
  */
 
-import {mockAnalysisService} from './mockAnalysisService';
+import {demoAnalysisService} from './demoAnalysisService';
 import type {MoodAnalysisService} from './types';
 
-export const moodAnalysisService: MoodAnalysisService = mockAnalysisService;
+export const moodAnalysisService: MoodAnalysisService = demoAnalysisService;

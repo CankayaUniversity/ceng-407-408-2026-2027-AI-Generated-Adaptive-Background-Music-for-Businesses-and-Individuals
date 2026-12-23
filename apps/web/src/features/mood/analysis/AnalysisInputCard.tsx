@@ -139,8 +139,8 @@ export function AnalysisInputCard({
           <Icon icon={ShieldCheckIcon} size="sm" color="success" />
           <Text type="supporting">
             {source === 'text'
-              ? 'No camera or photo is used: only your text is analyzed.'
-              : 'Faces are blurred and the image is shrunk before analysis, then deleted. Nothing is stored. In demo mode the photo never leaves your browser.'}
+              ? 'No camera or photo is used. The demo estimates the mood from your words in this browser.'
+              : 'The photo is sent to the vision AI to read the mood. This app does not store it, and the AI is told not to describe people.'}
           </Text>
         </HStack>
 

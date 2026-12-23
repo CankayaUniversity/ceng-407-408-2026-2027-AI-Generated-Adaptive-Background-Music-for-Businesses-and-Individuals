@@ -27,7 +27,8 @@ export interface MoodAnalysis {
   mood: MoodVector;
   summary: string;
   tags: string[];
-  scene: SceneInfo;
+  /** What kind of place it is; absent when the service does not report it. */
+  scene?: SceneInfo;
   analyzedAt: string;
 }
 

@@ -150,7 +150,7 @@ export function VenueProfileScreen() {
               />
             )}
 
-            <Grid columns={{minWidth: 400, repeat: 'fit'}} gap={5} align="start">
+            <Grid columns={{minWidth: 400, max: 2, repeat: 'fit'}} gap={5} align="start">
               {profile.identity && <MusicIdentityCard identity={profile.identity} hasGenerateLinks />}
               <ProfileDetails profile={profile} />
             </Grid>

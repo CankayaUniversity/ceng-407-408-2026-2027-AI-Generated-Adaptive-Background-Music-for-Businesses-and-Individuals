@@ -1,6 +1,6 @@
 'use client';
 
-import {useCallback, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {Layout, LayoutContent, VStack} from '@astryxdesign/core/Layout';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Card} from '@astryxdesign/core/Card';
@@ -10,11 +10,14 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import {MusicalNoteIcon} from '@heroicons/react/24/outline';
+import {useMoodSession} from '../mood/MoodSession';
 import type {MoodVector} from '../mood/types';
+import {moodDistance} from '../music/library';
+import {usePlayer} from '../player/PlayerProvider';
 import {GenerationSettingsCard} from './GenerationSettingsCard';
 import {PromptReviewCard} from './PromptReviewCard';
 import {GenerationProgressCard} from './GenerationProgressCard';
-import {generationService, MIN_SONGS} from './service';
+import {generationService} from './service';
 import type {GenerationJob, GenerationRequest, PlannedPrompt} from './types';
 
 type Phase = 'setup' | 'planning' | 'review' | 'generating';
@@ -39,43 +42,58 @@ function EmptyState({isPlanning}: {isPlanning: boolean}) {
 
 /**
  * Generate screen: mood -> planned prompts (editable) -> generated songs.
- * Talks only to `generationService`, which is a mock until the API exists.
+ * Talks only to `generationService`.
  */
+/** Up to this distance the room's description still fits the chosen mood. */
+const SAME_ROOM_DISTANCE = 0.4;
+
 export function GenerateScreen({currentMood}: {currentMood: MoodVector}) {
+  const {lastAnalysis} = useMoodSession();
+  const player = usePlayer();
   const [request, setRequest] = useState<GenerationRequest>({
     mood: currentMood,
     description: '',
-    count: MIN_SONGS,
-    vocals: 'instrumental',
     durationSec: 120,
   });
   const [phase, setPhase] = useState<Phase>('setup');
   const [prompts, setPrompts] = useState<PlannedPrompt[]>([]);
   const [jobs, setJobs] = useState<Record<string, GenerationJob>>({});
-  const [playingId, setPlayingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // The request the current prompts were generated with; edits to the form
-  // after generating start do not change songs already in flight.
+  // The request the current prompts were planned with; later edits to the form
+  // do not change them.
   const generatingRequest = useRef(request);
+  // A finished song starts by itself unless other music is already playing by then.
+  const startWhenReady = useRef(true);
+  useEffect(() => {
+    startWhenReady.current = !player.isPlaying;
+  }, [player.isPlaying]);
 
   const plan = useCallback(async () => {
     setError(null);
     setPhase('planning');
+    const isSameRoom =
+      lastAnalysis && moodDistance(lastAnalysis.mood, request.mood) <= SAME_ROOM_DISTANCE;
+    const withRoom = {...request, room: isSameRoom ? lastAnalysis : undefined};
     try {
-      const planned = await generationService.planPrompts(request);
+      const planned = await generationService.planPrompts(withRoom);
+      generatingRequest.current = withRoom;
       setPrompts(planned);
       setPhase('review');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not plan the playlist.');
       setPhase('setup');
     }
-  }, [request]);
+  }, [request, lastAnalysis]);
 
-  const runJob = useCallback(async (prompt: PlannedPrompt) => {
+  const runJob = async (prompt: PlannedPrompt) => {
     setJobs(j => ({...j, [prompt.id]: {promptId: prompt.id, status: 'generating'}}));
     try {
       const track = await generationService.generateTrack(prompt, generatingRequest.current);
       setJobs(j => ({...j, [prompt.id]: {promptId: prompt.id, status: 'ready', track}}));
+      await player.refresh();
+      if (startWhenReady.current) {
+        player.play(track);
+      }
     } catch (e) {
       setJobs(j => ({
         ...j,
@@ -86,26 +104,19 @@ export function GenerateScreen({currentMood}: {currentMood: MoodVector}) {
         },
       }));
     }
-  }, []);
+  };
 
-  const generate = useCallback(() => {
-    generatingRequest.current = request;
-    setJobs(Object.fromEntries(prompts.map(p => [p.id, {promptId: p.id, status: 'queued'}])));
+  /** Each song costs credits, so only the first one starts by itself. */
+  const generate = () => {
+    generatingRequest.current = {...generatingRequest.current, durationSec: request.durationSec};
+    setJobs(Object.fromEntries(prompts.map(p => [p.id, {promptId: p.id, status: 'planned'}])));
     setPhase('generating');
-    // Two at a time, like a worker with limited concurrency.
-    const queue = [...prompts];
-    const worker = async () => {
-      for (let next = queue.shift(); next; next = queue.shift()) {
-        await runJob(next);
-      }
-    };
-    void Promise.all([worker(), worker()]);
-  }, [prompts, request, runJob]);
+    void runJob(prompts[0]);
+  };
 
   const startOver = () => {
     setPrompts([]);
     setJobs({});
-    setPlayingId(null);
     setPhase('setup');
   };
 
@@ -122,16 +133,9 @@ export function GenerateScreen({currentMood}: {currentMood: MoodVector}) {
               </Text>
             </VStack>
 
-            <Banner
-              status="info"
-              title="Demo mode"
-              description="Generation is simulated until the music service is connected. Songs become “ready” after a few seconds and have no audio yet; about one in eight fails on purpose so you can try Retry."
-              isDismissable
-            />
-
             {error && <Banner status="error" title="Something went wrong" description={error} />}
 
-            <Grid columns={{minWidth: 400, repeat: 'fit'}} gap={5} align="start">
+            <Grid columns={{minWidth: 400, max: 2, repeat: 'fit'}} gap={5} align="start">
               <GenerationSettingsCard
                 request={request}
                 onChange={setRequest}
@@ -162,9 +166,18 @@ export function GenerateScreen({currentMood}: {currentMood: MoodVector}) {
                   prompts={prompts}
                   jobs={jobs}
                   mood={generatingRequest.current.mood}
-                  playingId={playingId}
-                  onTogglePlay={id => setPlayingId(current => (current === id ? null : id))}
-                  onRetry={id => {
+                  playingId={
+                    player.isPlaying
+                      ? (prompts.find(p => jobs[p.id]?.track?.id === player.current?.id)?.id ?? null)
+                      : null
+                  }
+                  onTogglePlay={id => {
+                    const track = jobs[id]?.track;
+                    if (track) {
+                      player.toggle(track);
+                    }
+                  }}
+                  onGenerate={id => {
                     const prompt = prompts.find(p => p.id === id);
                     if (prompt) {
                       void runJob(prompt);

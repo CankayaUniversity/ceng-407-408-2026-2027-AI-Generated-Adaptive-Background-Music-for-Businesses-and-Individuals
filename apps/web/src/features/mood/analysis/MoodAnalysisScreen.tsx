@@ -14,6 +14,7 @@ import type {MoodAnalysis, MoodVector} from '../types';
 import {AnalysisInputCard} from './AnalysisInputCard';
 import {AnalysisResultCard} from './AnalysisResultCard';
 import {ClosestTracksCard} from './ClosestTracksCard';
+import {useMoodSession} from '../MoodSession';
 import {moodAnalysisService} from './service';
 import type {AnalysisInput} from './types';
 
@@ -44,9 +45,11 @@ function Placeholder({isAnalyzing}: {isAnalyzing: boolean}) {
  * send to the Generate screen. Talks only to `moodAnalysisService`.
  */
 export function MoodAnalysisScreen() {
+  // Coming back to this page shows the last result again.
+  const {lastAnalysis, setLastAnalysis} = useMoodSession();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysis, setAnalysis] = useState<MoodAnalysis | null>(null);
-  const [mood, setMood] = useState<MoodVector | null>(null);
+  const [analysis, setAnalysis] = useState<MoodAnalysis | null>(lastAnalysis);
+  const [mood, setMood] = useState<MoodVector | null>(lastAnalysis?.mood ?? null);
   const [error, setError] = useState<string | null>(null);
 
   const analyze = async (input: AnalysisInput) => {
@@ -57,6 +60,7 @@ export function MoodAnalysisScreen() {
       const result = await moodAnalysisService.analyze(input);
       setAnalysis(result);
       setMood(result.mood);
+      setLastAnalysis(result);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The mood could not be analyzed.');
     } finally {
@@ -77,16 +81,9 @@ export function MoodAnalysisScreen() {
               </Text>
             </VStack>
 
-            <Banner
-              status="info"
-              title="Demo mode"
-              description="The mood is estimated in your browser from the photo’s light and colour (or keywords in your text) until the vision AI is connected."
-              isDismissable
-            />
-
             {error && <Banner status="error" title="Analysis failed" description={error} />}
 
-            <Grid columns={{minWidth: 400, repeat: 'fit'}} gap={5} align="start">
+            <Grid columns={{minWidth: 400, max: 2, repeat: 'fit'}} gap={5} align="start">
               <VStack gap={5}>
                 <AnalysisInputCard onAnalyze={analyze} isAnalyzing={isAnalyzing} />
                 {analysis && mood && <ClosestTracksCard mood={mood} />}

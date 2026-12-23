@@ -237,6 +237,13 @@ export function PlanUsageScreen() {
       content={
         <LayoutContent padding={6}>
           <VStack gap={10}>
+            <Banner
+              status="info"
+              title="Sample data"
+              description="The demo has no accounts yet, so the plan and the usage on this page are examples."
+              isDismissable
+            />
+
             {nearLimit.length > 0 && (
               <Banner
                 status="warning"

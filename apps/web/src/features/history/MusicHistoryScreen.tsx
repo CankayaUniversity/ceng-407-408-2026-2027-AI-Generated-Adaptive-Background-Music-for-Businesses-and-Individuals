@@ -10,6 +10,7 @@
 import {useEffect, useMemo, useRef, useState, type RefObject} from 'react';
 import {HStack, Layout, LayoutContent, StackItem, VStack} from '@astryxdesign/core/Layout';
 import {Heading, Text} from '@astryxdesign/core/Text';
+import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Icon} from '@astryxdesign/core/Icon';
@@ -31,6 +32,7 @@ import type {TableColumn, TableSortComparator} from '@astryxdesign/core/Table';
 import {MagnifyingGlassIcon, QueueListIcon} from '@heroicons/react/24/outline';
 import {PlayIcon} from '@heroicons/react/24/solid';
 import {FavoriteIcon} from '../player/FavoriteIcon';
+import {QueueCard} from '../player/QueueCard';
 import {MoodArt} from '../mood/MoodArt';
 import {describeValue} from '../mood/axisMeaning';
 import {formatDuration} from '../player/types';
@@ -372,6 +374,13 @@ export function MusicHistoryScreen() {
                   </VStack>
                 </StackItem>
               </HStack>
+              <QueueCard title="Your Songs" />
+              <Banner
+                status="info"
+                title="Sample data below"
+                description="The demo keeps your newest five songs, listed above. The playlists and plays below are examples."
+                isDismissable
+              />
               <MetadataList columns="multi" orientation="vertical" label={{position: 'top'}}>
                 {facts.map(f => (
                   <MetadataListItem key={f.label} label={f.label}>

@@ -45,7 +45,8 @@ export function PromptReviewCard({
         </HStack>
         <Text type="supporting">
           The AI planned one prompt per song. Edit any of them or remove the ones you do not want,
-          then generate.
+          then generate the first one. The others wait for their own Generate button, since each song
+          uses credits.
         </Text>
 
         <VStack gap={3}>
@@ -71,7 +72,7 @@ export function PromptReviewCard({
               <TextArea
                 label={`Prompt for ${p.title}`}
                 isLabelHidden
-                rows={2}
+                rows={4}
                 value={p.prompt}
                 onChange={value => onChange(p.id, value)}
               />
@@ -80,7 +81,7 @@ export function PromptReviewCard({
         </VStack>
 
         <Button
-          label={`Generate ${prompts.length} songs`}
+          label={`Generate “${prompts[0]?.title ?? ''}”`}
           variant="primary"
           size="lg"
           width="100%"

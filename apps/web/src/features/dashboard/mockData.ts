@@ -98,7 +98,6 @@ export const moodHistory: MoodHistoryPoint[] = [
 ];
 
 export const adaptiveSettings = {
-  isEnabled: true,
   intervalMin: 15,
   /** Seconds until the next snapshot when the page opens. */
   nextSnapshotInSec: 12 * 60,

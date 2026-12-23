@@ -49,7 +49,7 @@ export function AnalysisResultCard({
           </HStack>
         </VStack>
 
-        <SceneTiles scene={analysis.scene} />
+        {analysis.scene && <SceneTiles scene={analysis.scene} />}
 
         <Divider />
 

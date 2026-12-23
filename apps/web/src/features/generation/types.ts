@@ -1,25 +1,22 @@
 /**
  * Contract between the Generate screen and whatever produces the music.
  *
- * The web app only depends on `GenerationService`. Today `mockService.ts`
- * implements it; the real implementation (calling the API, which in turn calls
- * the LLM and ElevenLabs Music) replaces it without changes to the UI.
+ * The web app only depends on `GenerationService`. `demoService.ts`
+ * implements it with the demo server (apps/demo), which calls the LLM and
+ * ElevenLabs Music; `mockService.ts` works without a server.
  */
 
-import type {MoodVector} from '../mood/types';
+import type {MoodAnalysis, MoodVector} from '../mood/types';
 import type {Track} from '../player/types';
-
-export type VocalMode = 'instrumental' | 'vocals';
 
 export interface GenerationRequest {
   mood: MoodVector;
   /** Optional free-text description of the room, e.g. "rainy evening, candles". */
   description: string;
-  /** How many songs to plan and generate (5–25, capped by the user's plan). */
-  count: number;
-  vocals: VocalMode;
   /** Target length of each song in seconds. */
   durationSec: number;
+  /** What the analysis saw, when the mood still comes from it. */
+  room?: Pick<MoodAnalysis, 'summary' | 'tags'>;
 }
 
 /** One song the LLM planned; the user can edit or drop it before generating. */
@@ -27,9 +24,11 @@ export interface PlannedPrompt {
   id: string;
   title: string;
   prompt: string;
+  isInstrumental?: boolean;
 }
 
-export type JobStatus = 'queued' | 'generating' | 'ready' | 'failed';
+/** `planned` songs wait for the user: each generation costs credits. */
+export type JobStatus = 'planned' | 'queued' | 'generating' | 'ready' | 'failed';
 
 export interface GenerationJob {
   promptId: string;
@@ -39,7 +38,7 @@ export interface GenerationJob {
 }
 
 export interface GenerationService {
-  /** Step 1: turn the mood into `count` varied song prompts. */
+  /** Step 1: turn the mood into five varied song prompts. */
   planPrompts(request: GenerationRequest): Promise<PlannedPrompt[]>;
   /** Step 2: generate one song from an (edited) prompt. */
   generateTrack(prompt: PlannedPrompt, request: GenerationRequest): Promise<Track>;
