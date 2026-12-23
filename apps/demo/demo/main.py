@@ -22,12 +22,14 @@ from demo.images import read_image
 from demo.llm import ask_json
 from demo.mood import analyze_mood
 from demo.planning import Mood, PromptPlan, SongPrompt, plan_prompts
+from demo.social.api import router as social_router
 
 logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).parent / "static"
 
 app = FastAPI(title="Adaptive music demo")
+app.include_router(social_router)
 
 
 class SnapshotInfo(BaseModel):

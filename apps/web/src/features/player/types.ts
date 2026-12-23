@@ -9,6 +9,8 @@ export interface Track {
   mood: MoodVector;
   /** False when the song's mood was not recorded and `mood` is only a neutral stand-in. */
   isMoodKnown?: boolean;
+  /** Where the sound comes from; defaults to the generator's newest songs. */
+  audioUrl?: string;
   /** The ElevenLabs Music prompt the track was generated from. */
   prompt: string;
 }

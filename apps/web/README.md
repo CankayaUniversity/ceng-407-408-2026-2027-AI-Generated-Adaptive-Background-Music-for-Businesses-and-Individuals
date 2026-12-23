@@ -19,5 +19,11 @@ cd apps/web && npm run dev                                 # http://localhost:30
 | Works with the demo server | Still sample data |
 | --- | --- |
 | Mood from a photo or snapshot | Mood from a written description (estimated in the browser) |
-| Planning five songs, generating them one by one | Adaptive mode, venue details and mood history on Home |
-| The player and the newest five songs | Playlists in Music History, Plan & Usage |
+| Planning five songs, generating them one by one | The sample accounts, their songs (synthesized loops) and playlists |
+| Onboarding, Home, Search, Explore, Library, song and playlist pages | Plan & Usage |
+| Profiles, follow, block, report, notifications, history, settings, contact | |
+
+Accounts, the library and the social features are stored by the demo server in
+`apps/demo/data/social.db`. There are **no passwords**: onboarding creates an account and a browser
+cookie remembers it. That is not authentication, so keep the demo on your own machine. Server tests:
+`cd apps/demo && uv run python -m unittest discover -s tests`.

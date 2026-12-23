@@ -10,7 +10,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {audioUrl, fetchTracks} from './trackApi';
+import {social} from '../social/api';
+import {audioUrl, fetchTracks, rememberedMoods} from './trackApi';
 import type {Track} from './types';
 
 interface Player {
@@ -28,9 +29,10 @@ interface Player {
   /** Repeats the current song. */
   isRepeat: boolean;
   error: string | null;
-  play: (track: Track) => void;
+  /** `queue` is what "next" walks through; without one it is the generated songs. */
+  play: (track: Track, queue?: Track[]) => void;
   /** Plays or pauses `track`, or the current song when none is given. */
-  toggle: (track?: Track) => void;
+  toggle: (track?: Track, queue?: Track[]) => void;
   next: () => void;
   previous: () => void;
   seek: (sec: number) => void;
@@ -56,11 +58,14 @@ export function PlayerProvider({children}: {children: ReactNode}) {
   const [isShuffle, setIsShuffle] = useState(false);
   const [isRepeat, setIsRepeat] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [queue, setQueue] = useState<Track[] | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       setTracks(await fetchTracks());
       setError(null);
+      // Also puts new songs into the account's library. Not signed in yet: nothing to do.
+      await social.sync(rememberedMoods()).catch(() => {});
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The songs could not be loaded.');
     }
@@ -69,7 +74,12 @@ export function PlayerProvider({children}: {children: ReactNode}) {
   useEffect(() => {
     let isStale = false;
     fetchTracks().then(
-      list => !isStale && setTracks(list),
+      list => {
+        if (!isStale) {
+          setTracks(list);
+          social.sync(rememberedMoods()).catch(() => {});
+        }
+      },
       (e: Error) => !isStale && setError(e.message),
     );
     return () => {
@@ -83,47 +93,51 @@ export function PlayerProvider({children}: {children: ReactNode}) {
     }
   }, [volume]);
 
-  const play = useCallback((track: Track) => {
+  const play = useCallback((track: Track, list?: Track[]) => {
     const audio = audioRef.current;
     if (!audio) {
       return;
     }
     setCurrent(track);
+    setQueue(list ?? null);
     setPosition(0);
     setDuration(track.durationSec);
     setError(null);
-    audio.src = audioUrl(track.id);
+    audio.src = track.audioUrl ?? audioUrl(track.id);
     // The browser may refuse to start sound without a recent click; Play still works then.
     audio.play().catch(() => {});
+    // For the listening history. It may fail before onboarding, which is fine.
+    social.played(track.id).catch(() => {});
   }, []);
 
   const step = useCallback(
     (offset: 1 | -1) => {
-      if (tracks.length === 0) {
+      const list = queue ?? tracks;
+      if (list.length === 0) {
         return;
       }
-      const index = tracks.findIndex(t => t.id === current?.id);
-      if (isShuffle && tracks.length > 1) {
-        const others = tracks.filter((_, i) => i !== index);
-        play(others[Math.floor(Math.random() * others.length)]);
+      const index = list.findIndex(t => t.id === current?.id);
+      if (isShuffle && list.length > 1) {
+        const others = list.filter((_, i) => i !== index);
+        play(others[Math.floor(Math.random() * others.length)], queue ?? undefined);
         return;
       }
       // Wraps around, so background music does not stop at the end of the list.
       const start = index === -1 && offset === -1 ? 0 : index;
-      play(tracks[(start + offset + tracks.length) % tracks.length]);
+      play(list[(start + offset + list.length) % list.length], queue ?? undefined);
     },
-    [tracks, current, isShuffle, play],
+    [tracks, queue, current, isShuffle, play],
   );
 
   const toggle = useCallback(
-    (track?: Track) => {
+    (track?: Track, list?: Track[]) => {
       const audio = audioRef.current;
       const target = track ?? current ?? tracks[0];
       if (!audio || !target) {
         return;
       }
       if (target.id !== current?.id) {
-        play(target);
+        play(target, list);
       } else if (audio.paused) {
         audio.play().catch(() => {});
       } else {

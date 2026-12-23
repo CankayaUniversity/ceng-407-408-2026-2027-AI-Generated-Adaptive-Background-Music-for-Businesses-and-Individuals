@@ -1,7 +1,7 @@
 'use client';
 
-import {MusicHistoryScreen} from '../../features/history/MusicHistoryScreen';
+import {HistoryScreen} from '../../features/social/HistoryScreen';
 
-export default function MusicHistoryPage() {
-  return <MusicHistoryScreen />;
+export default function HistoryPage() {
+  return <HistoryScreen />;
 }

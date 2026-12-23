@@ -1,13 +1,15 @@
 import {forwardRef, type SVGProps} from 'react';
 import {
-  BuildingStorefrontIcon,
+  BellIcon,
+  BookOpenIcon,
+  GlobeAltIcon,
+  MagnifyingGlassIcon,
   ClockIcon,
   Cog6ToothIcon,
   HomeIcon,
   MusicalNoteIcon,
   QuestionMarkCircleIcon,
   SparklesIcon,
-  Square3Stack3DIcon,
 } from '@heroicons/react/24/outline';
 
 type HeroIcon = typeof HomeIcon;
@@ -29,8 +31,10 @@ function crisp(Icon: HeroIcon, name: string) {
 export const NavHomeIcon = crisp(HomeIcon, 'HomeIcon');
 export const NavGenerateIcon = crisp(MusicalNoteIcon, 'MusicalNoteIcon');
 export const NavMoodIcon = crisp(SparklesIcon, 'SparklesIcon');
-export const NavVenueIcon = crisp(BuildingStorefrontIcon, 'BuildingStorefrontIcon');
+export const NavSearchIcon = crisp(MagnifyingGlassIcon, 'MagnifyingGlassIcon');
+export const NavExploreIcon = crisp(GlobeAltIcon, 'GlobeAltIcon');
+export const NavLibraryIcon = crisp(BookOpenIcon, 'BookOpenIcon');
+export const NavNotificationsIcon = crisp(BellIcon, 'BellIcon');
 export const NavHistoryIcon = crisp(ClockIcon, 'ClockIcon');
-export const NavPlanIcon = crisp(Square3Stack3DIcon, 'Square3Stack3DIcon');
 export const NavSettingsIcon = crisp(Cog6ToothIcon, 'Cog6ToothIcon');
 export const NavHelpIcon = crisp(QuestionMarkCircleIcon, 'QuestionMarkCircleIcon');

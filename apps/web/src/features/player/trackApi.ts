@@ -28,6 +28,9 @@ function readMoods(): Record<string, MoodVector> {
   }
 }
 
+/** The moods this browser remembers, so the server can keep them with the songs. */
+export const rememberedMoods = readMoods;
+
 export function rememberMood(trackId: string, mood: MoodVector) {
   try {
     window.localStorage.setItem(MOODS_KEY, JSON.stringify({...readMoods(), [trackId]: mood}));

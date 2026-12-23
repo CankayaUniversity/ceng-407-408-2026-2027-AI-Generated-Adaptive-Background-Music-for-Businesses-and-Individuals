@@ -2,6 +2,7 @@
 
 import type {ReactNode} from 'react';
 import NextLink from 'next/link';
+import {usePathname} from 'next/navigation';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {Theme} from '@astryxdesign/core/theme';
 import {themes, defaultThemeSlug} from '../astryx-themes';
@@ -10,6 +11,7 @@ import {LinkProvider} from '@astryxdesign/core/Link';
 import {MoodSessionProvider} from '../features/mood/MoodSession';
 import {PlayerBar} from '../features/player/PlayerBar';
 import {PlayerProvider} from '../features/player/PlayerProvider';
+import {SessionProvider} from '../features/social/SessionProvider';
 import {AppNav} from './AppNav';
 
 /**
@@ -17,22 +19,32 @@ import {AppNav} from './AppNav';
  * which paints the page background and holds the side navigation. The player and the
  * latest mood live here too, so both survive moving between pages.
  */
+function Shell({children}: {children: ReactNode}) {
+  // Onboarding is a page of its own, before there is anything to navigate to.
+  const isOnboarding = usePathname().startsWith('/onboarding');
+  return (
+    <AppShell variant="wash" sideNav={isOnboarding ? undefined : <AppNav />}>
+      <VStack height="100%">
+        <StackItem size="fill" style={{minHeight: 0, overflow: 'auto'}}>
+          {children}
+        </StackItem>
+        <PlayerBar />
+      </VStack>
+    </AppShell>
+  );
+}
+
 export function Providers({children}: {children: ReactNode}) {
   return (
     <Theme theme={themes[defaultThemeSlug]} mode="system">
       {/* Every Astryx link moves between pages without a reload, so the music keeps playing. */}
       <LinkProvider component={NextLink}>
         <MoodSessionProvider>
-          <PlayerProvider>
-            <AppShell variant="wash" sideNav={<AppNav />}>
-              <VStack height="100%">
-                <StackItem size="fill" style={{minHeight: 0, overflow: 'auto'}}>
-                  {children}
-                </StackItem>
-                <PlayerBar />
-              </VStack>
-            </AppShell>
-          </PlayerProvider>
+          <SessionProvider>
+            <PlayerProvider>
+              <Shell>{children}</Shell>
+            </PlayerProvider>
+          </SessionProvider>
         </MoodSessionProvider>
       </LinkProvider>
     </Theme>

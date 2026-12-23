@@ -18,6 +18,9 @@ contracts below, tick it off in the table, and commit it on its own.
 | 5 | Bottom music player | open |
 | 6 | Auto-adapt loop | later |
 
+On the `design` branch, `demo/social/` adds `/api/social` (accounts, library, people) for
+`apps/web`, stored in `data/social.db`. It does not change the one-page demo or its endpoints.
+
 ## Rules
 
 - **One page.** Everything the user sees is `demo/static/index.html`: plain HTML, CSS and JS in
