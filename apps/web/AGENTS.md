@@ -15,7 +15,9 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 
 | Need | Use |
 | --- | --- |
-| Dialog, menu, popover, select, slider, tabs, tooltip, drawer | Base UI |
+| Button, field, slider, choice | Native HTML and the parts in `src/components` |
+| Dialog, menu, popover, select, tooltip, drawer | Base UI |
+| Icon | Heroicons, outline. The open page in the menu has the solid icon |
 | Short message at the edge of the page | Sonner |
 | Layout animation, exit animation, gesture | Motion |
 | Drag to change the order | dnd kit |
@@ -23,6 +25,16 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 | Number that changes | NumberFlow |
 | Chart in the admin area | Recharts |
 | All other things | Native HTML and CSS |
+
+## Design
+
+- The look comes from the design of Karya. `docs/design` has a picture of each page: desktop at the left, phone at the right. `dark.webp` has the dark colours.
+- Build a page from its picture. Use the colours in `src/app/globals.css` and the parts in `src/components`. Write normal CSS in CSS modules.
+- Copy the layout and the behaviour. Do not copy the texts, the numbers, the lines below the labels, the sample names and the page "Plan & Usage".
+- The source of the design is in Git, for example `git show e232911:apps/web/src/features/social/ProfileScreen.tsx`. It uses a design system and has comments, so write the code again.
+- A mood bar has a label and one word, for example "Valence" and "Happy". The colour of the word goes from red to green. The bar fills from the middle.
+- On a phone, bottom tabs replace the menu button of the design.
+- A song without a picture shows the wave cover. Its colour comes from the mood.
 
 ## Player
 
@@ -39,13 +51,15 @@ Speak about music, rooms and people. Never speak about the system.
 | Do not show | Show |
 | --- | --- |
 | "Prompt" | "Describe the music" |
-| "Valence 0.4, texture −0.8" | "Cheerful, acoustic" |
+| "Valence · 0.68" and "Sad → Happy, now slightly happy" | "Valence" and "Happy" |
 | "Your job is queued" | "Your song is next" |
 | "Generating audio, step 3 of 8" | "Making your song" and a progress bar |
 | "Error 500", "Request timed out" | "Something went wrong. Try again." |
 | "Daily generation limit reached" | "You made all your songs for today. New songs tomorrow." |
 
 - Do not use these words outside the admin area: names of models, companies, packages and services; LLM, model, prompt, token, seed, inference, job, worker, server, API, GPU, database, cache, timeout, storage.
+- Use no dash and no arrow in a text. Write two sentences.
+- A unit test checks the text files for dashes, arrows, decimal numbers and technical words.
 - "AI" is permitted for a feature, for example "AI lyrics". Do not say which AI.
 - "Queue" is permitted only for the list of next songs.
 - "Google" is permitted only for the sign-in.

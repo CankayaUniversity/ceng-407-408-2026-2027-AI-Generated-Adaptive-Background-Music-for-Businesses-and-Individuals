@@ -2,7 +2,7 @@
 
 CENG 407/408 (2026-2027) student research project at Çankaya University.
 
-A user takes a photo of a room. The app finds the mood of the room, makes songs for it and plays them.
+The app is called Moodtrack. A user takes a photo of a room. The app finds the mood of the room, makes songs for it and plays them.
 
 | Part | Path | Technology |
 | --- | --- | --- |
