@@ -47,7 +47,7 @@ docker compose run --rm --user "$(id -u)" --volume ./apps/api/migrations:/api/mi
 - Responses have a content security policy, HSTS, `nosniff`, a referrer policy and camera access only for this site.
 - The audit log accepts only new rows. A database trigger stops changes.
 - The database and the storage are in a private network. The web app cannot reach them.
-- CI checks the packages for known problems and the repository for secrets.
+- `scripts/check.sh` must check the packages for known problems and the repository for secrets.
 
 ## Secrets
 

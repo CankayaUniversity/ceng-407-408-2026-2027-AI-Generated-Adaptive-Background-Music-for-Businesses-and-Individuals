@@ -1,7 +1,7 @@
 Work from top to bottom. Delete a line when its pull request is merged. The done rule is at the end.
 
 FOUNDATION
-- Make the TypeScript types from the API schema. CI fails when they are old
+- Make the TypeScript types from the API schema. scripts/check.sh fails when they are old
 - Start the workers with the same command as the app, with the four task queues and the daily clean-up
 - Save audio and pictures in the private storage, and read them only through the API
 - Save API keys encrypted in the database. An admin can write a key but never read it
@@ -11,10 +11,9 @@ FOUNDATION
 - Choose the name of the app. "Adaptive Music" in the two text files is a working name
 - Add sample users, songs, playlists and covers for local work
 - Add sample models that need no GPU and no key
-- Set up CI: run scripts/check.sh for each pull request
 
 CHECKS FOR AGENTS
-- Reject comments in CI: TypeScript, Python, CSS, SQL and config files. This also rejects "type: ignore"
+- Reject comments: TypeScript, Python, CSS, SQL and config files. This also rejects "type: ignore"
 - Reject comments with a hook, directly after an agent writes a file
 - Enforce blank lines between the steps of a Python function
 - Leak test: search all pages, API answers, headers and page source for technical words
@@ -24,6 +23,8 @@ CHECKS FOR AGENTS
 - Secret test: fail when a key or a password is in the repository
 - Ask the repository admin to protect main and to turn on secret scanning with push protection
 - Update the packages and the skills each month
+
+* All checks run in scripts/check.sh. There is no CI on GitHub.
 
 LOCAL MODELS
 - Run Qwen4-35B-A3B on the RTX 2000 Ada (16 GB), with a part of the model in main memory

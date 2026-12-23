@@ -95,7 +95,7 @@ The skills in `.claude/skills` have the exact rules and recipes. Use the skill b
 
 ## Visual tests
 
-Each page and each state has a Playwright screenshot test in `tests/browser`. CI fails when a page has none.
+Each page and each state has a Playwright screenshot test in `tests/browser`. `scripts/check.sh` must fail when a page has none.
 
 | Browser | Sizes |
 | --- | --- |
