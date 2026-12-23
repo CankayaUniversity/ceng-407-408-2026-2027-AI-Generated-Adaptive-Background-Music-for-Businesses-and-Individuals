@@ -445,12 +445,12 @@ export const frostTheme = {
     },
     "layout-panel": {
       "base": {
-        "backgroundColor": "light-dark(var(--color-data-blue-1), var(--color-accent-muted))"
+        "backgroundColor": "var(--color-background-surface)"
       }
     },
     "side-nav": {
       "base": {
-        "backgroundColor": "light-dark(var(--color-data-blue-1), var(--color-accent-muted))"
+        "backgroundColor": "var(--color-background-surface)"
       }
     },
     "text-input": {

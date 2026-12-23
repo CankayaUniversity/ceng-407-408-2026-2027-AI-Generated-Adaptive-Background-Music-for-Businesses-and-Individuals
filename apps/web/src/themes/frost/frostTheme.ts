@@ -101,9 +101,9 @@ export const frostTheme = defineTheme({
       },
     },
     'layout-content': {base: {backgroundColor: 'transparent'}},
-    'layout-panel': {base: {backgroundColor: 'light-dark(var(--color-data-blue-1), var(--color-accent-muted))'}},
-    // The menu is one soft blue from top to bottom, so it stands apart from the page.
-    'side-nav': {base: {backgroundColor: 'light-dark(var(--color-data-blue-1), var(--color-accent-muted))'}},
+    'layout-panel': {base: {backgroundColor: 'var(--color-background-surface)'}},
+    // The menu is plain white (dark in dark mode), so it stands apart from the page.
+    'side-nav': {base: {backgroundColor: 'var(--color-background-surface)'}},
     // Field insets: text inputs and text areas get the same 12px inline padding
     // as Selector, so typed text and placeholders start on one line across a
     // form instead of sitting against the border.
