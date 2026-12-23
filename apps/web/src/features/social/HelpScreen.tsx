@@ -5,8 +5,10 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {List, ListItem} from '@astryxdesign/core/List';
+import {Text} from '@astryxdesign/core/Text';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
+import {SHORTCUTS} from '../player/useShortcuts';
 import {message, social} from './api';
 import {Section} from './lists';
 import {Page} from './Page';
@@ -35,6 +37,13 @@ export function HelpScreen() {
         <List hasDividers edge="flush">
           {questions.map(([q, a]) => (
             <ListItem key={q} itemKey={q} label={q} description={a} />
+          ))}
+        </List>
+      </Section>
+      <Section title="Keyboard shortcuts">
+        <List hasDividers edge="flush">
+          {SHORTCUTS.map(([keys, what]) => (
+            <ListItem key={keys} itemKey={keys} label={what} endContent={<Text type="supporting">{keys}</Text>} />
           ))}
         </List>
       </Section>

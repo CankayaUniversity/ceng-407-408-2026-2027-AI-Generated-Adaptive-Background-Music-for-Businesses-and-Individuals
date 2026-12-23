@@ -12,13 +12,14 @@ import {Link} from '@astryxdesign/core/Link';
 import {Switch} from '@astryxdesign/core/Switch';
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
+import {QueueListIcon} from '@heroicons/react/24/outline';
 import {PauseIcon, PlayIcon} from '@heroicons/react/24/solid';
 import {describeValue} from '../mood/axisMeaning';
 import {MoodArt} from '../mood/MoodArt';
 import {FavoriteIcon} from '../player/FavoriteIcon';
 import {usePlayer} from '../player/PlayerProvider';
 import {formatDuration} from '../player/types';
-import {social, toTrack} from './api';
+import {message, social, toTrack} from './api';
 import {Section, SongList} from './lists';
 import {Page} from './Page';
 import {useResource} from './useResource';
@@ -29,6 +30,7 @@ export function TrackScreen() {
   const player = usePlayer();
   const [isSharing, setIsSharing] = useState(false);
   const data = page.data;
+  const [likeError, setLikeError] = useState<string | null>(null);
 
   if (!data) {
     return <Page title="Song" error={page.error} isLoading />;
@@ -36,6 +38,8 @@ export function TrackScreen() {
   const {track} = data;
   const playable = toTrack(track);
   const isPlaying = player.isPlaying && player.current?.id === track.id;
+
+  const isLiked = player.likes[track.id] ?? track.isLiked;
 
   const change = async (action: Promise<unknown>) => {
     await action;
@@ -70,16 +74,26 @@ export function TrackScreen() {
                   onClick={() => player.toggle(playable, [playable, ...data.more.map(toTrack)])}
                 />
                 <Button
-                  label={track.isLiked ? 'Liked' : 'Like'}
+                  label={isLiked ? 'Liked' : 'Like'}
                   variant="secondary"
-                  icon={<FavoriteIcon isFavorite={track.isLiked} />}
-                  onClick={() => change(social.like(track.id, !track.isLiked))}
+                  icon={<FavoriteIcon isFavorite={isLiked} />}
+                  onClick={() => {
+                    setLikeError(null);
+                    change(player.setLike(track.id, !isLiked)).catch(e => setLikeError(message(e)));
+                  }}
+                />
+                <Button
+                  label="Add to queue"
+                  variant="secondary"
+                  icon={<Icon icon={QueueListIcon} />}
+                  onClick={() => player.addToQueue(playable)}
                 />
                 <Button label="Share" variant="ghost" onClick={() => setIsSharing(s => !s)} />
                 {!track.isMine && (
                   <Button label="Report" variant="ghost" href={`/report?type=track&id=${track.id}&title=${encodeURIComponent(track.title)}`} as={NextLink} />
                 )}
               </HStack>
+              {likeError && <Text type="supporting">{likeError}</Text>}
               {isSharing && (
                 <Text type="supporting">
                   Link to this song: {typeof window === 'undefined' ? '' : window.location.href}

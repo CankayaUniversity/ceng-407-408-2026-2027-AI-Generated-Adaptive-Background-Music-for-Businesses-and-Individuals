@@ -6,11 +6,13 @@ import {usePathname} from 'next/navigation';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {Theme} from '@astryxdesign/core/theme';
 import {themes, defaultThemeSlug} from '../astryx-themes';
-import {StackItem, VStack} from '@astryxdesign/core/Layout';
+import {HStack, StackItem, VStack} from '@astryxdesign/core/Layout';
 import {LinkProvider} from '@astryxdesign/core/Link';
 import {MoodSessionProvider} from '../features/mood/MoodSession';
+import {NowPlayingPanel} from '../features/player/NowPlayingPanel';
 import {PlayerBar} from '../features/player/PlayerBar';
 import {PlayerProvider} from '../features/player/PlayerProvider';
+import {PlayerViewProvider} from '../features/player/PlayerView';
 import {SessionProvider} from '../features/social/SessionProvider';
 import {AppNav} from './AppNav';
 
@@ -25,8 +27,13 @@ function Shell({children}: {children: ReactNode}) {
   return (
     <AppShell variant="wash" sideNav={isOnboarding ? undefined : <AppNav />}>
       <VStack height="100%">
-        <StackItem size="fill" style={{minHeight: 0, overflow: 'auto'}}>
-          {children}
+        <StackItem size="fill" style={{minHeight: 0}}>
+          <HStack height="100%">
+            <StackItem size="fill" style={{minWidth: 0, overflow: 'auto'}}>
+              {children}
+            </StackItem>
+            <NowPlayingPanel />
+          </HStack>
         </StackItem>
         <PlayerBar />
       </VStack>
@@ -42,7 +49,9 @@ export function Providers({children}: {children: ReactNode}) {
         <MoodSessionProvider>
           <SessionProvider>
             <PlayerProvider>
-              <Shell>{children}</Shell>
+              <PlayerViewProvider>
+                <Shell>{children}</Shell>
+              </PlayerViewProvider>
             </PlayerProvider>
           </SessionProvider>
         </MoodSessionProvider>

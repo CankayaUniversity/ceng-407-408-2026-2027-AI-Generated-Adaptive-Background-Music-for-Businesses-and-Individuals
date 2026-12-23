@@ -40,6 +40,18 @@ class SocialTest(unittest.TestCase):
                 codes = set(pool.map(lambda p: client.get(f"/api/social/{p}").status_code, paths))
         self.assertEqual(codes, {200})
 
+    def test_lyrics(self):
+        client = self.account()
+        lyrics = self.ok(client.get("/api/social/tracks/s01"))["track"]["lyrics"]
+        self.assertEqual([line["at"] for line in lyrics], sorted(line["at"] for line in lyrics))
+        self.assertTrue(lyrics[0]["text"])
+        self.assertEqual(self.ok(client.get("/api/social/tracks/s04"))["track"]["lyrics"], [])
+
+    def test_sample_audio_can_be_seeked(self):
+        client = self.account()
+        response = client.get("/api/social/tracks/s01/audio", headers={"Range": "bytes=100-199"})
+        self.assertEqual((response.status_code, len(response.content)), (206, 100))
+
     def test_needs_an_account(self):
         client = TestClient(app)
         self.ok(client.get("/api/social/me"), 401)

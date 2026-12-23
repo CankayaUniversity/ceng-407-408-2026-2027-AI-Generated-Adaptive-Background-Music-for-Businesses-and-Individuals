@@ -11,6 +11,7 @@ import shutil
 import sqlite3
 from collections.abc import Iterator
 from typing import Annotated, Literal
+from uuid import uuid4
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
 from fastapi.responses import FileResponse
@@ -19,6 +20,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from demo import store
 from demo.social import db
 from demo.social.audio import tone
+from demo.social.lyrics import LYRICS
 from demo.social.seed import seed
 
 router = APIRouter(prefix="/api/social")
@@ -117,6 +119,7 @@ def track(row: sqlite3.Row, me: sqlite3.Row) -> dict:
         "durationSec": row["duration_sec"],
         "mood": mood,
         "audioUrl": f"/api/social/tracks/{row['id']}/audio",
+        "lyrics": [{"at": at, "text": text} for at, text in LYRICS.get(row["id"], [])],
         "owner": {"username": row["owner_username"], "name": row["owner_name"]},
         "isMine": row["owner_id"] == me["id"],
         "isPublic": bool(row["public"]),
@@ -425,12 +428,24 @@ def sync(body: SyncBody, conn: Db, me: Me) -> dict:
     return {"added": added}
 
 
+def tone_file(row: sqlite3.Row):
+    """The sample loop as a file: FileResponse answers Range requests, which seeking needs."""
+    file = store.DATA_DIR / "tones" / f"{row['id']}.wav"
+    if not file.is_file():
+        file.parent.mkdir(parents=True, exist_ok=True)
+        # Written under a unique name first, so a parallel request never reads half a file.
+        part = file.with_name(f"{uuid4().hex}.part")
+        part.write_bytes(tone(row["id"], row["valence"], row["energy"]))
+        part.replace(file)
+    return file
+
+
 @router.get("/tracks/{track_id}/audio")
 def audio(track_id: str, conn: Db, me: Me) -> Response:
     find_track(conn, me, track_id)
     row = conn.execute("SELECT * FROM tracks WHERE id = ?", (track_id,)).fetchone()
     if row["audio"] == "tone":
-        return Response(tone(track_id, row["valence"], row["energy"]), media_type="audio/wav")
+        return FileResponse(tone_file(row), media_type="audio/wav")
     # The id was found in the database, where only generator ids (hex) have a file.
     file = library_dir() / f"{row['id']}.mp3"
     if not file.is_file():

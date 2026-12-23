@@ -27,3 +27,13 @@ Accounts, the library and the social features are stored by the demo server in
 `apps/demo/data/social.db`. There are **no passwords**: onboarding creates an account and a browser
 cookie remembers it. That is not authentication, so keep the demo on your own machine. Server tests:
 `cd apps/demo && uv run python -m unittest discover -s tests`.
+
+## Music player
+
+Queue, shuffle, repeat, crossfade, sleep timer, a side panel, full screen, lock screen controls and
+keyboard shortcuts (listed on the Help page). Crossfade, volume, shuffle and repeat are remembered
+in the browser; the queue lasts until the page is reloaded.
+
+Lyrics exist only for a few sample songs (`apps/demo/demo/social/lyrics.py`); their audio has no
+vocals. Other songs show as instrumental. Not tried on a real phone: lock screen controls, and
+crossfade on iOS, which does not let a page set the volume.

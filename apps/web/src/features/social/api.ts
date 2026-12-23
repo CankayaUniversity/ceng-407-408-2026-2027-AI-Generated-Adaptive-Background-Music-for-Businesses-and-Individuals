@@ -35,6 +35,12 @@ export interface Account extends Person {
   unread: number;
 }
 
+export interface LyricLine {
+  /** Seconds into the song. */
+  at: number;
+  text: string;
+}
+
 export interface Song {
   id: string;
   title: string;
@@ -51,6 +57,8 @@ export interface Song {
   likes: number;
   plays: number;
   createdAt: string;
+  /** Empty for instrumental songs. */
+  lyrics: LyricLine[];
 }
 
 export interface Playlist {
