@@ -11,7 +11,8 @@
     "history": "Dinleme geçmişi",
     "notifications": "Bildirimler",
     "create": "Müzik yap",
-    "mood": "Ortam analizi"
+    "mood": "Ortam analizi",
+    "profile": "Profil"
   },
   "shared": {
     "analyzeMood": "Ortamı analiz et",
@@ -147,6 +148,35 @@
     "describe": "Ortamı anlatın",
     "describeExample": "Yağmurlu akşam, masalarda mumlar, sessizce konuşan birkaç çift",
     "privacy": "Fotoğrafınızı saklamayız ve kişileri incelemeyiz.",
-    "noMoodDescription": "Bir fotoğraf ekleyin veya ortamı anlatın."
+    "noMoodDescription": "Bir fotoğraf ekleyin veya ortamı anlatın.",
+    "failed": "Bir şeyler ters gitti. Yeniden deneyin.",
+    "waiting": "Odanın havasını okuyoruz",
+    "waitingDescription": "Bu birkaç saniye sürer.",
+    "result": {
+      "title": "Odanın havası",
+      "reset": "İlk sonuca dön",
+      "removed": "Fotoğrafı ekrandan kaldırdık. Kaydetmedik."
+    },
+    "automatic": {
+      "interval": "Yeni fotoğraf aralığı",
+      "intervals": {
+        "20": "20 saniye",
+        "60": "1 dakika",
+        "300": "5 dakika"
+      },
+      "start": "Otomatik modu başlat",
+      "stop": "Otomatik modu durdur",
+      "on": "Otomatik mod açık. Kamera şu aralıkla fotoğraf çekiyor: {interval}."
+    }
+  },
+  "profile": {
+    "followers": "Takipçiler",
+    "noFollowers": "Sizi takip edenler burada görünür.",
+    "following": "Takip",
+    "noFollowing": "Takip ettikleriniz burada görünür.",
+    "find": "Kişi bul",
+    "makeSong": "Şarkı yap",
+    "songs": "Şarkılar",
+    "noSongsDescription": "Şarkılarınız burada görünür."
   }
 }

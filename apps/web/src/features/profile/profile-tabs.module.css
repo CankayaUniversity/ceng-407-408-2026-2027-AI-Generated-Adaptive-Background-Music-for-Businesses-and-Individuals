@@ -1,0 +1,16 @@
+.tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.bar {
+  overflow-x: auto;
+  padding: 0.25rem;
+}
+
+@media (max-width: 30rem) {
+  .bar svg {
+    display: none;
+  }
+}

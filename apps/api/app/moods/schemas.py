@@ -25,3 +25,8 @@ class Mood(BaseModel):
 
     summary: Summary
     tags: Annotated[list[Tag], Field(min_length=1, max_length=8)]
+
+
+class Reading(Mood):
+    level: Activity
+    new_results: list[Activity]

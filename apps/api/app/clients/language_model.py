@@ -3,7 +3,7 @@ from typing import Any, Protocol
 import httpx2
 from openai import OpenAI
 
-TIMEOUT_SECONDS = 20
+TIMEOUT_SECONDS = 12
 
 
 class LanguageModel(Protocol):

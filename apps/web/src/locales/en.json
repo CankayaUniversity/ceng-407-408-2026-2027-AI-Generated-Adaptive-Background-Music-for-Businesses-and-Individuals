@@ -11,7 +11,8 @@
     "history": "Listening history",
     "notifications": "Notifications",
     "create": "Generate",
-    "mood": "Mood analysis"
+    "mood": "Mood analysis",
+    "profile": "Profile"
   },
   "shared": {
     "analyzeMood": "Analyze mood",
@@ -147,6 +148,35 @@
     "describe": "Describe the room",
     "describeExample": "Rainy evening, candles on the tables, a few couples talking quietly",
     "privacy": "We do not save your photo, and we do not look at people.",
-    "noMoodDescription": "Add a photo or describe the room."
+    "noMoodDescription": "Add a photo or describe the room.",
+    "failed": "Something went wrong. Try again.",
+    "waiting": "We read the mood of the room",
+    "waitingDescription": "This takes a few seconds.",
+    "result": {
+      "title": "Mood of the room",
+      "reset": "Go back to the first reading",
+      "removed": "We removed the photo from the screen. We did not save it."
+    },
+    "automatic": {
+      "interval": "New photo every",
+      "intervals": {
+        "20": "20 seconds",
+        "60": "1 minute",
+        "300": "5 minutes"
+      },
+      "start": "Start automatic mode",
+      "stop": "Stop automatic mode",
+      "on": "Automatic mode is on. The camera takes a new photo every {interval}."
+    }
+  },
+  "profile": {
+    "followers": "Followers",
+    "noFollowers": "People who follow you appear here.",
+    "following": "Following",
+    "noFollowing": "People that you follow appear here.",
+    "find": "Find people",
+    "makeSong": "Make a song",
+    "songs": "Songs",
+    "noSongsDescription": "Your songs appear here."
   }
 }

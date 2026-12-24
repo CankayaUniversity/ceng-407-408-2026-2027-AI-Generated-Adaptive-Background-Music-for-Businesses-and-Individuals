@@ -39,7 +39,12 @@ test('a mood bar shows a word from red to green and no number', async ({ page })
 
   await expect(valence).toHaveAttribute('aria-valuetext', 'Neutral')
 
-  await valence.fill('-1')
+  await expect(async () => {
+    await valence.fill('0')
+    await valence.fill('-1')
+    await expect(valence).toHaveAttribute('aria-valuetext', 'Sad', { timeout: 1000 })
+  }).toPass()
+
   await expect(card.getByText('Sad', { exact: true })).toHaveCSS('color', 'rgb(198, 40, 40)')
 
   await valence.fill('1')
@@ -99,4 +104,15 @@ test('a photo shows a preview, and a wrong file shows a message', async ({ page 
 
   await page.getByRole('button', { name: 'Remove photo' }).click()
   await expect(field).toBeVisible()
+})
+
+test('a tab on the profile shows its own list', async ({ page }) => {
+  await page.goto('/profile')
+
+  await expect(page.getByRole('link', { name: 'Make a song' })).toBeVisible()
+  await page.getByRole('button', { name: /Followers/ }).click()
+
+  await expect(page.getByRole('radio', { name: 'Followers' })).toBeChecked()
+  await expect(page.getByText('People who follow you appear here.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Make a song' })).toBeHidden()
 })

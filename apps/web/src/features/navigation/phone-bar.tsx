@@ -14,7 +14,11 @@ export function PhoneBar() {
     <header className={styles.bar}>
       <Logo />
 
-      <NavLink page="notifications" label={text('notifications')} className={styles.link} />
+      <div className={styles.links}>
+        <NavLink page="notifications" label={text('notifications')} className={styles.link} />
+
+        <NavLink page="profile" label={text('profile')} className={styles.link} />
+      </div>
     </header>
   )
 }

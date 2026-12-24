@@ -9,6 +9,7 @@ const pages = [
   '/library',
   '/history',
   '/notifications',
+  '/profile',
   '/create',
   '/mood',
   '/not-a-page',

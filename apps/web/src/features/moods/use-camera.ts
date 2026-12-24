@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { findCameraProblem, openCamera, type CameraSide, type CameraState } from './open-camera'
 
@@ -9,6 +9,8 @@ export function useCamera() {
 
   useEffect(() => (isRunning ? openCamera(side, setState) : undefined), [isRunning, side])
 
+  const fail = useCallback((error: unknown) => setState({ name: findCameraProblem(error) }), [])
+
   return {
     state,
     start: () => setState({ name: 'starting' }),
@@ -17,6 +19,6 @@ export function useCamera() {
       setState({ name: 'starting' })
       setSide((current) => (current === 'user' ? 'environment' : 'user'))
     },
-    fail: (error: unknown) => setState({ name: findCameraProblem(error) }),
+    fail,
   }
 }

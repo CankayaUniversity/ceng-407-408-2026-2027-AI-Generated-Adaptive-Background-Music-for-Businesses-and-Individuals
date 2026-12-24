@@ -7,6 +7,7 @@ import {
   MagnifyingGlassIcon,
   MusicalNoteIcon,
   SparklesIcon,
+  UserCircleIcon,
 } from '@heroicons/react/24/outline'
 import {
   BellIcon as BellSolidIcon,
@@ -17,6 +18,7 @@ import {
   MagnifyingGlassIcon as MagnifyingGlassSolidIcon,
   MusicalNoteIcon as MusicalNoteSolidIcon,
   SparklesIcon as SparklesSolidIcon,
+  UserCircleIcon as UserCircleSolidIcon,
 } from '@heroicons/react/24/solid'
 import type { Route } from 'next'
 
@@ -37,6 +39,7 @@ export const menuPages = {
   notifications: { href: '/notifications', Icon: BellIcon, OpenIcon: BellSolidIcon },
   create: { href: '/create', Icon: MusicalNoteIcon, OpenIcon: MusicalNoteSolidIcon },
   mood: { href: '/mood', Icon: SparklesIcon, OpenIcon: SparklesSolidIcon },
+  profile: { href: '/profile', Icon: UserCircleIcon, OpenIcon: UserCircleSolidIcon },
 } satisfies Partial<Record<PageName, MenuPage>>
 
 export type MenuPageName = keyof typeof menuPages
