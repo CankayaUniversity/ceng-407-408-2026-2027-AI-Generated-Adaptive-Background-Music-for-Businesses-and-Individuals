@@ -45,7 +45,12 @@
   stroke-linejoin: round;
 }
 
+.times li {
+  position: relative;
+}
+
 .times {
+  container-type: inline-size;
   display: flex;
   grid-column: 2;
   justify-content: space-between;
@@ -53,7 +58,20 @@
   list-style: none;
 }
 
+@container (width < 16rem) {
+  .times li:nth-child(even) {
+    width: 0;
+    overflow: hidden;
+  }
+}
+
 .hidden {
   position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
   clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -11,10 +11,18 @@
 .logo {
   display: flex;
   align-items: center;
+  justify-content: center;
   height: 2.5rem;
   margin-bottom: 0.75rem;
-  padding-inline: 0.875rem;
-  clip-path: inset(0 0.875rem 0 0);
+}
+
+.logo a {
+  width: 2.125rem;
+  overflow: hidden;
+}
+
+.logo svg {
+  flex: none;
 }
 
 .group {
@@ -70,8 +78,12 @@
   }
 
   .logo {
+    justify-content: start;
     padding-inline: 0.5rem;
-    clip-path: none;
+  }
+
+  .logo a {
+    width: auto;
   }
 
   .heading {
