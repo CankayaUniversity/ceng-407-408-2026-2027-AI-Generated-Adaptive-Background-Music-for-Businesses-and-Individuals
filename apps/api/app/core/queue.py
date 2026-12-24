@@ -12,7 +12,6 @@ from app.core.database import engine
 SECONDS_WITHOUT_A_SIGN_OF_LIFE = 30
 SECONDS_TO_CATCH_UP_A_PERIODIC_TASK = 24 * 60 * 60
 NIGHTLY_CRON = "0 5 * * *"
-NIGHTLY_TIME_ZONE = "Europe/Istanbul"
 TASK_VALUES = TypeAdapter(dict[str, int], config=ConfigDict(strict=True))
 
 
