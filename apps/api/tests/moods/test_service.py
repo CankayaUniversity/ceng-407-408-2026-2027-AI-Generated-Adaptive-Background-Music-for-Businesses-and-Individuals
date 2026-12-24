@@ -2,7 +2,8 @@ import json
 
 import pytest
 
-from app.moods.service import Language, UnreadableMoodError, analyze_photo
+from app.core.language import Language
+from app.moods.service import UnreadableMoodError, analyze_photo
 
 ANSWER = {
     "valence": 0.4,

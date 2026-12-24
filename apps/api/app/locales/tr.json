@@ -1,0 +1,7 @@
+{
+  "errors": {
+    "not_found": "Bunu bulamadık. Bağlantı eski ya da yanlış olabilir.",
+    "unexpected": "Bir şeyler ters gitti. Yeniden deneyin.",
+    "wrong_input": "Girdiğiniz bilgilerde bir yanlışlık var. Kontrol edip yeniden deneyin."
+  }
+}

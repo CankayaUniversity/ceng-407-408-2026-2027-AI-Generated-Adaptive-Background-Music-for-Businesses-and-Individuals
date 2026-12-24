@@ -77,7 +77,7 @@ select = [
     "UP",
     "W",
 ]
-ignore = ["SIM105"]
+ignore = ["N818", "SIM105"]
 
 [tool.ruff.lint.flake8-bandit]
 check-typed-exception = true
@@ -89,7 +89,7 @@ ban-relative-imports = "all"
 "contextlib.suppress".msg = "Handle the error or let it go on."
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["PLR2004", "S101"]
+"tests/**" = ["PLR2004", "S101", "S603"]
 
 [tool.ruff.lint.pylint]
 max-statements = 20

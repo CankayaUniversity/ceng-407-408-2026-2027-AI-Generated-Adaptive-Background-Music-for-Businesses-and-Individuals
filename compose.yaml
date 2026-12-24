@@ -62,6 +62,8 @@ services:
   database:
     image: postgres:18.7-alpine
 
+    command: [postgres, -c, log_min_messages=log, -c, log_min_error_statement=panic]
+
     environment:
       POSTGRES_USER: music
       POSTGRES_PASSWORD_FILE: /run/secrets/database_password

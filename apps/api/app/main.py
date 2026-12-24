@@ -1,9 +1,12 @@
-from fastapi import FastAPI
 from sqlalchemy import text
 
+from app.core.api import Api
 from app.core.database import engine
+from app.core.logs import set_up_logs
 
-app = FastAPI(openapi_url=None)
+set_up_logs()
+
+app = Api()
 
 
 @app.get("/api/health")
