@@ -1,20 +1,28 @@
-.card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
-  padding: 1.25rem;
+.surface {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-surface);
 }
 
-.title {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
+.name {
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.5rem;
+}
+
+.card {
+  composes: surface;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.title {
+  composes: name;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .title svg {

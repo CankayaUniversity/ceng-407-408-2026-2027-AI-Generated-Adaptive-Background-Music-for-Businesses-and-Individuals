@@ -1,13 +1,12 @@
 import type { ComponentProps } from 'react'
 
-import styles from './button.module.css'
+import { chooseButtonClass, type ButtonLook } from './button-class'
 
-type ButtonProps = ComponentProps<'button'> & {
-  look?: 'primary' | 'quiet' | 'wide primary'
+type ButtonProps = Omit<ComponentProps<'button'>, 'className'> & {
+  look?: ButtonLook
+  isWide?: boolean
 }
 
-export function Button({ look, ...button }: ButtonProps) {
-  const looks = look?.split(' ').map((name) => styles[name]) ?? []
-
-  return <button type="button" {...button} className={[styles.button, ...looks].join(' ')} />
+export function Button({ look, isWide, ...button }: ButtonProps) {
+  return <button type="button" {...button} className={chooseButtonClass(look, isWide)} />
 }

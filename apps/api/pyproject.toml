@@ -65,10 +65,24 @@ select = [
     "RUF",
     "S",
     "SIM",
+    "SLF",
+    "T10",
     "T20",
+    "TID",
+    "TRY",
     "UP",
     "W",
 ]
+ignore = ["SIM105"]
+
+[tool.ruff.lint.flake8-bandit]
+check-typed-exception = true
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"contextlib.suppress".msg = "Handle the error or let it go on."
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["PLR2004", "S101"]
@@ -79,6 +93,18 @@ max-statements = 20
 [tool.mypy]
 strict = true
 warn_unreachable = true
+enable_error_code = [
+    "deprecated",
+    "exhaustive-match",
+    "explicit-override",
+    "ignore-without-code",
+    "mutable-override",
+    "possibly-undefined",
+    "redundant-expr",
+    "truthy-bool",
+    "truthy-iterable",
+    "unused-awaitable",
+]
 explicit_package_bases = true
 files = ["app", "migrations", "tests"]
 

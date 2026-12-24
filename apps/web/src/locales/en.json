@@ -1,12 +1,27 @@
 {
   "app": {
-    "name": "Moodtrack",
+    "name": "Zonedio",
     "description": "Music that fits the mood of your place."
+  },
+  "pages": {
+    "home": "Home",
+    "search": "Search",
+    "explore": "Explore",
+    "library": "Library",
+    "history": "Listening history",
+    "notifications": "Notifications",
+    "create": "Generate",
+    "mood": "Mood analysis"
+  },
+  "shared": {
+    "analyzeMood": "Analyze mood",
+    "noMood": "No mood yet",
+    "noSongs": "No songs yet"
   },
   "landing": {
     "title": "Music that fits the mood of your place",
-    "description": "Moodtrack reads the mood of your place and makes songs for it.",
-    "open": "Open Moodtrack"
+    "description": "Zonedio reads the mood of your place and makes songs for it.",
+    "open": "Open Zonedio"
   },
   "notFound": {
     "title": "This page does not exist",
@@ -17,55 +32,35 @@
     "label": "Main menu",
     "skip": "Go to the content",
     "createHeading": "Create",
-    "home": "Home",
-    "search": "Search",
-    "explore": "Explore",
-    "library": "Library",
-    "history": "Listening history",
-    "notifications": "Notifications",
-    "create": "Generate",
-    "mood": "Mood analysis",
     "moodShort": "Mood"
   },
   "home": {
     "title": "Hello",
     "description": "Music matched to your mood.",
-    "analyze": "Analyze mood",
-    "generate": "Generate",
-    "noSongs": "No songs yet",
     "noSongsDescription": "Choose a mood and make your first song.",
-    "noMood": "No mood yet",
     "noMoodDescription": "Take or upload a photo, and your mood appears here."
   },
   "search": {
-    "title": "Search",
     "description": "Songs, playlists and people.",
-    "explore": "Explore",
     "field": "Search for songs, playlists and people",
-    "example": "Try “jazz”, “coffee” or a name",
-    "nothing": "Nothing found for “{words}”."
+    "example": "Try “jazz”, “coffee” or a name"
   },
   "explore": {
-    "title": "Explore",
     "description": "Popular songs, playlists and profiles.",
     "popular": "Popular songs",
     "empty": "There are no public songs yet."
   },
   "library": {
-    "title": "Library",
     "description": "Your playlists, likes and songs.",
-    "history": "Listening history",
     "playlists": "Playlists",
     "empty": "Your playlists appear here."
   },
   "history": {
-    "title": "Listening history",
     "description": "The songs that you played.",
     "played": "Played",
     "empty": "Nothing yet. Songs that you play appear here."
   },
   "notifications": {
-    "title": "Notifications",
     "description": "News about your songs and the people that you follow.",
     "recent": "Recent",
     "empty": "You have no notifications."
@@ -114,42 +109,42 @@
     "length": "Song length",
     "minutes": "{count} min",
     "plan": "Plan 5 songs",
-    "noSongs": "No songs yet",
     "noSongsDescription": "Choose a mood and plan your songs. You see the plan before the songs are made."
   },
   "mood": {
-    "title": "Mood analysis",
     "description": "Show your place, see its mood and turn it into music.",
     "readRoom": "Read the room",
     "readRoomDescription": "Use a photo, the camera or your own words.",
     "source": "How do you want to show your place?",
-    "upload": "Upload photo",
-    "cameraTab": "Camera",
-    "words": "Describe",
+    "sources": {
+      "upload": "Upload photo",
+      "camera": "Camera",
+      "words": "Describe"
+    },
     "photo": {
       "choose": "Drop a photo here or click to choose",
-      "limits": "JPG, PNG or WebP, up to 10 MB",
+      "limits": "JPG, PNG or WebP, up to {size} MB",
       "chosen": "The photo that you chose",
       "remove": "Remove photo",
       "again": "Take again",
       "wrongType": "This file does not work here. Choose a JPG, PNG or WebP photo.",
-      "tooLarge": "This photo is larger than 10 MB. Choose a smaller one."
+      "tooLarge": "This photo is larger than {size} MB. Choose a smaller one."
     },
     "camera": {
       "picture": "Live picture of the camera",
-      "off": "The camera is off.",
       "start": "Start camera",
       "stop": "Stop",
       "take": "Take photo",
+      "off": "The camera is off.",
+      "starting": "The camera starts. Allow it if the browser asks.",
       "blocked": "The browser blocks the camera. Allow it in the address bar, or upload a photo.",
       "missing": "There is no camera on this device. Upload a photo.",
-      "busy": "Another app uses the camera. Close that app and try again."
+      "failed": "The camera does not start. Close other apps that use it and try again, or upload a photo.",
+      "stopped": "The camera stopped. Start it again, or upload a photo."
     },
     "describe": "Describe the room",
     "describeExample": "Rainy evening, candles on the tables, a few couples talking quietly",
     "privacy": "We do not save your photo, and we do not look at people.",
-    "analyze": "Analyze mood",
-    "noMood": "No mood yet",
     "noMoodDescription": "Add a photo or describe the room."
   }
 }

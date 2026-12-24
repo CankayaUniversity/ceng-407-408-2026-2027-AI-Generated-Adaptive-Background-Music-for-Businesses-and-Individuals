@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 
-import english from '../../src/locales/en.json'
-import turkish from '../../src/locales/tr.json'
+import { languages, texts } from '../../src/locales/languages'
+
+type Texts = { [name: string]: string | Texts }
 
 const englishWords = [
   'API',
@@ -38,19 +39,27 @@ const forbidden = [
   new RegExp(`(?<!\\p{L})(${turkishWords.join('|')})`, 'iu'),
 ]
 
-function listTexts(group: object, path = ''): [string, string][] {
+function listTexts(group: Texts, path = ''): [string, string][] {
   return Object.entries(group).flatMap(([name, value]) =>
     typeof value === 'string' ? [[path + name, value]] : listTexts(value, `${path + name}.`),
   )
 }
 
-const allTexts = [...listTexts(turkish), ...listTexts(english)]
+const allTexts = languages.flatMap((language) => listTexts(texts[language]))
+const names = listTexts(texts.tr).map(([name]) => name)
 
-test('Turkish and English have the same texts', () => {
-  const turkishNames = listTexts(turkish).map(([name]) => name)
-  const englishNames = listTexts(english).map(([name]) => name)
+test.each(languages)('the language "%s" has each text', (language) => {
+  expect(listTexts(texts[language]).map(([name]) => name)).toEqual(names)
+})
 
-  expect(englishNames).toEqual(turkishNames)
+test('no text has two names', () => {
+  const versions = names.map((name) =>
+    allTexts.filter(([other]) => other === name).map(([, value]) => value),
+  )
+
+  const together = versions.map((version) => version.join(' / '))
+
+  expect(together).toEqual([...new Set(together)])
 })
 
 test('no text is blank', () => {

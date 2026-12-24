@@ -3,24 +3,23 @@
 import { useTranslations } from 'next-intl'
 
 import { NavLink } from './nav-link'
-import * as pages from './pages'
 import styles from './phone-tabs.module.css'
 
 const tabs = [
-  { page: pages.home, label: 'home' },
-  { page: pages.search, label: 'search' },
-  { page: pages.mood, label: 'moodShort' },
-  { page: pages.create, label: 'create' },
-  { page: pages.library, label: 'library' },
+  { page: 'home', label: 'pages.home' },
+  { page: 'search', label: 'pages.search' },
+  { page: 'mood', label: 'navigation.moodShort' },
+  { page: 'create', label: 'pages.create' },
+  { page: 'library', label: 'pages.library' },
 ] as const
 
 export function PhoneTabs() {
-  const text = useTranslations('navigation')
+  const text = useTranslations()
 
   return (
-    <nav className={styles.tabs} aria-label={text('label')}>
+    <nav className={styles.tabs} aria-label={text('navigation.label')}>
       {tabs.map(({ page, label }) => (
-        <NavLink key={page.name} page={page} label={text(label)} className={styles.tab} />
+        <NavLink key={page} page={page} label={text(label)} className={styles.tab} />
       ))}
     </nav>
   )

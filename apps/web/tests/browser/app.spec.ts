@@ -1,8 +1,6 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 
-test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([{ name: 'language', value: 'en', url: baseURL }])
-})
+import { test } from './english'
 
 test('the page follows the chosen language', async ({ context, page }) => {
   await page.goto('/home')

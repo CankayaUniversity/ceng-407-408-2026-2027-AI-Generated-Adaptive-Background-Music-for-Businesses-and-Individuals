@@ -7,14 +7,13 @@ import { useState } from 'react'
 import { Button } from '@/components/button'
 import { Card } from '@/components/card'
 import { ChoiceGroup } from '@/components/choice-group'
+import { MoodSlider } from '@/components/mood-slider'
 import { TextArea } from '@/components/text-area'
-import { MoodSlider } from '@/features/moods/mood-slider'
-import type { MoodAxis } from '@/lib/mood'
+import { moodAxes } from '@/lib/mood'
 
 import styles from './song-wishes.module.css'
 import { startingPoints } from './starting-points'
 
-const axes: MoodAxis[] = ['valence', 'energy', 'texture']
 const lengths = ['1', '2', '3']
 
 export function SongWishes() {
@@ -25,7 +24,7 @@ export function SongWishes() {
   const [length, setLength] = useState('2')
 
   return (
-    <Card title={text('options')} icon={<AdjustmentsHorizontalIcon aria-hidden="true" />}>
+    <Card title={text('options')} icon={<AdjustmentsHorizontalIcon />}>
       <div>
         <h3 className={styles.heading}>{text('startFrom')}</h3>
 
@@ -39,7 +38,7 @@ export function SongWishes() {
       </div>
 
       <div className={styles.sliders}>
-        {axes.map((axis) => (
+        {moodAxes.map((axis) => (
           <MoodSlider
             key={axis}
             axis={axis}
@@ -66,8 +65,8 @@ export function SongWishes() {
         onChange={setLength}
       />
 
-      <Button look="wide primary" disabled>
-        <SparklesIcon aria-hidden="true" />
+      <Button look="primary" isWide disabled>
+        <SparklesIcon />
 
         {text('plan')}
       </Button>

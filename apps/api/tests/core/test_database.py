@@ -1,0 +1,46 @@
+from datetime import datetime
+from enum import Enum
+
+import sqlalchemy as sa
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.schema import CreateTable
+
+from app.core.database import Base, engine
+
+
+class State(Enum):
+    WAITING = "waiting"
+    READY = "ready"
+
+
+class ExampleBase(Base):
+    __abstract__ = True
+
+    metadata = sa.MetaData(naming_convention=Base.metadata.naming_convention)
+
+
+class Example(ExampleBase):
+    __tablename__ = "examples"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(unique=True)
+    parent_id: Mapped[int] = mapped_column(sa.ForeignKey("examples.id"))
+    state: Mapped[State]
+    made_at: Mapped[datetime]
+
+
+table = str(CreateTable(ExampleBase.metadata.tables["examples"]).compile(engine))
+
+
+def test_a_time_keeps_its_time_zone() -> None:
+    assert "made_at TIMESTAMP WITH TIME ZONE NOT NULL" in table
+
+
+def test_a_new_choice_needs_no_new_database_type() -> None:
+    assert "state VARCHAR(7) NOT NULL" in table
+
+
+def test_each_rule_has_a_name_so_that_a_migration_can_remove_it() -> None:
+    assert "CONSTRAINT pk_examples PRIMARY KEY (id)" in table
+    assert "CONSTRAINT uq_examples_title UNIQUE (title)" in table
+    assert "CONSTRAINT fk_examples_parent_id_examples FOREIGN KEY(parent_id)" in table

@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { useId, type ReactNode } from 'react'
 
 import styles from './choice-group.module.css'
@@ -26,7 +27,7 @@ export function ChoiceGroup<Value extends string>({
   const name = useId()
 
   return (
-    <fieldset className={[styles.group, styles[look]].join(' ')}>
+    <fieldset className={clsx(styles.group, styles[look])}>
       <legend className={styles.label}>{label}</legend>
 
       <div className={styles.choices}>

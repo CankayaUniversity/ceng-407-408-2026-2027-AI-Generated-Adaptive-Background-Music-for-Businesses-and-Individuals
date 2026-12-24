@@ -1,26 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export function usePhotoPreview() {
-  const currentAddress = useRef<string | null>(null)
-  const [preview, setPreview] = useState<string | null>(null)
+  const [preview, setPreview] = useState<string>()
 
-  function forgetPhoto() {
-    if (currentAddress.current) {
-      URL.revokeObjectURL(currentAddress.current)
-    }
+  useEffect(() => (preview ? () => URL.revokeObjectURL(preview) : undefined), [preview])
 
-    currentAddress.current = null
+  return {
+    preview,
+    showPhoto: (photo: Blob) => setPreview(URL.createObjectURL(photo)),
+    removePhoto: () => setPreview(undefined),
   }
-
-  useEffect(() => forgetPhoto, [])
-
-  function showPhoto(photo: Blob | null) {
-    forgetPhoto()
-
-    currentAddress.current = photo && URL.createObjectURL(photo)
-
-    setPreview(currentAddress.current)
-  }
-
-  return { preview, showPhoto }
 }

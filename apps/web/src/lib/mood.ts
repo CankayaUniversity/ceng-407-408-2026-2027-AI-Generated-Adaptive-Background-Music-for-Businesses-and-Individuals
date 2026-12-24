@@ -1,10 +1,8 @@
-export type Mood = {
-  valence: number
-  energy: number
-  texture: number
-}
+export const moodAxes = ['valence', 'energy', 'texture'] as const
 
-export type MoodAxis = keyof Mood
+export type MoodAxis = (typeof moodAxes)[number]
+
+export type Mood = Record<MoodAxis, number>
 
 export type MoodLevel = 'veryLow' | 'low' | 'middle' | 'high' | 'veryHigh'
 

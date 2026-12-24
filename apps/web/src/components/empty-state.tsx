@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
 
 import styles from './empty-state.module.css'
@@ -20,7 +21,7 @@ export function EmptyState({
   children,
 }: EmptyStateProps) {
   return (
-    <section className={[styles.card, look && styles[look]].join(' ')}>
+    <section className={clsx(styles.card, look && styles[look])}>
       {icon}
 
       <Heading className={styles.title}>{title}</Heading>

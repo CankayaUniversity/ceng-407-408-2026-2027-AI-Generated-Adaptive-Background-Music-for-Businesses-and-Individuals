@@ -3,21 +3,22 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import type { NavigationPage } from './pages'
+import { menuPages, type MenuPageName } from './pages'
 
 type NavLinkProps = {
-  page: NavigationPage
+  page: MenuPageName
   label: string
   className: string | undefined
 }
 
 export function NavLink({ page, label, className }: NavLinkProps) {
-  const isOpen = usePathname() === page.href
-  const Icon = isOpen ? page.OpenIcon : page.Icon
+  const { href, Icon, OpenIcon } = menuPages[page]
+  const isOpen = usePathname() === href
+  const CurrentIcon = isOpen ? OpenIcon : Icon
 
   return (
-    <Link className={className} href={page.href} aria-current={isOpen ? 'page' : undefined}>
-      <Icon aria-hidden="true" />
+    <Link className={className} href={href} aria-current={isOpen ? 'page' : undefined}>
+      <CurrentIcon />
 
       <span>{label}</span>
     </Link>

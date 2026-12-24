@@ -1,7 +1,6 @@
 .sidebar {
   position: sticky;
   top: 0;
-  display: none;
   width: 4rem;
   height: 100dvh;
   padding: 0.5rem;
@@ -62,12 +61,6 @@
 @media (hover: hover) and (pointer: fine) {
   .link:hover:not([aria-current]) {
     background: var(--color-line);
-  }
-}
-
-@media (min-width: 48rem) {
-  .sidebar {
-    display: block;
   }
 }
 
