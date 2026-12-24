@@ -1,5 +1,7 @@
 export type CameraProblem = 'blocked' | 'failed' | 'missing' | 'stopped'
 
+export type CameraSide = 'environment' | 'user'
+
 export type CameraState =
   { name: 'off' | 'starting' | CameraProblem } | { name: 'on'; stream: MediaStream }
 
@@ -21,13 +23,13 @@ export function findCameraProblem(error: unknown): CameraProblem {
   return problem ?? 'failed'
 }
 
-async function askForStream() {
+async function askForStream(side: CameraSide) {
   return navigator.mediaDevices.getUserMedia({
-    video: { facingMode: 'environment', width: { ideal: 1280 } },
+    video: { facingMode: side, width: { ideal: 1280 } },
   })
 }
 
-export function openCamera(onChange: (state: CameraState) => void) {
+export function openCamera(side: CameraSide, onChange: (state: CameraState) => void) {
   let isClosed = false
   let tracks: MediaStreamTrack[] = []
 
@@ -56,7 +58,7 @@ export function openCamera(onChange: (state: CameraState) => void) {
     }
   }
 
-  askForStream().then(showStream, showProblem)
+  askForStream(side).then(showStream, showProblem)
 
   return close
 }
