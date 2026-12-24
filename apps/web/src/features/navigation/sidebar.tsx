@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 
-import { Logo } from '@/components/logo'
+import { LogoLink } from '@/components/logo-link'
 
 import { NavLink } from './nav-link'
 import styles from './sidebar.module.css'
@@ -25,7 +25,7 @@ export function Sidebar() {
   return (
     <nav className={styles.sidebar} aria-label={text('navigation.label')}>
       <div className={styles.logo}>
-        <Logo />
+        <LogoLink />
       </div>
 
       <div className={styles.group}>

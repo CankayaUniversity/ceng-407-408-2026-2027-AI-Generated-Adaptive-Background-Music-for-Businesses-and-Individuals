@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl'
 
 import { ButtonLink } from '@/components/button-link'
-import { Logo } from '@/components/logo'
+import { LogoLink } from '@/components/logo-link'
 import { LogoMark } from '@/components/logo-mark'
 
 import styles from './top-bar.module.css'
@@ -11,7 +11,7 @@ export function TopBar() {
 
   return (
     <header className={styles.bar}>
-      <Logo />
+      <LogoLink />
 
       <nav className={styles.links} aria-label={text('menu')}>
         <a href="#how">{text('steps.title')}</a>

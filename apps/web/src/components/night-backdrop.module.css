@@ -38,6 +38,27 @@
   opacity: 0.45;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .back {
+    animation: tide 13s linear infinite;
+  }
+
+  .front {
+    animation: tide 10s linear -4.3s infinite reverse;
+  }
+}
+
+.still .back,
+.still .front {
+  animation: none;
+}
+
+@keyframes tide {
+  to {
+    transform: translateX(-600px);
+  }
+}
+
 .firstSpark,
 .secondSpark {
   position: absolute;

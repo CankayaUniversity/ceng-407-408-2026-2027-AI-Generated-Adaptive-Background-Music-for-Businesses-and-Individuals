@@ -1,15 +1,16 @@
 import { SparklesIcon } from '@heroicons/react/24/solid'
+import { clsx } from 'clsx'
 import { useId } from 'react'
 
-import { MusicPattern } from '@/components/music-pattern'
+import { MusicPattern } from './music-pattern'
 
-import styles from './hero-backdrop.module.css'
+import styles from './night-backdrop.module.css'
 
-export function HeroBackdrop() {
+export function NightBackdrop({ still = false }: { still?: boolean }) {
   const id = useId()
 
   return (
-    <div className={styles.backdrop} aria-hidden="true">
+    <div className={clsx(styles.backdrop, still && styles.still)} aria-hidden="true">
       <svg className={styles.waves} viewBox="0 0 1200 1000" preserveAspectRatio="none">
         <linearGradient id={`${id}corner`} x2="1" y2="1">
           <stop className={styles.green} />
@@ -30,12 +31,13 @@ export function HeroBackdrop() {
         <path
           className={styles.back}
           fill={`url(#${id}floor)`}
-          d="M0 850C110 790 210 850 320 900S560 990 760 930S1040 800 1200 820V1000H0Z"
+          d="M0 880q150 -130 300 0t300 0t300 0t300 0t300 0t300 0V1040H0Z"
         />
 
         <path
+          className={styles.front}
           fill={`url(#${id}floor)`}
-          d="M0 920C90 860 200 850 330 930S580 1010 800 975S1060 860 1200 850V1000H0Z"
+          d="M0 935q150 -110 300 0t300 0t300 0t300 0t300 0t300 0V1040H0Z"
         />
       </svg>
 

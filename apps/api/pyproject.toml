@@ -7,6 +7,7 @@ dependencies = [
     "boto3>=1.45",
     "cryptography>=51",
     "fastapi>=0.168",
+    "httpx2>=2.18",
     "openai>=3.76",
     "pillow>=13",
     "procrastinate>=3.12",
@@ -128,7 +129,6 @@ testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.18",
     "mypy>=2.5",
     "pytest>=9.2",
     "ruff>=0.17",

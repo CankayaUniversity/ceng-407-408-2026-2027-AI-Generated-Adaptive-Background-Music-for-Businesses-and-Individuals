@@ -49,6 +49,84 @@
       "hotel": "Hotel",
       "home": "Home",
       "link": "Places"
+    },
+    "guide": {
+      "progress": "Step {step} of {total}",
+      "back": "Go back",
+      "forward": "Continue",
+      "goal": {
+        "label": "Goal",
+        "title": "Our goal",
+        "what": "New music that fits the mood of each place, without the worry of licence fees.",
+        "points": {
+          "first": "The songs are made from nothing for your place.",
+          "second": "We aim for music made under terms that allow business use, so you play it with no extra licence fee.",
+          "third": "Venue permits, such as the music broadcast permit, stay with the business."
+        }
+      },
+      "scope": {
+        "label": "Scope",
+        "title": "What the project covers",
+        "what": "A free research project by Çankaya University students: the way from a photo to music.",
+        "points": {
+          "first": "First stage: photo, mood reading, a new song and a player.",
+          "second": "Next: accounts, a song library and changes during the day on their own.",
+          "third": "Not covered: taking payments and knowing who people are."
+        }
+      },
+      "place": {
+        "label": "Place",
+        "title": "Who is it for?",
+        "what": "It is made for businesses first. You can use it at home too.",
+        "points": {
+          "first": "Cafes, restaurants, shops and offices.",
+          "second": "Gyms and hotels.",
+          "third": "Your home while you work, rest or have guests."
+        }
+      },
+      "photo": {
+        "label": "Photo",
+        "title": "Show your place",
+        "what": "Choose the way that suits you on the mood page.",
+        "points": {
+          "first": "Upload a JPG, PNG or WebP photo.",
+          "second": "Or open the camera and take the moment.",
+          "third": "The photo is not saved. You can also describe the room in words."
+        }
+      },
+      "mood": {
+        "label": "Mood",
+        "title": "Check the mood",
+        "what": "The mood of the room is shown with three simple measures.",
+        "points": {
+          "first": "Valence: from sad to joyful.",
+          "second": "Energy: from calm to energetic. Texture: from acoustic to electronic.",
+          "third": "If it does not feel right, change it with the sliders."
+        }
+      },
+      "songs": {
+        "label": "Making",
+        "title": "Make the songs",
+        "what": "The create page plans songs from the mood that you chose.",
+        "points": {
+          "first": "Pick a ready start or describe the mood yourself.",
+          "second": "Set the length of the songs.",
+          "third": "No name of a real artist or song is used."
+        }
+      },
+      "listen": {
+        "label": "Listening",
+        "title": "Listen to the music",
+        "what": "The songs play in your place, one after another.",
+        "points": {
+          "first": "Just press play.",
+          "second": "Find the songs that you like in your library.",
+          "third": "See and order the songs that come next."
+        }
+      }
+    },
+    "closing": {
+      "title": "Ready to hear music that suits your place?"
     }
   },
   "notFound": {

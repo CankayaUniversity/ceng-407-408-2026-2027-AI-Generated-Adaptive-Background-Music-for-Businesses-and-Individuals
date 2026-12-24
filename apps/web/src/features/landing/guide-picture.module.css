@@ -1,0 +1,133 @@
+.covers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  width: 100%;
+}
+
+.cover {
+  position: relative;
+}
+
+.covers svg {
+  width: 100%;
+  border-radius: var(--radius-card);
+}
+
+.cover > svg + svg {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  height: 40%;
+  margin: auto;
+  color: #001a5e;
+}
+
+.tiles {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.tiles li {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.venue {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.source {
+  align-content: center;
+  padding: 1.5rem 0.5rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.source svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-accent);
+}
+
+.axes {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+}
+
+.axes div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  text-align: start;
+}
+
+.axes dt {
+  font-weight: 600;
+}
+
+.axes dd {
+  margin: 0;
+  color: var(--color-text-soft);
+}
+
+.axes span {
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  border-radius: 1rem;
+  background: var(--color-accent);
+}
+
+.player {
+  position: relative;
+  width: min(100%, 12rem);
+}
+
+.player > svg:first-child {
+  width: 100%;
+  border-radius: var(--radius-card);
+}
+
+.player > svg + svg {
+  position: absolute;
+  inset: 0;
+  width: 4rem;
+  height: 4rem;
+  margin: auto;
+  padding: 1rem;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #001a5e;
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(2, 5rem);
+  gap: 1rem;
+}
+
+.flow span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 0.5rem 1.5rem #1352cc26;
+  color: var(--color-accent);
+}
+
+.flow svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}

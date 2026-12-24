@@ -21,7 +21,7 @@
   },
   "landing": {
     "title": "Mekânınızın havasına uyan <accent>müzik</accent>",
-    "description": "Zonedio mekânınızın havasını anlar ve ona özel şarkılar yapar.",
+    "description": "Zonedio mekânınızın havasını anlar ve bu havaya uygun yeni şarkılar yapar.",
     "open": "Zonedio’yu aç",
     "menu": "Sayfa bölümleri",
     "start": "Hemen başla",
@@ -33,11 +33,11 @@
       },
       "mood": {
         "title": "Havayı görün",
-        "description": "Zonedio ortamın havasını anlar. Siz de değiştirebilirsiniz."
+        "description": "Zonedio ortamın havasını belirler. İsterseniz bunu değiştirebilirsiniz."
       },
       "music": {
         "title": "Dinleyin",
-        "description": "Bu havaya uyan şarkılar mekânınızda çalar."
+        "description": "Bu havaya uygun şarkılar mekânınızda çalmaya başlar."
       }
     },
     "venues": {
@@ -49,6 +49,84 @@
       "hotel": "Otel",
       "home": "Ev",
       "link": "Mekânlar"
+    },
+    "guide": {
+      "progress": "{total} adımda {step}. adım",
+      "back": "Geri",
+      "forward": "İleri",
+      "goal": {
+        "label": "Hedef",
+        "title": "Hedefimiz",
+        "what": "Her mekâna kendine özel bir müzik sunmayı ve telif ücreti sorununu ortadan kaldırmayı hedefliyoruz.",
+        "points": {
+          "first": "Şarkılar hazır bir listeden seçilmez, mekânınız için yeniden üretilir.",
+          "second": "Bu şarkıları işletmenizde ek lisans ücreti ödemeden çalabilmenizi amaçlıyoruz.",
+          "third": "Müzik Yayın İzin Belgesi gibi mekânla ilgili izinleri almak işletmenin sorumluluğundadır."
+        }
+      },
+      "scope": {
+        "label": "Kapsam",
+        "title": "Projenin kapsamı",
+        "what": "Zonedio, Çankaya Üniversitesi öğrencilerinin yürüttüğü ücretsiz bir araştırma projesidir.",
+        "points": {
+          "first": "İlk aşamada fotoğraf analizi, yeni şarkı üretimi ve müzik çalar bulunuyor.",
+          "second": "Sonraki aşamada hesaplar, şarkı kitaplığı ve gün içinde otomatik uyum eklenecek.",
+          "third": "Ödeme alma ve kişileri tanıma projenin kapsamında değil."
+        }
+      },
+      "place": {
+        "label": "Mekân",
+        "title": "Kimler kullanabilir?",
+        "what": "Zonedio hem işletmelerde hem de evlerde kullanılabilir.",
+        "points": {
+          "first": "Kafe, restoran, mağaza ve ofislerde kullanabilirsiniz.",
+          "second": "Spor salonlarında ve otellerde de kullanabilirsiniz.",
+          "third": "Evinizde çalışırken, dinlenirken veya misafir ağırlarken açabilirsiniz."
+        }
+      },
+      "photo": {
+        "label": "Fotoğraf",
+        "title": "Mekânınızı tanıtın",
+        "what": "Ortam analizi sayfasında size en kolay gelen yöntemi seçebilirsiniz.",
+        "points": {
+          "first": "JPG, PNG veya WebP biçiminde bir fotoğraf yükleyebilirsiniz.",
+          "second": "Kameranızı açıp o anın fotoğrafını çekebilirsiniz.",
+          "third": "Fotoğrafınız saklanmaz. İsterseniz ortamı yazarak da anlatabilirsiniz."
+        }
+      },
+      "mood": {
+        "label": "Hava",
+        "title": "Havayı kontrol edin",
+        "what": "Zonedio ortamın havasını üç ölçüyle gösterir.",
+        "points": {
+          "first": "Duygu ölçüsü, havanın hüzünlü mü coşkulu mu olduğunu gösterir.",
+          "second": "Enerji sakinlik ve hareketi, doku ise akustik ve elektronik sesi gösterir.",
+          "third": "Sonuç size uymazsa kaydırıcılarla değiştirebilirsiniz."
+        }
+      },
+      "songs": {
+        "label": "Yapım",
+        "title": "Şarkılarınızı hazırlayın",
+        "what": "Müzik yap sayfasında şarkılar seçtiğiniz havaya göre planlanır.",
+        "points": {
+          "first": "Hazır bir başlangıç seçebilir veya istediğiniz havayı anlatabilirsiniz.",
+          "second": "Şarkıların süresini siz belirlersiniz.",
+          "third": "Gerçek sanatçı ve şarkı adları kullanılmaz."
+        }
+      },
+      "listen": {
+        "label": "Dinleme",
+        "title": "Müziğinizi dinleyin",
+        "what": "Şarkılar mekânınızda art arda çalar.",
+        "points": {
+          "first": "Müziği başlatmak için çal düğmesine basmanız yeterlidir.",
+          "second": "Beğendiğiniz şarkıları kitaplığınızda bulabilirsiniz.",
+          "third": "Sıradaki şarkıları görebilir ve sıralarını değiştirebilirsiniz."
+        }
+      }
+    },
+    "closing": {
+      "title": "Mekânınıza uygun müziği dinlemeye hazır mısınız?"
     }
   },
   "notFound": {
