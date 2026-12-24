@@ -12,17 +12,6 @@ The tasks are in implementation order. Each task comes after the tasks that it n
 
 * All checks run in scripts/check.sh. There is no CI on GitHub.
 
-2. API BASE
-- Use one error format with a message that the user can understand
-- Make the TypeScript types from the API schema. scripts/check.sh fails when they are old
-- Access test: fail when a route has no access rule
-- Limits for all public routes
-- Security headers and a strict content policy
-- Logs without personal data
-- Save API keys encrypted in the database. An admin can write a key but never read it
-- Start the workers with the same command as the app, with the four task queues and the daily clean-up
-- Save audio and pictures in the private storage, and read them only through the API
-
 3. PAGE FRAME
 - Pages for 403, 500, offline and maintenance
 - Screenshot test: fail when a page or a state has no screenshot
@@ -34,6 +23,7 @@ The tasks are in implementation order. Each task comes after the tasks that it n
 
 4. ACCOUNTS
 - HTTPS address for the app, because email links, the Google sign-in and the camera need it
+- Give the API the real address of each visitor, so that the limits count each visitor alone
 - User, moderator and admin roles
 - Make the first admin with a command
 - Separate area for admins. A moderator sees only reports and content

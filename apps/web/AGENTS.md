@@ -7,11 +7,12 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 - `(landing)`, `(auth)`, `(main)` and `admin` each have one layout. Each page with the sidebar and the player is in `(main)`, so that the music continues when the page changes.
 - Landing, legal, song, playlist and profile pages are public. They are Server Components with a title, a description and a share image. Song, playlist and profile pages are in `(main)`, because a visitor can play music there.
 - Each other page checks the session on the server. A check in the layout is not sufficient, because a layout does not run again when the page changes.
-- Signed-in pages load data in the browser with TanStack Query and the typed client in `src/lib/api`. The browser asks for the progress of a song each 2 seconds.
+- Signed-in pages load data in the browser with TanStack Query and the typed client in `src/lib/api`. `scripts/create-types.sh` makes the types there from the API. The browser asks for the progress of a song each 2 seconds.
 - Add `'use client'` only to the component that needs it.
 - All text is in `src/locales/tr.json` and `src/locales/en.json`. Turkish is the default, and the cookie `language` holds the choice of the user. Names of pages are in `pages`, and texts that two parts use are in `shared`. A test fails when a language has no such text or when a text has two names.
 - The source of each page contains all texts of these files. Thus the texts of the admin area go to `src/locales/admin`, and only the admin layout loads them.
-- If you add `proxy.ts`, exclude `/api`. Next.js cuts request bodies at 10 MB there and gives no error.
+- `src/proxy.ts` gives each page a strict content policy. A script, a picture or a sound from a new place needs a change there.
+- Next.js cuts each request body for `/api` at 10 MB and gives no error. `proxyClientMaxBodySize` in `next.config.ts` changes this limit.
 - There is no design system package. `src/app/globals.css` holds the colours, sizes and motion curves as CSS variables. Each component has one CSS module.
 - Share a look with `composes`, for example from `card.module.css` or `field.module.css`. Do not set a property of the shared class again, because the order of the styles can be different in production.
 - Only `src/app/(main)/layout.module.css` decides between phone and wide screen. A part that is only for phones goes into its `phoneOnly` area.
