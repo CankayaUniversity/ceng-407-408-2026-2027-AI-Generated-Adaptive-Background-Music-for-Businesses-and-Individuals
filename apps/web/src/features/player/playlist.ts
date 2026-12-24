@@ -13,6 +13,7 @@ export type Playlist = {
   repeat: Repeat
   turn: number
   nextKey: number
+  played: SongName[]
 }
 
 export type PlaylistAction =
@@ -34,6 +35,7 @@ export const emptyPlaylist: Playlist = {
   repeat: 'all',
   turn: 0,
   nextKey: 1,
+  played: [],
 }
 
 const nextRepeat: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off' }
@@ -46,7 +48,9 @@ export function findUpcoming({ order, anchor, repeat }: Playlist): SongName[] {
 }
 
 function start(playlist: Playlist, song: SongName, anchor = song): Playlist {
-  return { ...playlist, current: song, anchor, turn: playlist.turn + 1 }
+  const played = [song, ...playlist.played.filter((other) => other !== song)]
+
+  return { ...playlist, current: song, anchor, played, turn: playlist.turn + 1 }
 }
 
 function playNext(playlist: Playlist): Playlist {

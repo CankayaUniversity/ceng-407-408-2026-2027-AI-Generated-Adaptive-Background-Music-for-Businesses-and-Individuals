@@ -39,7 +39,13 @@
     "title": "Hello",
     "description": "Music matched to your mood.",
     "noSongsDescription": "Choose a mood and make your first song.",
-    "noMoodDescription": "Take or upload a photo, and your mood appears here."
+    "noMoodDescription": "Take or upload a photo, and your mood appears here.",
+    "forYou": "Made for you",
+    "following": "From people you follow",
+    "followingEmpty": "Follow profiles on Explore to fill this list.",
+    "recent": "Recently played",
+    "recentEmpty": "Play a song and it shows up here.",
+    "mine": "Your songs"
   },
   "search": {
     "description": "Songs, playlists and people.",

@@ -22,3 +22,10 @@ test('without repeat the list ends', () => {
 
   expect([once.current, findUpcoming(once)]).toEqual(['closing', []])
 })
+
+test('the last played song is first in the history, one time', () => {
+  const other = changePlaylist(playing, { type: 'play', song: 'rain' })
+  const again = changePlaylist(other, { type: 'play', song: 'noon' })
+
+  expect(again.played).toEqual(['noon', 'rain'])
+})

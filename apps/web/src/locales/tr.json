@@ -39,7 +39,13 @@
     "title": "Merhaba",
     "description": "Ortamınıza uyan müzik.",
     "noSongsDescription": "Bir hava seçin ve ilk şarkınızı yapın.",
-    "noMoodDescription": "Fotoğraf çekin veya yükleyin, ortamın havası burada görünsün."
+    "noMoodDescription": "Fotoğraf çekin veya yükleyin, ortamın havası burada görünsün.",
+    "forYou": "Sizin için",
+    "following": "Takip ettiklerinizden",
+    "followingEmpty": "Bu listeyi doldurmak için Keşfet sayfasından profil takip edin.",
+    "recent": "Son çalınanlar",
+    "recentEmpty": "Bir şarkı çalın, burada görünsün.",
+    "mine": "Şarkılarınız"
   },
   "search": {
     "description": "Şarkılar, çalma listeleri ve kişiler.",
