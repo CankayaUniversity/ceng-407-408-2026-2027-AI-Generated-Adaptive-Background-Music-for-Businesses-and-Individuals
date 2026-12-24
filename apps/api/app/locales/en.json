@@ -1,5 +1,7 @@
 {
   "errors": {
+    "artist_name_refused": "We cannot use the name of an artist, a band or a song. Describe the sound in your own words.",
+    "harmful_text_refused": "We cannot make a song from this text. Write something else and try again.",
     "no_such_part": "The file ends before this point.",
     "not_found": "We could not find this. The link is old or not correct.",
     "photo_too_large": "This photo is too large. Choose a smaller photo.",
@@ -7,6 +9,7 @@
     "unexpected": "Something went wrong. Try again.",
     "unreadable_mood": "We could not read the mood of this photo. Try again.",
     "unreadable_photo": "This photo does not open. Choose another photo.",
+    "unreadable_song_plan": "We could not prepare your song. Try again.",
     "wrong_input": "Something in your entry is not correct. Check it and try again."
   }
 }

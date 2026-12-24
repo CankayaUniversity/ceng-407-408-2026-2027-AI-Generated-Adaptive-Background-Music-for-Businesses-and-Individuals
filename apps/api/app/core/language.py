@@ -12,6 +12,10 @@ class Language(Enum):
     TURKISH = "tr"
     ENGLISH = "en"
 
+    @property
+    def english_name(self) -> str:
+        return self.name.capitalize()
+
 
 @with_config(ConfigDict(extra="forbid"))
 class Texts(TypedDict):
