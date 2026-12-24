@@ -257,6 +257,7 @@ The tasks are in implementation order. Each task comes after the tasks that it n
 15. PEOPLE, SEARCH AND HOME
 - Public profile: picture, bio, public songs and playlists, followers
 - Follow people. Lists of followers and following
+- Turn on the search field
 - Search: songs, playlists and people, with filters and recent searches
 - Find "ışık" also when the user writes "isik"
 - Explore: genres, moods, venue types, charts
@@ -360,5 +361,6 @@ DONE RULE FOR EACH TASK
 - It has a test, and each page has screenshots that a person or an agent looked at
 - All text is in Turkish and English, with no technical words
 - The code has no comments and no unused parts
+- The code follows "One correct way" in AGENTS.md: no copy, no hidden failure, no patch
 - The animation follows the skills and stops with reduced motion
 - A second person reviewed the change

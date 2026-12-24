@@ -9,9 +9,13 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 - Each other page checks the session on the server. A check in the layout is not sufficient, because a layout does not run again when the page changes.
 - Signed-in pages load data in the browser with TanStack Query and the typed client in `src/lib/api`. The browser asks for the progress of a song each 2 seconds.
 - Add `'use client'` only to the component that needs it.
-- All text is in `src/locales/tr.json` and `src/locales/en.json`. Turkish is the default, and the cookie `language` holds the choice of the user. A test fails when a key is missing in one file.
+- All text is in `src/locales/tr.json` and `src/locales/en.json`. Turkish is the default, and the cookie `language` holds the choice of the user. Names of pages are in `pages`, and texts that two parts use are in `shared`. A test fails when a language has no such text or when a text has two names.
+- The source of each page contains all texts of these files. Thus the texts of the admin area go to `src/locales/admin`, and only the admin layout loads them.
 - If you add `proxy.ts`, exclude `/api`. Next.js cuts request bodies at 10 MB there and gives no error.
 - There is no design system package. `src/app/globals.css` holds the colours, sizes and motion curves as CSS variables. Each component has one CSS module.
+- Share a look with `composes`, for example from `card.module.css` or `field.module.css`. Do not set a property of the shared class again, because the order of the styles can be different in production.
+- Only `src/app/(main)/layout.module.css` decides between phone and wide screen. A part that is only for phones goes into its `phoneOnly` area.
+- A browser function that can fail has one file that gives each problem a name, for example `src/features/moods/open-camera.ts`. It sends an unknown error to `reportError`, and the user sees a general message.
 
 | Need | Use |
 | --- | --- |
@@ -26,8 +30,17 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 | Chart in the admin area | Recharts |
 | All other things | Native HTML and CSS |
 
+## A new page
+
+1. Add the name to `pages` and the texts under the name of the feature, in both languages.
+2. Put the parts in `src/features/<name>`.
+3. Make `src/app/(main)/<name>/page.tsx`. It only puts the parts together.
+4. Add one line to `src/features/navigation/pages.ts` if the page is in the menu.
+5. Add the address to `tests/browser/pages.spec.ts`.
+
 ## Design
 
+- The look of the pages on `main` is final. Build new pages with the same parts, spacing, corners, icons and background.
 - The look comes from the design of Karya. `docs/design` has a picture of each page: desktop at the left, phone at the right. `dark.webp` has the dark colours.
 - Build a page from its picture. Use the colours in `src/app/globals.css` and the parts in `src/components`. Write normal CSS in CSS modules.
 - Copy the layout and the behaviour. Do not copy the texts, the numbers, the lines below the labels, the sample names and the page "Plan & Usage".
