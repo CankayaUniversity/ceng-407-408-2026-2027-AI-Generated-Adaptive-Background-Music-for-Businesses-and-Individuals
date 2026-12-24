@@ -21,14 +21,14 @@ PLAN = {"result": "plan", "title": "Rain on the Window", "prompt": "Soft folk at
 
 
 class ListedLanguageModel:
+    service = "example"
+    model = "m"
+
     def __init__(self, *answers: object) -> None:
         self.answers = [
             answer if isinstance(answer, str) else json.dumps(answer) for answer in answers
         ]
         self.requests: list[tuple[str, str]] = []
-
-    def ask_about_photo(self, instructions: str, photo_url: str) -> str:
-        raise AssertionError(instructions, photo_url)
 
     def ask_about_text(self, instructions: str, text: str) -> str:
         self.requests.append((instructions, text))

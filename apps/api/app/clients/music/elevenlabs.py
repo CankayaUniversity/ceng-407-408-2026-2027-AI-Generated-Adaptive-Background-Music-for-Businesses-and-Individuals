@@ -1,4 +1,5 @@
 import re
+from decimal import Decimal
 from http import HTTPStatus
 from typing import Literal
 
@@ -18,7 +19,10 @@ from app.clients.music.service import (
 )
 
 ADDRESS = "https://api.elevenlabs.io/v1/music/detailed"
-OUTPUT_FORMAT = "mp3_44100_128"
+KILOBITS_PER_SECOND = 128
+OUTPUT_FORMAT = f"mp3_44100_{KILOBITS_PER_SECOND}"
+DOLLARS_PER_MINUTE = Decimal("0.15")
+MS_PER_MINUTE = 60_000
 SHORTEST_SONG_MS = 3_000
 LONGEST_SONG_MS = 600_000
 TIMEOUT = httpx2.Timeout(540, connect=10)
@@ -100,6 +104,9 @@ def read_song(response: httpx2.Response) -> MadeSong:
 
 
 class ElevenLabsMusicService:
+    name = "elevenlabs"
+    kilobits_per_second = KILOBITS_PER_SECOND
+
     def __init__(self, key: str, model: str, http_client: httpx2.Client | None = None) -> None:
         if not KEY_PATTERN.fullmatch(key):
             raise WrongKey
@@ -107,6 +114,9 @@ class ElevenLabsMusicService:
         self.key = key
         self.model = model
         self.client = http_client or httpx2.Client()
+
+    def find_price(self, length_ms: int) -> Decimal:
+        return DOLLARS_PER_MINUTE * length_ms / MS_PER_MINUTE
 
     def make_song(self, prompt: str, length_ms: int, *, instrumental: bool) -> MadeSong:
         if not SHORTEST_SONG_MS <= length_ms <= LONGEST_SONG_MS:

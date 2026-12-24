@@ -1,8 +1,13 @@
 import json
 
 import httpx2
+import pytest
 
-from app.clients.language_model import OpenAiLanguageModel
+from app.clients.language_model import (
+    LanguageModelRefused,
+    LanguageModelUnavailable,
+    OpenAiLanguageModel,
+)
 
 
 def connect(sent: list[httpx2.Request]) -> OpenAiLanguageModel:
@@ -54,3 +59,45 @@ def test_a_text_is_sent_apart_from_the_instructions() -> None:
         "response_format": {"type": "json_object"},
         "thinking": False,
     }
+
+
+def fail_with(failure: int | type[httpx2.TransportError]) -> tuple[OpenAiLanguageModel, list[int]]:
+    sent: list[int] = []
+
+    def answer(request: httpx2.Request) -> httpx2.Response:
+        sent.append(1)
+
+        if isinstance(failure, int):
+            return httpx2.Response(failure, json={"error": {"message": "key"}})
+
+        raise failure("key", request=request)
+
+    client = httpx2.Client(transport=httpx2.MockTransport(answer))
+
+    return OpenAiLanguageModel("http://model.test/v1", "key", "m", http_client=client), sent
+
+
+@pytest.mark.parametrize("failure", [httpx2.ReadTimeout, httpx2.ConnectError, 429, 500, 503])
+def test_a_model_that_does_not_answer_can_be_asked_later(
+    failure: int | type[httpx2.TransportError],
+) -> None:
+    language_model, sent = fail_with(failure)
+
+    with pytest.raises(LanguageModelUnavailable):
+        language_model.ask_about_text("Plan a song", "soft piano")
+
+    assert len(sent) == 1
+
+
+@pytest.mark.parametrize("status", [400, 401, 402, 404])
+def test_a_refused_question_is_different(status: int) -> None:
+    language_model, _ = fail_with(status)
+
+    with pytest.raises(LanguageModelRefused) as caught:
+        language_model.ask_about_text("Plan a song", "soft piano")
+
+    assert "key" not in repr(caught.value)
+
+
+def test_the_service_is_the_name_of_the_computer() -> None:
+    assert connect([]).service == "model.test"
