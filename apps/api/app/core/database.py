@@ -7,7 +7,7 @@ from sqlalchemy.orm import DeclarativeBase
 
 from app.core.config import make_database_address
 
-engine = sa.create_engine(make_database_address())
+engine = sa.create_engine(make_database_address(), pool_pre_ping=True)
 
 
 def list_values(choices: type[Enum]) -> list[str]:

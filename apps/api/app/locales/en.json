@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "no_such_part": "The file ends before this point.",
+    "not_found": "We could not find this. The link is old or not correct.",
+    "too_many_attempts": "You tried too many times. Wait a few minutes and try again.",
+    "unexpected": "Something went wrong. Try again.",
+    "wrong_input": "Something in your entry is not correct. Check it and try again."
+  }
+}

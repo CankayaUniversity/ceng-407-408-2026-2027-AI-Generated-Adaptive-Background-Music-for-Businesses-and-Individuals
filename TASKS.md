@@ -12,17 +12,6 @@ The tasks are in implementation order. Each task comes after the tasks that it n
 
 * All checks run in scripts/check.sh. There is no CI on GitHub.
 
-2. API BASE
-- Use one error format with a message that the user can understand
-- Make the TypeScript types from the API schema. scripts/check.sh fails when they are old
-- Access test: fail when a route has no access rule
-- Limits for all public routes
-- Security headers and a strict content policy
-- Logs without personal data
-- Save API keys encrypted in the database. An admin can write a key but never read it
-- Start the workers with the same command as the app, with the four task queues and the daily clean-up
-- Save audio and pictures in the private storage, and read them only through the API
-
 3. PAGE FRAME
 - Pages for 403, 500, offline and maintenance
 - Screenshot test: fail when a page or a state has no screenshot
@@ -34,12 +23,15 @@ The tasks are in implementation order. Each task comes after the tasks that it n
 
 4. ACCOUNTS
 - HTTPS address for the app, because email links, the Google sign-in and the camera need it
+- Send /api from Caddy directly to the API. Then the limits count each visitor alone, and the log of the web app never has an address with data of a user
+- Refuse a request that changes data and does not come from the app
+- Limit the size of each request body. Only a photo can have 10 MB
 - User, moderator and admin roles
 - Make the first admin with a command
 - Separate area for admins. A moderator sees only reports and content
 - Ask for the password again at the entrance
 - Audit log of each admin action
-- First admin page: enter and test the mail account and the Google sign-in
+- First admin page: enter and test the mail account and the Google sign-in. A saved key shows only its last four characters
 - Terms, with the use policy of the music model
 - Privacy with the KVKK text, cookies and copyright pages
 - Emails in Turkish and English: verify, reset, welcome, new device, account deleted

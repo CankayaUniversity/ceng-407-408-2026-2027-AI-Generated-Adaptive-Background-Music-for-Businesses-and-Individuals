@@ -20,10 +20,17 @@ check_api() {
 
   docker compose run --rm api \
     sh -c 'ruff check --ignore-noqa && ruff format --check && mypy && alembic check && pytest'
+
+  scripts/create-types.sh check
 }
 
 check_browser() {
   docker compose --file compose.yaml --profile tests build --quiet
+
+  if ! docker compose --file compose.yaml up --detach --wait; then
+    docker compose --file compose.yaml logs
+    exit 1
+  fi
 
   docker compose --file compose.yaml run --rm browser-tests
 }

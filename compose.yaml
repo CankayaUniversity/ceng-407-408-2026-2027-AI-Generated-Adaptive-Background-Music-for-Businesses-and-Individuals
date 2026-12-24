@@ -30,12 +30,14 @@ services:
       context: apps/api
       target: production
 
-    networks: [private, public]
-    secrets: [database_password]
+    networks: [files, private, public]
+    secrets: [database_password, encryption_keys, storage_users]
 
     depends_on:
       migrations:
         condition: service_completed_successfully
+      storage:
+        condition: service_healthy
 
     healthcheck:
       test:
@@ -47,10 +49,27 @@ services:
       timeout: 5s
       retries: 12
 
+  worker:
+    extends: api
+
+    command: python -m app.worker
+    init: true
+
+    restart: unless-stopped
+    stop_grace_period: 10m
+
+    healthcheck:
+      test: [CMD, python, -c, "from app.core.queue import check_workers; check_workers()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 1m
+      start_interval: 2s
+
   migrations:
     build: *api
 
-    command: alembic upgrade head
+    command: alembic upgrade heads
 
     networks: [private]
     secrets: [database_password]
@@ -61,6 +80,8 @@ services:
 
   database:
     image: postgres:18.7-alpine
+
+    command: [postgres, -c, log_min_messages=log, -c, log_min_error_statement=panic]
 
     environment:
       POSTGRES_USER: music
@@ -93,7 +114,7 @@ services:
       - -mq.broker=false
       - -webdav=false
 
-    networks: [private]
+    networks: [files]
     secrets: [storage_users]
 
     volumes:
@@ -122,10 +143,14 @@ networks:
   public:
   private:
     internal: true
+  files:
+    internal: true
 
 secrets:
   database_password:
     file: secrets/database_password
+  encryption_keys:
+    file: secrets/encryption_keys
   storage_users:
     file: secrets/storage_users.json
 

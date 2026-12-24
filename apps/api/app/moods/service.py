@@ -1,19 +1,14 @@
 import base64
 import json
-from enum import StrEnum
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from app.clients.language_model import LanguageModel
+from app.core.language import Language
 from app.moods.schemas import Mood
 
 PROMPT_PATH = Path(__file__).parent / "prompt.md"
-
-
-class Language(StrEnum):
-    TURKISH = "Turkish"
-    ENGLISH = "English"
 
 
 class UnreadableMoodError(Exception):
@@ -25,7 +20,7 @@ def write_instructions(language: Language) -> str:
     schema = json.dumps(Mood.model_json_schema())
 
     return (
-        f"{prompt}\nWrite the summary and the tags in {language}.\n"
+        f"{prompt}\nWrite the summary and the tags in {language.name.capitalize()}.\n"
         f"Answer with one JSON object that follows this JSON schema:\n{schema}"
     )
 

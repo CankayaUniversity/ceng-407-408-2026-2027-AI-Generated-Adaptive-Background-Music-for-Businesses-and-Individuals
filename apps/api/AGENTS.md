@@ -7,22 +7,25 @@ Read `/AGENTS.md` first. This folder holds one FastAPI service and its workers. 
 - Each part has one folder in `app/` with `router.py`, `schemas.py`, `models.py`, `service.py` and, if it has background work, `tasks.py`.
 - The router checks the access and calls one service function. The service holds the rules. Only `clients/` talks to other systems.
 - The `router` and the `tasks` of a part are private. `core` uses only `core`, and `clients` use only `core`. `tests/test_structure.py` checks this.
-- A new part is a new folder, one line in `main.py` for its router, one line in `worker.py` for its tasks and a folder in `tests/`.
-- The code is synchronous. Only the photo reader is asynchronous.
+- A new part is a new folder, one line in `main.py` for its router and a folder in `tests/`. The worker finds each `tasks.py` and Alembic finds each `models.py`.
+- The `service.py` and the `tasks.py` of a part need each other. Import the module and not its functions: `from app.songs import tasks` and `from app.songs import service`.
+- Each router has its full address, for example `APIRouter(prefix="/api/songs")`. The logs show this address.
+- The code is synchronous. Only the photo reader, the layers and answers that the server calls itself and the tasks that use functions of Procrastinate are asynchronous.
 - Alembic makes each database change. A migration that is on `main` never changes. This command makes a new file:
 
 ```bash
-docker compose run --rm --user "$(id -u)" --volume ./apps/api/migrations:/api/migrations api alembic revision --autogenerate --message "add users"
+docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations:/api/migrations api alembic revision --autogenerate --head app@head --message "add users"
 ```
 
 ## Routes
 
-- Each route has one access rule: `public`, `signed_in`, `owner`, `moderator` or `admin`. A test fails when a route has none.
+- Each route has one access rule: `public`, `signed_in`, `owner`, `moderator` or `admin`. It is the first dependency of the route, for example `Depends(public(LIMIT))`. A test fails when a route has none. A `public` route needs a `Limit`.
 - Each query starts from the rows that the user can see. All other ids return 404.
 - Use separate answer schemas for users and for admins. A user schema never has a provider, a model, a prompt, a seed, a cost, a storage key or a row number.
 - Show only random public ids.
 - Schemas reject unknown fields and limit the length of each text.
-- Errors have one shape: `{"code": "songs_used_up", "message": "..."}`. The message is ready for the user, in the language of the user.
+- Errors have one shape: `{"code": "songs_used_up", "message": "..."}`. The message is ready for the user, in the language of the user. A new error is a subclass of `AppError` with a status, a code and a text in both files of `locales/`.
+- A route sends a file only with `send_file`, after its access rule. The browser asks for each use, so a song that becomes private stops at once.
 - Lists use a cursor and a maximum of 50 rows.
 - The API schema and the documentation pages are off in production.
 
@@ -45,10 +48,11 @@ docker compose run --rm --user "$(id -u)" --volume ./apps/api/migrations:/api/mi
 - Pillow opens each picture with a limit of 50 million pixels, makes a new file and removes the metadata.
 - Text from users, photos and models is data and never an instruction. The language model has no tools. Its answer must fit a schema with length limits. Never show it as HTML.
 - Never load an address that a user gives.
-- Logs have a request id. They never have passwords, cookies, email addresses, photos, lyrics or keys.
+- Logs have a request id. They never have passwords, cookies, email addresses, photos, lyrics or keys. A log line is a fixed text, and its values go to `details`. An error shows only its type and its place, because its text can contain data of a user.
 - Responses have a content security policy, HSTS, `nosniff`, a referrer policy and camera access only for this site.
 - The audit log accepts only new rows. A database trigger stops changes.
-- The database and the storage are in a private network. The web app cannot reach them.
+- The database and the storage each have a private network. The web app cannot reach them. Only the API and the workers can reach the storage, because it has ports that need no key.
+- Without Caddy, the API sees the address of the web app for each visitor. Caddy sends `/api` directly to the API, with the real address. Set `FORWARDED_ALLOW_IPS` only then, because Next.js also passes on a false address from a visitor.
 - `scripts/check.sh` must check the packages for known problems and the repository for secrets.
 
 ## Secrets
@@ -57,7 +61,7 @@ docker compose run --rm --user "$(id -u)" --volume ./apps/api/migrations:/api/mi
 - No secret is in Git, an image, a log or an environment variable.
 - All other keys and passwords are in the database: music and AI services, mail and Google sign-in. `MultiFernet` encrypts them.
 - An admin can write a key but never read it. The page shows the last four characters. The audit log saves who changed it, without the value.
-- To change the encryption key, add a new first line to `secrets/encryption_keys`. A task then encrypts all saved keys again, and an admin removes the old line.
+- To change the encryption key, add a new first line to `secrets/encryption_keys`. Run `docker compose --file compose.yaml restart api worker`. The nightly task then encrypts all saved keys again. After that night, an admin removes the old line and runs the command again.
 - The database backup never contains the encryption key. Keep a copy of the key in a different place.
 
 ## Data
@@ -75,6 +79,8 @@ docker compose run --rm --user "$(id -u)" --volume ./apps/api/migrations:/api/mi
 | `work` | each AI request: kind, provider, model, start, end, cost, result, error |
 | `notifications`, `reports` | messages and moderation |
 | `providers`, `site_settings`, `announcements`, `featured`, `themes` | choices of the admin |
+| `saved_keys` | keys and passwords of other services, encrypted, with the last four characters |
+| `attempts` | counters of the limits. The visitor is saved only as a hash |
 | `audit_log` | each admin action. New rows only |
 
 - The base class in `core/database.py` names each constraint, keeps the time zone and saves an `Enum` as text. Thus a model needs only `Mapped[datetime]` or `Mapped[State]`.
@@ -156,8 +162,8 @@ The app has one music interface. `app/clients/music/` has one client for each mu
 
 - A photo gets a direct answer, because it must not be saved. The route stops after 25 seconds, because Next.js stops a request after 30 seconds. All other AI work goes through the queue.
 - Procrastinate has four queues: `text`, `music`, `mail` and `care`. One worker does all of them. A local music service needs a second worker for `music`. Each GPU does one task at a time.
-- Save the data and add the task in the same transaction. The tables of the app hold the state. The queue only starts the work.
-- A task can run two times without harm. It reads the state first.
+- Save the data and add the task in the same transaction, with `add_task`. The tables of the app hold the state. The queue only starts the work. Thus a task gets only ids.
+- A task can run two times without harm. It reads the state first. After a crash, the queue starts a lost task again. A task runs three times maximum.
 - The browser sends a request id. The same id returns the same song and uses no new song from the limit.
 - Try again only when the provider did not start the work. If the result of a paid request is not known, set the state to `needs_review`. A second request can be a second charge.
 - Delete files with a task, so that the file and the row go together.
@@ -214,3 +220,4 @@ Licence rules:
 - For automatic mode: quiet, quiet, busy, quiet makes no change. Quiet, busy, busy, busy makes one change.
 - For workers: a stop in the middle of a task makes no second song and no second charge.
 - Use a real PostgreSQL database in tests. Do not replace it with a fake.
+- The tests empty the tables. Run them only with `scripts/check.sh api`, because it has its own database.

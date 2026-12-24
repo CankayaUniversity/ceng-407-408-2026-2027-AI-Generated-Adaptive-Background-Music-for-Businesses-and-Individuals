@@ -1,0 +1,33 @@
+from enum import Enum
+from pathlib import Path
+from typing import TypedDict
+
+from fastapi import Request
+from pydantic import ConfigDict, TypeAdapter, with_config
+
+LOCALES_FOLDER = Path(__file__).parents[1] / "locales"
+
+
+class Language(Enum):
+    TURKISH = "tr"
+    ENGLISH = "en"
+
+
+@with_config(ConfigDict(extra="forbid"))
+class Texts(TypedDict):
+    errors: dict[str, str]
+
+
+def read_texts(language: Language) -> Texts:
+    content = (LOCALES_FOLDER / f"{language.value}.json").read_bytes()
+
+    return TypeAdapter(Texts).validate_json(content)
+
+
+TEXTS = {language: read_texts(language) for language in Language}
+
+
+def find_language(request: Request) -> Language:
+    chosen = request.cookies.get("language")
+
+    return next((language for language in Language if language.value == chosen), Language.TURKISH)
