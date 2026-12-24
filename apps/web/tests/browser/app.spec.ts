@@ -105,3 +105,14 @@ test('a photo shows a preview, and a wrong file shows a message', async ({ page 
   await page.getByRole('button', { name: 'Remove photo' }).click()
   await expect(field).toBeVisible()
 })
+
+test('a tab on the profile shows its own list', async ({ page }) => {
+  await page.goto('/profile')
+
+  await expect(page.getByRole('link', { name: 'Make a song' })).toBeVisible()
+  await page.getByRole('button', { name: /Followers/ }).click()
+
+  await expect(page.getByRole('radio', { name: 'Followers' })).toBeChecked()
+  await expect(page.getByText('People who follow you appear here.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Make a song' })).toBeHidden()
+})
