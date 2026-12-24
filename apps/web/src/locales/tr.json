@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Zonedio",
-    "description": "Mekânınızın havasına uyan müzik."
+    "description": "Mekânınızın mood’una uyan müzik."
   },
   "pages": {
     "home": "Ana sayfa",
@@ -20,8 +20,8 @@
     "noSongs": "Henüz şarkı yok"
   },
   "landing": {
-    "title": "Mekânınızın havasına uyan <accent>müzik</accent>",
-    "description": "Zonedio mekânınızın havasını anlar ve bu havaya uygun yeni şarkılar yapar.",
+    "title": "Mekânınızın mood’una uyan <accent>müzik</accent>",
+    "description": "Zonedio mekânınızın mood’unu anlar ve bu mood’a uygun yeni şarkılar yapar.",
     "open": "Zonedio’yu aç",
     "menu": "Sayfa bölümleri",
     "start": "Hemen başla",
@@ -32,12 +32,12 @@
         "description": "Mekânınızın bir fotoğrafını çekin veya yükleyin."
       },
       "mood": {
-        "title": "Havayı görün",
-        "description": "Zonedio ortamın havasını belirler. İsterseniz bunu değiştirebilirsiniz."
+        "title": "Mood’u görün",
+        "description": "Zonedio ortamın mood’unu belirler. İsterseniz bunu değiştirebilirsiniz."
       },
       "music": {
         "title": "Dinleyin",
-        "description": "Bu havaya uygun şarkılar mekânınızda çalmaya başlar."
+        "description": "Bu mood’a uygun şarkılar mekânınızda çalmaya başlar."
       }
     },
     "venues": {
@@ -95,11 +95,11 @@
         }
       },
       "mood": {
-        "label": "Hava",
-        "title": "Havayı kontrol edin",
-        "what": "Zonedio ortamın havasını üç ölçüyle gösterir.",
+        "label": "Mood",
+        "title": "Mood’u kontrol edin",
+        "what": "Zonedio ortamın mood’unu üç ölçüyle gösterir.",
         "points": {
-          "first": "Duygu ölçüsü, havanın hüzünlü mü coşkulu mu olduğunu gösterir.",
+          "first": "Duygu ölçüsü, mood’un hüzünlü mü coşkulu mu olduğunu gösterir.",
           "second": "Enerji sakinlik ve hareketi, doku ise akustik ve elektronik sesi gösterir.",
           "third": "Sonuç size uymazsa kaydırıcılarla değiştirebilirsiniz."
         }
@@ -107,9 +107,9 @@
       "songs": {
         "label": "Yapım",
         "title": "Şarkılarınızı hazırlayın",
-        "what": "Müzik yap sayfasında şarkılar seçtiğiniz havaya göre planlanır.",
+        "what": "Müzik yap sayfasında şarkılar seçtiğiniz mood’a göre planlanır.",
         "points": {
-          "first": "Hazır bir başlangıç seçebilir veya istediğiniz havayı anlatabilirsiniz.",
+          "first": "Hazır bir başlangıç seçebilir veya istediğiniz mood’u anlatabilirsiniz.",
           "second": "Şarkıların süresini siz belirlersiniz.",
           "third": "Gerçek sanatçı ve şarkı adları kullanılmaz."
         }
@@ -143,16 +143,16 @@
   "home": {
     "title": "Merhaba",
     "description": "Ortamınıza uyan müzik.",
-    "noSongsDescription": "Bir hava seçin ve ilk şarkınızı yapın.",
-    "noMoodDescription": "Fotoğraf çekin veya yükleyin, ortamın havası burada görünsün.",
+    "noSongsDescription": "Bir mood seçin ve ilk şarkınızı yapın.",
+    "noMoodDescription": "Fotoğraf çekin veya yükleyin, ortamın mood’u burada görünsün.",
     "forYou": "Sizin için",
     "following": "Takip ettiklerinizden",
     "followingEmpty": "Bu listeyi doldurmak için Keşfet sayfasından profil takip edin.",
     "recent": "Son çalınanlar",
     "recentEmpty": "Bir şarkı çalın, burada görünsün.",
     "mine": "Şarkılarınız",
-    "currentMood": "Şu anki hava",
-    "moodHistory": "Gün içindeki hava",
+    "currentMood": "Şu anki mood",
+    "moodHistory": "Gün içindeki mood",
     "sampleChart": "Bir kafe akşamından örnek görünüm.",
     "sampleDay": "Bir günden örnek görünüm.",
     "shownAxis": "Gösterilen değer"
@@ -226,9 +226,8 @@
   },
   "create": {
     "title": "Müzik yap",
-    "description": "Bir havayı yeni şarkılardan oluşan bir listeye dönüştürün.",
-    "options": "Hava ve seçenekler",
-    "startFrom": "Başlangıç",
+    "description": "Bir mood’u yeni şarkılardan oluşan bir listeye dönüştürün.",
+    "options": "Mood ve seçenekler",
     "startingPoints": {
       "morningCoffee": "İlk ışık",
       "lunchRush": "Öğle yoğunluğu",
@@ -236,16 +235,23 @@
       "lateNightBar": "Gece barı",
       "focus": "Odaklanma"
     },
-    "vibe": "Havayı anlatın",
+    "vibe": "Mood’u anlatın",
     "optional": "İsteğe bağlı",
     "vibeExample": "Yağmurlu akşam, masalarda mumlar, sakin sohbetler",
     "length": "Şarkı süresi",
     "minutes": "{count} dk",
     "plan": "5 şarkı planla",
-    "noSongsDescription": "Bir hava seçin ve şarkılarınızı planlayın. Şarkılar yapılmadan önce planı görürsünüz."
+    "noSongsDescription": "Bir mood seçin ve şarkılarınızı planlayın. Şarkılar yapılmadan önce planı görürsünüz.",
+    "steps": {
+      "start": "Bir başlangıç seçin",
+      "tune": "İnce ayar yapın",
+      "length": "Süreyi belirleyin"
+    },
+    "reset": "Sıfırla",
+    "soon": "Şarkı planlama yakında açılacak."
   },
   "mood": {
-    "description": "Mekânınızı gösterin, havasını görün ve müziğe dönüştürün.",
+    "description": "Mekânınızı gösterin, mood’unu görün ve müziğe dönüştürün.",
     "readRoom": "Ortamı okuyalım",
     "readRoomDescription": "Fotoğraf, kamera veya kendi sözlerinizle.",
     "source": "Mekânınızı nasıl göstermek istersiniz?",
@@ -282,10 +288,10 @@
     "privacy": "Fotoğrafınızı saklamayız ve kişileri incelemeyiz.",
     "noMoodDescription": "Bir fotoğraf ekleyin veya ortamı anlatın.",
     "failed": "Bir şeyler ters gitti. Yeniden deneyin.",
-    "waiting": "Odanın havasını okuyoruz",
+    "waiting": "Odanın mood’unu okuyoruz",
     "waitingDescription": "Bu birkaç saniye sürer.",
     "result": {
-      "title": "Odanın havası",
+      "title": "Odanın mood’u",
       "reset": "İlk sonuca dön",
       "removed": "Fotoğrafı ekrandan kaldırdık. Kaydetmedik."
     },

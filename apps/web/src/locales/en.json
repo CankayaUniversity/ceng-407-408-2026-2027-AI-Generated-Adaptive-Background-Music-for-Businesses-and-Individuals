@@ -228,7 +228,6 @@
     "title": "Generate music",
     "description": "Turn a mood into a playlist of new songs.",
     "options": "Mood and options",
-    "startFrom": "Start from",
     "startingPoints": {
       "morningCoffee": "Morning coffee",
       "lunchRush": "Lunch rush",
@@ -242,7 +241,14 @@
     "length": "Song length",
     "minutes": "{count} min",
     "plan": "Plan 5 songs",
-    "noSongsDescription": "Choose a mood and plan your songs. You see the plan before the songs are made."
+    "noSongsDescription": "Choose a mood and plan your songs. You see the plan before the songs are made.",
+    "steps": {
+      "start": "Pick a starting point",
+      "tune": "Fine tune the mood",
+      "length": "Set the length"
+    },
+    "reset": "Reset",
+    "soon": "Song planning opens soon."
   },
   "mood": {
     "description": "Show your place, see its mood and turn it into music.",

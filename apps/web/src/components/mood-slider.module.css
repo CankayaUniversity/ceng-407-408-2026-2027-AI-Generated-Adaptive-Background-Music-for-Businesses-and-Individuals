@@ -5,6 +5,16 @@
   font-weight: 500;
 }
 
+.end {
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.end:last-child {
+  justify-self: end;
+}
+
 .veryLow {
   color: var(--color-mood-1);
 }
