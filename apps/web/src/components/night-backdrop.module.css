@@ -48,6 +48,11 @@
   }
 }
 
+.still .back,
+.still .front {
+  animation: none;
+}
+
 @keyframes tide {
   to {
     transform: translateX(-600px);

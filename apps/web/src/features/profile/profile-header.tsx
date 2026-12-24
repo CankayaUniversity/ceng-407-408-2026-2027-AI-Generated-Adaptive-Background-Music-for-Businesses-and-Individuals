@@ -1,7 +1,8 @@
 import { UserIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
-import { ProfileCover } from './profile-cover'
+import { NightBackdrop } from '@/components/night-backdrop'
+
 import styles from './profile-header.module.css'
 import { ProfileStats } from './profile-stats'
 import type { ProfileTab } from './profile-tab'
@@ -15,7 +16,7 @@ export function ProfileHeader({ onSelect }: ProfileHeaderProps) {
 
   return (
     <header className={styles.header}>
-      <ProfileCover />
+      <NightBackdrop still />
 
       <div className={styles.body}>
         <div className={styles.identity}>

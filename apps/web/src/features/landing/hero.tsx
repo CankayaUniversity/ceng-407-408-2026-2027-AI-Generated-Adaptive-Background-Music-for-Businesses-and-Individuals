@@ -3,8 +3,8 @@ import { useTranslations } from 'next-intl'
 
 import { ButtonLink } from '@/components/button-link'
 import { Cover } from '@/components/cover'
+import { NightBackdrop } from '@/components/night-backdrop'
 
-import { HeroBackdrop } from './hero-backdrop'
 import styles from './hero.module.css'
 
 const calm = { valence: 0.4, texture: -0.8, energy: -0.6 }
@@ -16,7 +16,7 @@ export function Hero() {
 
   return (
     <div className={styles.hero}>
-      <HeroBackdrop />
+      <NightBackdrop />
 
       <div className={styles.covers}>
         <Cover mood={calm} />

@@ -1,18 +1,10 @@
 .hero {
-  position: relative;
+  composes: night from '../../components/night.module.css';
   display: grid;
   justify-items: center;
-  overflow: hidden;
   padding: 4rem 1.25rem 7rem;
   border-radius: 1.5rem;
-  background: radial-gradient(120% 90% at 50% 35%, #00205f, #06307f 55%, #1565d8);
-  box-shadow: 0 1.25rem 3rem #1352cc40;
-  color: #ffffff;
   text-align: center;
-}
-
-.hero > *:not(:first-child) {
-  position: relative;
 }
 
 .covers {
