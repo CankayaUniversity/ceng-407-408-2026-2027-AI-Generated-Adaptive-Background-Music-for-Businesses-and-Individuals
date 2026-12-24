@@ -1,5 +1,5 @@
-import { ProfileCover } from '@/features/profile/profile-cover'
-import { ProfileLists } from '@/features/profile/profile-lists'
+import { ProfileHeader } from '@/features/profile/profile-header'
+import { ProfileTabs } from '@/features/profile/profile-tabs'
 import { createPageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => createPageTitle('profile')
@@ -7,9 +7,9 @@ export const generateMetadata = () => createPageTitle('profile')
 export default function ProfilePage() {
   return (
     <>
-      <ProfileCover />
+      <ProfileHeader />
 
-      <ProfileLists />
+      <ProfileTabs />
     </>
   )
 }
