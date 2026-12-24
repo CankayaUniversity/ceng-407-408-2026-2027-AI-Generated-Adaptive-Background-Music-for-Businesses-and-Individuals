@@ -1,11 +1,14 @@
 import json
 from collections.abc import Callable
 from decimal import Decimal
+from time import monotonic, sleep
 from uuid import uuid4
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
+from app.admin.schemas import NewMusicSettings
+from app.admin.service import save_provider
 from app.clients.music.service import MadeSong
 from app.core.database import engine
 from app.songs.making import make_song
@@ -128,3 +131,27 @@ def count_waiting_connections() -> int:
 
     with engine.connect() as connection:
         return len(connection.execute(query).all())
+
+
+def wait_until(is_done: Callable[[], bool]) -> None:
+    last_time = monotonic() + 30
+
+    while not is_done():
+        assert monotonic() < last_time
+
+        sleep(0.05)
+
+
+def save_music_settings(songs_at_once: int) -> None:
+    settings = NewMusicSettings.model_validate(
+        {
+            "kind": "music",
+            "service": "elevenlabs",
+            "model": "music-1",
+            "songs_at_once": songs_at_once,
+            "key": "example-key-1234",
+        }
+    )
+
+    with Session(engine) as session:
+        save_provider(session, settings)

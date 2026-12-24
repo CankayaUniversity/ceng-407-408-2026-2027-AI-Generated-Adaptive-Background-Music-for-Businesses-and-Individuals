@@ -7,6 +7,7 @@
     "not_found": "We could not find this. The link is old or not correct.",
     "photo_too_large": "This photo is too large. Choose a smaller photo.",
     "song_already_ended": "This song is already finished. You cannot cancel it.",
+    "song_not_finished": "We could not finish this song. You can start a new one.",
     "too_many_attempts": "You tried too many times. Wait a few minutes and try again.",
     "unexpected": "Something went wrong. Try again.",
     "unreadable_mood": "We could not read the mood of this photo. Try again.",

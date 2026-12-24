@@ -1,9 +1,12 @@
+import multiprocessing
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from time import sleep
 
 from app.songs import tasks
 from app.worker import main
-from tests.songs.samples import SampleLanguageModel, SampleMusicService
+from tests.songs.samples import SampleLanguageModel, SampleMusicService, wait_until
 
 
 def work_until_killed(requests_file: Path) -> None:
@@ -20,3 +23,19 @@ def work_until_killed(requests_file: Path) -> None:
     vars(tasks)["connect_music_service"] = lambda _: music
 
     main()
+
+
+@contextmanager
+def kill_worker_after_the_paid_request(requests_file: Path) -> Iterator[None]:
+    process = multiprocessing.get_context("spawn").Process(
+        target=work_until_killed, args=(requests_file,)
+    )
+    process.start()
+
+    try:
+        wait_until(requests_file.exists)
+
+        yield
+    finally:
+        process.kill()
+        process.join()

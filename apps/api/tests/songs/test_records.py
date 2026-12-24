@@ -14,8 +14,9 @@ from app.songs.models import Song, SongState
 from app.songs.schemas import NewSong
 from app.songs.service import SongAlreadyEnded, cancel_song, create_song
 from app.songs.states import NEXT_STATES, WrongStateChange, change_state
+from tests.songs.samples import save_music_settings
 
-pytestmark = pytest.mark.usefixtures("empty_songs")
+pytestmark = pytest.mark.usefixtures("empty_songs", "music_settings")
 
 WISHES = {
     "valence": 0.4,
@@ -48,10 +49,10 @@ def count_songs() -> int:
         return session.scalars(sa.select(sa.func.count()).select_from(Song)).one()
 
 
-def test_a_new_song_waits_with_the_usual_length() -> None:
+def test_a_new_song_with_a_free_place_starts_with_the_usual_length() -> None:
     song = add_song()
 
-    assert song.state is SongState.WAITING
+    assert song.state is SongState.WORKING
     assert song.length_ms == 120_000
     assert song.tags == ["calm"]
     assert song.public_id != song.request_id
@@ -126,7 +127,11 @@ def test_each_state_has_its_next_states() -> None:
 
 
 def test_a_waiting_song_is_canceled_at_once_and_only_one_time() -> None:
+    save_music_settings(songs_at_once=1)
+    add_song()
     song = add_song()
+
+    assert song.state is SongState.WAITING
 
     with Session(engine) as session:
         first = cancel_song(session, song.public_id).ended_at

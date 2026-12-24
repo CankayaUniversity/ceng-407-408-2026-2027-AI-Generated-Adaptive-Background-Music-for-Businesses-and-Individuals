@@ -2,7 +2,7 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from app.core.language import Language
 from app.moods.schemas import Score, Summary, Tags
@@ -15,6 +15,10 @@ RECENT_TITLES = 20
 Wish = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 MusicPrompt = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=800)]
+
+
+class UnsavableText(ValueError):
+    pass
 
 
 class SongWishes(BaseModel):
@@ -31,6 +35,16 @@ class SongWishes(BaseModel):
     instrumental: bool
 
     title_language: Language
+
+    @field_validator("summary", "tags", "wish")
+    @classmethod
+    def refuse_text_that_cannot_be_saved[Text: (str | None, list[str] | None)](
+        cls, text: Text
+    ) -> Text:
+        if "\0" in "".join(text or ""):
+            raise UnsavableText
+
+        return text
 
 
 class SongRequest(SongWishes):
