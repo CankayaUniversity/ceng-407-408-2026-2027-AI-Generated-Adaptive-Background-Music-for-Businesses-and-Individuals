@@ -137,7 +137,7 @@
       "stop": "Stop",
       "switch": "Switch camera",
       "take": "Take photo",
-      "off": "The camera is off.",
+      "off": "We need to see the room to choose music that fits it. The browser asks for permission when you start the camera.",
       "starting": "The camera starts. Allow it if the browser asks.",
       "blocked": "The browser blocks the camera. Allow it in the address bar, or upload a photo.",
       "missing": "There is no camera on this device. Upload a photo.",

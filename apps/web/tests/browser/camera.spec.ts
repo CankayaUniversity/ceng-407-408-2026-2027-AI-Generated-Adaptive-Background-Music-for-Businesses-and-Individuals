@@ -18,7 +18,7 @@ test('the user takes a photo, takes it again and stops the camera', async ({ pag
 
   await page.getByRole('button', { name: 'Take again' }).click()
 
-  await expect(page.getByText('The camera is off.')).toBeVisible()
+  await expect(page.getByText('We need to see the room')).toBeVisible()
 })
 
 test('the user changes to the other camera', async ({ page }) => {
