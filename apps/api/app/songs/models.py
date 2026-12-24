@@ -79,6 +79,7 @@ class Song(Base):
 
     state: Mapped[SongState] = mapped_column(default=SongState.WAITING)
     failure_reason: Mapped[FailureReason | None]
+    restarts: Mapped[int] = mapped_column(server_default="0")
 
     valence: Mapped[float]
     texture: Mapped[float]

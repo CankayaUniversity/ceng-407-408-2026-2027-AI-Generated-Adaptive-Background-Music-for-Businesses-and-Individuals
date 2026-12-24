@@ -54,3 +54,11 @@ def count_errors(session: Session, song: Song, *errors: WorkError) -> int:
 
 def has_no_tries_left(session: Session, song: Song) -> bool:
     return count_errors(session, song, *ERRORS_TO_TRY_AGAIN) >= MOST_TRIES
+
+
+def has_paid_work(session: Session, song: Song) -> bool:
+    paid = sa.select(Work.id).where(
+        Work.song_id == song.id, Work.kind == WorkKind.MUSIC, Work.cost > 0
+    )
+
+    return session.scalar(sa.select(paid.exists())) is True
