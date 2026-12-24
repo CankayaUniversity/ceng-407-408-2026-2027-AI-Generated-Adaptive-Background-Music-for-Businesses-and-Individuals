@@ -128,7 +128,8 @@
       "remove": "Fotoğrafı kaldır",
       "again": "Yeniden çek",
       "wrongType": "Bu dosya burada açılmıyor. JPG, PNG veya WebP bir fotoğraf seçin.",
-      "tooLarge": "Bu fotoğraf {size} MB’tan büyük. Daha küçük bir fotoğraf seçin."
+      "tooLarge": "Bu fotoğraf {size} MB’tan büyük. Daha küçük bir fotoğraf seçin.",
+      "unreadable": "Bu fotoğraf açılmıyor. Başka bir fotoğraf seçin."
     },
     "camera": {
       "picture": "Kameranın canlı görüntüsü",
