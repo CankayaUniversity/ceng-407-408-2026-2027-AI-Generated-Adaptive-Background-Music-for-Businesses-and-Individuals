@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request
 
-from app.clients.language_model import LanguageModel
+from app.clients.language_model import PhotoReader
 from app.core.language import find_language
 from app.moods.automatic import RESULTS_FOR_A_CHANGE, RoomActivity
 from app.moods.photo import MAX_PHOTO_BYTES, PhotoTooLargeError
@@ -33,7 +33,7 @@ def find_room(
 
 
 def create_mood_router(
-    access: Callable[..., None], find_language_model: Callable[[], LanguageModel]
+    access: Callable[..., None], find_language_model: Callable[[], PhotoReader]
 ) -> APIRouter:
     router = APIRouter(prefix="/api/moods", dependencies=[Depends(access)])
 
@@ -41,7 +41,7 @@ def create_mood_router(
     def analyze_room(
         request: Request,
         photo: Annotated[bytes, Depends(read_photo)],
-        language_model: Annotated[LanguageModel, Depends(find_language_model)],
+        language_model: Annotated[PhotoReader, Depends(find_language_model)],
         room: Annotated[RoomActivity | None, Depends(find_room)],
     ) -> Reading:
         return read_room(language_model, photo, find_language(request), room)

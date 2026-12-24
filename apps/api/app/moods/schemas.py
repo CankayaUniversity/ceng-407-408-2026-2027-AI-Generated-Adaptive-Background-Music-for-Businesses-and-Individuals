@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 Score = Annotated[float, Field(ge=-1, le=1)]
 Summary = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
 Tag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
+Tags = Annotated[list[Tag], Field(min_length=1, max_length=8)]
 
 
 class Activity(StrEnum):
@@ -24,7 +25,7 @@ class Mood(BaseModel):
     activity: Activity
 
     summary: Summary
-    tags: Annotated[list[Tag], Field(min_length=1, max_length=8)]
+    tags: Tags
 
 
 class Reading(Mood):
