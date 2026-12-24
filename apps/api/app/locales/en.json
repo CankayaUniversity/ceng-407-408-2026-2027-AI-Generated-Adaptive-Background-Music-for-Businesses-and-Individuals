@@ -2,8 +2,11 @@
   "errors": {
     "no_such_part": "The file ends before this point.",
     "not_found": "We could not find this. The link is old or not correct.",
+    "photo_too_large": "This photo is too large. Choose a smaller photo.",
     "too_many_attempts": "You tried too many times. Wait a few minutes and try again.",
     "unexpected": "Something went wrong. Try again.",
+    "unreadable_mood": "We could not read the mood of this photo. Try again.",
+    "unreadable_photo": "This photo does not open. Choose another photo.",
     "wrong_input": "Something in your entry is not correct. Check it and try again."
   }
 }
