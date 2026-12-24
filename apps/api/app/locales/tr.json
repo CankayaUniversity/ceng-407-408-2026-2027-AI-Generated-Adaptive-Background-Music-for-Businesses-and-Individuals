@@ -2,6 +2,7 @@
   "errors": {
     "no_such_part": "Dosya bu noktadan önce bitiyor.",
     "not_found": "Bunu bulamadık. Bağlantı eski ya da yanlış olabilir.",
+    "too_many_attempts": "Çok fazla deneme yaptınız. Birkaç dakika bekleyip yeniden deneyin.",
     "unexpected": "Bir şeyler ters gitti. Yeniden deneyin.",
     "wrong_input": "Girdiğiniz bilgilerde bir yanlışlık var. Kontrol edip yeniden deneyin."
   }

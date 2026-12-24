@@ -31,7 +31,7 @@ services:
       target: production
 
     networks: [files, private, public]
-    secrets: [database_password, storage_users]
+    secrets: [database_password, encryption_keys, storage_users]
 
     depends_on:
       migrations:
@@ -56,7 +56,7 @@ services:
     init: true
 
     networks: [files, private, public]
-    secrets: [database_password, storage_users]
+    secrets: [database_password, encryption_keys, storage_users]
 
     depends_on:
       migrations:
@@ -158,6 +158,8 @@ networks:
 secrets:
   database_password:
     file: secrets/database_password
+  encryption_keys:
+    file: secrets/encryption_keys
   storage_users:
     file: secrets/storage_users.json
 

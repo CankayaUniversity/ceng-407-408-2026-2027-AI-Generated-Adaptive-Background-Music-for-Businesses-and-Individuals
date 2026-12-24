@@ -10,6 +10,12 @@ def read_secret(name: str) -> str:
     return (SECRETS_FOLDER / name).read_text(encoding="utf-8").strip()
 
 
+def read_encryption_keys() -> list[str]:
+    lines = read_secret("encryption_keys").splitlines()
+
+    return [line for line in lines if line.strip()]
+
+
 class StorageUser(BaseModel):
     access_key: str = Field(alias="accessKey")
     secret_key: SecretStr = Field(alias="secretKey")

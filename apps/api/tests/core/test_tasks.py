@@ -1,21 +1,17 @@
 from collections.abc import Callable
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import timedelta
 
 import pytest
 import sqlalchemy as sa
-from procrastinate.exceptions import AlreadyEnqueued
-from procrastinate.periodic import PeriodicDeferrer
-from procrastinate.tasks import Task
 from sqlalchemy.orm import Session
 
 from app.core.database import engine
-from app.core.queue import Queue, add_task, queue
+from app.core.limits import Limit, count_attempt
+from app.core.models import Attempt
+from app.core.queue import add_task, queue
 from app.core.tasks import clean_up, run_lost_tasks_again
 
 pytestmark = pytest.mark.usefixtures("empty_queue")
-
-TURKEY = ZoneInfo("Europe/Istanbul")
 
 
 def make_days_pass(days: int) -> None:
@@ -40,15 +36,6 @@ def give_task_to_the_worker() -> None:
 
     with engine.begin() as connection:
         connection.execute(query)
-
-
-def find_due_times(at: datetime) -> dict[str, datetime]:
-    deferrer = PeriodicDeferrer(registry=queue.periodic_registry, **queue.periodic_defaults)
-
-    return {
-        periodic.task.name: datetime.fromtimestamp(timestamp, TURKEY)
-        for periodic, timestamp in deferrer.get_previous_tasks(at=at.timestamp())
-    }
 
 
 @pytest.mark.parametrize(("days", "states"), [(6, ["succeeded"]), (8, [])])
@@ -133,6 +120,21 @@ def test_a_lost_task_runs_again_until_it_had_three_attempts(
     assert find_task_states("example") == [state]
 
 
+@pytest.mark.usefixtures("empty_attempts")
+def test_the_attempts_of_an_ended_period_are_removed_at_night(
+    run_waiting_tasks: Callable[[], None],
+    start_periodic_task: Callable[[str], None],
+) -> None:
+    count_attempt(Limit(name="example", attempts=1, period=timedelta(0)), "203.0.113.7")
+
+    start_periodic_task(clean_up.name)
+
+    run_waiting_tasks()
+
+    with engine.connect() as connection:
+        assert connection.execute(sa.select(Attempt.limit_name)).all() == []
+
+
 def test_the_task_of_a_live_worker_is_left_alone(
     add_worker: Callable[[int], None],
     run_waiting_tasks: Callable[[], None],
@@ -154,28 +156,3 @@ def test_the_task_of_a_live_worker_is_left_alone(
     run_waiting_tasks()
 
     assert find_task_states("example") == ["doing"]
-
-
-def test_a_night_that_was_slept_through_is_done_at_the_next_start() -> None:
-    due = find_due_times(datetime(2026, 5, 1, 12, tzinfo=TURKEY))
-
-    assert due[clean_up.name] == datetime(2026, 5, 1, 5, tzinfo=TURKEY)
-
-
-def test_lost_tasks_are_looked_for_every_five_minutes() -> None:
-    due = find_due_times(datetime(2026, 5, 1, 12, 9, tzinfo=TURKEY))
-
-    assert due[run_lost_tasks_again.name] == datetime(2026, 5, 1, 12, 5, tzinfo=TURKEY)
-
-
-@pytest.mark.parametrize("task", [clean_up, run_lost_tasks_again], ids=lambda task: task.name)
-def test_a_care_task_waits_only_one_time(
-    task: Task[..., object, ...],
-    start_periodic_task: Callable[[str], None],
-) -> None:
-    start_periodic_task(task.name)
-
-    with pytest.raises(AlreadyEnqueued):
-        start_periodic_task(task.name)
-
-    assert task.queue == Queue.CARE

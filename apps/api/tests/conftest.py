@@ -1,10 +1,15 @@
+import importlib
 from collections.abc import Callable, Iterator
+from pathlib import Path
 
 import pytest
 import sqlalchemy as sa
 from fastapi.testclient import TestClient
 
-from app.core.database import engine
+from app.admin.models import SavedKey
+from app.core import config, security
+from app.core.database import Base, engine
+from app.core.models import Attempt
 from app.core.queue import queue
 from app.main import app
 
@@ -12,6 +17,46 @@ from app.main import app
 @pytest.fixture
 def client() -> TestClient:
     return TestClient(app, client=("203.0.113.7", 50000))
+
+
+@pytest.fixture
+def start_with_keys(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[Callable[..., None]]:
+    def start(*lines: str | None) -> None:
+        keys_file = tmp_path / "encryption_keys"
+        keys_file.unlink(missing_ok=True)
+
+        if None not in lines:
+            keys_file.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+
+        monkeypatch.setattr(config, "SECRETS_FOLDER", tmp_path)
+        importlib.reload(security)
+
+    yield start
+
+    monkeypatch.undo()
+    importlib.reload(security)
+
+
+def keep_table_empty(model: type[Base]) -> Iterator[None]:
+    with engine.begin() as connection:
+        connection.execute(sa.delete(model))
+
+    yield
+
+    with engine.begin() as connection:
+        connection.execute(sa.delete(model))
+
+
+@pytest.fixture
+def empty_attempts() -> Iterator[None]:
+    yield from keep_table_empty(Attempt)
+
+
+@pytest.fixture
+def empty_saved_keys() -> Iterator[None]:
+    yield from keep_table_empty(SavedKey)
 
 
 def remove_all_tasks_and_workers() -> None:
@@ -44,9 +89,12 @@ def add_worker() -> Callable[[int], None]:
 
 
 @pytest.fixture
-def run_waiting_tasks() -> Callable[[], None]:
+def run_waiting_tasks(monkeypatch: pytest.MonkeyPatch) -> Callable[[], None]:
     def run() -> None:
-        queue.run_worker(wait=False, install_signal_handlers=False, listen_notify=False)
+        with monkeypatch.context() as without_periodic_tasks:
+            without_periodic_tasks.setattr(queue.periodic_registry, "periodic_tasks", {})
+
+            queue.run_worker(wait=False, install_signal_handlers=False, listen_notify=False)
 
     return run
 

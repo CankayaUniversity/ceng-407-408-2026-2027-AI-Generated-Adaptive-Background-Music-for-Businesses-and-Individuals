@@ -3,7 +3,7 @@ from importlib import import_module
 from app.core.logs import set_up_logs
 from app.core.queue import Queue, queue
 
-TASK_MODULES = ("app.core.tasks",)
+TASK_MODULES = ("app.admin.tasks", "app.core.tasks")
 TASKS_AT_THE_SAME_TIME = 4
 
 

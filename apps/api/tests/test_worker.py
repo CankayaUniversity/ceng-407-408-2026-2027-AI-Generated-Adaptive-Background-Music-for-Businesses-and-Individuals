@@ -2,18 +2,26 @@ import inspect
 import multiprocessing
 import time
 from collections.abc import Callable, Iterator
+from datetime import datetime
 from importlib import import_module
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
+from procrastinate.exceptions import AlreadyEnqueued
+from procrastinate.periodic import PeriodicDeferrer
 from procrastinate.tasks import Task
 
+from app.admin.tasks import encrypt_saved_keys_again
 from app.core.queue import NoLiveWorkerError, Queue, check_workers, queue
-from app.core.tasks import clean_up
+from app.core.tasks import clean_up, run_lost_tasks_again
 from app.worker import TASK_MODULES, main
 
 API_FOLDER = Path(__file__).parents[1]
 SECONDS_TO_WAIT = 30
+TURKEY = ZoneInfo("Europe/Istanbul")
+
+NIGHTLY_TASKS = [clean_up, encrypt_saved_keys_again]
 
 
 def find_own_tasks() -> list[Task[..., object, ...]]:
@@ -85,6 +93,46 @@ def test_a_task_takes_only_numbers_and_returns_nothing(task: Task[..., object, .
     assert [value for value in values if value.annotation is not int] == []
     assert [value.name for value in unnamed if value.name != "timestamp"] == []
     assert signature.return_annotation is None
+
+
+def find_last_start(task_name: str, now: datetime) -> datetime:
+    deferrer = PeriodicDeferrer(registry=queue.periodic_registry, **queue.periodic_defaults)
+
+    starts = {
+        periodic.task.name: datetime.fromtimestamp(timestamp, now.tzinfo)
+        for periodic, timestamp in deferrer.get_previous_tasks(at=now.timestamp())
+    }
+
+    return starts[task_name]
+
+
+@pytest.mark.parametrize("task", NIGHTLY_TASKS, ids=lambda task: task.name)
+def test_a_night_that_was_slept_through_is_done_at_the_next_start(
+    task: Task[..., object, ...],
+) -> None:
+    noon = datetime(2026, 5, 1, 12, tzinfo=TURKEY)
+
+    assert find_last_start(task.name, noon) == datetime(2026, 5, 1, 5, tzinfo=TURKEY)
+
+
+def test_lost_tasks_are_looked_for_every_five_minutes() -> None:
+    now = datetime(2026, 5, 1, 12, 9, tzinfo=TURKEY)
+
+    assert find_last_start(run_lost_tasks_again.name, now) == now.replace(minute=5)
+
+
+@pytest.mark.usefixtures("empty_queue")
+@pytest.mark.parametrize("task", [*NIGHTLY_TASKS, run_lost_tasks_again], ids=lambda task: task.name)
+def test_a_care_task_waits_only_one_time(
+    task: Task[..., object, ...],
+    start_periodic_task: Callable[[str], None],
+) -> None:
+    start_periodic_task(task.name)
+
+    with pytest.raises(AlreadyEnqueued):
+        start_periodic_task(task.name)
+
+    assert task.queue == Queue.CARE
 
 
 @pytest.mark.usefixtures("empty_queue")
