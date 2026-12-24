@@ -1,0 +1,25 @@
+.badge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 58%;
+  place-content: center;
+  width: 56%;
+  height: 56%;
+  margin: auto;
+  border: 1px solid color-mix(in srgb, var(--color-surface) 70%, transparent);
+  border-radius: 30%;
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--color-text) 14%, transparent);
+  color: var(--color-text);
+  backdrop-filter: blur(10px);
+}
+
+.badge svg {
+  width: 100%;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}

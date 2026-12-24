@@ -10,13 +10,17 @@ type CoverProps = {
   mood: Mood
 }
 
+function drawWave(level: number, height: number): string {
+  return `M0 ${level}q25 ${-height} 50 0t50 0t50 0t50 0V110H0Z`
+}
+
 export function Cover({ mood }: CoverProps) {
   const skyId = useId()
   const swell = 14 + Math.round((mood.energy + 1) * 8)
 
-  const backWave = `M0 ${62 - swell / 2} C25 ${62 - swell} 45 ${62 + swell / 2} 70 ${58 - swell / 2} S100 54 100 52 V100 H0Z`
-  const middleWave = `M0 ${76 - swell / 3} C30 ${70 - swell / 2} 50 84 75 ${72 - swell / 3} S100 70 100 68 V100 H0Z`
-  const frontWave = 'M0 90 C30 84 60 96 100 86 V100 H0Z'
+  const backWave = drawWave(58, swell)
+  const middleWave = drawWave(74, swell * 0.7)
+  const frontWave = drawWave(89, 9)
 
   return (
     <svg

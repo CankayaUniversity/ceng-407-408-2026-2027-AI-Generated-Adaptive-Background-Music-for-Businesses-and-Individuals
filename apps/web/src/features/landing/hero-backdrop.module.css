@@ -1,0 +1,81 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.85;
+}
+
+.green {
+  stop-color: #6df0a8;
+}
+
+.clear {
+  stop-color: #1fc7b0;
+  stop-opacity: 0.1;
+}
+
+.violet {
+  stop-color: #1f6fe5;
+}
+
+.mint {
+  stop-color: #4fd6b4;
+  stop-opacity: 0.7;
+}
+
+.purple {
+  stop-color: #2f9bff;
+}
+
+.back {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .back {
+    animation: tide 9s linear infinite;
+  }
+
+  .front {
+    animation: tide 7s linear -3s infinite reverse;
+  }
+}
+
+@keyframes tide {
+  to {
+    transform: translateX(-600px);
+  }
+}
+
+.firstSpark,
+.secondSpark {
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.firstSpark {
+  top: 38%;
+  left: 11%;
+  color: #7df2a8;
+}
+
+.secondSpark {
+  top: 58%;
+  right: 17%;
+  color: #8fd0ff;
+}
+
+@media (max-width: 48rem) {
+  .firstSpark,
+  .secondSpark {
+    display: none;
+  }
+}

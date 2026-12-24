@@ -3,7 +3,12 @@ import { useTranslations } from 'next-intl'
 
 import styles from './search-box.module.css'
 
-export function SearchBox() {
+type SearchBoxProps = {
+  value: string
+  onChange: (value: string) => void
+}
+
+export function SearchBox({ value, onChange }: SearchBoxProps) {
   const text = useTranslations('search')
 
   return (
@@ -16,7 +21,8 @@ export function SearchBox() {
           type="search"
           aria-label={text('field')}
           placeholder={text('example')}
-          disabled
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
         />
       </label>
     </search>

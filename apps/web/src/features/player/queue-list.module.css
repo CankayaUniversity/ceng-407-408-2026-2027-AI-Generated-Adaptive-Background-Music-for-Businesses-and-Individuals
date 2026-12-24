@@ -1,0 +1,15 @@
+.queue {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  text-align: left;
+}
+
+.queue h3 {
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.queue ul {
+  padding: 0;
+}

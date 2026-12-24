@@ -1,21 +1,23 @@
 :root {
   color-scheme: light dark;
 
-  --color-page: light-dark(#eff1f4, #171c21);
-  --color-page-top: light-dark(#dbecff, #324a60);
-  --color-surface: light-dark(#ffffff, #21272d);
-  --color-quiet: light-dark(#eff1f4b3, #171c21b3);
-  --color-text: light-dark(#000000, #ffffff);
-  --color-text-soft: light-dark(#41484f, #a5acb3);
+  --color-page: light-dark(#f2f5fa, #101a26);
+  --color-page-top: light-dark(#dbecff, #243f66);
+  --color-surface: light-dark(#ffffff, #19232f);
+  --color-quiet: light-dark(#f2f5fab3, #101a26b3);
+  --color-text: light-dark(#0a1440, #ffffff);
+  --color-text-soft: light-dark(#43506b, #a7b4c9);
+  --color-brand: light-dark(#001a5e, #ffffff);
+  --color-hero: light-dark(#001a5e, #bcd8ff);
 
   --color-accent: light-dark(#1352cc, #83b8ff);
   --color-accent-hover: light-dark(#0f45ad, #a1caff);
-  --color-on-accent: light-dark(#ffffff, #0d1216);
+  --color-on-accent: light-dark(#ffffff, #0a1420);
 
   --color-fill: light-dark(#0000000f, #ffffff1a);
   --color-fill-hover: light-dark(#0000001a, #ffffff29);
   --color-line: light-dark(#0000000d, #ffffff14);
-  --color-line-strong: light-dark(#d0d5da, #4c535b);
+  --color-line-strong: light-dark(#cfdaea, #43566f);
 
   --color-mood-1: light-dark(#c62828, #ff9d94);
   --color-mood-2: light-dark(#b4480a, #ffb072);
@@ -25,6 +27,8 @@
 
   --radius-card: 0.75rem;
   --radius-control: 0.625rem;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   -webkit-tap-highlight-color: transparent;
 }

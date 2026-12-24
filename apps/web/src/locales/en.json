@@ -20,9 +20,36 @@
     "noSongs": "No songs yet"
   },
   "landing": {
-    "title": "Music that fits the mood of your place",
+    "title": "<accent>Music</accent> that fits the mood of your place",
     "description": "Zonedio reads the mood of your place and makes songs for it.",
-    "open": "Open Zonedio"
+    "open": "Open Zonedio",
+    "menu": "Page sections",
+    "start": "Start now",
+    "steps": {
+      "title": "How it works",
+      "photo": {
+        "title": "Take a photo",
+        "description": "Take or upload a photo of your place."
+      },
+      "mood": {
+        "title": "See the mood",
+        "description": "Zonedio reads the mood of the room. You can change it."
+      },
+      "music": {
+        "title": "Listen",
+        "description": "Songs that fit this mood play for your place."
+      }
+    },
+    "venues": {
+      "title": "A sound for each place",
+      "cafe": "Café",
+      "restaurant": "Restaurant",
+      "shop": "Shop",
+      "gym": "Gym",
+      "hotel": "Hotel",
+      "home": "Home",
+      "link": "Places"
+    }
   },
   "notFound": {
     "title": "This page does not exist",
@@ -39,12 +66,25 @@
     "title": "Hello",
     "description": "Music matched to your mood.",
     "noSongsDescription": "Choose a mood and make your first song.",
-    "noMoodDescription": "Take or upload a photo, and your mood appears here."
+    "noMoodDescription": "Take or upload a photo, and your mood appears here.",
+    "forYou": "Made for you",
+    "following": "From people you follow",
+    "followingEmpty": "Follow profiles on Explore to fill this list.",
+    "recent": "Recently played",
+    "recentEmpty": "Play a song and it shows up here.",
+    "mine": "Your songs",
+    "currentMood": "Current mood",
+    "moodHistory": "Mood history",
+    "sampleChart": "A sample view of a café evening.",
+    "sampleDay": "A sample view of one day.",
+    "shownAxis": "Value shown"
   },
   "search": {
     "description": "Songs, playlists and people.",
     "field": "Search for songs, playlists and people",
-    "example": "Try “jazz”, “coffee” or a name"
+    "example": "Try “jazz”, “coffee” or a name",
+    "songs": "Found songs",
+    "nothing": "No song has this name."
   },
   "explore": {
     "description": "Popular songs, playlists and profiles.",
@@ -54,12 +94,26 @@
   "library": {
     "description": "Your playlists, likes and songs.",
     "playlists": "Playlists",
-    "empty": "Your playlists appear here."
+    "empty": "Your playlists appear here.",
+    "views": "Library views",
+    "likedEmpty": "Songs that you like appear here.",
+    "mineEmpty": "Songs that you make appear here.",
+    "tabs": {
+      "playlists": "Playlists ({count})",
+      "liked": "Liked ({count})",
+      "mine": "My songs ({count})"
+    },
+    "titles": {
+      "playlists": "Your playlists",
+      "liked": "Liked songs",
+      "mine": "My songs"
+    }
   },
   "history": {
     "description": "The songs that you played.",
     "played": "Played",
-    "empty": "Nothing yet. Songs that you play appear here."
+    "empty": "Nothing yet. Songs that you play appear here.",
+    "clear": "Clear history"
   },
   "notifications": {
     "description": "News about your songs and the people that you follow.",
@@ -178,5 +232,109 @@
     "makeSong": "Make a song",
     "songs": "Songs",
     "noSongsDescription": "Your songs appear here."
+  },
+  "player": {
+    "name": "Player",
+    "samples": "Sample songs",
+    "samplesNote": "Short samples to try the player.",
+    "play": "Play",
+    "pause": "Pause",
+    "previous": "Previous song",
+    "next": "Next song",
+    "shuffle": "Shuffle",
+    "seek": "Song position",
+    "volume": "Volume",
+    "mute": "Mute",
+    "unmute": "Sound on",
+    "full": "Full screen",
+    "close": "Close",
+    "panel": "Now playing panel",
+    "views": "Player views",
+    "view": {
+      "now": "Now playing",
+      "queue": "Queue",
+      "lyrics": "Lyrics"
+    },
+    "repeat": {
+      "off": "Repeat is off",
+      "all": "Repeat all",
+      "one": "Repeat one song"
+    },
+    "sleepTimer": "Sleep timer",
+    "sleep": {
+      "off": "Off",
+      "song": "After this song",
+      "15": "15 minutes",
+      "30": "30 minutes",
+      "60": "1 hour"
+    },
+    "crossfade": "Song transition",
+    "fade": {
+      "0": "No transition",
+      "3": "3 seconds",
+      "6": "6 seconds"
+    },
+    "queued": "Next in queue",
+    "nextUp": "Next up",
+    "listEnds": "The list ends after this song.",
+    "addToQueue": "Add to queue",
+    "remove": "Remove from queue",
+    "lyricsNote": "Sample lyrics. The sample sound has no voice.",
+    "songs": {
+      "morning": "First light",
+      "noon": "Lunch hour",
+      "evening": "Late evening",
+      "rain": "Rainy window",
+      "weekend": "Weekend energy",
+      "closing": "Closing time"
+    },
+    "lyrics": {
+      "morning": {
+        "first": "The first cup is warm",
+        "second": "Light falls on the table",
+        "third": "Slow steps on the floor",
+        "fourth": "The day begins softly"
+      },
+      "noon": {
+        "first": "Plates and quiet laughter",
+        "second": "The room is full of talk",
+        "third": "Sun is high above us",
+        "fourth": "Stay a little longer"
+      },
+      "evening": {
+        "first": "Lamps come on one by one",
+        "second": "The street is turning blue",
+        "third": "Voices grow more gentle",
+        "fourth": "We keep the night close"
+      },
+      "rain": {
+        "first": "Drops draw lines on glass",
+        "second": "The city sounds far away",
+        "third": "A chair beside the window",
+        "fourth": "Let the rain keep time"
+      },
+      "weekend": {
+        "first": "Open every window wide",
+        "second": "Feel the floor begin to move",
+        "third": "No one wants to sit down",
+        "fourth": "This is our bright hour"
+      },
+      "closing": {
+        "first": "The last song is playing",
+        "second": "Coats come off the hooks",
+        "third": "Thank you for today",
+        "fourth": "See you in the morning"
+      }
+    },
+    "like": "Like",
+    "unlike": "Remove like",
+    "genresLabel": "Music style",
+    "genres": {
+      "all": "All",
+      "acoustic": "Acoustic pop",
+      "ambient": "Ambient",
+      "electronic": "Electronic pop",
+      "jazz": "Jazz"
+    }
   }
 }

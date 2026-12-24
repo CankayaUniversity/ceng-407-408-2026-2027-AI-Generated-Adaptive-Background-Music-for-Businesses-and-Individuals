@@ -38,7 +38,7 @@
 @media (min-width: 48rem) {
   .frame {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .phoneOnly {
@@ -52,5 +52,15 @@
   .content {
     width: 100%;
     padding: 1.5rem;
+  }
+}
+
+.frame:has([data-player-bar]) .content {
+  padding-bottom: calc(16rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 64rem) {
+  .frame:has([data-player-bar]) .content {
+    padding-bottom: 8rem;
   }
 }

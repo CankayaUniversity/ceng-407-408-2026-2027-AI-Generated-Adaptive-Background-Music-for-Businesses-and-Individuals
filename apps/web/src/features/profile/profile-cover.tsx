@@ -1,42 +1,11 @@
-import {
-  HeartIcon,
-  MicrophoneIcon,
-  MusicalNoteIcon,
-  PlayCircleIcon,
-  QueueListIcon,
-  RadioIcon,
-  SpeakerWaveIcon,
-} from '@heroicons/react/24/outline'
-import { clsx } from 'clsx'
+import { MusicPattern } from '@/components/music-pattern'
 
 import styles from './profile-cover.module.css'
 
-const decorations = [
-  { Icon: MusicalNoteIcon, size: 'medium' },
-  { Icon: PlayCircleIcon, size: 'small' },
-  { Icon: RadioIcon, size: 'small' },
-  { Icon: SpeakerWaveIcon, size: 'large' },
-  { Icon: HeartIcon, size: 'small' },
-  { Icon: MicrophoneIcon, size: 'medium' },
-  { Icon: MusicalNoteIcon, size: 'small' },
-  { Icon: MusicalNoteIcon, size: 'large' },
-  { Icon: QueueListIcon, size: 'small' },
-  { Icon: PlayCircleIcon, size: 'small' },
-  { Icon: RadioIcon, size: 'medium' },
-  { Icon: MusicalNoteIcon, size: 'medium' },
-  { Icon: HeartIcon, size: 'small' },
-  { Icon: MicrophoneIcon, size: 'small' },
-  { Icon: SpeakerWaveIcon, size: 'large' },
-  { Icon: MusicalNoteIcon, size: 'small' },
-  { Icon: QueueListIcon, size: 'small' },
-] as const
-
 export function ProfileCover() {
   return (
-    <div className={styles.cover} aria-hidden="true">
-      {decorations.map(({ Icon, size }, position) => (
-        <Icon key={position} className={clsx(styles.decoration, styles[size])} />
-      ))}
+    <div className={styles.cover}>
+      <MusicPattern />
     </div>
   )
 }

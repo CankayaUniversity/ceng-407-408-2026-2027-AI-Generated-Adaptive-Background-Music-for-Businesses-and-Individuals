@@ -1,0 +1,30 @@
+.map {
+  width: min(100%, 16rem);
+  justify-self: center;
+  overflow: visible;
+}
+
+.map text {
+  fill: var(--color-text-soft);
+  font-size: 0.75rem;
+  text-anchor: middle;
+}
+
+.glow {
+  fill: var(--color-accent);
+  opacity: 0.08;
+}
+
+.axis {
+  fill: none;
+  stroke: var(--color-line-strong);
+}
+
+.halo {
+  fill: var(--color-accent);
+  opacity: 0.3;
+}
+
+.dot {
+  fill: var(--color-accent);
+}

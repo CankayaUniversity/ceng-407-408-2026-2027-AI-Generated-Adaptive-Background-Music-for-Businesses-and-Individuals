@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl'
 
 import { ButtonLink } from '@/components/button-link'
-import { Card } from '@/components/card'
 import { PageHeader } from '@/components/page-header'
+import { LibraryTabs } from '@/features/player/library-tabs'
 import { createPageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => createPageTitle('library')
@@ -16,9 +16,7 @@ export default function LibraryPage() {
         <ButtonLink href="/history">{text('pages.history')}</ButtonLink>
       </PageHeader>
 
-      <Card title={text('library.playlists')}>
-        <p>{text('library.empty')}</p>
-      </Card>
+      <LibraryTabs />
     </>
   )
 }

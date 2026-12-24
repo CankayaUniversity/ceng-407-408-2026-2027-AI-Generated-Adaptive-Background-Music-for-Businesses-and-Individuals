@@ -8,6 +8,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   typedRoutes: true,
   agentRules: false,
+  devIndicators: false,
 
   experimental: {
     agentUpgrade: false,

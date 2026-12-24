@@ -116,3 +116,33 @@ test('a tab on the profile shows its own list', async ({ page }) => {
   await expect(page.getByText('People who follow you appear here.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Make a song' })).toBeHidden()
 })
+
+test('a sample song plays and stays on the next page', async ({ page }) => {
+  await page.goto('/explore')
+  await page.getByRole('button', { name: 'First light', exact: true }).click()
+
+  const player = page.getByRole('region', { name: 'Player' })
+
+  await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible()
+
+  await page
+    .getByRole('navigation', { name: 'Main menu' })
+    .getByRole('link', { name: 'Home' })
+    .click()
+
+  await expect(player.getByText('First light')).toBeVisible()
+})
+
+test('a liked song is in the library', async ({ page }) => {
+  await page.goto('/explore')
+  await page.getByRole('button', { name: 'Like: First light' }).click()
+
+  await page
+    .getByRole('navigation', { name: 'Main menu' })
+    .getByRole('link', { name: 'Library' })
+    .click()
+
+  await page.getByText('Liked (1)').click()
+
+  await expect(page.getByRole('button', { name: 'First light', exact: true })).toBeVisible()
+})

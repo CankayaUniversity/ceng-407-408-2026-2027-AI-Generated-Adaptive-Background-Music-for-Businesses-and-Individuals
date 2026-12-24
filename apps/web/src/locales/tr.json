@@ -20,9 +20,36 @@
     "noSongs": "Henüz şarkı yok"
   },
   "landing": {
-    "title": "Mekânınızın havasına uyan müzik",
+    "title": "Mekânınızın havasına uyan <accent>müzik</accent>",
     "description": "Zonedio mekânınızın havasını anlar ve ona özel şarkılar yapar.",
-    "open": "Zonedio’yu aç"
+    "open": "Zonedio’yu aç",
+    "menu": "Sayfa bölümleri",
+    "start": "Hemen başla",
+    "steps": {
+      "title": "Nasıl çalışır",
+      "photo": {
+        "title": "Fotoğraf çekin",
+        "description": "Mekânınızın bir fotoğrafını çekin veya yükleyin."
+      },
+      "mood": {
+        "title": "Havayı görün",
+        "description": "Zonedio ortamın havasını anlar. Siz de değiştirebilirsiniz."
+      },
+      "music": {
+        "title": "Dinleyin",
+        "description": "Bu havaya uyan şarkılar mekânınızda çalar."
+      }
+    },
+    "venues": {
+      "title": "Her mekâna bir ses",
+      "cafe": "Kafe",
+      "restaurant": "Restoran",
+      "shop": "Mağaza",
+      "gym": "Spor salonu",
+      "hotel": "Otel",
+      "home": "Ev",
+      "link": "Mekânlar"
+    }
   },
   "notFound": {
     "title": "Böyle bir sayfa yok",
@@ -39,12 +66,25 @@
     "title": "Merhaba",
     "description": "Ortamınıza uyan müzik.",
     "noSongsDescription": "Bir hava seçin ve ilk şarkınızı yapın.",
-    "noMoodDescription": "Fotoğraf çekin veya yükleyin, ortamın havası burada görünsün."
+    "noMoodDescription": "Fotoğraf çekin veya yükleyin, ortamın havası burada görünsün.",
+    "forYou": "Sizin için",
+    "following": "Takip ettiklerinizden",
+    "followingEmpty": "Bu listeyi doldurmak için Keşfet sayfasından profil takip edin.",
+    "recent": "Son çalınanlar",
+    "recentEmpty": "Bir şarkı çalın, burada görünsün.",
+    "mine": "Şarkılarınız",
+    "currentMood": "Şu anki hava",
+    "moodHistory": "Gün içindeki hava",
+    "sampleChart": "Bir kafe akşamından örnek görünüm.",
+    "sampleDay": "Bir günden örnek görünüm.",
+    "shownAxis": "Gösterilen değer"
   },
   "search": {
     "description": "Şarkılar, çalma listeleri ve kişiler.",
     "field": "Şarkı, çalma listesi ve kişi ara",
-    "example": "“caz”, “kahve” veya bir isim yazın"
+    "example": "“caz”, “kahve” veya bir isim yazın",
+    "songs": "Bulunan şarkılar",
+    "nothing": "Bu adda bir şarkı yok."
   },
   "explore": {
     "description": "Popüler şarkılar, çalma listeleri ve profiller.",
@@ -54,12 +94,26 @@
   "library": {
     "description": "Çalma listeleriniz, beğenileriniz ve şarkılarınız.",
     "playlists": "Çalma listeleri",
-    "empty": "Çalma listeleriniz burada görünür."
+    "empty": "Çalma listeleriniz burada görünür.",
+    "views": "Kitaplık görünümleri",
+    "likedEmpty": "Beğendiğiniz şarkılar burada görünür.",
+    "mineEmpty": "Yaptığınız şarkılar burada görünür.",
+    "tabs": {
+      "playlists": "Listeler ({count})",
+      "liked": "Beğenilen ({count})",
+      "mine": "Şarkılarım ({count})"
+    },
+    "titles": {
+      "playlists": "Listeleriniz",
+      "liked": "Beğenilen şarkılar",
+      "mine": "Şarkılarım"
+    }
   },
   "history": {
     "description": "Dinlediğiniz şarkılar.",
     "played": "Dinlenenler",
-    "empty": "Henüz bir şey yok. Dinlediğiniz şarkılar burada görünür."
+    "empty": "Henüz bir şey yok. Dinlediğiniz şarkılar burada görünür.",
+    "clear": "Geçmişi temizle"
   },
   "notifications": {
     "description": "Şarkılarınızdan ve takip ettiklerinizden haberler.",
@@ -98,7 +152,7 @@
     "options": "Hava ve seçenekler",
     "startFrom": "Başlangıç",
     "startingPoints": {
-      "morningCoffee": "Sabah kahvesi",
+      "morningCoffee": "İlk ışık",
       "lunchRush": "Öğle yoğunluğu",
       "eveningLounge": "Akşam keyfi",
       "lateNightBar": "Gece barı",
@@ -178,5 +232,109 @@
     "makeSong": "Şarkı yap",
     "songs": "Şarkılar",
     "noSongsDescription": "Şarkılarınız burada görünür."
+  },
+  "player": {
+    "name": "Müzik çalar",
+    "samples": "Örnek şarkılar",
+    "samplesNote": "Müzik çaları denemek için kısa örnekler.",
+    "play": "Çal",
+    "pause": "Duraklat",
+    "previous": "Önceki şarkı",
+    "next": "Sonraki şarkı",
+    "shuffle": "Karışık çal",
+    "seek": "Şarkının yeri",
+    "volume": "Ses düzeyi",
+    "mute": "Sesi kapat",
+    "unmute": "Sesi aç",
+    "full": "Tam ekran",
+    "close": "Kapat",
+    "panel": "Şimdi çalıyor paneli",
+    "views": "Çalar görünümleri",
+    "view": {
+      "now": "Şimdi çalıyor",
+      "queue": "Sıra",
+      "lyrics": "Sözler"
+    },
+    "repeat": {
+      "off": "Tekrar kapalı",
+      "all": "Tümünü tekrarla",
+      "one": "Bu şarkıyı tekrarla"
+    },
+    "sleepTimer": "Uyku zamanlayıcı",
+    "sleep": {
+      "off": "Kapalı",
+      "song": "Bu şarkıdan sonra",
+      "15": "15 dakika",
+      "30": "30 dakika",
+      "60": "1 saat"
+    },
+    "crossfade": "Şarkı geçişi",
+    "fade": {
+      "0": "Geçiş yok",
+      "3": "3 saniye",
+      "6": "6 saniye"
+    },
+    "queued": "Sıradakiler",
+    "nextUp": "Ardından",
+    "listEnds": "Liste bu şarkıdan sonra biter.",
+    "addToQueue": "Sıraya ekle",
+    "remove": "Sıradan çıkar",
+    "lyricsNote": "Örnek sözlerdir. Örnek seste vokal yoktur.",
+    "songs": {
+      "morning": "İlk ışık",
+      "noon": "Öğle arası",
+      "evening": "Akşam üstü",
+      "rain": "Yağmurlu cam",
+      "weekend": "Hafta sonu",
+      "closing": "Kapanış saati"
+    },
+    "lyrics": {
+      "morning": {
+        "first": "İlk fincan sıcacık",
+        "second": "Işık masaya düşer",
+        "third": "Ağır adımlar yerde",
+        "fourth": "Gün yavaşça başlar"
+      },
+      "noon": {
+        "first": "Tabaklar ve gülüşler",
+        "second": "Salon sohbetle dolu",
+        "third": "Güneş tam tepemizde",
+        "fourth": "Biraz daha kalalım"
+      },
+      "evening": {
+        "first": "Lambalar tek tek yanar",
+        "second": "Sokak maviye döner",
+        "third": "Sesler daha yumuşak",
+        "fourth": "Gece yanımızda kalır"
+      },
+      "rain": {
+        "first": "Damlalar cama yazar",
+        "second": "Şehir çok uzakta",
+        "third": "Pencere kenarında yer",
+        "fourth": "Yağmur ritmi tutsun"
+      },
+      "weekend": {
+        "first": "Camları sonuna kadar aç",
+        "second": "Zemin kıpırdamaya başlar",
+        "third": "Kimse oturmak istemez",
+        "fourth": "Bu bizim parlak saatimiz"
+      },
+      "closing": {
+        "first": "Son şarkı çalıyor",
+        "second": "Paltolar askıdan iner",
+        "third": "Bugün için teşekkürler",
+        "fourth": "Sabah yine görüşürüz"
+      }
+    },
+    "like": "Beğen",
+    "unlike": "Beğeniyi kaldır",
+    "genresLabel": "Müzik türü",
+    "genres": {
+      "all": "Tümü",
+      "acoustic": "Akustik pop",
+      "ambient": "Ortam müziği",
+      "electronic": "Elektronik pop",
+      "jazz": "Caz"
+    }
   }
 }

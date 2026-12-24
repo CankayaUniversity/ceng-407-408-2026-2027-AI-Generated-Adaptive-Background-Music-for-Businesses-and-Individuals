@@ -40,6 +40,7 @@ ENV HOSTNAME=0.0.0.0 NODE_ENV=production
 
 COPY --from=build /web/.next/standalone ./
 COPY --from=build /web/.next/static ./.next/static
+COPY --from=build /web/public ./public
 
 USER node
 

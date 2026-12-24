@@ -4,6 +4,8 @@ import { ButtonLink } from '@/components/button-link'
 import { EmptyState } from '@/components/empty-state'
 import { PageHeader } from '@/components/page-header'
 import { TwoColumns } from '@/components/two-columns'
+import { MoodOverview } from '@/features/moods/mood-overview'
+import { HomeSongs } from '@/features/player/home-songs'
 import { createPageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => createPageTitle('home')
@@ -30,6 +32,10 @@ export default function HomePage() {
           <ButtonLink href="/mood">{text('shared.analyzeMood')}</ButtonLink>
         </EmptyState>
       </TwoColumns>
+
+      <MoodOverview />
+
+      <HomeSongs />
     </>
   )
 }

@@ -1,0 +1,17 @@
+.section {
+  scroll-margin-top: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  width: min(100%, 60rem);
+  margin-inline: auto;
+  padding-block: 2.5rem;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+  text-align: center;
+  text-wrap: balance;
+}

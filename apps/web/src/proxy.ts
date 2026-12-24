@@ -12,6 +12,7 @@ function writePolicy(nonce: string): string {
     `style-src 'self'${developmentStyles}`,
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' blob:",
+    "media-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",
