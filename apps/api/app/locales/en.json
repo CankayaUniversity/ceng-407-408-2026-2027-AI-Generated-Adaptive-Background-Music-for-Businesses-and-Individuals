@@ -3,6 +3,7 @@
     "artist_name_refused": "We cannot use the name of an artist, a band or a song. Describe the sound in your own words.",
     "harmful_text_refused": "We cannot make a song from this text. Write something else and try again.",
     "no_such_part": "The file ends before this point.",
+    "not_available": "This is not available at the moment. Try again later.",
     "not_found": "We could not find this. The link is old or not correct.",
     "photo_too_large": "This photo is too large. Choose a smaller photo.",
     "song_already_ended": "This song is already finished. You cannot cancel it.",

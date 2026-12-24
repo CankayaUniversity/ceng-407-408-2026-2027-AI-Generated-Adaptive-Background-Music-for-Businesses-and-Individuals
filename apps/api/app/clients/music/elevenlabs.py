@@ -1,4 +1,3 @@
-import re
 from decimal import Decimal
 from http import HTTPStatus
 from typing import Literal
@@ -6,6 +5,7 @@ from typing import Literal
 import httpx2
 from pydantic import BaseModel, ValidationError
 
+from app.clients.keys import is_usable_key
 from app.clients.music.service import (
     MadeSong,
     MusicError,
@@ -26,7 +26,6 @@ MS_PER_MINUTE = 60_000
 SHORTEST_SONG_MS = 3_000
 LONGEST_SONG_MS = 600_000
 TIMEOUT = httpx2.Timeout(540, connect=10)
-KEY_PATTERN = re.compile(r"[!-~]+")
 
 
 class PromptAdvice(BaseModel):
@@ -108,7 +107,7 @@ class ElevenLabsMusicService:
     kilobits_per_second = KILOBITS_PER_SECOND
 
     def __init__(self, key: str, model: str, http_client: httpx2.Client | None = None) -> None:
-        if not KEY_PATTERN.fullmatch(key):
+        if not is_usable_key(key):
             raise WrongKey
 
         self.key = key

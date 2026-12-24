@@ -1,6 +1,6 @@
 import json
 from collections.abc import Callable
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol, TypedDict
 
 import httpx2
 from openai import (
@@ -10,13 +10,24 @@ from openai import (
     OpenAI,
     RateLimitError,
 )
-from openai.types.chat import ChatCompletionContentPartParam
+from openai.types.chat import ChatCompletionContentPartParam, ChatCompletionMessageParam
+from openai.types.shared_params import ResponseFormatJSONObject
 from pydantic import ValidationError
 
 from app.core.errors import AppError
 
 TIMEOUT_SECONDS = 12
 ATTEMPTS = 2
+
+
+class RequestFields(TypedDict):
+    model: str
+    messages: list[ChatCompletionMessageParam]
+    response_format: ResponseFormatJSONObject
+    stream: Literal[False]
+
+
+OWN_FIELDS = RequestFields.__required_keys__
 
 
 class PhotoReader(Protocol):
@@ -92,16 +103,18 @@ class OpenAiLanguageModel:
         return self.ask(instructions, text)
 
     def ask(self, instructions: str, content: str | list[ChatCompletionContentPartParam]) -> str:
+        fields: RequestFields = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": instructions},
+                {"role": "user", "content": content},
+            ],
+            "response_format": {"type": "json_object"},
+            "stream": False,
+        }
+
         try:
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {"role": "system", "content": instructions},
-                    {"role": "user", "content": content},
-                ],
-                response_format={"type": "json_object"},
-                extra_body=self.extra_fields,
-            )
+            response = self.client.chat.completions.create(**fields, extra_body=self.extra_fields)
         except APIConnectionError, InternalServerError, RateLimitError:
             raise LanguageModelUnavailable from None
         except APIError:

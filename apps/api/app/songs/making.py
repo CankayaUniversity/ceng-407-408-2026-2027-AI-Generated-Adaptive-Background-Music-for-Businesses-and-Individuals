@@ -31,6 +31,7 @@ from app.clients.storage import (
 )
 from app.core.database import engine
 from app.songs.audio import find_length_ms, is_good_audio
+from app.songs.budget import fits_in_budget, round_cost
 from app.songs.lock import lock_song
 from app.songs.models import FailureReason, Song, SongState, Work, WorkError, WorkKind
 from app.songs.schemas import RECENT_TITLES, SongRequest, SongWishes
@@ -268,17 +269,32 @@ def save_result(song_id: int, work_id: int, made: MadeSong, real_length_ms: int)
     return file_name
 
 
-def make_music(music_service: MusicService, song: Song, prompt: str) -> tuple[str, bytes]:
-    work_id = start_work(
-        song.id,
-        Work(
-            song_id=song.id,
-            kind=WorkKind.MUSIC,
-            service=music_service.name,
-            model=music_service.model,
-            cost=music_service.find_price(song.length_ms),
-        ),
+def start_paid_work(music_service: MusicService, song: Song) -> int:
+    cost = round_cost(music_service.find_price(song.length_ms))
+
+    work = Work(
+        song_id=song.id,
+        kind=WorkKind.MUSIC,
+        service=music_service.name,
+        model=music_service.model,
+        cost=cost,
     )
+
+    with open_song(song.id) as (session, saved):
+        check_in_work(saved)
+
+        if fits_in_budget(session, cost):
+            session.add(work)
+        else:
+            fail_song(saved, FailureReason.UNAVAILABLE)
+
+    check_in_work(saved)
+
+    return work.id
+
+
+def make_music(music_service: MusicService, song: Song, prompt: str) -> tuple[str, bytes]:
+    work_id = start_paid_work(music_service, song)
 
     try:
         made = music_service.make_song(prompt, song.length_ms, instrumental=song.instrumental)

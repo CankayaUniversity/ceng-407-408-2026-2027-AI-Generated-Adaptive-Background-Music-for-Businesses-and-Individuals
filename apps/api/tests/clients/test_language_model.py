@@ -4,6 +4,7 @@ import httpx2
 import pytest
 
 from app.clients.language_model import (
+    OWN_FIELDS,
     LanguageModelRefused,
     LanguageModelUnavailable,
     OpenAiLanguageModel,
@@ -57,8 +58,17 @@ def test_a_text_is_sent_apart_from_the_instructions() -> None:
             {"role": "user", "content": "soft piano"},
         ],
         "response_format": {"type": "json_object"},
+        "stream": False,
         "thinking": False,
     }
+
+
+def test_the_list_of_own_fields_is_what_the_request_has() -> None:
+    sent: list[httpx2.Request] = []
+
+    connect(sent).ask_about_text("Plan a song", "soft piano")
+
+    assert json.loads(sent[0].content).keys() - {"thinking"} == OWN_FIELDS
 
 
 def fail_with(failure: int | type[httpx2.TransportError]) -> tuple[OpenAiLanguageModel, list[int]]:
