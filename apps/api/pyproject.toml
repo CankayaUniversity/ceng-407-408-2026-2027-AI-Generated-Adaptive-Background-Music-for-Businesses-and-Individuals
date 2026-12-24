@@ -4,9 +4,12 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.20",
+    "boto3>=1.45",
+    "cryptography>=51",
     "fastapi>=0.168",
     "openai>=3.76",
     "pillow>=13",
+    "procrastinate>=3.12",
     "psycopg[binary]>=3.3",
     "sqlalchemy>=2.1",
     "uvicorn>=0.58",
