@@ -90,17 +90,17 @@ export function GuidePicture({ step }: { step: GuideStep }) {
       )
     case 'mood':
       return (
-        <dl className={styles.axes}>
+        <ul className={styles.axes}>
           {axes.map(({ name, level, width }) => (
-            <div key={name}>
-              <dt>{text(`moodAxes.${name}.label`)}</dt>
+            <li key={name}>
+              <strong>{text(`moodAxes.${name}.label`)}</strong>
 
-              <dd>{text(`moodAxes.${name}.${level}`)}</dd>
+              <span>{text(`moodAxes.${name}.${level}`)}</span>
 
-              <span style={{ width }} />
-            </div>
+              <i style={{ width }} />
+            </li>
           ))}
-        </dl>
+        </ul>
       )
     case 'listen':
       return (

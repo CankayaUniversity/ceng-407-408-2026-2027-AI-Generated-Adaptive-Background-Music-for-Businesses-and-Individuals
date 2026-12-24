@@ -64,25 +64,22 @@
   display: grid;
   gap: 1rem;
   width: 100%;
+  padding: 0;
+  list-style: none;
 }
 
-.axes div {
+.axes li {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.25rem 1rem;
   text-align: start;
 }
 
-.axes dt {
-  font-weight: 600;
-}
-
-.axes dd {
-  margin: 0;
+.axes span {
   color: var(--color-text-soft);
 }
 
-.axes span {
+.axes i {
   grid-column: 1 / -1;
   height: 0.5rem;
   border-radius: 1rem;
