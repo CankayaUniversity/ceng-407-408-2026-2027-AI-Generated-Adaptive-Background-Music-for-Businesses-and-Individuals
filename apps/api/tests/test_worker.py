@@ -14,12 +14,14 @@ from app.admin.tasks import encrypt_saved_keys_again
 from app.core.modules import import_modules
 from app.core.queue import NoLiveWorkerError, Queue, check_workers, queue
 from app.core.tasks import clean_up, run_lost_tasks_again
+from app.songs.tasks import take_care_of_songs
 from app.worker import main
 
 SECONDS_TO_WAIT = 30
 TURKEY = ZoneInfo("Europe/Istanbul")
 
 NIGHTLY_TASKS = [clean_up, encrypt_saved_keys_again]
+TASKS_OF_EVERY_FIVE_MINUTES = [run_lost_tasks_again, take_care_of_songs]
 
 
 def find_own_tasks() -> list[Task[..., object, ...]]:
@@ -108,14 +110,17 @@ def test_a_night_that_was_slept_through_is_done_at_the_next_start(
     assert find_last_start(task.name, noon) == datetime(2026, 5, 1, 5, tzinfo=TURKEY)
 
 
-def test_lost_tasks_are_looked_for_every_five_minutes() -> None:
+@pytest.mark.parametrize("task", TASKS_OF_EVERY_FIVE_MINUTES, ids=lambda task: task.name)
+def test_lost_work_is_looked_for_every_five_minutes(task: Task[..., object, ...]) -> None:
     now = datetime(2026, 5, 1, 12, 9, tzinfo=TURKEY)
 
-    assert find_last_start(run_lost_tasks_again.name, now) == now.replace(minute=5)
+    assert find_last_start(task.name, now) == now.replace(minute=5)
 
 
 @pytest.mark.usefixtures("empty_queue")
-@pytest.mark.parametrize("task", [*NIGHTLY_TASKS, run_lost_tasks_again], ids=lambda task: task.name)
+@pytest.mark.parametrize(
+    "task", [*NIGHTLY_TASKS, *TASKS_OF_EVERY_FIVE_MINUTES], ids=lambda task: task.name
+)
 def test_a_care_task_waits_only_one_time(
     task: Task[..., object, ...],
     start_periodic_task: Callable[[str], None],

@@ -5,8 +5,7 @@ from pydantic import ValidationError
 
 from app.core.errors import AppError
 from app.core.language import Language
-from app.songs.schemas import SongRequest
-from app.songs.service import (
+from app.songs.planning import (
     PLAN_ANSWER,
     PROMPT_PATH,
     ArtistNameRefused,
@@ -14,6 +13,7 @@ from app.songs.service import (
     UnreadableSongPlan,
     plan_song,
 )
+from app.songs.schemas import SongRequest
 
 MOOD = {"valence": 0.4, "texture": -0.6, "energy": -0.3}
 SCENE = {"summary": "Ahşap ve güneşli bir kafe", "tags": ["güneşli", "sakin"]}
