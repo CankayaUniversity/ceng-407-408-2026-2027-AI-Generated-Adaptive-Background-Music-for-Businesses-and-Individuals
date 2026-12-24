@@ -128,7 +128,8 @@
       "remove": "Remove photo",
       "again": "Take again",
       "wrongType": "This file does not work here. Choose a JPG, PNG or WebP photo.",
-      "tooLarge": "This photo is larger than {size} MB. Choose a smaller one."
+      "tooLarge": "This photo is larger than {size} MB. Choose a smaller one.",
+      "unreadable": "This photo does not open. Choose a different photo."
     },
     "camera": {
       "picture": "Live picture of the camera",
