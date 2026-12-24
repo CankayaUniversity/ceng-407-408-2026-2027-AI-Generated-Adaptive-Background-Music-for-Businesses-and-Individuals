@@ -39,7 +39,12 @@ test('a mood bar shows a word from red to green and no number', async ({ page })
 
   await expect(valence).toHaveAttribute('aria-valuetext', 'Neutral')
 
-  await valence.fill('-1')
+  await expect(async () => {
+    await valence.fill('0')
+    await valence.fill('-1')
+    await expect(valence).toHaveAttribute('aria-valuetext', 'Sad', { timeout: 1000 })
+  }).toPass()
+
   await expect(card.getByText('Sad', { exact: true })).toHaveCSS('color', 'rgb(198, 40, 40)')
 
   await valence.fill('1')
