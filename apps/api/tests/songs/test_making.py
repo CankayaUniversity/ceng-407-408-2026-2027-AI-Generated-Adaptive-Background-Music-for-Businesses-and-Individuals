@@ -19,7 +19,13 @@ from app.clients.music.service import (
     ServiceRefused,
     ServiceUnreachable,
 )
-from app.clients.storage import FileType, delete_file, read_file, save_file
+from app.clients.storage import (
+    FileType,
+    StorageUnavailable,
+    delete_file,
+    read_file,
+    save_file,
+)
 from app.core.database import engine
 from app.songs import making
 from app.songs.lock import lock_song
@@ -572,6 +578,81 @@ def test_short_audio_is_not_ready_after_a_stop(monkeypatch: pytest.MonkeyPatch) 
     assert recovered.state is SongState.NEEDS_REVIEW
     assert read_audio(recovered) == SHORT_AUDIO
     assert len(music.prompts) == 1
+
+
+class SlowStorage:
+    def __init__(self, *errors: Exception, seconds_for_each_save: int = 0) -> None:
+        self.errors = list(errors)
+        self.seconds_for_each_save = seconds_for_each_save
+        self.now = 0.0
+        self.waits: list[float] = []
+        self.saves = 0
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.waits.append(seconds)
+        self.now += seconds
+
+    def save_file(self, name: str, content: bytes, file_type: FileType) -> None:
+        self.saves += 1
+        self.now += self.seconds_for_each_save
+
+        if self.errors:
+            raise self.errors.pop(0)
+
+        save_file(name, content, file_type)
+
+    def replace_in(self, patched: pytest.MonkeyPatch) -> None:
+        for name in ("monotonic", "sleep", "save_file"):
+            patched.setattr(making, name, getattr(self, name))
+
+
+def test_the_audio_is_saved_again_after_a_storage_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    storage = SlowStorage(StorageUnavailable())
+    storage.replace_in(monkeypatch)
+    music = SampleMusicService()
+
+    song = run(add_song(), music)
+
+    assert song.state is SongState.READY
+    assert read_audio(song) == GOOD_AUDIO
+    assert storage.waits == [1]
+    assert len(music.prompts) == 1
+
+
+@pytest.mark.parametrize(("seconds_for_each_save", "waits"), [(0, [1, 2, 4, 8, 16]), (26, [1])])
+def test_a_storage_that_stays_away_leaves_the_song_for_a_review(
+    monkeypatch: pytest.MonkeyPatch, seconds_for_each_save: int, waits: list[float]
+) -> None:
+    errors = [StorageUnavailable() for _ in range(10)]
+    storage = SlowStorage(*errors, seconds_for_each_save=seconds_for_each_save)
+    song = add_song()
+    music = SampleMusicService()
+
+    with monkeypatch.context() as patched:
+        storage.replace_in(patched)
+
+        with pytest.raises(StorageUnavailable):
+            run(song, music)
+
+    assert storage.waits == waits
+    assert storage.saves == len(waits) + 1
+    assert storage.now <= 60
+    assert find_song(song).state is SongState.WORKING
+    assert run(song, music).state is SongState.NEEDS_REVIEW
+    assert len(music.prompts) == 1
+
+
+def test_another_error_of_the_storage_is_not_tried_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    storage = SlowStorage(ZeroDivisionError())
+    storage.replace_in(monkeypatch)
+
+    with pytest.raises(ZeroDivisionError):
+        run(add_song(), SampleMusicService())
+
+    assert storage.saves == 1
 
 
 def test_a_lost_file_needs_a_review(monkeypatch: pytest.MonkeyPatch) -> None:

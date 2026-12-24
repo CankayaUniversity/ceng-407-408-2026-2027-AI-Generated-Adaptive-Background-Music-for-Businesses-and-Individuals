@@ -4,6 +4,13 @@ from hashlib import sha256
 
 import httpx2
 import pytest
+from botocore.exceptions import (
+    ClientError,
+    ConnectionClosedError,
+    ConnectTimeoutError,
+    EndpointConnectionError,
+    ReadTimeoutError,
+)
 from botocore.response import StreamingBody
 from fastapi import Request
 from fastapi.responses import Response
@@ -14,11 +21,13 @@ from app.clients.storage import (
     BUCKET,
     STORAGE_ADDRESS,
     FileType,
+    StorageUnavailable,
     create_file_name,
     delete_file,
     read_file,
     save_file,
     send_file,
+    store,
 )
 from app.core.api import Api
 from app.core.language import TEXTS, Language
@@ -66,6 +75,47 @@ def test_a_saved_file_comes_back_with_its_type(file_type: FileType) -> None:
     assert response.headers["Content-Length"] == "1000"
     assert response.headers["Accept-Ranges"] == "bytes"
     assert response.headers["Cache-Control"] == "private, no-cache"
+
+
+def fail_to_save(monkeypatch: pytest.MonkeyPatch, error: Exception) -> None:
+    def fail(**_: object) -> None:
+        raise error
+
+    monkeypatch.setattr(store, "put_object", fail)
+
+    add_file(CONTENT, FileType.MP3)
+
+
+def refuse_with(status: int) -> ClientError:
+    metadata = {"HTTPStatusCode": status, "HTTPHeaders": {}}
+
+    return ClientError({"Error": {"Code": "example"}, "ResponseMetadata": metadata}, "PutObject")
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        EndpointConnectionError(endpoint_url=STORAGE_ADDRESS),
+        ConnectTimeoutError(endpoint_url=STORAGE_ADDRESS),
+        ReadTimeoutError(endpoint_url=STORAGE_ADDRESS),
+        ConnectionClosedError(endpoint_url=STORAGE_ADDRESS),
+        refuse_with(500),
+        refuse_with(503),
+    ],
+)
+def test_a_storage_that_does_not_work_has_its_own_error(
+    monkeypatch: pytest.MonkeyPatch, error: Exception
+) -> None:
+    with pytest.raises(StorageUnavailable):
+        fail_to_save(monkeypatch, error)
+
+
+@pytest.mark.parametrize("status", [400, 403, 404])
+def test_a_refusal_of_the_storage_stays_as_it_is(
+    monkeypatch: pytest.MonkeyPatch, status: int
+) -> None:
+    with pytest.raises(ClientError):
+        fail_to_save(monkeypatch, refuse_with(status))
 
 
 def test_a_deleted_file_is_gone() -> None:

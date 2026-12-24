@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
+from time import monotonic, sleep
 from typing import NoReturn
 
 import sqlalchemy as sa
@@ -20,7 +21,14 @@ from app.clients.music.service import (
     ServiceRefused,
     ServiceUnreachable,
 )
-from app.clients.storage import FileType, create_file_name, delete_file, read_file, save_file
+from app.clients.storage import (
+    FileType,
+    StorageUnavailable,
+    create_file_name,
+    delete_file,
+    read_file,
+    save_file,
+)
 from app.core.database import engine
 from app.songs.audio import find_length_ms, is_good_audio
 from app.songs.lock import lock_song
@@ -34,6 +42,9 @@ from app.songs.service import (
 )
 from app.songs.states import change_state, fail_song
 from app.songs.work import count_errors, end_interrupted_work, end_work, has_no_tries_left
+
+SECONDS_BETWEEN_SAVES = (1, 2, 4, 8, 16)
+LAST_SECOND_TO_SAVE_AGAIN = 35
 
 
 class TryAgainLater(Exception):
@@ -281,6 +292,21 @@ def make_music(music_service: MusicService, song: Song, prompt: str) -> tuple[st
     return save_result(song.id, work_id, made, real_length_ms), made.audio
 
 
+def save_audio(file_name: str, audio: bytes) -> None:
+    last_time = monotonic() + LAST_SECOND_TO_SAVE_AGAIN
+
+    for seconds in SECONDS_BETWEEN_SAVES:
+        try:
+            return save_file(file_name, audio, FileType.MP3)
+        except StorageUnavailable:
+            if monotonic() + seconds > last_time:
+                raise
+
+        sleep(seconds)
+
+    return save_file(file_name, audio, FileType.MP3)
+
+
 def end_song(song_id: int, audio: bytes | None) -> None:
     with open_song(song_id) as (_, song):
         check_in_work(song)
@@ -311,7 +337,7 @@ def work_on_song(language_model: LanguageModel, music_service: MusicService, son
         prompt = song.prompt or make_prompt(language_model, song)
         file_name, audio = make_music(music_service, song, prompt)
 
-        save_file(file_name, audio, FileType.MP3)
+        save_audio(file_name, audio)
 
     end_song(song_id, audio)
 

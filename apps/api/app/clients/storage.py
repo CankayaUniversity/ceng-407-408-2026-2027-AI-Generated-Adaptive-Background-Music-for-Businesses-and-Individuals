@@ -7,7 +7,13 @@ from uuid import uuid4
 
 import boto3
 from botocore.config import Config
-from botocore.exceptions import ClientError
+from botocore.exceptions import (
+    ClientError,
+    ConnectionClosedError,
+    ConnectTimeoutError,
+    EndpointConnectionError,
+    ReadTimeoutError,
+)
 from fastapi import Request
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -32,6 +38,10 @@ class FileType(Enum):
 class NoSuchPart(AppError):
     status = HTTPStatus.RANGE_NOT_SATISFIABLE
     code = "no_such_part"
+
+
+class StorageUnavailable(Exception):
+    pass
 
 
 class ObjectName(TypedDict):
@@ -77,6 +87,7 @@ class RefusalReason(BaseModel):
 
 
 class RefusalMetadata(BaseModel):
+    status: int = Field(alias="HTTPStatusCode")
     headers: dict[str, str] = Field(alias="HTTPHeaders")
 
 
@@ -112,7 +123,22 @@ def create_file_name() -> str:
 
 
 def save_file(name: str, content: bytes, file_type: FileType) -> None:
-    store.put_object(Bucket=BUCKET, Key=name, Body=content, ContentType=file_type.value)
+    try:
+        store.put_object(Bucket=BUCKET, Key=name, Body=content, ContentType=file_type.value)
+    except (
+        ConnectionClosedError,
+        ConnectTimeoutError,
+        EndpointConnectionError,
+        ReadTimeoutError,
+    ) as error:
+        raise StorageUnavailable from error
+    except ClientError as error:
+        refusal = Refusal.model_validate(error.response)
+
+        if refusal.metadata.status < HTTPStatus.INTERNAL_SERVER_ERROR:
+            raise
+
+        raise StorageUnavailable from error
 
 
 def delete_file(name: str) -> None:
