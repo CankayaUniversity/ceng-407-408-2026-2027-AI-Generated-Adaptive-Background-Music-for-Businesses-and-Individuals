@@ -1,0 +1,63 @@
+.hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  overflow: hidden;
+  padding: 4rem 1.25rem 7rem;
+  border-radius: 1.5rem;
+  background: radial-gradient(120% 90% at 50% 35%, #101a6e, #1b1f8c 55%, #3a27b8);
+  box-shadow: 0 1.25rem 3rem #3b2fc040;
+  color: #ffffff;
+  text-align: center;
+}
+
+.hero > *:not(:first-child) {
+  position: relative;
+}
+
+.covers {
+  display: grid;
+  grid-template-columns: 3fr 4fr 3fr;
+  gap: 1.5rem;
+  align-items: end;
+  width: min(100%, 30rem);
+  margin-bottom: 2.5rem;
+}
+
+.covers svg {
+  filter: drop-shadow(0 0 1.25rem #8fa8ff55);
+}
+
+.title {
+  max-width: 20ch;
+  font-size: clamp(2rem, 1.25rem + 3.5vw, 3.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.highlight {
+  background: linear-gradient(90deg, #a6f77b, #8fe8d0 35%, #d98bff);
+  background-clip: text;
+  color: transparent;
+}
+
+.description {
+  max-width: 44ch;
+  margin-block: 1rem 1.75rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  text-wrap: balance;
+}
+
+.hero a {
+  background: #ffffff;
+  color: #1c1670;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero a:hover {
+    background: #eeeaff;
+  }
+}

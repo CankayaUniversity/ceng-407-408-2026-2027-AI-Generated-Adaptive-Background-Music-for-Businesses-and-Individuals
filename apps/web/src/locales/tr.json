@@ -20,9 +20,36 @@
     "noSongs": "Henüz şarkı yok"
   },
   "landing": {
-    "title": "Mekânınızın havasına uyan müzik",
+    "title": "Mekânınızın havasına uyan <accent>müzik</accent>",
     "description": "Zonedio mekânınızın havasını anlar ve ona özel şarkılar yapar.",
-    "open": "Zonedio’yu aç"
+    "open": "Zonedio’yu aç",
+    "menu": "Sayfa bölümleri",
+    "start": "Hemen başla",
+    "steps": {
+      "title": "Nasıl çalışır",
+      "photo": {
+        "title": "Fotoğraf çekin",
+        "description": "Mekânınızın bir fotoğrafını çekin veya yükleyin."
+      },
+      "mood": {
+        "title": "Havayı görün",
+        "description": "Zonedio ortamın havasını anlar. Siz de değiştirebilirsiniz."
+      },
+      "music": {
+        "title": "Dinleyin",
+        "description": "Bu havaya uyan şarkılar mekânınızda çalar."
+      }
+    },
+    "venues": {
+      "title": "Her mekâna bir ses",
+      "cafe": "Kafe",
+      "restaurant": "Restoran",
+      "shop": "Mağaza",
+      "gym": "Spor salonu",
+      "hotel": "Otel",
+      "home": "Ev",
+      "link": "Mekânlar"
+    }
   },
   "notFound": {
     "title": "Böyle bir sayfa yok",

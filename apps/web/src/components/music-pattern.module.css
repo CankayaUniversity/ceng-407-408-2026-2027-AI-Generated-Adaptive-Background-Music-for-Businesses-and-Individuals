@@ -1,0 +1,127 @@
+.pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.decoration {
+  position: absolute;
+  opacity: 0.4;
+}
+
+.small {
+  width: 1rem;
+  height: 1rem;
+}
+
+.medium {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.large {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.decoration:nth-child(1) {
+  left: 3%;
+  top: 14%;
+  rotate: -18deg;
+}
+
+.decoration:nth-child(2) {
+  left: 9%;
+  top: 62%;
+  rotate: 12deg;
+}
+
+.decoration:nth-child(3) {
+  left: 15%;
+  top: 24%;
+  rotate: 20deg;
+}
+
+.decoration:nth-child(4) {
+  left: 22%;
+  top: 56%;
+  rotate: -10deg;
+}
+
+.decoration:nth-child(5) {
+  left: 28%;
+  top: 10%;
+  rotate: 8deg;
+}
+
+.decoration:nth-child(6) {
+  left: 34%;
+  top: 44%;
+  rotate: -22deg;
+}
+
+.decoration:nth-child(7) {
+  left: 40%;
+  top: 72%;
+  rotate: 16deg;
+}
+
+.decoration:nth-child(8) {
+  left: 45%;
+  top: 18%;
+  rotate: -6deg;
+}
+
+.decoration:nth-child(9) {
+  left: 52%;
+  top: 54%;
+  rotate: 24deg;
+}
+
+.decoration:nth-child(10) {
+  left: 58%;
+  top: 8%;
+  rotate: -14deg;
+}
+
+.decoration:nth-child(11) {
+  left: 63%;
+  top: 66%;
+  rotate: -20deg;
+}
+
+.decoration:nth-child(12) {
+  left: 69%;
+  top: 30%;
+  rotate: 14deg;
+}
+
+.decoration:nth-child(13) {
+  left: 75%;
+  top: 70%;
+  rotate: 6deg;
+}
+
+.decoration:nth-child(14) {
+  left: 80%;
+  top: 12%;
+  rotate: -24deg;
+}
+
+.decoration:nth-child(15) {
+  left: 85%;
+  top: 46%;
+  rotate: 18deg;
+}
+
+.decoration:nth-child(16) {
+  left: 91%;
+  top: 16%;
+  rotate: 10deg;
+}
+
+.decoration:nth-child(17) {
+  left: 94%;
+  top: 68%;
+  rotate: -12deg;
+}

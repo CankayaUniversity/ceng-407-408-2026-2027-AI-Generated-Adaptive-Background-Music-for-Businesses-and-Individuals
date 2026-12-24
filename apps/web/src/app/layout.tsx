@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: text('name'), template: `%s · ${text('name')}` },
     description: text('description'),
+    icons: { icon: '/icon.svg' },
   }
 }
 

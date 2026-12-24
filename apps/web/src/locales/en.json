@@ -20,9 +20,36 @@
     "noSongs": "No songs yet"
   },
   "landing": {
-    "title": "Music that fits the mood of your place",
+    "title": "<accent>Music</accent> that fits the mood of your place",
     "description": "Zonedio reads the mood of your place and makes songs for it.",
-    "open": "Open Zonedio"
+    "open": "Open Zonedio",
+    "menu": "Page sections",
+    "start": "Start now",
+    "steps": {
+      "title": "How it works",
+      "photo": {
+        "title": "Take a photo",
+        "description": "Take or upload a photo of your place."
+      },
+      "mood": {
+        "title": "See the mood",
+        "description": "Zonedio reads the mood of the room. You can change it."
+      },
+      "music": {
+        "title": "Listen",
+        "description": "Songs that fit this mood play for your place."
+      }
+    },
+    "venues": {
+      "title": "A sound for each place",
+      "cafe": "Café",
+      "restaurant": "Restaurant",
+      "shop": "Shop",
+      "gym": "Gym",
+      "hotel": "Hotel",
+      "home": "Home",
+      "link": "Places"
+    }
   },
   "notFound": {
     "title": "This page does not exist",
