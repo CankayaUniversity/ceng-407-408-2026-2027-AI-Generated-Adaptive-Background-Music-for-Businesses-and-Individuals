@@ -53,6 +53,8 @@ class ObjectStore(Protocol):
 
     def get_object(self, **request: Unpack[GetRequest]) -> object: ...
 
+    def delete_object(self, **request: Unpack[ObjectName]) -> object: ...
+
 
 @runtime_checkable
 class Body(Protocol):
@@ -105,12 +107,33 @@ def connect_to_storage() -> ObjectStore:
 store = connect_to_storage()
 
 
-def save_file(content: bytes, file_type: FileType) -> str:
-    name = uuid4().hex
+def create_file_name() -> str:
+    return uuid4().hex
 
+
+def save_file(name: str, content: bytes, file_type: FileType) -> None:
     store.put_object(Bucket=BUCKET, Key=name, Body=content, ContentType=file_type.value)
 
-    return name
+
+def delete_file(name: str) -> None:
+    store.delete_object(Bucket=BUCKET, Key=name)
+
+
+def read_file(name: str) -> bytes | None:
+    try:
+        answer = store.get_object(Bucket=BUCKET, Key=name)
+    except ClientError as error:
+        if Refusal.model_validate(error.response).reason.code != "NoSuchKey":
+            raise
+
+        return None
+
+    body = StoredFile.model_validate(answer).body
+
+    try:
+        return b"".join(body.iter_chunks(CHUNK_SIZE))
+    finally:
+        body.close()
 
 
 def open_file(wanted: GetRequest) -> StoredFile:

@@ -1,7 +1,11 @@
 from http import HTTPStatus
 from pathlib import Path
+from uuid import UUID
 
+import sqlalchemy as sa
 from pydantic import TypeAdapter
+from sqlalchemy.dialects import postgresql
+from sqlalchemy.orm import Session
 
 from app.clients.language_model import (
     LanguageModel,
@@ -9,9 +13,18 @@ from app.clients.language_model import (
     ask_for_answer,
     describe_answer,
 )
-from app.core.errors import AppError
+from app.core.errors import AppError, NotFound
 from app.core.language import Language
-from app.songs.schemas import PlanAnswer, Refusal, RefusalReason, SongPlan, SongRequest
+from app.songs.models import Song, SongState
+from app.songs.schemas import (
+    NewSong,
+    PlanAnswer,
+    Refusal,
+    RefusalReason,
+    SongPlan,
+    SongRequest,
+)
+from app.songs.states import WrongStateChange, change_state
 
 PROMPT_PATH = Path(__file__).parent / "prompt.md"
 PLAN_ANSWER: TypeAdapter[SongPlan | Refusal] = TypeAdapter(PlanAnswer)
@@ -30,6 +43,44 @@ class ArtistNameRefused(AppError):
 class HarmfulTextRefused(AppError):
     status = HTTPStatus.UNPROCESSABLE_CONTENT
     code = "harmful_text_refused"
+
+
+class SongAlreadyEnded(AppError):
+    status = HTTPStatus.CONFLICT
+    code = "song_already_ended"
+
+
+def create_song(session: Session, new_song: NewSong) -> Song:
+    session.execute(
+        postgresql.insert(Song)
+        .values(new_song.model_dump())
+        .on_conflict_do_nothing(index_elements=[Song.request_id])
+    )
+
+    song = session.scalars(sa.select(Song).where(Song.request_id == new_song.request_id)).one()
+
+    session.commit()
+
+    return song
+
+
+def cancel_song(session: Session, public_id: UUID) -> Song:
+    find_song = sa.select(Song).where(Song.public_id == public_id).with_for_update()
+
+    song = session.scalar(find_song)
+
+    if song is None:
+        raise NotFound
+
+    if song.state is not SongState.CANCELED:
+        try:
+            change_state(song, SongState.CANCELED)
+        except WrongStateChange:
+            raise SongAlreadyEnded from None
+
+    session.commit()
+
+    return song
 
 
 def write_instructions(title_language: Language) -> str:

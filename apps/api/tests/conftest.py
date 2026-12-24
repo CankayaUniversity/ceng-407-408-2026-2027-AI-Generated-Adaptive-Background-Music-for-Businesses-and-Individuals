@@ -12,6 +12,7 @@ from app.core.database import Base, engine
 from app.core.models import Attempt
 from app.core.queue import Queue, queue
 from app.main import app
+from app.songs.models import Song, Work
 
 
 @pytest.fixture
@@ -57,6 +58,21 @@ def empty_attempts() -> Iterator[None]:
 @pytest.fixture
 def empty_saved_keys() -> Iterator[None]:
     yield from keep_table_empty(SavedKey)
+
+
+def remove_all_songs() -> None:
+    with engine.begin() as connection:
+        connection.execute(sa.delete(Work))
+        connection.execute(sa.delete(Song))
+
+
+@pytest.fixture
+def empty_songs() -> Iterator[None]:
+    remove_all_songs()
+
+    yield
+
+    remove_all_songs()
 
 
 def remove_all_tasks_and_workers() -> None:
