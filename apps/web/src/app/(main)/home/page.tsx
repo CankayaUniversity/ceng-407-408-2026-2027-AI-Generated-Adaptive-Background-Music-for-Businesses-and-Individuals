@@ -9,25 +9,25 @@ import { createPageTitle } from '@/lib/page-title'
 export const generateMetadata = () => createPageTitle('home')
 
 export default function HomePage() {
-  const text = useTranslations('home')
+  const text = useTranslations()
 
   return (
     <>
-      <PageHeader title={text('title')} description={text('description')}>
+      <PageHeader title={text('home.title')} description={text('home.description')}>
         <ButtonLink href="/mood" look="primary">
-          {text('analyze')}
+          {text('shared.analyzeMood')}
         </ButtonLink>
 
-        <ButtonLink href="/create">{text('generate')}</ButtonLink>
+        <ButtonLink href="/create">{text('pages.create')}</ButtonLink>
       </PageHeader>
 
       <TwoColumns>
-        <EmptyState title={text('noSongs')} description={text('noSongsDescription')}>
-          <ButtonLink href="/create">{text('generate')}</ButtonLink>
+        <EmptyState title={text('shared.noSongs')} description={text('home.noSongsDescription')}>
+          <ButtonLink href="/create">{text('pages.create')}</ButtonLink>
         </EmptyState>
 
-        <EmptyState title={text('noMood')} description={text('noMoodDescription')}>
-          <ButtonLink href="/mood">{text('analyze')}</ButtonLink>
+        <EmptyState title={text('shared.noMood')} description={text('home.noMoodDescription')}>
+          <ButtonLink href="/mood">{text('shared.analyzeMood')}</ButtonLink>
         </EmptyState>
       </TwoColumns>
     </>

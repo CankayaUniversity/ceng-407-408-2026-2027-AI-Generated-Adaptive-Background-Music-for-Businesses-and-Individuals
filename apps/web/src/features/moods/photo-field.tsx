@@ -11,14 +11,14 @@ type PhotoFieldProps = {
 }
 
 const photoTypes = ['image/jpeg', 'image/png', 'image/webp']
-const largestSize = 10 * 1024 * 1024
+const largestSize = 10
 
 function findProblem(file: File): PhotoProblem | null {
   if (!photoTypes.includes(file.type)) {
     return 'wrongType'
   }
 
-  return file.size > largestSize ? 'tooLarge' : null
+  return file.size > largestSize * 1024 * 1024 ? 'tooLarge' : null
 }
 
 export function PhotoField({ onPhoto }: PhotoFieldProps) {
@@ -42,11 +42,11 @@ export function PhotoField({ onPhoto }: PhotoFieldProps) {
   return (
     <div>
       <label className={styles.zone}>
-        <ArrowUpTrayIcon aria-hidden="true" />
+        <ArrowUpTrayIcon />
 
         <span className={styles.label}>{text('choose')}</span>
 
-        <span className={styles.limits}>{text('limits')}</span>
+        <span className={styles.limits}>{text('limits', { size: largestSize })}</span>
 
         <input
           className={styles.input}
@@ -58,7 +58,7 @@ export function PhotoField({ onPhoto }: PhotoFieldProps) {
 
       {problem && (
         <p className={styles.problem} role="alert">
-          {text(problem)}
+          {text(problem, { size: largestSize })}
         </p>
       )}
     </div>

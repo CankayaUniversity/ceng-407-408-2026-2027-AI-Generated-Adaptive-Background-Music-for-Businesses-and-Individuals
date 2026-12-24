@@ -37,9 +37,3 @@
   color: var(--color-accent);
   font-weight: 500;
 }
-
-@media (min-width: 48rem) {
-  .tabs {
-    display: none;
-  }
-}

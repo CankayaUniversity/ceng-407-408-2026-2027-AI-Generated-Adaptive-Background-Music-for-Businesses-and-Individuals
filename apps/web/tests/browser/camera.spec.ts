@@ -1,8 +1,8 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 
-test.beforeEach(async ({ context, page, baseURL }) => {
-  await context.addCookies([{ name: 'language', value: 'en', url: baseURL }])
+import { test } from './english'
 
+test.beforeEach(async ({ page }) => {
   await page.goto('/mood')
   await page.getByRole('radio', { name: 'Camera' }).check()
 })
@@ -23,8 +23,8 @@ test('the user takes a photo, takes it again and stops the camera', async ({ pag
 
 for (const [error, help] of [
   ['NotAllowedError', 'The browser blocks the camera.'],
-  ['NotReadableError', 'Another app uses the camera.'],
   ['NotFoundError', 'There is no camera on this device.'],
+  ['NotReadableError', 'The camera does not start.'],
 ] as const) {
   test(`the page helps after ${error}`, async ({ page }) => {
     await page.evaluate((name) => {
@@ -33,6 +33,66 @@ for (const [error, help] of [
 
     await page.getByRole('button', { name: 'Start camera' }).click()
 
-    await expect(page.getByRole('main').getByRole('alert')).toContainText(help)
+    await expect(page.getByRole('main').getByRole('status')).toContainText(help)
   })
 }
+
+test('an unknown error shows help and stays visible for the team', async ({ page }) => {
+  const reported = page.waitForEvent('pageerror')
+
+  await page.evaluate(() => Object.defineProperty(navigator, 'mediaDevices', { value: undefined }))
+  await page.getByRole('button', { name: 'Start camera' }).click()
+
+  await expect(page.getByRole('main').getByRole('status')).toContainText('does not start')
+
+  expect((await reported).name).toBe('TypeError')
+})
+
+test('the page says when the camera disappears', async ({ page }) => {
+  await page.getByRole('button', { name: 'Start camera' }).click()
+
+  await page.getByLabel('Live picture of the camera').evaluate((video: HTMLVideoElement) => {
+    if (video.srcObject instanceof MediaStream) {
+      video.srcObject.getTracks().forEach((track) => track.dispatchEvent(new Event('ended')))
+    }
+  })
+
+  await expect(page.getByRole('main').getByRole('status')).toContainText('The camera stopped.')
+})
+
+test('the page says when the browser cannot make the photo', async ({ page }) => {
+  await page.evaluate(() => {
+    OffscreenCanvas.prototype.convertToBlob = () => Promise.reject(new Error('No photo'))
+  })
+
+  await page.getByRole('button', { name: 'Start camera' }).click()
+  await page.getByRole('button', { name: 'Take photo' }).click()
+
+  await expect(page.getByRole('main').getByRole('status')).toContainText('does not start')
+})
+
+test('the camera stops when the user leaves before it starts', async ({ page }) => {
+  const isStopped = page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
+
+        navigator.mediaDevices.getUserMedia = async (wishes) => {
+          const stream = await open(wishes)
+
+          await new Promise((next) => setTimeout(next, 500))
+
+          setTimeout(() =>
+            resolve(stream.getTracks().every((track) => track.readyState === 'ended')),
+          )
+
+          return stream
+        }
+      }),
+  )
+
+  await page.getByRole('button', { name: 'Start camera' }).click()
+  await page.getByRole('radio', { name: 'Describe' }).check()
+
+  expect(await isStopped).toBe(true)
+})

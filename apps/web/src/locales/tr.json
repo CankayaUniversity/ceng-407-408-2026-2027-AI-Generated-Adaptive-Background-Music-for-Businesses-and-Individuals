@@ -1,12 +1,27 @@
 {
   "app": {
-    "name": "Moodtrack",
+    "name": "Zonedio",
     "description": "Mekânınızın havasına uyan müzik."
+  },
+  "pages": {
+    "home": "Ana sayfa",
+    "search": "Ara",
+    "explore": "Keşfet",
+    "library": "Kitaplık",
+    "history": "Dinleme geçmişi",
+    "notifications": "Bildirimler",
+    "create": "Müzik yap",
+    "mood": "Ortam analizi"
+  },
+  "shared": {
+    "analyzeMood": "Ortamı analiz et",
+    "noMood": "Henüz analiz yok",
+    "noSongs": "Henüz şarkı yok"
   },
   "landing": {
     "title": "Mekânınızın havasına uyan müzik",
-    "description": "Moodtrack mekânınızın havasını anlar ve ona özel şarkılar yapar.",
-    "open": "Moodtrack’i aç"
+    "description": "Zonedio mekânınızın havasını anlar ve ona özel şarkılar yapar.",
+    "open": "Zonedio’yu aç"
   },
   "notFound": {
     "title": "Böyle bir sayfa yok",
@@ -17,55 +32,35 @@
     "label": "Ana menü",
     "skip": "İçeriğe geç",
     "createHeading": "Oluştur",
-    "home": "Ana sayfa",
-    "search": "Ara",
-    "explore": "Keşfet",
-    "library": "Kitaplık",
-    "history": "Dinleme geçmişi",
-    "notifications": "Bildirimler",
-    "create": "Müzik yap",
-    "mood": "Ortam analizi",
     "moodShort": "Ortam"
   },
   "home": {
     "title": "Merhaba",
     "description": "Ortamınıza uyan müzik.",
-    "analyze": "Ortamı analiz et",
-    "generate": "Müzik yap",
-    "noSongs": "Henüz şarkı yok",
     "noSongsDescription": "Bir hava seçin ve ilk şarkınızı yapın.",
-    "noMood": "Henüz analiz yok",
     "noMoodDescription": "Fotoğraf çekin veya yükleyin, ortamın havası burada görünsün."
   },
   "search": {
-    "title": "Ara",
     "description": "Şarkılar, çalma listeleri ve kişiler.",
-    "explore": "Keşfet",
     "field": "Şarkı, çalma listesi ve kişi ara",
-    "example": "“caz”, “kahve” veya bir isim yazın",
-    "nothing": "“{words}” için sonuç yok."
+    "example": "“caz”, “kahve” veya bir isim yazın"
   },
   "explore": {
-    "title": "Keşfet",
     "description": "Popüler şarkılar, çalma listeleri ve profiller.",
     "popular": "Popüler şarkılar",
     "empty": "Henüz herkese açık şarkı yok."
   },
   "library": {
-    "title": "Kitaplık",
     "description": "Çalma listeleriniz, beğenileriniz ve şarkılarınız.",
-    "history": "Dinleme geçmişi",
     "playlists": "Çalma listeleri",
     "empty": "Çalma listeleriniz burada görünür."
   },
   "history": {
-    "title": "Dinleme geçmişi",
     "description": "Dinlediğiniz şarkılar.",
     "played": "Dinlenenler",
     "empty": "Henüz bir şey yok. Dinlediğiniz şarkılar burada görünür."
   },
   "notifications": {
-    "title": "Bildirimler",
     "description": "Şarkılarınızdan ve takip ettiklerinizden haberler.",
     "recent": "Son bildirimler",
     "empty": "Bildiriminiz yok."
@@ -114,42 +109,42 @@
     "length": "Şarkı süresi",
     "minutes": "{count} dk",
     "plan": "5 şarkı planla",
-    "noSongs": "Henüz şarkı yok",
     "noSongsDescription": "Bir hava seçin ve şarkılarınızı planlayın. Şarkılar yapılmadan önce planı görürsünüz."
   },
   "mood": {
-    "title": "Ortam analizi",
     "description": "Mekânınızı gösterin, havasını görün ve müziğe dönüştürün.",
     "readRoom": "Ortamı okuyalım",
     "readRoomDescription": "Fotoğraf, kamera veya kendi sözlerinizle.",
     "source": "Mekânınızı nasıl göstermek istersiniz?",
-    "upload": "Fotoğraf yükle",
-    "cameraTab": "Kamera",
-    "words": "Anlat",
+    "sources": {
+      "upload": "Fotoğraf yükle",
+      "camera": "Kamera",
+      "words": "Anlat"
+    },
     "photo": {
       "choose": "Fotoğrafı buraya bırakın veya seçmek için tıklayın",
-      "limits": "JPG, PNG veya WebP, en fazla 10 MB",
+      "limits": "JPG, PNG veya WebP, en fazla {size} MB",
       "chosen": "Seçtiğiniz fotoğraf",
       "remove": "Fotoğrafı kaldır",
       "again": "Yeniden çek",
       "wrongType": "Bu dosya burada açılmıyor. JPG, PNG veya WebP bir fotoğraf seçin.",
-      "tooLarge": "Bu fotoğraf 10 MB’tan büyük. Daha küçük bir fotoğraf seçin."
+      "tooLarge": "Bu fotoğraf {size} MB’tan büyük. Daha küçük bir fotoğraf seçin."
     },
     "camera": {
       "picture": "Kameranın canlı görüntüsü",
-      "off": "Kamera kapalı.",
       "start": "Kamerayı aç",
       "stop": "Kapat",
       "take": "Fotoğraf çek",
+      "off": "Kamera kapalı.",
+      "starting": "Kamera açılıyor. Tarayıcı sorarsa izin verin.",
       "blocked": "Tarayıcı kamerayı engelliyor. Adres çubuğundan izin verin veya fotoğraf yükleyin.",
       "missing": "Bu cihazda kamera yok. Fotoğraf yükleyin.",
-      "busy": "Kamerayı başka bir uygulama kullanıyor. O uygulamayı kapatıp yeniden deneyin."
+      "failed": "Kamera açılmıyor. Kamerayı kullanan diğer uygulamaları kapatıp yeniden deneyin veya fotoğraf yükleyin.",
+      "stopped": "Kamera bağlantısı kesildi. Kamerayı yeniden açın veya fotoğraf yükleyin."
     },
     "describe": "Ortamı anlatın",
     "describeExample": "Yağmurlu akşam, masalarda mumlar, sessizce konuşan birkaç çift",
     "privacy": "Fotoğrafınızı saklamayız ve kişileri incelemeyiz.",
-    "analyze": "Ortamı analiz et",
-    "noMood": "Henüz analiz yok",
     "noMoodDescription": "Bir fotoğraf ekleyin veya ortamı anlatın."
   }
 }

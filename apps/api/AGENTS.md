@@ -6,6 +6,8 @@ Read `/AGENTS.md` first. This folder holds one FastAPI service and its workers. 
 
 - Each part has one folder in `app/` with `router.py`, `schemas.py`, `models.py`, `service.py` and, if it has background work, `tasks.py`.
 - The router checks the access and calls one service function. The service holds the rules. Only `clients/` talks to other systems.
+- The `router` and the `tasks` of a part are private. `core` uses only `core`, and `clients` use only `core`. `tests/test_structure.py` checks this.
+- A new part is a new folder, one line in `main.py` for its router, one line in `worker.py` for its tasks and a folder in `tests/`.
 - The code is synchronous. Only the photo reader is asynchronous.
 - Alembic makes each database change. A migration that is on `main` never changes. This command makes a new file:
 
@@ -75,6 +77,7 @@ docker compose run --rm --user "$(id -u)" --volume ./apps/api/migrations:/api/mi
 | `providers`, `site_settings`, `announcements`, `featured`, `themes` | choices of the admin |
 | `audit_log` | each admin action. New rows only |
 
+- The base class in `core/database.py` names each constraint, keeps the time zone and saves an `Enum` as text. Thus a model needs only `Mapped[datetime]` or `Mapped[State]`.
 - One account is one venue.
 - `work` feeds the dashboard, the job monitor, the budget and the comparison of local and external AI.
 - The database checks that each score is from −1 to 1.

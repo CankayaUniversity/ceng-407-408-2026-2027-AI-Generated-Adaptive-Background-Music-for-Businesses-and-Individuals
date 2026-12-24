@@ -23,6 +23,18 @@ Read the file for your part before you work:
 9. **Keep old things out.** Delete code, files, packages and text that have no use. Do not write about removed things.
 10. **Do not guess.** If the code and the documentation do not give the answer, ask the operator. Ask before you add a package or a top-level folder.
 
+## One correct way
+
+Many features will build on this code. Write each part so that it can only work correctly.
+
+- **One place.** Write each type, limit, list, text, style and rule one time. All other code reads it. Search before you write. On the second use, move the code to a shared place in the same pull request.
+- **Check at the edge.** Data comes in from a request, a file, the browser or another service. Check it there one time and change it to a strict type. The code behind the edge trusts the type.
+- **No wrong state.** Use one state with named cases in place of several flags. Let the types and the database refuse what must never exist.
+- **Each case by name.** Handle each case of a state. A new case then stops the checks until all places know it.
+- **No hidden failure.** Catch only an error that you can name, and tell the user what to do. Report all other errors. A button that does nothing, a false "nothing found" and a default value for data that must exist are hidden failures.
+- **Repair the cause.** Change the part that is wrong and all code that uses it. A second check, a delay, a flag or a special case for one caller is a patch.
+- **Add a feature as a new folder.** If a feature needs changes in many other parts, repair the structure first, in its own pull request.
+
 ## Versions
 
 Use these versions or newer. The lockfiles pin the exact versions.
@@ -91,6 +103,8 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 
 - The tree is the target. Make a folder when it gets its first real file. Never add a blank file, also no `__init__.py`.
 - A part of the app has the same folder name in the API and in the web app.
+- Imports go one way, and the checks refuse all others. In the web app, `app` uses `features`, `features` use `components`, and `components` use `lib`. In the API, a part uses `core`, `clients` and the `service`, `models` and `schemas` of other parts.
+- A web feature never imports another feature. What two features need goes to `components` if the user sees it, and to `lib` if not.
 - The web app talks to the API only over HTTP. The TypeScript types come from the API schema. Do not write them by hand.
 - There is no `.env` file. `scripts/create-secrets.sh` makes the secrets for the database, the storage and the encryption in `secrets/`, which is not in Git. An admin enters all other settings and keys in the app.
 - `docs/` has no rules and no plans. If a report is different from the `AGENTS.md` files or `TASKS.md`, do not follow the report.
@@ -125,7 +139,6 @@ The app is on `http://localhost:3000` and the mailbox is on `http://localhost:80
 - Use full, common words for folders, files and code. Give each function one task and each file one component.
 - Use a maximum of 20 statements in a Python function and 150 lines in a web file.
 - Use strict types. Do not use `any` or a cast to hide an error.
-- Share code only when two places use it.
 
 ```python
 def publish_playlist(session: Session, user: User, playlist_id: str) -> Playlist:

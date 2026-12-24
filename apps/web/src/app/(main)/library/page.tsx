@@ -8,16 +8,16 @@ import { createPageTitle } from '@/lib/page-title'
 export const generateMetadata = () => createPageTitle('library')
 
 export default function LibraryPage() {
-  const text = useTranslations('library')
+  const text = useTranslations()
 
   return (
     <>
-      <PageHeader title={text('title')} description={text('description')}>
-        <ButtonLink href="/history">{text('history')}</ButtonLink>
+      <PageHeader title={text('pages.library')} description={text('library.description')}>
+        <ButtonLink href="/history">{text('pages.history')}</ButtonLink>
       </PageHeader>
 
-      <Card title={text('playlists')}>
-        <p>{text('empty')}</p>
+      <Card title={text('library.playlists')}>
+        <p>{text('library.empty')}</p>
       </Card>
     </>
   )

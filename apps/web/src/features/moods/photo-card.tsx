@@ -1,15 +1,9 @@
 'use client'
 
-import {
-  CameraIcon,
-  PencilSquareIcon,
-  PhotoIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-} from '@heroicons/react/24/outline'
+import { CameraIcon, PencilSquareIcon, PhotoIcon, SparklesIcon } from '@heroicons/react/24/outline'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/button'
 import { Card } from '@/components/card'
@@ -19,78 +13,92 @@ import { TextArea } from '@/components/text-area'
 import { Camera } from './camera'
 import styles from './photo-card.module.css'
 import { PhotoField } from './photo-field'
+import { PhotoFooter } from './photo-footer'
 import { usePhotoPreview } from './use-photo-preview'
 
-type Source = 'camera' | 'upload' | 'words'
+const sources = ['upload', 'camera', 'words'] as const
+
+type Source = (typeof sources)[number]
+
+const icons: Record<Source, ReactNode> = {
+  upload: <PhotoIcon />,
+  camera: <CameraIcon />,
+  words: <PencilSquareIcon />,
+}
 
 export function PhotoCard() {
   const text = useTranslations('mood')
+  const shared = useTranslations('shared')
 
   const [source, setSource] = useState<Source>('upload')
   const [words, setWords] = useState('')
-  const { preview, showPhoto } = usePhotoPreview()
+  const { preview, showPhoto, removePhoto } = usePhotoPreview()
+
+  const inputs: Record<Source, ReactNode> = {
+    upload: (
+      <>
+        <PhotoField onPhoto={showPhoto} />
+
+        <PhotoFooter />
+      </>
+    ),
+
+    camera: <Camera onPhoto={showPhoto} />,
+
+    words: (
+      <TextArea
+        label={text('describe')}
+        example={text('describeExample')}
+        longest={400}
+        value={words}
+        onChange={setWords}
+      />
+    ),
+  }
 
   function changeSource(newSource: Source) {
-    showPhoto(null)
+    removePhoto()
     setSource(newSource)
   }
 
   return (
     <Card
       title={text('readRoom')}
-      icon={<SparklesIcon aria-hidden="true" />}
+      icon={<SparklesIcon />}
       description={text('readRoomDescription')}
     >
       <ChoiceGroup
         label={text('source')}
         look="tabs"
-        choices={[
-          { value: 'upload', label: text('upload'), icon: <PhotoIcon aria-hidden="true" /> },
-          { value: 'camera', label: text('cameraTab'), icon: <CameraIcon aria-hidden="true" /> },
-          { value: 'words', label: text('words'), icon: <PencilSquareIcon aria-hidden="true" /> },
-        ]}
+        choices={sources.map((value) => ({
+          value,
+          label: text(`sources.${value}`),
+          icon: icons[value],
+        }))}
         value={source}
         onChange={changeSource}
       />
 
-      {preview && (
+      {preview ? (
         <div className={styles.preview}>
           <div className={styles.photo}>
             <Image src={preview} alt={text('photo.chosen')} fill unoptimized />
           </div>
 
-          <Button look="quiet" onClick={() => showPhoto(null)}>
-            {text(source === 'camera' ? 'photo.again' : 'photo.remove')}
-          </Button>
+          <PhotoFooter>
+            <Button look="quiet" onClick={removePhoto}>
+              {text(source === 'camera' ? 'photo.again' : 'photo.remove')}
+            </Button>
+          </PhotoFooter>
         </div>
+      ) : (
+        inputs[source]
       )}
 
-      {!preview && source === 'upload' && <PhotoField onPhoto={showPhoto} />}
+      <Button look="primary" isWide disabled>
+        <SparklesIcon />
 
-      {!preview && source === 'camera' && <Camera onPhoto={showPhoto} />}
-
-      {source === 'words' && (
-        <TextArea
-          label={text('describe')}
-          example={text('describeExample')}
-          longest={400}
-          value={words}
-          onChange={setWords}
-        />
-      )}
-
-      {source !== 'words' && (
-        <p className={styles.privacy}>
-          <ShieldCheckIcon aria-hidden="true" />
-
-          {text('privacy')}
-        </p>
-      )}
-
-      <Button look="wide primary" disabled>
-        <SparklesIcon aria-hidden="true" />
-
-        {text('analyze')}
+        {shared('analyzeMood')}
       </Button>
     </Card>
   )

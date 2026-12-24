@@ -7,14 +7,14 @@ import { createPageTitle } from '@/lib/page-title'
 export const generateMetadata = () => createPageTitle('history')
 
 export default function HistoryPage() {
-  const text = useTranslations('history')
+  const text = useTranslations()
 
   return (
     <>
-      <PageHeader title={text('title')} description={text('description')} />
+      <PageHeader title={text('pages.history')} description={text('history.description')} />
 
-      <Card title={text('played')}>
-        <p>{text('empty')}</p>
+      <Card title={text('history.played')}>
+        <p>{text('history.empty')}</p>
       </Card>
     </>
   )

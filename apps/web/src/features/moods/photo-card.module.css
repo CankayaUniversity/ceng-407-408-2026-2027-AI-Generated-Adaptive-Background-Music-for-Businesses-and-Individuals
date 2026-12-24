@@ -1,30 +1,13 @@
 .preview {
   display: grid;
-  gap: 0.5rem;
-  justify-items: end;
+  gap: 0.75rem;
 }
 
 .photo {
+  composes: picture from './camera.module.css';
   position: relative;
-  width: 100%;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-control);
 }
 
 .photo img {
   object-fit: cover;
-}
-
-.privacy {
-  display: flex;
-  gap: 0.5rem;
-  color: var(--color-text-soft);
-}
-
-.privacy svg {
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  color: var(--color-mood-5);
 }

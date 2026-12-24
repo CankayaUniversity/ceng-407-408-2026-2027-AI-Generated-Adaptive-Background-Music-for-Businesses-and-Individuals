@@ -10,20 +10,20 @@ import { createPageTitle } from '@/lib/page-title'
 export const generateMetadata = () => createPageTitle('mood')
 
 export default function MoodPage() {
-  const text = useTranslations('mood')
+  const text = useTranslations()
 
   return (
     <>
-      <PageHeader title={text('title')} description={text('description')} />
+      <PageHeader title={text('pages.mood')} description={text('mood.description')} />
 
       <TwoColumns>
         <PhotoCard />
 
         <EmptyState
           look="quiet"
-          title={text('noMood')}
-          description={text('noMoodDescription')}
-          icon={<SparklesIcon aria-hidden="true" />}
+          title={text('shared.noMood')}
+          description={text('mood.noMoodDescription')}
+          icon={<SparklesIcon />}
         />
       </TwoColumns>
     </>

@@ -2,6 +2,14 @@
   min-height: 100dvh;
 }
 
+.phoneOnly {
+  display: contents;
+}
+
+.wideOnly {
+  display: none;
+}
+
 .skipLink {
   position: fixed;
   top: 0.5rem;
@@ -31,6 +39,14 @@
   .frame {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .phoneOnly {
+    display: none;
+  }
+
+  .wideOnly {
+    display: contents;
   }
 
   .content {

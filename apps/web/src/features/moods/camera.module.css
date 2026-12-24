@@ -3,12 +3,16 @@
   gap: 0.75rem;
 }
 
-.screen {
-  display: grid;
-  place-items: center;
+.picture {
   overflow: hidden;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-control);
+}
+
+.screen {
+  composes: picture;
+  display: grid;
+  place-items: center;
   background: var(--color-fill);
 }
 
@@ -24,10 +28,4 @@
   color: var(--color-text-soft);
   text-align: center;
   text-wrap: balance;
-}
-
-.actions {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: end;
 }
