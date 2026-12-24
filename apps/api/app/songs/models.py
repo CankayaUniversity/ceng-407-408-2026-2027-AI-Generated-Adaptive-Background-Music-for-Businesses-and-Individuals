@@ -11,6 +11,8 @@ from app.core.database import Base
 from app.core.language import Language
 from app.songs.schemas import LONGEST_SONG_MS, SHORTEST_SONG_MS
 
+COST_DECIMALS = 4
+
 
 class SongState(StrEnum):
     WAITING = "waiting"
@@ -24,6 +26,7 @@ class SongState(StrEnum):
 class FailureReason(StrEnum):
     ARTIST_NAME = "artist_name"
     HARMFUL_TEXT = "harmful_text"
+    UNAVAILABLE = "unavailable"
     OTHER = "other"
 
 
@@ -117,7 +120,7 @@ class Work(Base):
     kind: Mapped[WorkKind]
     service: Mapped[str]
     model: Mapped[str]
-    cost: Mapped[Decimal | None] = mapped_column(sa.Numeric(10, 4))
+    cost: Mapped[Decimal | None] = mapped_column(sa.Numeric(10, COST_DECIMALS))
 
     result: Mapped[WorkResult | None]
     error: Mapped[WorkError | None]

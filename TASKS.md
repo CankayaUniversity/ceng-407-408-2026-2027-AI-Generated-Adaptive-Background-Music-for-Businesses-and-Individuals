@@ -115,7 +115,6 @@ The tasks are in implementation order. Each task comes after the tasks that it n
 
 8. MUSIC GENERATION
 - Connect ElevenLabs. The operator enters the key, the model and the budget in the admin page
-- Stop at the monthly budget from the first paid song
 - Test 10 Turkish songs, Extend, Variation and the lyric times with the real key: about 20 minutes, $3. Ask the operator first
 - Check the text and the lyrics before the work starts. Refuse artist names and harmful text with a friendly message
 - Simple view: use the mood of the photo in the three bars, and turn on the "Plan 5 songs" button

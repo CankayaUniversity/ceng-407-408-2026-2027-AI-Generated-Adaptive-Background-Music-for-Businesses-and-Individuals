@@ -3,16 +3,13 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from threading import Event
-from uuid import uuid4
 
 import pytest
 import sqlalchemy as sa
 from sqlalchemy.exc import OperationalError
-from sqlalchemy.orm import Session
 
 from app.clients.language_model import LanguageModelRefused, LanguageModelUnavailable
 from app.clients.music.service import (
-    MadeSong,
     PromptRefused,
     ResultUnknown,
     ServiceBusy,
@@ -29,123 +26,38 @@ from app.clients.storage import (
 from app.core.database import engine
 from app.songs import making
 from app.songs.lock import lock_song
-from app.songs.making import TryAgainLater, make_song
-from app.songs.models import FailureReason, Song, SongState, Work, WorkError, WorkKind, WorkResult
-from app.songs.schemas import NewSong
-from app.songs.service import cancel_song, create_song
+from app.songs.making import TryAgainLater
+from app.songs.models import FailureReason, Song, SongState, WorkError, WorkKind, WorkResult
+from tests.songs.samples import (
+    GOOD_AUDIO,
+    PRICE,
+    SampleLanguageModel,
+    SampleMusicService,
+    add_song,
+    answer_with,
+    cancel,
+    find_song,
+    find_work,
+    make_audio,
+    run,
+)
 
-pytestmark = pytest.mark.usefixtures("empty_songs")
-
-FRAME = b"\xff\xfb\x90\x64"
-PRICE = Decimal("0.0750")
+pytestmark = pytest.mark.usefixtures("empty_songs", "large_budget")
 
 
 class Crash(BaseException):
     pass
 
 
-def make_audio(length_ms: int) -> bytes:
-    return FRAME + bytes(length_ms * 16 - len(FRAME))
-
-
-GOOD_AUDIO = make_audio(30_000)
 SHORT_AUDIO = make_audio(14_999)
-
-type Step = Callable[[], object]
-
-
-def answer_with(title: str = "Quiet Rain", prompt: str = "Soft folk at 72 BPM.") -> str:
-    return json.dumps({"result": "plan", "title": title, "prompt": prompt})
 
 
 def refuse(reason: str) -> str:
     return json.dumps({"result": "refusal", "reason": reason})
 
 
-class SampleLanguageModel:
-    service = "example"
-    model = "words-1"
-
-    def __init__(self, *answers: str | BaseException) -> None:
-        self.answers = list(answers)
-        self.texts: list[str] = []
-
-    def ask_about_text(self, instructions: str, text: str) -> str:
-        assert instructions
-
-        self.texts.append(text)
-        answer = self.answers.pop(0) if self.answers else answer_with()
-
-        if isinstance(answer, BaseException):
-            raise answer
-
-        return answer
-
-
-class SampleMusicService:
-    name = "sample"
-    model = "music-1"
-    kilobits_per_second = 128
-
-    def __init__(self, *answers: bytes | BaseException, before_answer: Step = lambda: None) -> None:
-        self.answers = list(answers)
-        self.before_answer = before_answer
-        self.prompts: list[str] = []
-
-    def find_price(self, length_ms: int) -> Decimal:
-        return Decimal("0.15") * length_ms / 60_000
-
-    def make_song(self, prompt: str, length_ms: int, *, instrumental: bool) -> MadeSong:
-        assert length_ms == 30_000
-        assert instrumental
-
-        self.prompts.append(prompt)
-        self.before_answer()
-        answer = self.answers.pop(0) if self.answers else GOOD_AUDIO
-
-        if isinstance(answer, BaseException):
-            raise answer
-
-        return MadeSong(service_id="service-song", audio=answer)
-
-
-def add_song(wish: str = "piano") -> Song:
-    new_song = NewSong.model_validate(
-        {
-            "request_id": uuid4(),
-            "valence": 0.4,
-            "texture": -0.6,
-            "energy": -0.3,
-            "summary": "A small cafe",
-            "tags": ["calm"],
-            "wish": wish,
-            "instrumental": True,
-            "title_language": "en",
-            "length_ms": 30_000,
-        }
-    )
-
-    with Session(engine, expire_on_commit=False) as session:
-        return create_song(session, new_song)
-
-
-def find_song(song: Song) -> Song:
-    with Session(engine) as session:
-        return session.get_one(Song, song.id)
-
-
-def find_work(kind: WorkKind) -> list[Work]:
-    with Session(engine) as session:
-        return list(session.scalars(sa.select(Work).where(Work.kind == kind).order_by(Work.id)))
-
-
 def find_errors(kind: WorkKind) -> list[WorkError | None]:
     return [work.error for work in find_work(kind)]
-
-
-def cancel(song: Song) -> None:
-    with Session(engine) as session:
-        cancel_song(session, song.public_id)
 
 
 def read_audio(song: Song) -> bytes | None:
@@ -159,14 +71,6 @@ def count_locks() -> int:
 
     with engine.connect() as connection:
         return len(connection.execute(query).all())
-
-
-def run(
-    song: Song, music: SampleMusicService, language_model: SampleLanguageModel | None = None
-) -> Song:
-    make_song(language_model or SampleLanguageModel(), music, song.id)
-
-    return find_song(song)
 
 
 def test_a_song_becomes_ready_with_its_audio_and_its_records() -> None:

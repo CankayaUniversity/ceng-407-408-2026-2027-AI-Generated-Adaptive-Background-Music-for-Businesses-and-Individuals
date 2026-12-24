@@ -1,12 +1,16 @@
 import importlib
 from collections.abc import Callable, Iterator
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
 import sqlalchemy as sa
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
-from app.admin.models import SavedKey
+from app.admin.models import Provider, SavedKey, SiteSettings
+from app.admin.schemas import BudgetSettings
+from app.admin.service import save_budget
 from app.core import config, security
 from app.core.database import Base, engine
 from app.core.models import Attempt
@@ -58,6 +62,36 @@ def empty_attempts() -> Iterator[None]:
 @pytest.fixture
 def empty_saved_keys() -> Iterator[None]:
     yield from keep_table_empty(SavedKey)
+
+
+@pytest.fixture
+def empty_providers(empty_saved_keys: None) -> Iterator[None]:
+    del empty_saved_keys
+
+    yield from keep_table_empty(Provider)
+
+
+@pytest.fixture
+def empty_site_settings() -> Iterator[None]:
+    yield from keep_table_empty(SiteSettings)
+
+
+@pytest.fixture
+def set_budget(empty_site_settings: None) -> Callable[[str | None], None]:
+    del empty_site_settings
+
+    def set_to(dollars: str | None) -> None:
+        budget = None if dollars is None else Decimal(dollars)
+
+        with Session(engine) as session:
+            save_budget(session, BudgetSettings(monthly_budget=budget))
+
+    return set_to
+
+
+@pytest.fixture
+def large_budget(set_budget: Callable[[str | None], None]) -> None:
+    set_budget("1000")
 
 
 def remove_all_songs() -> None:

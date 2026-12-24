@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import URL
 
 SECRETS_FOLDER = Path("/run/secrets")
+TIME_ZONE = "Europe/Istanbul"
 
 
 def read_secret(name: str) -> str:

@@ -3,10 +3,10 @@ from datetime import timedelta
 
 from procrastinate.jobs import Status
 
+from app.core.config import TIME_ZONE
 from app.core.limits import delete_old_attempts
 from app.core.queue import (
     NIGHTLY_CRON,
-    NIGHTLY_TIME_ZONE,
     SECONDS_WITHOUT_A_SIGN_OF_LIFE,
     Queue,
     queue,
@@ -16,7 +16,7 @@ HOURS_TO_KEEP_FINISHED_TASKS = timedelta(days=7) // timedelta(hours=1)
 ATTEMPT_LIMIT = 3
 
 
-@queue.periodic(cron=NIGHTLY_CRON, tzinfo=NIGHTLY_TIME_ZONE)
+@queue.periodic(cron=NIGHTLY_CRON, tzinfo=TIME_ZONE)
 @queue.task(queue=Queue.CARE, queueing_lock="clean_up")
 async def clean_up(timestamp: int) -> None:
     del timestamp
