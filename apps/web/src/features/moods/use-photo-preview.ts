@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export function usePhotoPreview() {
-  const [preview, setPreview] = useState<string>()
+  const [chosen, setChosen] = useState<{ photo: Blob; url: string }>()
 
-  useEffect(() => (preview ? () => URL.revokeObjectURL(preview) : undefined), [preview])
+  useEffect(() => (chosen ? () => URL.revokeObjectURL(chosen.url) : undefined), [chosen])
 
   return {
-    preview,
-    showPhoto: (photo: Blob) => setPreview(URL.createObjectURL(photo)),
-    removePhoto: () => setPreview(undefined),
+    photo: chosen?.photo,
+    preview: chosen?.url,
+    showPhoto: (photo: Blob) => setChosen({ photo, url: URL.createObjectURL(photo) }),
+    removePhoto: useCallback(() => setChosen(undefined), []),
   }
 }
