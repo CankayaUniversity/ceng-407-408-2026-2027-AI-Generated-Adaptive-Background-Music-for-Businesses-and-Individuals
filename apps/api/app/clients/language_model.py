@@ -1,13 +1,51 @@
+import json
+from collections.abc import Callable
 from typing import Any, Protocol
 
 import httpx2
 from openai import OpenAI
+from openai.types.chat import ChatCompletionContentPartParam
+from pydantic import ValidationError
+
+from app.core.errors import AppError
 
 TIMEOUT_SECONDS = 12
+ATTEMPTS = 2
 
 
-class LanguageModel(Protocol):
+class PhotoReader(Protocol):
     def ask_about_photo(self, instructions: str, photo_url: str) -> str: ...
+
+
+class LanguageModel(PhotoReader, Protocol):
+    def ask_about_text(self, instructions: str, text: str) -> str: ...
+
+
+class WrongAnswer(Exception):
+    pass
+
+
+def describe_answer(schema: dict[str, Any]) -> str:
+    return f"Answer with one JSON object that follows this JSON schema:\n{json.dumps(schema)}"
+
+
+def find_answer[Answer](read: Callable[[str], Answer], text: str) -> Answer | None:
+    try:
+        return read(text)
+    except ValidationError, WrongAnswer:
+        return None
+
+
+def ask_for_answer[Answer](
+    ask: Callable[[], str], read: Callable[[str], Answer], error: type[AppError]
+) -> Answer:
+    for _ in range(ATTEMPTS):
+        answer = find_answer(read, ask())
+
+        if answer is not None:
+            return answer
+
+    raise error
 
 
 class OpenAiLanguageModel:
@@ -30,14 +68,17 @@ class OpenAiLanguageModel:
         )
 
     def ask_about_photo(self, instructions: str, photo_url: str) -> str:
+        return self.ask(instructions, [{"type": "image_url", "image_url": {"url": photo_url}}])
+
+    def ask_about_text(self, instructions: str, text: str) -> str:
+        return self.ask(instructions, text)
+
+    def ask(self, instructions: str, content: str | list[ChatCompletionContentPartParam]) -> str:
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[
                 {"role": "system", "content": instructions},
-                {
-                    "role": "user",
-                    "content": [{"type": "image_url", "image_url": {"url": photo_url}}],
-                },
+                {"role": "user", "content": content},
             ],
             response_format={"type": "json_object"},
             extra_body=self.extra_fields,

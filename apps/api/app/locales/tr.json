@@ -1,5 +1,7 @@
 {
   "errors": {
+    "artist_name_refused": "Sanatçı, grup ya da şarkı adı kullanamıyoruz. İstediğiniz sesi kendi sözlerinizle anlatın.",
+    "harmful_text_refused": "Bu metinle şarkı hazırlayamıyoruz. Başka bir şey yazıp yeniden deneyin.",
     "no_such_part": "Dosya bu noktadan önce bitiyor.",
     "not_found": "Bunu bulamadık. Bağlantı eski ya da yanlış olabilir.",
     "photo_too_large": "Bu fotoğraf çok büyük. Daha küçük bir fotoğraf seçin.",
@@ -7,6 +9,7 @@
     "unexpected": "Bir şeyler ters gitti. Yeniden deneyin.",
     "unreadable_mood": "Bu fotoğrafın havasını okuyamadık. Yeniden deneyin.",
     "unreadable_photo": "Bu fotoğraf açılmıyor. Başka bir fotoğraf seçin.",
+    "unreadable_song_plan": "Şarkınızı hazırlayamadık. Yeniden deneyin.",
     "wrong_input": "Girdiğiniz bilgilerde bir yanlışlık var. Kontrol edip yeniden deneyin."
   }
 }
