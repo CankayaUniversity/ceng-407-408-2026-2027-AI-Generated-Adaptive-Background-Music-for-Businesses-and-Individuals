@@ -191,7 +191,7 @@ def test_the_real_app_writes_only_safe_json_lines(listener: socket.socket) -> No
 
 def test_the_migrations_write_json_lines() -> None:
     process = subprocess.run(
-        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        [sys.executable, "-m", "alembic", "upgrade", "heads"],
         cwd=API_FOLDER,
         capture_output=True,
         text=True,

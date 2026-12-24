@@ -30,7 +30,7 @@ services:
       context: apps/api
       target: production
 
-    networks: [private, public, files]
+    networks: [files, private, public]
     secrets: [database_password, storage_users]
 
     depends_on:
@@ -49,10 +49,36 @@ services:
       timeout: 5s
       retries: 12
 
+  worker:
+    build: *api
+
+    command: python -m app.worker
+    init: true
+
+    networks: [files, private, public]
+    secrets: [database_password, storage_users]
+
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      storage:
+        condition: service_healthy
+
+    restart: unless-stopped
+    stop_grace_period: 10m
+
+    healthcheck:
+      test: [CMD, python, -c, "from app.core.queue import check_workers; check_workers()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 1m
+      start_interval: 2s
+
   migrations:
     build: *api
 
-    command: alembic upgrade head
+    command: alembic upgrade heads
 
     networks: [private]
     secrets: [database_password]

@@ -1,0 +1,74 @@
+from enum import StrEnum
+
+import procrastinate
+import sqlalchemy as sa
+from procrastinate.tasks import Task
+from pydantic import ConfigDict, TypeAdapter
+from sqlalchemy.orm import Session
+
+from app.core.config import make_database_address
+from app.core.database import engine
+
+SECONDS_WITHOUT_A_SIGN_OF_LIFE = 30
+SECONDS_TO_CATCH_UP_A_PERIODIC_TASK = 24 * 60 * 60
+TASK_VALUES = TypeAdapter(dict[str, int], config=ConfigDict(strict=True))
+
+
+class Queue(StrEnum):
+    TEXT = "text"
+    MUSIC = "music"
+    MAIL = "mail"
+    CARE = "care"
+
+
+class MissingConnectionError(RuntimeError):
+    pass
+
+
+class PositionalValueError(TypeError):
+    pass
+
+
+class NoLiveWorkerError(RuntimeError):
+    pass
+
+
+queue = procrastinate.App(
+    connector=procrastinate.PsycopgConnector(
+        kwargs=make_database_address().translate_connect_args(username="user", database="dbname")
+    ),
+    periodic_defaults={"max_delay": SECONDS_TO_CATCH_UP_A_PERIODIC_TASK},
+)
+
+
+def add_task[**Parameters, Result, **Values](
+    session: Session,
+    task: Task[Parameters, Result, Values],
+    /,
+    *positional: Values.args,
+    **values: Values.kwargs,
+) -> None:
+    if positional:
+        raise PositionalValueError
+
+    connection = session.connection().connection.driver_connection
+
+    if connection is None:
+        raise MissingConnectionError
+
+    numbers = TASK_VALUES.validate_python(values)
+
+    task.configure(connection=connection).defer(**numbers)
+
+
+def check_workers() -> None:
+    find_live_worker = sa.text(
+        "SELECT EXISTS (SELECT FROM procrastinate_workers"
+        " WHERE last_heartbeat > now() - make_interval(secs => :seconds))"
+    )
+
+    with engine.connect() as connection:
+        found = connection.scalar(find_live_worker, {"seconds": SECONDS_WITHOUT_A_SIGN_OF_LIFE})
+
+    if not found:
+        raise NoLiveWorkerError

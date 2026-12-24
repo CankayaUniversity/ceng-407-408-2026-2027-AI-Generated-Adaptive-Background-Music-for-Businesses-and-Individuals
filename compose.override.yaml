@@ -25,6 +25,19 @@ services:
           target: /api
           initial_sync: true
 
+  worker:
+    build:
+      target: development
+
+    develop:
+      watch:
+        - action: rebuild
+          path: apps/api/uv.lock
+        - action: sync+restart
+          path: apps/api
+          target: /api
+          initial_sync: true
+
   migrations:
     build:
       target: development
