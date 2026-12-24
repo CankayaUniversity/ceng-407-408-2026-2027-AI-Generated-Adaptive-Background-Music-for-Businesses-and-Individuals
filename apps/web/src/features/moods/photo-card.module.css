@@ -11,3 +11,7 @@
 .photo img {
   object-fit: contain;
 }
+
+.problem {
+  composes: problem from './photo-field.module.css';
+}

@@ -147,6 +147,14 @@
     "describe": "Describe the room",
     "describeExample": "Rainy evening, candles on the tables, a few couples talking quietly",
     "privacy": "We do not save your photo, and we do not look at people.",
-    "noMoodDescription": "Add a photo or describe the room."
+    "noMoodDescription": "Add a photo or describe the room.",
+    "failed": "Something went wrong. Try again.",
+    "waiting": "We read the mood of the room",
+    "waitingDescription": "This takes a few seconds.",
+    "result": {
+      "title": "Mood of the room",
+      "reset": "Go back to the first reading",
+      "removed": "We removed the photo from the screen. We did not save it."
+    }
   }
 }
