@@ -61,6 +61,7 @@ dependencies = [
     { name = "boto3" },
     { name = "cryptography" },
     { name = "fastapi" },
+    { name = "httpx2" },
     { name = "openai" },
     { name = "pillow" },
     { name = "procrastinate" },
@@ -71,7 +72,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx2" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
@@ -83,6 +83,7 @@ requires-dist = [
     { name = "boto3", specifier = ">=1.45" },
     { name = "cryptography", specifier = ">=51" },
     { name = "fastapi", specifier = ">=0.168" },
+    { name = "httpx2", specifier = ">=2.18" },
     { name = "openai", specifier = ">=3.76" },
     { name = "pillow", specifier = ">=13" },
     { name = "procrastinate", specifier = ">=3.12" },
@@ -93,7 +94,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "httpx2", specifier = ">=2.18" },
     { name = "mypy", specifier = ">=2.5" },
     { name = "pytest", specifier = ">=9.2" },
     { name = "ruff", specifier = ">=0.17" },

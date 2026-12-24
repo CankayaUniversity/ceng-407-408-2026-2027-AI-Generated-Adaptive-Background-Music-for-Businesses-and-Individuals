@@ -114,7 +114,6 @@ The tasks are in implementation order. Each task comes after the tasks that it n
 * Look: mood, mood-result
 
 8. MUSIC GENERATION
-- One interface for all music services, so that another service can replace ElevenLabs without a change in the pages
 - Connect ElevenLabs. The operator enters the key, the model and the budget in the admin page
 - Stop at the monthly budget from the first paid song
 - Test 10 Turkish songs, Extend, Variation and the lyric times with the real key: about 20 minutes, $3. Ask the operator first
