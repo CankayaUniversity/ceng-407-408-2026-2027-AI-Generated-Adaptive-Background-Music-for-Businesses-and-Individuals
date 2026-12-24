@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 
-import { Logo } from '@/components/logo'
+import { LogoLink } from '@/components/logo-link'
 
 import { NavLink } from './nav-link'
 import styles from './phone-bar.module.css'
@@ -12,7 +12,7 @@ export function PhoneBar() {
 
   return (
     <header className={styles.bar}>
-      <Logo />
+      <LogoLink />
 
       <div className={styles.links}>
         <NavLink page="notifications" label={text('notifications')} className={styles.link} />

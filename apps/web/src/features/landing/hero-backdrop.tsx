@@ -30,12 +30,13 @@ export function HeroBackdrop() {
         <path
           className={styles.back}
           fill={`url(#${id}floor)`}
-          d="M0 850C110 790 210 850 320 900S560 990 760 930S1040 800 1200 820V1000H0Z"
+          d="M0 880q150 -130 300 0t300 0t300 0t300 0t300 0t300 0V1040H0Z"
         />
 
         <path
+          className={styles.front}
           fill={`url(#${id}floor)`}
-          d="M0 920C90 860 200 850 330 930S580 1010 800 975S1060 860 1200 850V1000H0Z"
+          d="M0 935q150 -110 300 0t300 0t300 0t300 0t300 0t300 0V1040H0Z"
         />
       </svg>
 

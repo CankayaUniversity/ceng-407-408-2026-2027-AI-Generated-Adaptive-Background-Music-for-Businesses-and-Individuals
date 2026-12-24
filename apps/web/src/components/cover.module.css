@@ -27,6 +27,26 @@
   opacity: 0.6;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .backWave {
+    animation: flow 4s linear infinite;
+  }
+
+  .middleWave {
+    animation: flow 2.8s linear -1.4s infinite reverse;
+  }
+
+  .frontWave {
+    animation: flow 3.4s linear -0.8s infinite;
+  }
+}
+
+@keyframes flow {
+  to {
+    transform: translateX(-100px);
+  }
+}
+
 .blue {
   --tone-light: #dbecff;
   --tone-soft: #78beff;
