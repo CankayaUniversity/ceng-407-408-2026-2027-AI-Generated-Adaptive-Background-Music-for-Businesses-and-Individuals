@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 
+import { BlueBackdrop } from '@/components/blue-backdrop'
 import { PhoneBar } from '@/features/navigation/phone-bar'
 import { PhoneTabs } from '@/features/navigation/phone-tabs'
 import { Sidebar } from '@/features/navigation/sidebar'
@@ -14,6 +15,8 @@ export default function MainLayout({ children }: LayoutProps<'/'>) {
   return (
     <PlayerProvider>
       <div className={styles.frame}>
+        <BlueBackdrop dimmed />
+
         <a className={styles.skipLink} href="#content">
           {text('skip')}
         </a>

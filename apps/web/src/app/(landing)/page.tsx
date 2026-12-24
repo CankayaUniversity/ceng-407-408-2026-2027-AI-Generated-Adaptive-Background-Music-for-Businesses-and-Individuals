@@ -1,3 +1,4 @@
+import { BlueBackdrop } from '@/components/blue-backdrop'
 import { Hero } from '@/features/landing/hero'
 import { HowItWorks } from '@/features/landing/how-it-works'
 import { Reveal } from '@/features/landing/reveal'
@@ -9,6 +10,8 @@ import styles from './page.module.css'
 export default function LandingPage() {
   return (
     <div className={styles.page}>
+      <BlueBackdrop />
+
       <TopBar />
 
       <main>

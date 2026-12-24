@@ -8,15 +8,3 @@
   margin-inline: auto;
   padding: 1rem 1.5rem 2rem;
 }
-
-.page::before {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    light-dark(#ffffff, #12162a),
-    light-dark(#eaf2ff, #182247) 45%,
-    light-dark(#bfd6ff, #273a7a)
-  );
-  content: '';
-}

@@ -22,7 +22,7 @@
 }
 
 .violet {
-  stop-color: #7a3df5;
+  stop-color: #1f6fe5;
 }
 
 .mint {
@@ -31,7 +31,7 @@
 }
 
 .purple {
-  stop-color: #9a46ff;
+  stop-color: #2f9bff;
 }
 
 .back {
@@ -54,7 +54,7 @@
 .secondSpark {
   top: 58%;
   right: 17%;
-  color: #d79bff;
+  color: #8fd0ff;
 }
 
 @media (max-width: 48rem) {
