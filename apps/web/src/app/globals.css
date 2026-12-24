@@ -28,6 +28,8 @@
   --radius-card: 0.75rem;
   --radius-control: 0.625rem;
 
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   -webkit-tap-highlight-color: transparent;
 }
 

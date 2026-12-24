@@ -1,5 +1,6 @@
 import { Hero } from '@/features/landing/hero'
 import { HowItWorks } from '@/features/landing/how-it-works'
+import { Reveal } from '@/features/landing/reveal'
 import { TopBar } from '@/features/landing/top-bar'
 import { VenueCovers } from '@/features/landing/venue-covers'
 
@@ -13,9 +14,13 @@ export default function LandingPage() {
       <main>
         <Hero />
 
-        <HowItWorks />
+        <Reveal>
+          <HowItWorks />
+        </Reveal>
 
-        <VenueCovers />
+        <Reveal>
+          <VenueCovers />
+        </Reveal>
       </main>
     </div>
   )
