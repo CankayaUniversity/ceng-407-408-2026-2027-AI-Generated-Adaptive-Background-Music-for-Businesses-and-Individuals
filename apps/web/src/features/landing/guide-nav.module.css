@@ -6,6 +6,7 @@
   margin: 0 auto;
   padding: 0;
   list-style: none;
+  isolation: isolate;
 }
 
 .steps li {
@@ -29,6 +30,7 @@
 
 .steps button {
   position: relative;
+  z-index: 1;
   display: grid;
   gap: 0.5rem;
   justify-items: center;
