@@ -7,7 +7,16 @@ import { Logo } from '@/components/logo'
 import { NavLink } from './nav-link'
 import styles from './sidebar.module.css'
 
-const listenPages = ['home', 'search', 'explore', 'library', 'history', 'notifications'] as const
+const listenPages = [
+  'home',
+  'search',
+  'explore',
+  'library',
+  'history',
+  'notifications',
+  'profile',
+] as const
+
 const createPages = ['create', 'mood'] as const
 
 export function Sidebar() {

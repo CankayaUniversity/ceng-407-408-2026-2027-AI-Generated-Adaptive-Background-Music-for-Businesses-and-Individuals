@@ -11,7 +11,8 @@
     "history": "Dinleme geçmişi",
     "notifications": "Bildirimler",
     "create": "Müzik yap",
-    "mood": "Ortam analizi"
+    "mood": "Ortam analizi",
+    "profile": "Profil"
   },
   "shared": {
     "analyzeMood": "Ortamı analiz et",
@@ -167,5 +168,15 @@
       "stop": "Otomatik modu durdur",
       "on": "Otomatik mod açık. Kamera şu aralıkla fotoğraf çekiyor: {interval}."
     }
+  },
+  "profile": {
+    "followers": "Takipçiler",
+    "noFollowers": "Sizi takip edenler burada görünür.",
+    "following": "Takip edilenler",
+    "noFollowing": "Takip ettikleriniz burada görünür.",
+    "find": "Kişi bul",
+    "makeSong": "Şarkı yap",
+    "songs": "Şarkılar",
+    "noSongsDescription": "Şarkılarınız burada görünür."
   }
 }

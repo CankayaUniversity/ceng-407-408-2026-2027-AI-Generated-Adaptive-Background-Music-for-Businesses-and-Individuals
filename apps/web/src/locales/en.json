@@ -11,7 +11,8 @@
     "history": "Listening history",
     "notifications": "Notifications",
     "create": "Generate",
-    "mood": "Mood analysis"
+    "mood": "Mood analysis",
+    "profile": "Profile"
   },
   "shared": {
     "analyzeMood": "Analyze mood",
@@ -167,5 +168,15 @@
       "stop": "Stop automatic mode",
       "on": "Automatic mode is on. The camera takes a new photo every {interval}."
     }
+  },
+  "profile": {
+    "followers": "Followers",
+    "noFollowers": "People who follow you appear here.",
+    "following": "Following",
+    "noFollowing": "People that you follow appear here.",
+    "find": "Find people",
+    "makeSong": "Make a song",
+    "songs": "Songs",
+    "noSongsDescription": "Your songs appear here."
   }
 }
