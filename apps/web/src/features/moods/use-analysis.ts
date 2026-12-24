@@ -1,11 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { analyzePhoto } from './analyze-photo'
-import type { Answer } from './read-answer'
+import type { Answer, RoomMood } from './read-answer'
+
+function isSameRoom(current: Answer | undefined, next: Answer) {
+  return (
+    current?.name === 'done' && (next.name !== 'done' || next.mood.level === current.mood.level)
+  )
+}
 
 export function useAnalysis(photo: Blob | undefined, onDone: () => void) {
   const [sent, setSent] = useState<Blob>()
   const [answer, setAnswer] = useState<Answer>()
+  const room = useRef<RoomMood>(undefined)
   const isWaiting = sent !== undefined && sent === photo
 
   useEffect(() => {
@@ -36,5 +43,24 @@ export function useAnalysis(photo: Blob | undefined, onDone: () => void) {
     setSent(photo)
   }
 
-  return { answer, isWaiting, analyze }
+  const clear = useCallback(() => {
+    room.current = undefined
+    setAnswer(undefined)
+  }, [])
+
+  const readAutomatically = useCallback(async (next: Blob, signal: AbortSignal) => {
+    const newAnswer = await analyzePhoto(next, signal, room.current)
+
+    if (signal.aborted) {
+      return
+    }
+
+    if (newAnswer.name === 'done') {
+      room.current = newAnswer.mood
+    }
+
+    setAnswer((current) => (isSameRoom(current, newAnswer) ? current : newAnswer))
+  }, [])
+
+  return { answer, isWaiting, analyze, clear, readAutomatically }
 }

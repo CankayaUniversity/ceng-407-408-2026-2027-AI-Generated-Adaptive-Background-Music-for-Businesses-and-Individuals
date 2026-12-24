@@ -29,3 +29,8 @@
   text-align: center;
   text-wrap: balance;
 }
+
+.automatic {
+  display: grid;
+  gap: 0.75rem;
+}

@@ -155,6 +155,17 @@
       "title": "Mood of the room",
       "reset": "Go back to the first reading",
       "removed": "We removed the photo from the screen. We did not save it."
+    },
+    "automatic": {
+      "interval": "New photo every",
+      "intervals": {
+        "20": "20 seconds",
+        "60": "1 minute",
+        "300": "5 minutes"
+      },
+      "start": "Start automatic mode",
+      "stop": "Stop automatic mode",
+      "on": "Automatic mode is on. The camera takes a new photo every {interval}."
     }
   }
 }

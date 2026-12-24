@@ -10,6 +10,7 @@ import { Card } from '@/components/card'
 import { ChoiceGroup } from '@/components/choice-group'
 import { TextArea } from '@/components/text-area'
 
+import type { Automatic } from './automatic-mode'
 import { Camera } from './camera'
 import styles from './photo-card.module.css'
 import { PhotoField } from './photo-field'
@@ -31,9 +32,10 @@ type PhotoCardProps = {
   isWaiting: boolean
   problem?: string
   onAnalyze: () => void
+  automatic: Automatic
 }
 
-export function PhotoCard({ chosen, isWaiting, problem, onAnalyze }: PhotoCardProps) {
+export function PhotoCard({ chosen, isWaiting, problem, onAnalyze, automatic }: PhotoCardProps) {
   const text = useTranslations('mood')
   const shared = useTranslations('shared')
 
@@ -50,7 +52,7 @@ export function PhotoCard({ chosen, isWaiting, problem, onAnalyze }: PhotoCardPr
       </>
     ),
 
-    camera: <Camera onPhoto={showPhoto} />,
+    camera: <Camera onPhoto={showPhoto} automatic={automatic} />,
 
     words: (
       <TextArea
