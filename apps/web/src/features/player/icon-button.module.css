@@ -1,0 +1,38 @@
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.button[aria-pressed='true'] {
+  color: var(--color-accent);
+  background: var(--color-fill);
+}
+
+.main {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(.main) {
+    background: var(--color-fill-hover);
+  }
+
+  .main:hover {
+    background: var(--color-accent-hover);
+  }
+}

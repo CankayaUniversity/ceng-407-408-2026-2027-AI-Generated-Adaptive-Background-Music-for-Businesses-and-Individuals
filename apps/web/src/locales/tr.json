@@ -98,7 +98,7 @@
     "options": "Hava ve seçenekler",
     "startFrom": "Başlangıç",
     "startingPoints": {
-      "morningCoffee": "Sabah kahvesi",
+      "morningCoffee": "İlk ışık",
       "lunchRush": "Öğle yoğunluğu",
       "eveningLounge": "Akşam keyfi",
       "lateNightBar": "Gece barı",
@@ -178,5 +178,99 @@
     "makeSong": "Şarkı yap",
     "songs": "Şarkılar",
     "noSongsDescription": "Şarkılarınız burada görünür."
+  },
+  "player": {
+    "name": "Müzik çalar",
+    "samples": "Örnek şarkılar",
+    "samplesNote": "Müzik çaları denemek için kısa örnekler.",
+    "play": "Çal",
+    "pause": "Duraklat",
+    "previous": "Önceki şarkı",
+    "next": "Sonraki şarkı",
+    "shuffle": "Karışık çal",
+    "seek": "Şarkının yeri",
+    "volume": "Ses düzeyi",
+    "mute": "Sesi kapat",
+    "unmute": "Sesi aç",
+    "full": "Tam ekran",
+    "close": "Kapat",
+    "panel": "Şimdi çalıyor paneli",
+    "views": "Çalar görünümleri",
+    "view": {
+      "now": "Şimdi çalıyor",
+      "queue": "Sıra",
+      "lyrics": "Sözler"
+    },
+    "repeat": {
+      "off": "Tekrar kapalı",
+      "all": "Tümünü tekrarla",
+      "one": "Bu şarkıyı tekrarla"
+    },
+    "sleepTimer": "Uyku zamanlayıcı",
+    "sleep": {
+      "off": "Kapalı",
+      "song": "Bu şarkıdan sonra",
+      "15": "15 dakika",
+      "30": "30 dakika",
+      "60": "1 saat"
+    },
+    "crossfade": "Şarkı geçişi",
+    "fade": {
+      "0": "Geçiş yok",
+      "3": "3 saniye",
+      "6": "6 saniye"
+    },
+    "queued": "Sıradakiler",
+    "nextUp": "Ardından",
+    "listEnds": "Liste bu şarkıdan sonra biter.",
+    "addToQueue": "Sıraya ekle",
+    "remove": "Sıradan çıkar",
+    "lyricsNote": "Örnek sözlerdir. Örnek seste vokal yoktur.",
+    "songs": {
+      "morning": "İlk ışık",
+      "noon": "Öğle arası",
+      "evening": "Akşam üstü",
+      "rain": "Yağmurlu cam",
+      "weekend": "Hafta sonu",
+      "closing": "Kapanış saati"
+    },
+    "lyrics": {
+      "morning": {
+        "first": "İlk fincan sıcacık",
+        "second": "Işık masaya düşer",
+        "third": "Ağır adımlar yerde",
+        "fourth": "Gün yavaşça başlar"
+      },
+      "noon": {
+        "first": "Tabaklar ve gülüşler",
+        "second": "Salon sohbetle dolu",
+        "third": "Güneş tam tepemizde",
+        "fourth": "Biraz daha kalalım"
+      },
+      "evening": {
+        "first": "Lambalar tek tek yanar",
+        "second": "Sokak maviye döner",
+        "third": "Sesler daha yumuşak",
+        "fourth": "Gece yanımızda kalır"
+      },
+      "rain": {
+        "first": "Damlalar cama yazar",
+        "second": "Şehir çok uzakta",
+        "third": "Pencere kenarında yer",
+        "fourth": "Yağmur ritmi tutsun"
+      },
+      "weekend": {
+        "first": "Camları sonuna kadar aç",
+        "second": "Zemin kıpırdamaya başlar",
+        "third": "Kimse oturmak istemez",
+        "fourth": "Bu bizim parlak saatimiz"
+      },
+      "closing": {
+        "first": "Son şarkı çalıyor",
+        "second": "Paltolar askıdan iner",
+        "third": "Bugün için teşekkürler",
+        "fourth": "Sabah yine görüşürüz"
+      }
+    }
   }
 }

@@ -178,5 +178,99 @@
     "makeSong": "Make a song",
     "songs": "Songs",
     "noSongsDescription": "Your songs appear here."
+  },
+  "player": {
+    "name": "Player",
+    "samples": "Sample songs",
+    "samplesNote": "Short samples to try the player.",
+    "play": "Play",
+    "pause": "Pause",
+    "previous": "Previous song",
+    "next": "Next song",
+    "shuffle": "Shuffle",
+    "seek": "Song position",
+    "volume": "Volume",
+    "mute": "Mute",
+    "unmute": "Sound on",
+    "full": "Full screen",
+    "close": "Close",
+    "panel": "Now playing panel",
+    "views": "Player views",
+    "view": {
+      "now": "Now playing",
+      "queue": "Queue",
+      "lyrics": "Lyrics"
+    },
+    "repeat": {
+      "off": "Repeat is off",
+      "all": "Repeat all",
+      "one": "Repeat one song"
+    },
+    "sleepTimer": "Sleep timer",
+    "sleep": {
+      "off": "Off",
+      "song": "After this song",
+      "15": "15 minutes",
+      "30": "30 minutes",
+      "60": "1 hour"
+    },
+    "crossfade": "Song transition",
+    "fade": {
+      "0": "No transition",
+      "3": "3 seconds",
+      "6": "6 seconds"
+    },
+    "queued": "Next in queue",
+    "nextUp": "Next up",
+    "listEnds": "The list ends after this song.",
+    "addToQueue": "Add to queue",
+    "remove": "Remove from queue",
+    "lyricsNote": "Sample lyrics. The sample sound has no voice.",
+    "songs": {
+      "morning": "First light",
+      "noon": "Lunch hour",
+      "evening": "Late evening",
+      "rain": "Rainy window",
+      "weekend": "Weekend energy",
+      "closing": "Closing time"
+    },
+    "lyrics": {
+      "morning": {
+        "first": "The first cup is warm",
+        "second": "Light falls on the table",
+        "third": "Slow steps on the floor",
+        "fourth": "The day begins softly"
+      },
+      "noon": {
+        "first": "Plates and quiet laughter",
+        "second": "The room is full of talk",
+        "third": "Sun is high above us",
+        "fourth": "Stay a little longer"
+      },
+      "evening": {
+        "first": "Lamps come on one by one",
+        "second": "The street is turning blue",
+        "third": "Voices grow more gentle",
+        "fourth": "We keep the night close"
+      },
+      "rain": {
+        "first": "Drops draw lines on glass",
+        "second": "The city sounds far away",
+        "third": "A chair beside the window",
+        "fourth": "Let the rain keep time"
+      },
+      "weekend": {
+        "first": "Open every window wide",
+        "second": "Feel the floor begin to move",
+        "third": "No one wants to sit down",
+        "fourth": "This is our bright hour"
+      },
+      "closing": {
+        "first": "The last song is playing",
+        "second": "Coats come off the hooks",
+        "third": "Thank you for today",
+        "fourth": "See you in the morning"
+      }
+    }
   }
 }

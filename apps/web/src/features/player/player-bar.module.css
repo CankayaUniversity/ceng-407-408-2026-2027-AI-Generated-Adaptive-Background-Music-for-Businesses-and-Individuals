@@ -1,0 +1,88 @@
+.bar {
+  composes: surface from '../../components/card.module.css';
+  position: fixed;
+  right: 0.5rem;
+  bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  left: 0.5rem;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  box-shadow: 0 0.25rem 1.5rem #00000026;
+}
+
+.song {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cover {
+  flex: none;
+  width: 3rem;
+}
+
+.center {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.25rem;
+}
+
+.side {
+  display: flex;
+  grid-row: 1;
+  grid-column: 2;
+  align-items: center;
+  justify-content: end;
+}
+
+.side .panelButton,
+.volume {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .bar {
+    bottom: 0.5rem;
+    left: 4.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .bar {
+    left: 16.75rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+
+  .center {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .side {
+    grid-column: 3;
+  }
+}
+
+@media (min-width: 68.75rem) {
+  .side .panelButton {
+    display: grid;
+  }
+}
+
+@media (min-width: 90rem) {
+  .volume {
+    display: block;
+  }
+}
