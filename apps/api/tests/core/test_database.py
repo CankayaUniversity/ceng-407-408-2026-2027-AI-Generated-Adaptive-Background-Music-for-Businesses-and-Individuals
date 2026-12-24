@@ -44,3 +44,16 @@ def test_each_rule_has_a_name_so_that_a_migration_can_remove_it() -> None:
     assert "CONSTRAINT pk_examples PRIMARY KEY (id)" in table
     assert "CONSTRAINT uq_examples_title UNIQUE (title)" in table
     assert "CONSTRAINT fk_examples_parent_id_examples FOREIGN KEY(parent_id)" in table
+
+
+def test_a_connection_that_the_database_closed_is_replaced() -> None:
+    engine.dispose()
+
+    with engine.connect() as other:
+        with engine.connect() as connection:
+            closed = connection.scalar(sa.text("SELECT pg_backend_pid()"))
+
+        other.execute(sa.text("SELECT pg_terminate_backend(:closed)"), {"closed": closed})
+
+        with engine.connect() as connection:
+            assert connection.scalar(sa.text("SELECT pg_backend_pid()")) != closed

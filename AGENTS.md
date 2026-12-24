@@ -64,7 +64,7 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 │   │   │   ├── admin/            settings, reports, jobs, logs
 │   │   │   ├── auth/             sign-up, login, Google, email links
 │   │   │   ├── clients/          language model, music, covers, mail, storage
-│   │   │   ├── core/             config, database, errors, queue, security
+│   │   │   ├── core/             access, database, errors, limits, logs, queue, security
 │   │   │   ├── locales/          tr.json, en.json for errors and emails
 │   │   │   ├── moods/            photo, mood, automatic mode
 │   │   │   ├── notifications/    song ready, new follower, announcement
@@ -93,7 +93,7 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 │           ├── browser/          the app in a real browser, with screenshots
 │           └── unit/             single functions and components
 ├── docs/                         reports of the team, pictures of the design
-├── scripts/                      secrets, checks, backup
+├── scripts/                      secrets, types, checks, backup
 ├── AGENTS.md
 ├── README.md
 ├── TASKS.md
@@ -116,6 +116,7 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 | Make the secrets, one time | `scripts/create-secrets.sh` |
 | Start with live reload | `docker compose up --build --watch` |
 | Start as users get it | `docker compose --file compose.yaml up --build` |
+| Make the TypeScript types after a change of a route | `scripts/create-types.sh` |
 | Run all checks | `scripts/check.sh` |
 | Run the checks of one part | `scripts/check.sh web`, `scripts/check.sh api` or `scripts/check.sh browser` |
 | Repair the format | `npm run format` in `apps/web`, `uv run ruff format` in `apps/api` |
@@ -127,7 +128,7 @@ The app is on `http://localhost:3000` and the mailbox is on `http://localhost:80
 1. Take the first open task in `TASKS.md`. Read the code that it touches.
 2. Create a branch from an up-to-date `main`.
 3. Write the test first for access, limits, budget and job states.
-4. Do the API first, then the web.
+4. Do the API first. Then run `scripts/create-types.sh` and do the web.
 5. Run `scripts/check.sh`. It runs lint, types, tests, the build and the browser tests.
 6. Use the feature in a real browser at 375 and 1440 pixels. Look at each new screenshot.
 7. Read your own change one time. Remove comments, technical words, unused code and guesses.

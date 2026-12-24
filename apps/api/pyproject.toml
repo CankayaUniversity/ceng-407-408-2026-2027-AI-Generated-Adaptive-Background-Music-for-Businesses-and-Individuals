@@ -4,9 +4,12 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.20",
+    "boto3>=1.45",
+    "cryptography>=51",
     "fastapi>=0.168",
     "openai>=3.76",
     "pillow>=13",
+    "procrastinate>=3.12",
     "psycopg[binary]>=3.3",
     "sqlalchemy>=2.1",
     "uvicorn>=0.58",
@@ -18,19 +21,20 @@ package = false
 [tool.alembic]
 script_location = "%(here)s/migrations"
 prepend_sys_path = ["%(here)s"]
+version_locations = ["%(here)s/migrations/versions", "procrastinate.contrib.alembic:versions"]
 file_template = "%%(year)d_%%(month).2d_%%(day).2d_%%(slug)s"
-
-[[tool.alembic.post_write_hooks]]
-name = "lint"
-type = "exec"
-executable = "%(here)s/.venv/bin/ruff"
-options = "check --fix --no-cache --quiet REVISION_SCRIPT_FILENAME"
 
 [[tool.alembic.post_write_hooks]]
 name = "format"
 type = "exec"
 executable = "%(here)s/.venv/bin/ruff"
 options = "format --no-cache --quiet REVISION_SCRIPT_FILENAME"
+
+[[tool.alembic.post_write_hooks]]
+name = "lint"
+type = "exec"
+executable = "%(here)s/.venv/bin/ruff"
+options = "check --fix --no-cache --quiet REVISION_SCRIPT_FILENAME"
 
 [tool.ruff]
 line-length = 100
@@ -74,7 +78,7 @@ select = [
     "UP",
     "W",
 ]
-ignore = ["SIM105"]
+ignore = ["N818", "SIM105"]
 
 [tool.ruff.lint.flake8-bandit]
 check-typed-exception = true
@@ -87,6 +91,7 @@ ban-relative-imports = "all"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["PLR2004", "S101"]
+"tests/core/test_logs.py" = ["S603"]
 
 [tool.ruff.lint.pylint]
 max-statements = 20
@@ -108,6 +113,10 @@ enable_error_code = [
 ]
 explicit_package_bases = true
 files = ["app", "migrations", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true
 
 [tool.pytest]
 minversion = "9.0"

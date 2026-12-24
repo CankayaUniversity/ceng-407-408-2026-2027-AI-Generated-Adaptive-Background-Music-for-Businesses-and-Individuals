@@ -24,6 +24,24 @@ services:
           path: apps/api
           target: /api
           initial_sync: true
+        - action: sync+restart
+          path: apps/api/app/locales
+          target: /api/app/locales
+
+  worker:
+    build:
+      target: development
+
+    stop_grace_period: 5s
+
+    develop:
+      watch:
+        - action: rebuild
+          path: apps/api/uv.lock
+        - action: sync+restart
+          path: apps/api
+          target: /api
+          initial_sync: true
 
   migrations:
     build:
