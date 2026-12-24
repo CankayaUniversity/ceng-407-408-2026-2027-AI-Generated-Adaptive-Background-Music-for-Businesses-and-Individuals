@@ -8,8 +8,9 @@ from pydantic import ValidationError
 from app.clients.language_model import LanguageModel
 from app.core.errors import AppError
 from app.core.language import Language
+from app.moods.automatic import RoomActivity, add_result
 from app.moods.photo import clean_photo
-from app.moods.schemas import Mood
+from app.moods.schemas import Mood, Reading
 
 PROMPT_PATH = Path(__file__).parent / "prompt.md"
 ATTEMPTS = 2
@@ -55,5 +56,10 @@ def analyze_photo(
     raise UnreadableMoodError
 
 
-def read_room(language_model: LanguageModel, photo: bytes, language: Language) -> Mood:
-    return analyze_photo(language_model, clean_photo(photo), "image/jpeg", language)
+def read_room(
+    language_model: LanguageModel, photo: bytes, language: Language, room: RoomActivity | None
+) -> Reading:
+    mood = analyze_photo(language_model, clean_photo(photo), "image/jpeg", language)
+    room = add_result(room, mood.activity) if room else RoomActivity(mood.activity)
+
+    return Reading(**mood.model_dump(), level=room.level, new_results=list(room.new_results))

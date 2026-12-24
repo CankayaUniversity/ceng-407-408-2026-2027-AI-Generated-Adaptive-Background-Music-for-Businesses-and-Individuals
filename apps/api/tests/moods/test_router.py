@@ -66,7 +66,7 @@ def test_a_photo_gets_a_mood_in_the_language_of_the_user(language: str, name: st
 
     response = send(make_photo(), model, Everyone(), language)
 
-    assert response.json() == MOOD
+    assert response.json() == MOOD | {"level": "quiet", "new_results": []}
     assert f"in {name}." in model.requests[0][0]
     assert model.requests[0][1].startswith("data:image/jpeg;base64,")
 
@@ -95,3 +95,24 @@ def test_the_access_rule_stops_the_request_before_the_model() -> None:
 
     assert response.status_code == 404
     assert model.requests == []
+
+
+@pytest.mark.parametrize(
+    ("query", "level", "new_results"),
+    [
+        ("level=busy", "busy", ["quiet"]),
+        ("level=busy&new_results=quiet&new_results=quiet", "quiet", []),
+    ],
+    ids=["a first new result", "a third equal result"],
+)
+def test_the_level_of_the_room_follows_the_earlier_results(
+    query: str, level: str, new_results: list[str]
+) -> None:
+    api = Api()
+    model = SampleModel(json.dumps(MOOD))
+    api.include_router(create_mood_router(Everyone(), lambda: model))
+
+    response = TestClient(api).post(f"/api/moods/analysis?{query}", content=make_photo())
+
+    assert response.json()["level"] == level
+    assert response.json()["new_results"] == new_results

@@ -19,6 +19,8 @@ const mood = {
   activity: 'quiet',
   summary: 'A small warm room.',
   tags: ['warm', 'wooden'],
+  level: 'quiet',
+  new_results: [],
 }
 
 async function choosePhoto(page: Page) {
@@ -34,7 +36,7 @@ test.beforeEach(async ({ page }) => {
 test('the user waits, sees the mood and can go back to the first reading', async ({ page }) => {
   const answer = Promise.withResolvers<void>()
 
-  await page.route('**/api/moods/analysis', async (route) => {
+  await page.route('**/api/moods/analysis?*', async (route) => {
     await answer.promise
     await route.fulfill({ json: mood })
   })
@@ -64,7 +66,7 @@ test('the user waits, sees the mood and can go back to the first reading', async
 })
 
 test('the page shows the message of a failed reading and keeps the photo', async ({ page }) => {
-  await page.route('**/api/moods/analysis', (route) =>
+  await page.route('**/api/moods/analysis?*', (route) =>
     route.fulfill({ status: 422, json: { code: 'unreadable_photo', message: 'Choose another.' } }),
   )
 
@@ -77,7 +79,7 @@ test('the page shows the message of a failed reading and keeps the photo', async
 })
 
 test('the page helps when there is no connection', async ({ page }) => {
-  await page.route('**/api/moods/analysis', (route) => route.abort())
+  await page.route('**/api/moods/analysis?*', (route) => route.abort())
 
   await choosePhoto(page)
   await analyzeButton(page).click()

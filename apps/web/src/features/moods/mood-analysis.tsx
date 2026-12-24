@@ -46,7 +46,7 @@ export function MoodAnalysis() {
 
       <div aria-live="polite">
         {answer?.name === 'done' ? (
-          <MoodResult mood={answer.mood} onChoose={stopAutomatic} />
+          <MoodResult key={answer.mood.level} mood={answer.mood} onChoose={stopAutomatic} />
         ) : (
           <EmptyState
             look="quiet"

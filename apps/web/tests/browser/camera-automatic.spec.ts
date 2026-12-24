@@ -9,14 +9,19 @@ const mood = {
   activity: 'quiet',
   summary: 'A small warm room.',
   tags: ['warm'],
+  level: 'quiet',
+  new_results: [],
 }
 
-async function startAutomaticMode(page: Page) {
-  const photos = { sent: 0 }
+const busy = { ...mood, summary: 'A full loud room.', activity: 'busy' }
 
-  await page.route('**/api/moods/analysis', async (route) => {
+async function startAutomaticMode(page: Page, readings: object[] = [mood]) {
+  const photos = { sent: 0, addresses: new Array<string>() }
+
+  await page.route('**/api/moods/analysis?*', async (route) => {
+    photos.addresses.push(route.request().url())
+    await route.fulfill({ json: readings[Math.min(photos.sent, readings.length - 1)] })
     photos.sent += 1
-    await route.fulfill({ json: mood })
   })
 
   await page.clock.install()
@@ -60,4 +65,19 @@ test('automatic mode is off after the camera stops', async ({ page }) => {
   await page.getByRole('button', { name: 'Start camera' }).click()
 
   await expect(page.getByRole('button', { name: 'Start automatic mode' })).toBeVisible()
+})
+
+test('the mood changes only when the level of the room changes', async ({ page }) => {
+  const waiting = { ...busy, new_results: ['busy'] }
+  const changed = { ...busy, level: 'busy' }
+  const photos = await startAutomaticMode(page, [mood, waiting, changed])
+
+  await page.clock.runFor(21_000)
+  await expect.poll(() => photos.sent).toBe(2)
+  await expect(page.getByText('A small warm room.')).toBeVisible()
+
+  await page.clock.runFor(21_000)
+  await expect(page.getByText('A full loud room.')).toBeVisible()
+
+  expect(photos.addresses[2]).toContain('level=quiet&new_results=busy')
 })
