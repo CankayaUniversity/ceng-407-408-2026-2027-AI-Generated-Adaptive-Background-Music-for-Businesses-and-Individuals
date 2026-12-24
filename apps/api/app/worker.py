@@ -1,8 +1,6 @@
 from app.core.logs import set_up_logs
 from app.core.modules import import_modules
-from app.core.queue import Queue, queue
-
-TASKS_AT_THE_SAME_TIME = 4
+from app.core.queue import TASKS_AT_THE_SAME_TIME, Queue, queue
 
 
 def main() -> None:

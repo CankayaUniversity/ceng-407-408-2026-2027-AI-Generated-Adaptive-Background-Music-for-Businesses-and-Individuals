@@ -6,11 +6,10 @@ from fastapi.testclient import TestClient
 from httpx2 import Response
 from PIL import Image
 
-from app.core.access import AccessRule
 from app.core.api import Api
-from app.core.errors import NotFound
 from app.moods.photo import MAX_PHOTO_BYTES
 from app.moods.router import create_mood_router
+from tests.access_rules import Everyone, Nobody
 
 MOOD = {
     "valence": 0.4,
@@ -20,16 +19,6 @@ MOOD = {
     "summary": "A small warm room.",
     "tags": ["warm"],
 }
-
-
-class Everyone(AccessRule):
-    def __call__(self) -> None:
-        pass
-
-
-class Nobody(AccessRule):
-    def __call__(self) -> None:
-        raise NotFound
 
 
 class SampleModel:

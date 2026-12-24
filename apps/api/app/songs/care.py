@@ -8,7 +8,7 @@ from app.core.database import engine
 from app.songs.lock import is_song_locked
 from app.songs.making import delete_audio_of_canceled_song
 from app.songs.models import FailureReason, Song, SongState
-from app.songs.states import OPEN_STATES, change_state, fail_song
+from app.songs.states import change_state, fail_song
 from app.songs.work import end_interrupted_work, has_paid_work
 
 logger = logging.getLogger(__name__)
@@ -19,8 +19,8 @@ def find_song_ids(*conditions: sa.ColumnElement[bool]) -> Sequence[int]:
         return session.scalars(sa.select(Song.id).where(*conditions).order_by(Song.id)).all()
 
 
-def find_open_songs() -> Sequence[int]:
-    return find_song_ids(Song.state.in_(OPEN_STATES))
+def find_songs_in_work() -> Sequence[int]:
+    return find_song_ids(Song.state == SongState.WORKING)
 
 
 def find_canceled_songs_with_audio() -> Sequence[int]:
@@ -29,9 +29,6 @@ def find_canceled_songs_with_audio() -> Sequence[int]:
 
 def end_lost_song(session: Session, song: Song) -> None:
     end_interrupted_work(session, song)
-
-    if song.state is SongState.WAITING:
-        change_state(song, SongState.WORKING)
 
     if has_paid_work(session, song):
         change_state(song, SongState.NEEDS_REVIEW)

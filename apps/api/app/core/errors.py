@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
-from app.core.language import TEXTS, find_language
+from app.core.language import TEXTS, Language, find_language
 
 
 class AppError(Exception):
@@ -41,9 +41,12 @@ class ErrorAnswer(BaseModel):
     message: str
 
 
+def make_error_answer(error: type[AppError], language: Language) -> ErrorAnswer:
+    return ErrorAnswer(code=error.code, message=TEXTS[language]["errors"][error.code])
+
+
 def answer_app_error(request: Request, error: AppError) -> JSONResponse:
-    message = TEXTS[find_language(request)]["errors"][error.code]
-    answer = ErrorAnswer(code=error.code, message=message)
+    answer = make_error_answer(type(error), find_language(request))
 
     return JSONResponse(answer.model_dump(), status_code=error.status, headers=error.headers)
 

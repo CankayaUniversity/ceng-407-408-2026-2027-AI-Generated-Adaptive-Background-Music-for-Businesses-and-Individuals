@@ -8,10 +8,12 @@ from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+from app.core.queue import TASKS_AT_THE_SAME_TIME
 
 SHOWN_CHARACTERS = 4
 BUDGET_DIGITS = 10
 BUDGET_DECIMALS = 2
+MOST_SONGS_AT_ONCE = TASKS_AT_THE_SAME_TIME - 1
 
 
 class ProviderKind(StrEnum):
@@ -46,6 +48,12 @@ class Provider(Base):
             "num_nulls(address, extra_fields) = CASE WHEN kind = 'music' THEN 2 ELSE 0 END",
             name="only_music_has_no_address",
         ),
+        sa.CheckConstraint(
+            "(kind = 'music') = (songs_at_once IS NOT NULL)", name="only_music_has_songs_at_once"
+        ),
+        sa.CheckConstraint(
+            f"songs_at_once BETWEEN 1 AND {MOST_SONGS_AT_ONCE}", name="songs_at_once"
+        ),
     )
 
     kind: Mapped[ProviderKind] = mapped_column(primary_key=True)
@@ -54,6 +62,7 @@ class Provider(Base):
     address: Mapped[str | None]
     model: Mapped[str]
     extra_fields: Mapped[dict[str, Any] | None] = mapped_column(postgresql.JSONB(none_as_null=True))
+    songs_at_once: Mapped[int | None]
     changed_at: Mapped[datetime] = mapped_column(server_default=sa.func.now())
 
 

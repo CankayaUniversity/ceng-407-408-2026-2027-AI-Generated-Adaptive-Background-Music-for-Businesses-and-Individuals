@@ -44,7 +44,13 @@ LANGUAGE_MODEL = {
     "extra_fields": {"thinking": {"type": "disabled"}},
     "key": KEY,
 }
-MUSIC = {"kind": "music", "service": "elevenlabs", "model": "music-1", "key": KEY}
+MUSIC = {
+    "kind": "music",
+    "service": "elevenlabs",
+    "model": "music-1",
+    "songs_at_once": 2,
+    "key": KEY,
+}
 
 pytestmark = pytest.mark.usefixtures("empty_providers", "empty_site_settings")
 
@@ -276,6 +282,19 @@ def test_missing_settings_are_refused(name: str) -> None:
         NewLanguageModelSettings.model_validate(settings)
 
 
+@pytest.mark.parametrize("number", [0, 4, -1, 1.5, None, ""])
+def test_a_wrong_number_of_songs_is_refused(number: object) -> None:
+    with pytest.raises(ValidationError):
+        save_music(songs_at_once=number)
+
+
+def test_the_number_of_songs_has_no_default() -> None:
+    settings = {name: value for name, value in MUSIC.items() if name != "songs_at_once"}
+
+    with pytest.raises(ValidationError):
+        NewMusicSettings.model_validate(settings)
+
+
 def test_music_has_no_address() -> None:
     with pytest.raises(ValidationError):
         save_music(address=ADDRESS)
@@ -322,18 +341,21 @@ def test_the_key_and_the_settings_are_saved_together(monkeypatch: pytest.MonkeyP
 @pytest.mark.parametrize(
     "provider",
     [
-        {"kind": "music", "service": "elevenlabs", "address": ADDRESS},
-        {"kind": "music", "service": "openai_format"},
+        {"kind": "music", "service": "elevenlabs", "address": ADDRESS, "songs_at_once": 2},
+        {"kind": "music", "service": "openai_format", "songs_at_once": 2},
+        {"kind": "music", "service": "elevenlabs"},
+        {"kind": "music", "service": "elevenlabs", "songs_at_once": 0},
+        {"kind": "music", "service": "elevenlabs", "songs_at_once": 4},
         {"kind": "text", "service": "openai_format"},
         {"kind": "text", "service": "openai_format", "address": ADDRESS},
     ],
 )
-def test_the_database_refuses_incomplete_settings(provider: dict[str, str]) -> None:
-    columns = {"address": None} | provider
+def test_the_database_refuses_incomplete_settings(provider: dict[str, object]) -> None:
+    columns = {"address": None, "songs_at_once": None} | provider
 
     add = sa.text(
-        "INSERT INTO providers (kind, service, address, model)"
-        " VALUES (:kind, :service, :address, 'm')"
+        "INSERT INTO providers (kind, service, address, model, songs_at_once)"
+        " VALUES (:kind, :service, :address, 'm', :songs_at_once)"
     )
 
     with pytest.raises(IntegrityError), engine.begin() as connection:

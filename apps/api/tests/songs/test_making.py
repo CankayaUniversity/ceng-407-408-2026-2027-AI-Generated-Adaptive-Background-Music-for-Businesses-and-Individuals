@@ -42,7 +42,7 @@ from tests.songs.samples import (
     run,
 )
 
-pytestmark = pytest.mark.usefixtures("empty_songs", "large_budget")
+pytestmark = pytest.mark.usefixtures("empty_songs", "music_settings", "large_budget")
 
 
 class Crash(BaseException):

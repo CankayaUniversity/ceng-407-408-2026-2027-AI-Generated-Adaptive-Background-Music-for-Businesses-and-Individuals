@@ -1,20 +1,15 @@
 import json
 import logging
-import multiprocessing
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from pathlib import Path
-from time import monotonic, sleep
 from uuid import uuid4
 
 import pytest
 import sqlalchemy as sa
-from pydantic import SecretStr
 from sqlalchemy.orm import Session
 
-from app.admin.schemas import NewMusicSettings
-from app.admin.service import save_provider
 from app.clients.language_model import LanguageModelUnavailable
 from app.clients.music.service import PromptRefused, ServiceBusy
 from app.clients.storage import FileType, create_file_name, read_file, save_file
@@ -38,26 +33,16 @@ from tests.songs.samples import (
     count_waiting_connections,
     find_song,
     find_work,
+    wait_until,
 )
-from tests.songs.worker_that_waits import work_until_killed
+from tests.songs.worker_that_waits import kill_worker_after_the_paid_request
 
 type UseServices = Callable[[SampleLanguageModel, SampleMusicService], None]
 type FindTaskStates = Callable[[str], list[str]]
 type RunTasks = Callable[[], None]
 type StartTask = Callable[[str], None]
 
-pytestmark = pytest.mark.usefixtures(
-    "empty_queue", "empty_songs", "empty_providers", "large_budget"
-)
-
-
-@pytest.fixture
-def use_services(monkeypatch: pytest.MonkeyPatch) -> UseServices:
-    def use(language_model: SampleLanguageModel, music: SampleMusicService) -> None:
-        monkeypatch.setattr(tasks, "connect_language_model", lambda _: language_model)
-        monkeypatch.setattr(tasks, "connect_music_service", lambda _: music)
-
-    return use
+pytestmark = pytest.mark.usefixtures("empty_queue", "empty_songs", "music_settings", "large_budget")
 
 
 @pytest.fixture
@@ -159,7 +144,7 @@ def test_a_song_that_is_not_saved_has_no_task(
             create_song(session, make_new_song())
 
     assert find_task_states(make_waiting_song.name) == []
-    assert care.find_open_songs() == []
+    assert care.find_songs_in_work() == []
 
 
 def test_a_busy_service_is_asked_again_after_longer_waits(
@@ -206,6 +191,7 @@ def is_unavailable(song: Song) -> bool:
 
 def test_missing_settings_end_the_song_without_a_request(run_waiting_tasks: RunTasks) -> None:
     song = add_song()
+    change("DELETE FROM providers")
 
     run_waiting_tasks()
 
@@ -216,18 +202,6 @@ def test_missing_settings_end_the_song_without_a_request(run_waiting_tasks: RunT
 def test_a_missing_language_model_ends_the_song_without_a_request(
     run_waiting_tasks: RunTasks,
 ) -> None:
-    settings = NewMusicSettings.model_validate(
-        {
-            "kind": "music",
-            "service": "elevenlabs",
-            "model": "music-1",
-            "key": SecretStr("example-key-1234"),
-        }
-    )
-
-    with Session(engine) as session:
-        save_provider(session, settings)
-
     song = add_song()
 
     run_waiting_tasks()
@@ -238,6 +212,7 @@ def test_a_missing_language_model_ends_the_song_without_a_request(
 
 def test_missing_settings_do_not_lose_a_paid_song(run_waiting_tasks: RunTasks) -> None:
     paid, saved = add_song(), add_song()
+    change("DELETE FROM providers")
     file_name = create_file_name()
     save_file(file_name, GOOD_AUDIO, FileType.MP3)
     add_music_work(paid, PRICE)
@@ -273,28 +248,6 @@ def test_a_small_budget_ends_the_song_without_a_request(
     assert language_model.texts == music.prompts == []
 
 
-def wait_until(is_done: Callable[[], bool]) -> None:
-    last_time = monotonic() + 30
-
-    while not is_done():
-        assert monotonic() < last_time
-
-        sleep(0.1)
-
-
-def kill_worker_during_the_paid_request(requests_file: Path) -> None:
-    process = multiprocessing.get_context("spawn").Process(
-        target=work_until_killed, args=(requests_file,)
-    )
-    process.start()
-
-    try:
-        wait_until(requests_file.exists)
-    finally:
-        process.kill()
-        process.join()
-
-
 def test_a_killed_worker_makes_no_second_paid_request(
     tmp_path: Path,
     use_services: UseServices,
@@ -304,7 +257,8 @@ def test_a_killed_worker_makes_no_second_paid_request(
     requests_file = tmp_path / "requests"
     song = add_song()
 
-    kill_worker_during_the_paid_request(requests_file)
+    with kill_worker_after_the_paid_request(requests_file):
+        pass
 
     assert find_song(song).state is SongState.WORKING
 
@@ -422,7 +376,7 @@ def test_a_song_that_always_stops_ends_after_three_restarts(
     for _ in range(3):
         take_care()
 
-    assert find_song(song).state is SongState.WAITING
+    assert find_song(song).state is SongState.WORKING
     assert find_song(song).restarts == 3
 
     for _ in range(2):
@@ -455,7 +409,7 @@ def test_an_error_with_one_song_does_not_stop_the_others(
 
     take_care()
 
-    assert find_song(broken).state is SongState.WAITING
+    assert find_song(broken).state is SongState.WORKING
     assert find_song(lost).state is SongState.READY
 
     [record] = [record for record in caplog.records if record.name == care.__name__]

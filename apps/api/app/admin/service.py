@@ -84,12 +84,20 @@ def find_provider(session: Session, kind: ProviderKind) -> sa.Row[Provider, Save
     return session.execute(FIND_PROVIDERS.where(Provider.kind == kind)).one_or_none()
 
 
-def needs_a_new_key(session: Session, values: dict[str, Any]) -> bool:
-    lock_provider = FIND_PROVIDERS.where(Provider.kind == values["kind"]).with_for_update(
-        of=Provider
-    )
+def lock_provider(session: Session, kind: ProviderKind) -> sa.Row[Provider, SavedKey] | None:
+    lock = FIND_PROVIDERS.where(Provider.kind == kind).with_for_update(of=Provider)
 
-    row = session.execute(lock_provider).one_or_none()
+    return session.execute(lock).one_or_none()
+
+
+def lock_songs_at_once(session: Session) -> int | None:
+    row = lock_provider(session, ProviderKind.MUSIC)
+
+    return None if row is None else row[0].songs_at_once
+
+
+def needs_a_new_key(session: Session, values: dict[str, Any]) -> bool:
+    row = lock_provider(session, values["kind"])
 
     if row is None:
         return True

@@ -16,7 +16,13 @@ from pydantic import (
     StringConstraints,
 )
 
-from app.admin.models import BUDGET_DECIMALS, BUDGET_DIGITS, ProviderKind, ProviderService
+from app.admin.models import (
+    BUDGET_DECIMALS,
+    BUDGET_DIGITS,
+    MOST_SONGS_AT_ONCE,
+    ProviderKind,
+    ProviderService,
+)
 from app.clients.keys import is_usable_key
 from app.clients.language_model import OWN_FIELDS
 
@@ -110,6 +116,7 @@ class MusicSettings(Settings):
     service: Literal[ProviderService.ELEVENLABS]
 
     model: ModelName
+    songs_at_once: Annotated[int, Field(ge=1, le=MOST_SONGS_AT_ONCE)]
 
 
 class NewLanguageModelSettings(LanguageModelSettings):

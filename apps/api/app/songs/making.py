@@ -120,9 +120,6 @@ def take_song(song_id: int) -> Song:
     with open_song(song_id) as (session, song):
         interrupted = end_interrupted_work(session, song)
 
-        if song.state is SongState.WAITING:
-            change_state(song, SongState.WORKING)
-
         if song.state is SongState.WORKING:
             if WorkKind.MUSIC in interrupted:
                 change_state(song, SongState.NEEDS_REVIEW)

@@ -8,6 +8,16 @@ from app.core.database import engine
 
 SONG_LOCKS = 1
 
+LOCKED_SONGS = (
+    sa.text(
+        "SELECT CAST(objid AS bigint) AS song_id FROM pg_locks"
+        " WHERE locktype = 'advisory' AND granted AND classid = :kind AND objsubid = 2"
+        " AND database = (SELECT oid FROM pg_database WHERE datname = current_database())"
+    )
+    .bindparams(kind=SONG_LOCKS)
+    .columns(sa.column("song_id", sa.BigInteger))
+)
+
 
 @contextmanager
 def lock_song(song_id: int) -> Iterator[bool]:
@@ -26,10 +36,4 @@ def lock_song(song_id: int) -> Iterator[bool]:
 
 
 def is_song_locked(session: Session, song_id: int) -> bool:
-    find_lock = sa.text(
-        "SELECT EXISTS (SELECT FROM pg_locks WHERE locktype = 'advisory' AND granted"
-        " AND database = (SELECT oid FROM pg_database WHERE datname = current_database())"
-        " AND classid = :kind AND objid = :song_id AND objsubid = 2)"
-    )
-
-    return bool(session.scalar(find_lock, {"kind": SONG_LOCKS, "song_id": song_id}))
+    return song_id in session.scalars(LOCKED_SONGS).all()

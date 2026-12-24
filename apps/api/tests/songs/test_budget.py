@@ -35,7 +35,7 @@ from tests.songs.samples import (
 
 type SetBudget = Callable[[str | None], None]
 
-pytestmark = pytest.mark.usefixtures("empty_songs", "empty_site_settings")
+pytestmark = pytest.mark.usefixtures("empty_songs", "music_settings", "empty_site_settings")
 
 
 def add_cost(cost: str, started_at: datetime | None = None) -> None:
