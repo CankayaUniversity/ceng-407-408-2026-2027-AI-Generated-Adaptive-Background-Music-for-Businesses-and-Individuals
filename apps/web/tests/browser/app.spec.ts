@@ -92,7 +92,10 @@ test('a photo shows a preview, and a wrong file shows a message', async ({ page 
     buffer: Buffer.from(pixel, 'base64'),
   })
 
-  await expect(page.getByAltText('The photo that you chose')).toBeVisible()
+  const preview = page.getByAltText('The photo that you chose')
+
+  await expect(preview).toBeVisible()
+  await expect(preview).toHaveJSProperty('naturalWidth', 1)
 
   await page.getByRole('button', { name: 'Remove photo' }).click()
   await expect(field).toBeVisible()

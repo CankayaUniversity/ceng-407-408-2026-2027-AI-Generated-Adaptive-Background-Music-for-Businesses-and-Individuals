@@ -13,6 +13,18 @@ const config: NextConfig = {
     agentUpgrade: false,
   },
 
+  headers: async () => [
+    {
+      source: '/:path*',
+      headers: [
+        { key: 'Permissions-Policy', value: 'camera=(self), geolocation=(), microphone=()' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+      ],
+    },
+  ],
+
   rewrites: async () => [
     {
       source: '/api/:path*',
