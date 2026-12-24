@@ -1,18 +1,23 @@
+from http import HTTPStatus
 from io import BytesIO
 
 from PIL import Image, ImageOps
+
+from app.core.errors import AppError
 
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
 MAX_PHOTO_PIXELS = 50_000_000
 PHOTO_FORMATS = ("JPEG", "PNG", "WEBP")
 
 
-class PhotoTooLargeError(Exception):
-    pass
+class PhotoTooLargeError(AppError):
+    status = HTTPStatus.CONTENT_TOO_LARGE
+    code = "photo_too_large"
 
 
-class UnreadablePhotoError(Exception):
-    pass
+class UnreadablePhotoError(AppError):
+    status = HTTPStatus.UNPROCESSABLE_CONTENT
+    code = "unreadable_photo"
 
 
 def clean_photo(photo: bytes) -> bytes:

@@ -147,6 +147,14 @@
     "describe": "Ortamı anlatın",
     "describeExample": "Yağmurlu akşam, masalarda mumlar, sessizce konuşan birkaç çift",
     "privacy": "Fotoğrafınızı saklamayız ve kişileri incelemeyiz.",
-    "noMoodDescription": "Bir fotoğraf ekleyin veya ortamı anlatın."
+    "noMoodDescription": "Bir fotoğraf ekleyin veya ortamı anlatın.",
+    "failed": "Bir şeyler ters gitti. Yeniden deneyin.",
+    "waiting": "Odanın havasını okuyoruz",
+    "waitingDescription": "Bu birkaç saniye sürer.",
+    "result": {
+      "title": "Odanın havası",
+      "reset": "İlk sonuca dön",
+      "removed": "Fotoğrafı ekrandan kaldırdık. Kaydetmedik."
+    }
   }
 }
