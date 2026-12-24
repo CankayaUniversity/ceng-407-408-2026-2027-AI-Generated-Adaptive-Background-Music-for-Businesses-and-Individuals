@@ -135,6 +135,7 @@
       "picture": "Kameranın canlı görüntüsü",
       "start": "Kamerayı aç",
       "stop": "Kapat",
+      "switch": "Kamerayı çevir",
       "take": "Fotoğraf çek",
       "off": "Kamera kapalı.",
       "starting": "Kamera açılıyor. Tarayıcı sorarsa izin verin.",

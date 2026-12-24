@@ -14,12 +14,18 @@ type CameraProps = {
 
 export function Camera({ onPhoto }: CameraProps) {
   const text = useTranslations('mood.camera')
-  const { state, start, stop, fail } = useCamera()
+  const { state, start, stop, switchSide, fail } = useCamera()
 
   return (
     <div className={styles.camera}>
       {state.name === 'on' ? (
-        <LiveCamera stream={state.stream} onStop={stop} onPhoto={onPhoto} onError={fail} />
+        <LiveCamera
+          stream={state.stream}
+          onStop={stop}
+          onSwitch={switchSide}
+          onPhoto={onPhoto}
+          onError={fail}
+        />
       ) : (
         <>
           <div className={styles.screen}>

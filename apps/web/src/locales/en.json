@@ -135,6 +135,7 @@
       "picture": "Live picture of the camera",
       "start": "Start camera",
       "stop": "Stop",
+      "switch": "Switch camera",
       "take": "Take photo",
       "off": "The camera is off.",
       "starting": "The camera starts. Allow it if the browser asks.",
