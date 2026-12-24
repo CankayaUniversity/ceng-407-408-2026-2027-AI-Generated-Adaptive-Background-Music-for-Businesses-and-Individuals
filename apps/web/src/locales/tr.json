@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Moodtrack",
+    "name": "Zonedio",
     "description": "Mekânınızın havasına uyan müzik."
   },
   "pages": {
@@ -20,8 +20,8 @@
   },
   "landing": {
     "title": "Mekânınızın havasına uyan müzik",
-    "description": "Moodtrack mekânınızın havasını anlar ve ona özel şarkılar yapar.",
-    "open": "Moodtrack’i aç"
+    "description": "Zonedio mekânınızın havasını anlar ve ona özel şarkılar yapar.",
+    "open": "Zonedio’yu aç"
   },
   "notFound": {
     "title": "Böyle bir sayfa yok",

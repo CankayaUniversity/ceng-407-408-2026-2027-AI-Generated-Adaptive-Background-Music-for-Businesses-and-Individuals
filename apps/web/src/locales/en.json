@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Moodtrack",
+    "name": "Zonedio",
     "description": "Music that fits the mood of your place."
   },
   "pages": {
@@ -20,8 +20,8 @@
   },
   "landing": {
     "title": "Music that fits the mood of your place",
-    "description": "Moodtrack reads the mood of your place and makes songs for it.",
-    "open": "Open Moodtrack"
+    "description": "Zonedio reads the mood of your place and makes songs for it.",
+    "open": "Open Zonedio"
   },
   "notFound": {
     "title": "This page does not exist",
