@@ -20,6 +20,8 @@ check_api() {
 
   docker compose run --rm api \
     sh -c 'ruff check --ignore-noqa && ruff format --check && mypy && alembic check && pytest'
+
+  scripts/create-types.sh check
 }
 
 check_browser() {

@@ -7,7 +7,7 @@ import { readdirSync } from 'node:fs'
 const features = readdirSync('src/features')
 
 export default defineConfig([
-  globalIgnores(['.next/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', 'next-env.d.ts', 'src/lib/api/schema.ts']),
 
   ...nextVitals,
   ...nextTypescript,
