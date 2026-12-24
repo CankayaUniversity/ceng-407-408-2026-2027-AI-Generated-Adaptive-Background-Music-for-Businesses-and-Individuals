@@ -52,7 +52,7 @@ export function Guide() {
 
           <GuideNav current={step} onSelect={setStep} />
 
-          <div className={styles.middle}>
+          <div className={styles.middle} role="group" aria-labelledby="guide-title" tabIndex={0}>
             <div key={name} className={styles.page}>
               <div className={styles.picture}>
                 <GuidePicture step={name} />

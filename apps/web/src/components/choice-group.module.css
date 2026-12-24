@@ -67,6 +67,7 @@
 }
 
 .tabs .choices {
+  flex-wrap: wrap;
   gap: 0.25rem;
   container-type: inline-size;
 }
