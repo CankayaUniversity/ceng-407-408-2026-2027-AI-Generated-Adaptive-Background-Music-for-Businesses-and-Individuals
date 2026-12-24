@@ -1,6 +1,6 @@
-import { CameraIcon } from '@heroicons/react/24/outline'
+import { ArrowPathIcon, CameraIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { Button } from '@/components/button'
 
@@ -11,13 +11,24 @@ import { PhotoFooter } from './photo-footer'
 type LiveCameraProps = {
   stream: MediaStream
   onStop: () => void
+  onSwitch: () => void
   onPhoto: (photo: Blob) => void
   onError: (error: unknown) => void
 }
 
-export function LiveCamera({ stream, onStop, onPhoto, onError }: LiveCameraProps) {
+export function LiveCamera({ stream, onStop, onSwitch, onPhoto, onError }: LiveCameraProps) {
   const text = useTranslations('mood.camera')
   const [readyVideo, setReadyVideo] = useState<HTMLVideoElement>()
+
+  const [hasTwoCameras, setHasTwoCameras] = useState(false)
+
+  useEffect(() => {
+    navigator.mediaDevices.enumerateDevices().then((devices) => {
+      setHasTwoCameras(devices.filter((device) => device.kind === 'videoinput').length > 1)
+    }, reportError)
+  }, [])
+
+  const hasSide = stream.getVideoTracks().some((track) => track.getSettings().facingMode)
 
   const showStream = useCallback(
     (video: HTMLVideoElement) => {
@@ -52,6 +63,14 @@ export function LiveCamera({ stream, onStop, onPhoto, onError }: LiveCameraProps
         <Button look="quiet" onClick={onStop}>
           {text('stop')}
         </Button>
+
+        {hasSide && hasTwoCameras && (
+          <Button look="quiet" onClick={onSwitch}>
+            <ArrowPathIcon />
+
+            {text('switch')}
+          </Button>
+        )}
 
         <Button
           look="primary"

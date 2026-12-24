@@ -18,7 +18,34 @@ test('the user takes a photo, takes it again and stops the camera', async ({ pag
 
   await page.getByRole('button', { name: 'Take again' }).click()
 
-  await expect(page.getByText('The camera is off.')).toBeVisible()
+  await expect(page.getByText('We need to see the room')).toBeVisible()
+})
+
+test('the user changes to the other camera', async ({ page }) => {
+  await page.evaluate(() => {
+    const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
+
+    navigator.mediaDevices.getUserMedia = (wishes) => {
+      document.body.dataset.wishes = JSON.stringify(wishes)
+
+      return open(wishes)
+    }
+
+    navigator.mediaDevices.enumerateDevices = async () => {
+      const camera = { kind: 'videoinput' as const, deviceId: '', groupId: '', label: '' }
+      const device = { ...camera, toJSON: () => camera }
+
+      return [device, device]
+    }
+
+    MediaStreamTrack.prototype.getSettings = () => ({ facingMode: 'environment' })
+  })
+
+  await page.getByRole('button', { name: 'Start camera' }).click()
+  await page.getByRole('button', { name: 'Switch camera' }).click()
+
+  await expect(page.getByLabel('Live picture of the camera')).toBeVisible()
+  await expect(page.locator('body')).toHaveAttribute('data-wishes', /"facingMode":"user"/)
 })
 
 for (const [error, help] of [
