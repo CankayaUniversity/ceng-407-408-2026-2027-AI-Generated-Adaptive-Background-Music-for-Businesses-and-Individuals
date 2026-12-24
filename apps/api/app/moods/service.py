@@ -12,6 +12,7 @@ from app.moods.photo import clean_photo
 from app.moods.schemas import Mood
 
 PROMPT_PATH = Path(__file__).parent / "prompt.md"
+ATTEMPTS = 2
 
 
 class UnreadableMoodError(AppError):
@@ -29,17 +30,29 @@ def write_instructions(language: Language) -> str:
     )
 
 
+def find_mood(answer: str) -> Mood | None:
+    try:
+        return Mood.model_validate_json(answer)
+    except ValidationError:
+        return None
+
+
 def analyze_photo(
     language_model: LanguageModel, photo: bytes, media_type: str, language: Language
 ) -> Mood:
     photo_url = f"data:{media_type};base64,{base64.b64encode(photo).decode('ascii')}"
 
-    answer = language_model.ask_about_photo(write_instructions(language), photo_url)
+    instructions = write_instructions(language)
 
-    try:
-        return Mood.model_validate_json(answer)
-    except ValidationError:
-        raise UnreadableMoodError from None
+    for _ in range(ATTEMPTS):
+        answer = language_model.ask_about_photo(instructions, photo_url)
+
+        mood = find_mood(answer)
+
+        if mood:
+            return mood
+
+    raise UnreadableMoodError
 
 
 def read_room(language_model: LanguageModel, photo: bytes, language: Language) -> Mood:

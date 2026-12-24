@@ -43,3 +43,32 @@ def test_broken_answer_is_reported() -> None:
 
     with pytest.raises(UnreadableMoodError):
         analyze_photo(language_model, b"photo", "image/jpeg", Language.ENGLISH)
+
+
+class ListedLanguageModel:
+    def __init__(self, *answers: str) -> None:
+        self.answers = list(answers)
+
+    def ask_about_photo(self, instructions: str, photo_url: str) -> str:
+        del instructions, photo_url
+
+        return self.answers.pop(0)
+
+
+@pytest.mark.parametrize("wrong_answer", ["", "not json", "{}"])
+def test_a_wrong_answer_gets_one_more_try(wrong_answer: str) -> None:
+    language_model = ListedLanguageModel(wrong_answer, json.dumps(ANSWER))
+
+    mood = analyze_photo(language_model, b"photo", "image/jpeg", Language.ENGLISH)
+
+    assert mood.valence == 0.4
+    assert language_model.answers == []
+
+
+def test_there_is_no_third_try() -> None:
+    language_model = ListedLanguageModel("", "", json.dumps(ANSWER))
+
+    with pytest.raises(UnreadableMoodError):
+        analyze_photo(language_model, b"photo", "image/jpeg", Language.ENGLISH)
+
+    assert len(language_model.answers) == 1
