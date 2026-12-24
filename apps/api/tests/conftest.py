@@ -94,7 +94,14 @@ def large_budget(set_budget: Callable[[str | None], None]) -> None:
     set_budget("1000")
 
 
+def remove_all_tasks_and_workers() -> None:
+    with engine.begin() as connection:
+        connection.execute(sa.text("TRUNCATE procrastinate_jobs, procrastinate_workers CASCADE"))
+
+
 def remove_all_songs() -> None:
+    remove_all_tasks_and_workers()
+
     with engine.begin() as connection:
         connection.execute(sa.delete(Work))
         connection.execute(sa.delete(Song))
@@ -107,11 +114,6 @@ def empty_songs() -> Iterator[None]:
     yield
 
     remove_all_songs()
-
-
-def remove_all_tasks_and_workers() -> None:
-    with engine.begin() as connection:
-        connection.execute(sa.text("TRUNCATE procrastinate_jobs, procrastinate_workers CASCADE"))
 
 
 @pytest.fixture

@@ -16,6 +16,8 @@ NEXT_STATES = {
     SongState.NEEDS_REVIEW: set[SongState](),
 }
 
+OPEN_STATES = {state for state, next_states in NEXT_STATES.items() if next_states}
+
 
 class WrongStateChange(Exception):
     pass

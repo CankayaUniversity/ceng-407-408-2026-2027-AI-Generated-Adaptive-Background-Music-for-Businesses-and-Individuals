@@ -115,6 +115,16 @@ def cancel(song: Song) -> None:
 def run(
     song: Song, music: SampleMusicService, language_model: SampleLanguageModel | None = None
 ) -> Song:
-    make_song(language_model or SampleLanguageModel(), music, song.id)
+    make_song(lambda _: language_model or SampleLanguageModel(), lambda _: music, song.id)
 
     return find_song(song)
+
+
+def count_waiting_connections() -> int:
+    query = sa.text(
+        "SELECT pid FROM pg_stat_activity"
+        " WHERE datname = current_database() AND wait_event_type = 'Lock'"
+    )
+
+    with engine.connect() as connection:
+        return len(connection.execute(query).all())

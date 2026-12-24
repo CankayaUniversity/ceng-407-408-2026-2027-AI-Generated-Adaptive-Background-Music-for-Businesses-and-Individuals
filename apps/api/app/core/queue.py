@@ -1,3 +1,4 @@
+import json
 from enum import StrEnum
 
 import procrastinate
@@ -60,6 +61,17 @@ def add_task[**Parameters, Result, **Values](
     numbers = TASK_VALUES.validate_python(values)
 
     task.configure(connection=connection).defer(**numbers)
+
+
+def has_open_task(session: Session, task_name: str, **values: int) -> bool:
+    find_open_task = sa.text(
+        "SELECT EXISTS (SELECT FROM procrastinate_jobs WHERE task_name = :task_name"
+        " AND args = CAST(:values AS jsonb) AND status IN ('todo', 'doing'))"
+    )
+
+    parameters = {"task_name": task_name, "values": json.dumps(values)}
+
+    return bool(session.scalar(find_open_task, parameters))
 
 
 def check_workers() -> None:

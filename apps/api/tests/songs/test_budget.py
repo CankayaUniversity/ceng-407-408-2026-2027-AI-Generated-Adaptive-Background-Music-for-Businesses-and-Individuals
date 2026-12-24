@@ -27,6 +27,7 @@ from tests.songs.samples import (
     add_song,
     answer_with,
     cancel,
+    count_waiting_connections,
     find_song,
     find_work,
     run,
@@ -105,16 +106,6 @@ def test_a_stopped_song_stays_stopped_when_the_budget_grows(set_budget: SetBudge
 
     assert is_stopped(make(song, music), music)
     assert make(add_song(), music).state is SongState.READY
-
-
-def count_waiting_connections() -> int:
-    query = sa.text(
-        "SELECT pid FROM pg_stat_activity"
-        " WHERE datname = current_database() AND wait_event_type = 'Lock'"
-    )
-
-    with engine.connect() as connection:
-        return len(connection.execute(query).all())
 
 
 def wait_for_waiting_connections(count: int) -> None:

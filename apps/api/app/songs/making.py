@@ -1,11 +1,13 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from decimal import Decimal
 from time import monotonic, sleep
 from typing import NoReturn
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
+from app.admin.service import ServiceNotReady
 from app.clients.language_model import (
     LanguageModel,
     LanguageModelRefused,
@@ -34,18 +36,20 @@ from app.songs.audio import find_length_ms, is_good_audio
 from app.songs.budget import fits_in_budget, round_cost
 from app.songs.lock import lock_song
 from app.songs.models import FailureReason, Song, SongState, Work, WorkError, WorkKind
-from app.songs.schemas import RECENT_TITLES, SongRequest, SongWishes
-from app.songs.service import (
+from app.songs.planning import (
     ArtistNameRefused,
     HarmfulTextRefused,
     UnreadableSongPlan,
     plan_song,
 )
+from app.songs.schemas import RECENT_TITLES, SongRequest, SongWishes
 from app.songs.states import change_state, fail_song
 from app.songs.work import count_errors, end_interrupted_work, end_work, has_no_tries_left
 
 SECONDS_BETWEEN_SAVES = (1, 2, 4, 8, 16)
 LAST_SECOND_TO_SAVE_AGAIN = 35
+
+type Connect[Service] = Callable[[Session], Service]
 
 
 class TryAgainLater(Exception):
@@ -146,7 +150,7 @@ def make_request(song: Song) -> SongRequest:
     return SongRequest.model_validate(wishes.model_dump() | {"recent_titles": titles})
 
 
-def fail_after_plan(song_id: int, reason: FailureReason) -> NoReturn:
+def fail_without_music(song_id: int, reason: FailureReason) -> NoReturn:
     with open_song(song_id) as (_, song):
         check_in_work(song)
 
@@ -175,11 +179,11 @@ def make_prompt(language_model: LanguageModel, song: Song) -> str:
     except LanguageModelUnavailable:
         stop_without_language_model(song.id)
     except ArtistNameRefused:
-        fail_after_plan(song.id, FailureReason.ARTIST_NAME)
+        fail_without_music(song.id, FailureReason.ARTIST_NAME)
     except HarmfulTextRefused:
-        fail_after_plan(song.id, FailureReason.HARMFUL_TEXT)
+        fail_without_music(song.id, FailureReason.HARMFUL_TEXT)
     except UnreadableSongPlan, LanguageModelRefused:
-        fail_after_plan(song.id, FailureReason.OTHER)
+        fail_without_music(song.id, FailureReason.OTHER)
 
     with open_song(song.id) as (_, saved):
         check_in_work(saved)
@@ -269,8 +273,22 @@ def save_result(song_id: int, work_id: int, made: MadeSong, real_length_ms: int)
     return file_name
 
 
+def find_cost(music_service: MusicService, song: Song) -> Decimal:
+    return round_cost(music_service.find_price(song.length_ms))
+
+
+def check_budget(music_service: MusicService, song: Song) -> None:
+    with open_song(song.id) as (session, saved):
+        check_in_work(saved)
+
+        if not fits_in_budget(session, find_cost(music_service, song)):
+            fail_song(saved, FailureReason.UNAVAILABLE)
+
+    check_in_work(saved)
+
+
 def start_paid_work(music_service: MusicService, song: Song) -> int:
-    cost = round_cost(music_service.find_price(song.length_ms))
+    cost = find_cost(music_service, song)
 
     work = Work(
         song_id=song.id,
@@ -337,33 +355,63 @@ def end_song(song_id: int, audio: bytes | None) -> None:
 
 
 def delete_audio_of_canceled_song(song_id: int) -> None:
-    with open_song(song_id) as (_, song):
-        if song.state is SongState.CANCELED and song.file_name:
-            delete_file(song.file_name)
+    with Session(engine) as session:
+        song = session.get_one(Song, song_id)
 
-            song.file_name = None
+    if song.state is SongState.CANCELED and song.file_name:
+        delete_file(song.file_name)
 
-
-def work_on_song(language_model: LanguageModel, music_service: MusicService, song_id: int) -> None:
-    song = take_song(song_id)
-
-    if song.file_name:
-        audio = read_file(song.file_name)
-    else:
-        prompt = song.prompt or make_prompt(language_model, song)
-        file_name, audio = make_music(music_service, song, prompt)
-
-        save_audio(file_name, audio)
-
-    end_song(song_id, audio)
+        with open_song(song_id) as (_, saved):
+            saved.file_name = None
 
 
-def make_song(language_model: LanguageModel, music_service: MusicService, song_id: int) -> None:
+def connect[Service](connect_service: Connect[Service], song: Song) -> Service:
+    try:
+        with Session(engine) as session:
+            return connect_service(session)
+    except ServiceNotReady:
+        fail_without_music(song.id, FailureReason.UNAVAILABLE)
+
+
+def make_audio(
+    connect_language_model: Connect[LanguageModel],
+    connect_music_service: Connect[MusicService],
+    song: Song,
+) -> bytes:
+    music_service = connect(connect_music_service, song)
+    prompt = song.prompt
+
+    if not prompt:
+        language_model = connect(connect_language_model, song)
+
+        check_budget(music_service, song)
+
+        prompt = make_prompt(language_model, song)
+
+    file_name, audio = make_music(music_service, song, prompt)
+
+    save_audio(file_name, audio)
+
+    return audio
+
+
+def make_song(
+    connect_language_model: Connect[LanguageModel],
+    connect_music_service: Connect[MusicService],
+    song_id: int,
+) -> None:
     with lock_song(song_id) as is_locked:
         if not is_locked:
             return
 
         try:
-            work_on_song(language_model, music_service, song_id)
+            song = take_song(song_id)
+
+            if song.file_name:
+                audio = read_file(song.file_name)
+            else:
+                audio = make_audio(connect_language_model, connect_music_service, song)
+
+            end_song(song_id, audio)
         except SongNotInWork:
             delete_audio_of_canceled_song(song_id)
