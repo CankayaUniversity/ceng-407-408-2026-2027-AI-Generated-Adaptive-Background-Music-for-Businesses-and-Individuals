@@ -40,11 +40,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .back {
-    animation: tide 9s linear infinite;
+    animation: tide 13s linear infinite;
   }
 
   .front {
-    animation: tide 7s linear -3s infinite reverse;
+    animation: tide 10s linear -4.3s infinite reverse;
   }
 }
 

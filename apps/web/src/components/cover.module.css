@@ -29,15 +29,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .backWave {
-    animation: flow 4s linear infinite;
+    animation: flow 5.7s linear infinite;
   }
 
   .middleWave {
-    animation: flow 2.8s linear -1.4s infinite reverse;
+    animation: flow 4s linear -2s infinite reverse;
   }
 
   .frontWave {
-    animation: flow 3.4s linear -0.8s infinite;
+    animation: flow 4.9s linear -1.2s infinite;
   }
 }
 
