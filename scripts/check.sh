@@ -27,7 +27,10 @@ check_api() {
 check_browser() {
   docker compose --file compose.yaml --profile tests build --quiet
 
-  docker compose --file compose.yaml up --detach --wait
+  if ! docker compose --file compose.yaml up --detach --wait; then
+    docker compose --file compose.yaml logs
+    exit 1
+  fi
 
   docker compose --file compose.yaml run --rm browser-tests
 }

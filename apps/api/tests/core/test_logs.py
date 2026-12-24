@@ -247,7 +247,11 @@ def format_line(**record: object) -> dict[str, object]:
             "made %s",
             {"id": 7},
         ),
-        ({"name": "app.songs", "msg": ValueError(EMAIL)}, None, None),
+        (
+            {"name": "app.songs", "msg": ValueError(EMAIL), "module": "service", "lineno": 3},
+            None,
+            {"place": "service:3"},
+        ),
         ({"name": "alembic.runtime", "msg": "Running %s", "args": ("a1",)}, "Running a1", None),
         (
             {
@@ -259,7 +263,11 @@ def format_line(**record: object) -> dict[str, object]:
             "job_error",
             {"id": 3, "task_name": "send", "attempts": 1},
         ),
-        ({"name": "botocore.auth", "msg": EMAIL, "details": EMAIL}, None, None),
+        (
+            {"name": "botocore.auth", "msg": EMAIL, "module": "auth", "lineno": 7},
+            None,
+            {"place": "auth:7"},
+        ),
     ],
 )
 def test_each_kind_of_logger_writes_only_what_is_safe(
@@ -297,6 +305,14 @@ def test_an_error_raised_while_another_was_handled_is_written() -> None:
         {"type": "builtins.KeyError", "places": []},
         {"type": "builtins.TypeError", "places": []},
     ]
+
+
+def test_a_file_that_python_cannot_read_is_named() -> None:
+    error = SyntaxError(EMAIL, ("app/songs/tasks.py", 7, None, None))
+
+    line = format_line(name="app.songs", msg="failed", exc_info=(SyntaxError, error, None))
+
+    assert line["errors"] == [{"type": "builtins.SyntaxError", "places": ["app/songs/tasks.py:7"]}]
 
 
 async def fail_before_the_answer(_scope: Scope, _receive: Receive, _send: Send) -> None:

@@ -4,7 +4,11 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-adaptive-music-types}"
+if [[ -z "${COMPOSE_PROJECT_NAME:-}" ]]; then
+  export COMPOSE_PROJECT_NAME=adaptive-music-types
+
+  trap 'docker compose --progress quiet down --rmi local --volumes' EXIT
+fi
 
 action="${1:-}"
 types_file=apps/web/src/lib/api/schema.ts

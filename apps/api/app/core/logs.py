@@ -49,7 +49,7 @@ def read_record(record: logging.LogRecord) -> tuple[object, object]:
 
             return record.__dict__.get("action"), details
         case _:
-            return None, None
+            return None, {"place": f"{record.module}:{record.lineno}"}
 
 
 def find_linked_errors(error: BaseException) -> list[BaseException]:
@@ -76,6 +76,9 @@ def describe_error(error: BaseException) -> dict[str, object]:
         f"{shorten_path(frame.f_code.co_filename)}:{line} {frame.f_code.co_name}"
         for frame, line in traceback.walk_tb(error.__traceback__)
     ]
+
+    if isinstance(error, SyntaxError) and error.filename:
+        places.append(f"{shorten_path(error.filename)}:{error.lineno}")
 
     return {"type": f"{kind.__module__}.{kind.__qualname__}", "places": places}
 
