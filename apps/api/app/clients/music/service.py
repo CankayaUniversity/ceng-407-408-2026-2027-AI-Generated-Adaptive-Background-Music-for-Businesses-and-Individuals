@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Protocol
 
 
@@ -51,4 +52,10 @@ class ResultUnknown(MusicError):
 
 
 class MusicService(Protocol):
+    name: str
+    model: str
+    kilobits_per_second: int
+
+    def find_price(self, length_ms: int) -> Decimal: ...
+
     def make_song(self, prompt: str, length_ms: int, *, instrumental: bool) -> MadeSong: ...

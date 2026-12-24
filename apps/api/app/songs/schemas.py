@@ -1,17 +1,23 @@
 from enum import StrEnum
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.core.language import Language
 from app.moods.schemas import Score, Summary, Tags
 
+SHORTEST_SONG_MS = 30_000
+LONGEST_SONG_MS = 300_000
+USUAL_SONG_MS = 120_000
+RECENT_TITLES = 20
+
 Wish = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 MusicPrompt = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=800)]
 
 
-class SongRequest(BaseModel):
+class SongWishes(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     valence: Score
@@ -24,8 +30,16 @@ class SongRequest(BaseModel):
     wish: Wish = ""
     instrumental: bool
 
-    recent_titles: Annotated[list[Title], Field(max_length=20)]
     title_language: Language
+
+
+class SongRequest(SongWishes):
+    recent_titles: Annotated[list[Title], Field(max_length=RECENT_TITLES)]
+
+
+class NewSong(SongWishes):
+    request_id: UUID
+    length_ms: Annotated[int, Field(ge=SHORTEST_SONG_MS, le=LONGEST_SONG_MS)] = USUAL_SONG_MS
 
 
 class SongPlan(BaseModel):

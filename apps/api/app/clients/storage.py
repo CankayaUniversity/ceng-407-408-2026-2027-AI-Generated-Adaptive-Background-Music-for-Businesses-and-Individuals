@@ -7,7 +7,13 @@ from uuid import uuid4
 
 import boto3
 from botocore.config import Config
-from botocore.exceptions import ClientError
+from botocore.exceptions import (
+    ClientError,
+    ConnectionClosedError,
+    ConnectTimeoutError,
+    EndpointConnectionError,
+    ReadTimeoutError,
+)
 from fastapi import Request
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -34,6 +40,10 @@ class NoSuchPart(AppError):
     code = "no_such_part"
 
 
+class StorageUnavailable(Exception):
+    pass
+
+
 class ObjectName(TypedDict):
     Bucket: str
     Key: str
@@ -52,6 +62,8 @@ class ObjectStore(Protocol):
     def put_object(self, **request: Unpack[PutRequest]) -> object: ...
 
     def get_object(self, **request: Unpack[GetRequest]) -> object: ...
+
+    def delete_object(self, **request: Unpack[ObjectName]) -> object: ...
 
 
 @runtime_checkable
@@ -75,6 +87,7 @@ class RefusalReason(BaseModel):
 
 
 class RefusalMetadata(BaseModel):
+    status: int = Field(alias="HTTPStatusCode")
     headers: dict[str, str] = Field(alias="HTTPHeaders")
 
 
@@ -105,12 +118,48 @@ def connect_to_storage() -> ObjectStore:
 store = connect_to_storage()
 
 
-def save_file(content: bytes, file_type: FileType) -> str:
-    name = uuid4().hex
+def create_file_name() -> str:
+    return uuid4().hex
 
-    store.put_object(Bucket=BUCKET, Key=name, Body=content, ContentType=file_type.value)
 
-    return name
+def save_file(name: str, content: bytes, file_type: FileType) -> None:
+    try:
+        store.put_object(Bucket=BUCKET, Key=name, Body=content, ContentType=file_type.value)
+    except (
+        ConnectionClosedError,
+        ConnectTimeoutError,
+        EndpointConnectionError,
+        ReadTimeoutError,
+    ) as error:
+        raise StorageUnavailable from error
+    except ClientError as error:
+        refusal = Refusal.model_validate(error.response)
+
+        if refusal.metadata.status < HTTPStatus.INTERNAL_SERVER_ERROR:
+            raise
+
+        raise StorageUnavailable from error
+
+
+def delete_file(name: str) -> None:
+    store.delete_object(Bucket=BUCKET, Key=name)
+
+
+def read_file(name: str) -> bytes | None:
+    try:
+        answer = store.get_object(Bucket=BUCKET, Key=name)
+    except ClientError as error:
+        if Refusal.model_validate(error.response).reason.code != "NoSuchKey":
+            raise
+
+        return None
+
+    body = StoredFile.model_validate(answer).body
+
+    try:
+        return b"".join(body.iter_chunks(CHUNK_SIZE))
+    finally:
+        body.close()
 
 
 def open_file(wanted: GetRequest) -> StoredFile:

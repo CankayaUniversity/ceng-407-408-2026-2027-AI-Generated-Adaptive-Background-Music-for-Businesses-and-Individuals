@@ -2,6 +2,7 @@ import json
 import logging
 import traceback
 from collections.abc import Callable, Iterator
+from decimal import Decimal
 
 import httpx2
 import pytest
@@ -255,3 +256,12 @@ def test_the_key_is_not_in_the_logs(caplog: pytest.LogCaptureFixture) -> None:
 
     assert caplog.records
     assert KEY not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("length_ms", "price"), [(30_000, "0.075"), (60_000, "0.15"), (300_000, "0.75")]
+)
+def test_the_price_follows_the_length(length_ms: int, price: str) -> None:
+    service: MusicService = ElevenLabsMusicService(KEY, "model-1")
+
+    assert service.find_price(length_ms) == Decimal(price)

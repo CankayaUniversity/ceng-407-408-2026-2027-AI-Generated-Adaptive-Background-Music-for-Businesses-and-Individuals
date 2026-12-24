@@ -3,7 +3,13 @@ from collections.abc import Callable
 from typing import Any, Protocol
 
 import httpx2
-from openai import OpenAI
+from openai import (
+    APIConnectionError,
+    APIError,
+    InternalServerError,
+    OpenAI,
+    RateLimitError,
+)
 from openai.types.chat import ChatCompletionContentPartParam
 from pydantic import ValidationError
 
@@ -17,11 +23,22 @@ class PhotoReader(Protocol):
     def ask_about_photo(self, instructions: str, photo_url: str) -> str: ...
 
 
-class LanguageModel(PhotoReader, Protocol):
+class LanguageModel(Protocol):
+    service: str
+    model: str
+
     def ask_about_text(self, instructions: str, text: str) -> str: ...
 
 
 class WrongAnswer(Exception):
+    pass
+
+
+class LanguageModelUnavailable(Exception):
+    pass
+
+
+class LanguageModelRefused(Exception):
     pass
 
 
@@ -57,6 +74,7 @@ class OpenAiLanguageModel:
         extra_fields: dict[str, Any] | None = None,
         http_client: httpx2.Client | None = None,
     ) -> None:
+        self.service = httpx2.URL(address).host
         self.model = model
         self.extra_fields = extra_fields
         self.client = OpenAI(
@@ -74,14 +92,19 @@ class OpenAiLanguageModel:
         return self.ask(instructions, text)
 
     def ask(self, instructions: str, content: str | list[ChatCompletionContentPartParam]) -> str:
-        response = self.client.chat.completions.create(
-            model=self.model,
-            messages=[
-                {"role": "system", "content": instructions},
-                {"role": "user", "content": content},
-            ],
-            response_format={"type": "json_object"},
-            extra_body=self.extra_fields,
-        )
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=[
+                    {"role": "system", "content": instructions},
+                    {"role": "user", "content": content},
+                ],
+                response_format={"type": "json_object"},
+                extra_body=self.extra_fields,
+            )
+        except APIConnectionError, InternalServerError, RateLimitError:
+            raise LanguageModelUnavailable from None
+        except APIError:
+            raise LanguageModelRefused from None
 
         return response.choices[0].message.content or ""

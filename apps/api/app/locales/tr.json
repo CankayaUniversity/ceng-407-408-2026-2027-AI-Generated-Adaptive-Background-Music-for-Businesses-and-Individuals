@@ -5,6 +5,7 @@
     "no_such_part": "Dosya bu noktadan önce bitiyor.",
     "not_found": "Bunu bulamadık. Bağlantı eski ya da yanlış olabilir.",
     "photo_too_large": "Bu fotoğraf çok büyük. Daha küçük bir fotoğraf seçin.",
+    "song_already_ended": "Bu şarkının hazırlanması bitti. Artık iptal edemezsiniz.",
     "too_many_attempts": "Çok fazla deneme yaptınız. Birkaç dakika bekleyip yeniden deneyin.",
     "unexpected": "Bir şeyler ters gitti. Yeniden deneyin.",
     "unreadable_mood": "Bu fotoğrafın havasını okuyamadık. Yeniden deneyin.",

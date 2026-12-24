@@ -4,13 +4,31 @@ from hashlib import sha256
 
 import httpx2
 import pytest
+from botocore.exceptions import (
+    ClientError,
+    ConnectionClosedError,
+    ConnectTimeoutError,
+    EndpointConnectionError,
+    ReadTimeoutError,
+)
 from botocore.response import StreamingBody
 from fastapi import Request
 from fastapi.responses import Response
 from fastapi.testclient import TestClient
 from starlette.types import Message, Scope, Send
 
-from app.clients.storage import BUCKET, STORAGE_ADDRESS, FileType, save_file, send_file
+from app.clients.storage import (
+    BUCKET,
+    STORAGE_ADDRESS,
+    FileType,
+    StorageUnavailable,
+    create_file_name,
+    delete_file,
+    read_file,
+    save_file,
+    send_file,
+    store,
+)
 from app.core.api import Api
 from app.core.language import TEXTS, Language
 
@@ -22,16 +40,23 @@ api = Api()
 
 
 @api.get("/files/{name}")
-def read_file(name: str, request: Request) -> Response:
+def answer_with_file(name: str, request: Request) -> Response:
     return send_file(name, request)
 
 
 client = TestClient(api, raise_server_exceptions=False)
 
 
+def add_file(content: bytes, file_type: FileType) -> str:
+    name = create_file_name()
+    save_file(name, content, file_type)
+
+    return name
+
+
 @pytest.fixture(scope="module")
 def name() -> str:
-    return save_file(CONTENT, FileType.MP3)
+    return add_file(CONTENT, FileType.MP3)
 
 
 def ask(name: str, **headers: str) -> httpx2.Response:
@@ -42,7 +67,7 @@ def ask(name: str, **headers: str) -> httpx2.Response:
 
 @pytest.mark.parametrize("file_type", FileType)
 def test_a_saved_file_comes_back_with_its_type(file_type: FileType) -> None:
-    response = ask(save_file(CONTENT, file_type))
+    response = ask(add_file(CONTENT, file_type))
 
     assert response.status_code == 200
     assert response.content == CONTENT
@@ -52,8 +77,59 @@ def test_a_saved_file_comes_back_with_its_type(file_type: FileType) -> None:
     assert response.headers["Cache-Control"] == "private, no-cache"
 
 
-def test_each_saved_file_gets_a_new_name() -> None:
-    assert save_file(CONTENT, FileType.WAV) != save_file(CONTENT, FileType.WAV)
+def fail_to_save(monkeypatch: pytest.MonkeyPatch, error: Exception) -> None:
+    def fail(**_: object) -> None:
+        raise error
+
+    monkeypatch.setattr(store, "put_object", fail)
+
+    add_file(CONTENT, FileType.MP3)
+
+
+def refuse_with(status: int) -> ClientError:
+    metadata = {"HTTPStatusCode": status, "HTTPHeaders": {}}
+
+    return ClientError({"Error": {"Code": "example"}, "ResponseMetadata": metadata}, "PutObject")
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        EndpointConnectionError(endpoint_url=STORAGE_ADDRESS),
+        ConnectTimeoutError(endpoint_url=STORAGE_ADDRESS),
+        ReadTimeoutError(endpoint_url=STORAGE_ADDRESS),
+        ConnectionClosedError(endpoint_url=STORAGE_ADDRESS),
+        refuse_with(500),
+        refuse_with(503),
+    ],
+)
+def test_a_storage_that_does_not_work_has_its_own_error(
+    monkeypatch: pytest.MonkeyPatch, error: Exception
+) -> None:
+    with pytest.raises(StorageUnavailable):
+        fail_to_save(monkeypatch, error)
+
+
+@pytest.mark.parametrize("status", [400, 403, 404])
+def test_a_refusal_of_the_storage_stays_as_it_is(
+    monkeypatch: pytest.MonkeyPatch, status: int
+) -> None:
+    with pytest.raises(ClientError):
+        fail_to_save(monkeypatch, refuse_with(status))
+
+
+def test_a_deleted_file_is_gone() -> None:
+    name = add_file(LARGE_CONTENT, FileType.MP3)
+
+    assert read_file(name) == LARGE_CONTENT
+
+    delete_file(name)
+
+    assert read_file(name) is None
+
+
+def test_each_file_gets_a_new_name() -> None:
+    assert create_file_name() != create_file_name()
 
 
 @pytest.mark.parametrize(
@@ -97,7 +173,7 @@ def test_a_file_that_the_browser_has_is_not_sent_again(name: str, sent: str) -> 
 
 
 def test_the_copy_of_another_file_is_not_accepted(name: str) -> None:
-    other_tag = ask(save_file(CONTENT, FileType.MP3)).headers["ETag"]
+    other_tag = ask(add_file(CONTENT, FileType.MP3)).headers["ETag"]
     response = ask(name, if_none_match=other_tag)
 
     assert other_tag != ask(name).headers["ETag"]
@@ -181,7 +257,7 @@ def test_a_large_file_is_sent_in_parts() -> None:
         if message["type"] == "http.response.body":
             parts.append(message["body"])
 
-    name = save_file(LARGE_CONTENT, FileType.FLAC)
+    name = add_file(LARGE_CONTENT, FileType.FLAC)
 
     asyncio.run(listen(name, send, asyncio.Event()))
 
@@ -200,7 +276,7 @@ def test_the_storage_is_released_when_a_listener_stops(closed_bodies: list[Strea
             leaves.set()
             await asyncio.Event().wait()
 
-    name = save_file(LARGE_CONTENT, FileType.FLAC)
+    name = add_file(LARGE_CONTENT, FileType.FLAC)
 
     asyncio.run(listen(name, send, leaves))
 
@@ -213,7 +289,7 @@ def test_the_storage_is_released_when_sending_fails(closed_bodies: list[Streamin
         if message["type"] == "http.response.body":
             raise ConnectionResetError
 
-    name = save_file(LARGE_CONTENT, FileType.FLAC)
+    name = add_file(LARGE_CONTENT, FileType.FLAC)
 
     with pytest.raises(ConnectionResetError):
         asyncio.run(listen(name, send, asyncio.Event()))
@@ -244,7 +320,7 @@ async def listen_all_at_once(name: str) -> None:
 
 
 def test_many_listeners_at_once_give_no_warning(caplog: pytest.LogCaptureFixture) -> None:
-    name = save_file(LARGE_CONTENT, FileType.FLAC)
+    name = add_file(LARGE_CONTENT, FileType.FLAC)
 
     with caplog.at_level(logging.WARNING):
         asyncio.run(listen_all_at_once(name))
