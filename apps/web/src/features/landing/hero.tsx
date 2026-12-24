@@ -1,10 +1,9 @@
-import { PlayIcon } from '@heroicons/react/24/solid'
 import { useTranslations } from 'next-intl'
 
-import { ButtonLink } from '@/components/button-link'
 import { Cover } from '@/components/cover'
 import { NightBackdrop } from '@/components/night-backdrop'
 
+import { Guide } from './guide'
 import styles from './hero.module.css'
 
 const calm = { valence: 0.4, texture: -0.8, energy: -0.6 }
@@ -34,11 +33,9 @@ export function Hero() {
 
       <p className={styles.description}>{text('description')}</p>
 
-      <ButtonLink href="/home">
-        <PlayIcon />
-
-        {text('start')}
-      </ButtonLink>
+      <div className={styles.actions}>
+        <Guide />
+      </div>
     </div>
   )
 }

@@ -43,13 +43,20 @@
   text-wrap: balance;
 }
 
-.hero a {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.actions > button {
   background: #ffffff;
   color: #001a5e;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .hero a:hover {
+  .actions > button:hover {
     background: #e8f2ff;
   }
 }
