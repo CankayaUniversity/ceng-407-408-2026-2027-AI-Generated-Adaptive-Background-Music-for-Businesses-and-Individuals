@@ -16,3 +16,16 @@ export const songMoods: Record<SongName, Mood> = {
 export const lyricTimes = [0, 6, 12, 18] as const
 
 export const lyricLines = ['first', 'second', 'third', 'fourth'] as const
+
+export const genres = ['acoustic', 'ambient', 'electronic', 'jazz'] as const
+
+export type Genre = (typeof genres)[number]
+
+export const songGenres: Record<SongName, Genre> = {
+  morning: 'acoustic',
+  noon: 'jazz',
+  evening: 'jazz',
+  rain: 'ambient',
+  weekend: 'electronic',
+  closing: 'acoustic',
+}

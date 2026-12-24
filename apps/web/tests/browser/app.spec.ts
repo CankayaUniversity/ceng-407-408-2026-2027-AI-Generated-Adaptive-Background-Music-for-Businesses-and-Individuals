@@ -118,7 +118,7 @@ test('a tab on the profile shows its own list', async ({ page }) => {
 })
 
 test('a sample song plays and stays on the next page', async ({ page }) => {
-  await page.goto('/library')
+  await page.goto('/explore')
   await page.getByRole('button', { name: 'First light', exact: true }).click()
 
   const player = page.getByRole('region', { name: 'Player' })
@@ -131,4 +131,18 @@ test('a sample song plays and stays on the next page', async ({ page }) => {
     .click()
 
   await expect(player.getByText('First light')).toBeVisible()
+})
+
+test('a liked song is in the library', async ({ page }) => {
+  await page.goto('/explore')
+  await page.getByRole('button', { name: 'Like: First light' }).click()
+
+  await page
+    .getByRole('navigation', { name: 'Main menu' })
+    .getByRole('link', { name: 'Library' })
+    .click()
+
+  await page.getByText('Liked (1)').click()
+
+  await expect(page.getByRole('button', { name: 'First light', exact: true })).toBeVisible()
 })

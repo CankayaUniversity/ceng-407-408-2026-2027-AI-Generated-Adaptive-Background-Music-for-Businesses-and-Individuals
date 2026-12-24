@@ -1,0 +1,7 @@
+.songs {
+  padding: 0;
+}
+
+.songs .liked {
+  color: var(--color-mood-1);
+}

@@ -14,6 +14,7 @@ export type Playlist = {
   turn: number
   nextKey: number
   played: SongName[]
+  liked: SongName[]
 }
 
 export type PlaylistAction =
@@ -25,6 +26,8 @@ export type PlaylistAction =
   | { type: 'remove'; key: number }
   | { type: 'shuffle'; order: readonly SongName[] | null }
   | { type: 'repeat' }
+  | { type: 'like'; song: SongName }
+  | { type: 'clearHistory' }
 
 export const emptyPlaylist: Playlist = {
   current: null,
@@ -36,6 +39,7 @@ export const emptyPlaylist: Playlist = {
   turn: 0,
   nextKey: 1,
   played: [],
+  liked: [],
 }
 
 const nextRepeat: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off' }
@@ -73,6 +77,10 @@ function playPrevious(playlist: Playlist): Playlist {
   return song ? start(playlist, song) : playlist
 }
 
+function toggle(songs: SongName[], song: SongName): SongName[] {
+  return songs.includes(song) ? songs.filter((other) => other !== song) : [...songs, song]
+}
+
 export function changePlaylist(playlist: Playlist, action: PlaylistAction): Playlist {
   switch (action.type) {
     case 'play':
@@ -101,6 +109,10 @@ export function changePlaylist(playlist: Playlist, action: PlaylistAction): Play
       return { ...playlist, isShuffle: action.order !== null, order: action.order ?? songNames }
     case 'repeat':
       return { ...playlist, repeat: nextRepeat[playlist.repeat] }
+    case 'like':
+      return { ...playlist, liked: toggle(playlist.liked, action.song) }
+    case 'clearHistory':
+      return { ...playlist, played: [] }
   }
 }
 

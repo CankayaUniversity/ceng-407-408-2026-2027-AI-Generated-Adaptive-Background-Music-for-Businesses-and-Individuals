@@ -2,8 +2,9 @@ import { useTranslations } from 'next-intl'
 
 import { ButtonLink } from '@/components/button-link'
 import { PageHeader } from '@/components/page-header'
-import { SearchBox } from '@/features/search/search-box'
 import { createPageTitle } from '@/lib/page-title'
+
+import { SongSearch } from './song-search'
 
 export const generateMetadata = () => createPageTitle('search')
 
@@ -16,7 +17,7 @@ export default function SearchPage() {
         <ButtonLink href="/explore">{text('pages.explore')}</ButtonLink>
       </PageHeader>
 
-      <SearchBox />
+      <SongSearch />
     </>
   )
 }

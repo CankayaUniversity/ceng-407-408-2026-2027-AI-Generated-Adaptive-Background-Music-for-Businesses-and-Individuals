@@ -55,7 +55,9 @@
   "search": {
     "description": "Şarkılar, çalma listeleri ve kişiler.",
     "field": "Şarkı, çalma listesi ve kişi ara",
-    "example": "“caz”, “kahve” veya bir isim yazın"
+    "example": "“caz”, “kahve” veya bir isim yazın",
+    "songs": "Bulunan şarkılar",
+    "nothing": "Bu adda bir şarkı yok."
   },
   "explore": {
     "description": "Popüler şarkılar, çalma listeleri ve profiller.",
@@ -65,12 +67,26 @@
   "library": {
     "description": "Çalma listeleriniz, beğenileriniz ve şarkılarınız.",
     "playlists": "Çalma listeleri",
-    "empty": "Çalma listeleriniz burada görünür."
+    "empty": "Çalma listeleriniz burada görünür.",
+    "views": "Kitaplık görünümleri",
+    "likedEmpty": "Beğendiğiniz şarkılar burada görünür.",
+    "mineEmpty": "Yaptığınız şarkılar burada görünür.",
+    "tabs": {
+      "playlists": "Listeler ({count})",
+      "liked": "Beğenilen ({count})",
+      "mine": "Şarkılarım ({count})"
+    },
+    "titles": {
+      "playlists": "Listeleriniz",
+      "liked": "Beğenilen şarkılar",
+      "mine": "Şarkılarım"
+    }
   },
   "history": {
     "description": "Dinlediğiniz şarkılar.",
     "played": "Dinlenenler",
-    "empty": "Henüz bir şey yok. Dinlediğiniz şarkılar burada görünür."
+    "empty": "Henüz bir şey yok. Dinlediğiniz şarkılar burada görünür.",
+    "clear": "Geçmişi temizle"
   },
   "notifications": {
     "description": "Şarkılarınızdan ve takip ettiklerinizden haberler.",
@@ -282,6 +298,16 @@
         "third": "Bugün için teşekkürler",
         "fourth": "Sabah yine görüşürüz"
       }
+    },
+    "like": "Beğen",
+    "unlike": "Beğeniyi kaldır",
+    "genresLabel": "Müzik türü",
+    "genres": {
+      "all": "Tümü",
+      "acoustic": "Akustik pop",
+      "ambient": "Ortam müziği",
+      "electronic": "Elektronik pop",
+      "jazz": "Caz"
     }
   }
 }

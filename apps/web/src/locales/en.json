@@ -55,7 +55,9 @@
   "search": {
     "description": "Songs, playlists and people.",
     "field": "Search for songs, playlists and people",
-    "example": "Try “jazz”, “coffee” or a name"
+    "example": "Try “jazz”, “coffee” or a name",
+    "songs": "Found songs",
+    "nothing": "No song has this name."
   },
   "explore": {
     "description": "Popular songs, playlists and profiles.",
@@ -65,12 +67,26 @@
   "library": {
     "description": "Your playlists, likes and songs.",
     "playlists": "Playlists",
-    "empty": "Your playlists appear here."
+    "empty": "Your playlists appear here.",
+    "views": "Library views",
+    "likedEmpty": "Songs that you like appear here.",
+    "mineEmpty": "Songs that you make appear here.",
+    "tabs": {
+      "playlists": "Playlists ({count})",
+      "liked": "Liked ({count})",
+      "mine": "My songs ({count})"
+    },
+    "titles": {
+      "playlists": "Your playlists",
+      "liked": "Liked songs",
+      "mine": "My songs"
+    }
   },
   "history": {
     "description": "The songs that you played.",
     "played": "Played",
-    "empty": "Nothing yet. Songs that you play appear here."
+    "empty": "Nothing yet. Songs that you play appear here.",
+    "clear": "Clear history"
   },
   "notifications": {
     "description": "News about your songs and the people that you follow.",
@@ -282,6 +298,16 @@
         "third": "Thank you for today",
         "fourth": "See you in the morning"
       }
+    },
+    "like": "Like",
+    "unlike": "Remove like",
+    "genresLabel": "Music style",
+    "genres": {
+      "all": "All",
+      "acoustic": "Acoustic pop",
+      "ambient": "Ambient",
+      "electronic": "Electronic pop",
+      "jazz": "Jazz"
     }
   }
 }
