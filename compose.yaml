@@ -30,12 +30,14 @@ services:
       context: apps/api
       target: production
 
-    networks: [private, public]
-    secrets: [database_password]
+    networks: [private, public, files]
+    secrets: [database_password, storage_users]
 
     depends_on:
       migrations:
         condition: service_completed_successfully
+      storage:
+        condition: service_healthy
 
     healthcheck:
       test:
@@ -95,7 +97,7 @@ services:
       - -mq.broker=false
       - -webdav=false
 
-    networks: [private]
+    networks: [files]
     secrets: [storage_users]
 
     volumes:
@@ -123,6 +125,8 @@ services:
 networks:
   public:
   private:
+    internal: true
+  files:
     internal: true
 
 secrets:
