@@ -12,9 +12,10 @@ import styles from './mood-result.module.css'
 
 type MoodResultProps = {
   mood: RoomMood
+  onChoose: () => void
 }
 
-export function MoodResult({ mood }: MoodResultProps) {
+export function MoodResult({ mood, onChoose }: MoodResultProps) {
   const text = useTranslations('mood.result')
   const [chosen, setChosen] = useState<Mood>(mood)
   const isChanged = moodAxes.some((axis) => chosen[axis] !== mood[axis])
@@ -34,7 +35,10 @@ export function MoodResult({ mood }: MoodResultProps) {
           key={axis}
           axis={axis}
           value={chosen[axis]}
-          onChange={(value) => setChosen({ ...chosen, [axis]: value })}
+          onChange={(value) => {
+            setChosen({ ...chosen, [axis]: value })
+            onChoose()
+          }}
         />
       ))}
 

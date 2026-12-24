@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { analyzePhoto } from './analyze-photo'
 import type { Answer } from './read-answer'
@@ -36,5 +36,15 @@ export function useAnalysis(photo: Blob | undefined, onDone: () => void) {
     setSent(photo)
   }
 
-  return { answer, isWaiting, analyze }
+  const clear = useCallback(() => setAnswer(undefined), [])
+
+  const readAutomatically = useCallback(async (next: Blob, signal: AbortSignal) => {
+    const newAnswer = await analyzePhoto(next, signal)
+
+    if (!signal.aborted) {
+      setAnswer((current) => (current?.name === 'done' ? current : newAnswer))
+    }
+  }, [])
+
+  return { answer, isWaiting, analyze, clear, readAutomatically }
 }

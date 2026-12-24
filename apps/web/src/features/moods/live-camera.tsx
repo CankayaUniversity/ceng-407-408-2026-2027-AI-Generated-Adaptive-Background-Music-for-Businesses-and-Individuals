@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { Button } from '@/components/button'
 
+import { AutomaticMode, type Automatic } from './automatic-mode'
 import styles from './camera.module.css'
 import { drawPhoto } from './draw-photo'
 import { PhotoFooter } from './photo-footer'
@@ -14,9 +15,17 @@ type LiveCameraProps = {
   onSwitch: () => void
   onPhoto: (photo: Blob) => void
   onError: (error: unknown) => void
+  automatic: Automatic
 }
 
-export function LiveCamera({ stream, onStop, onSwitch, onPhoto, onError }: LiveCameraProps) {
+export function LiveCamera({
+  stream,
+  onStop,
+  onSwitch,
+  onPhoto,
+  onError,
+  automatic,
+}: LiveCameraProps) {
   const text = useTranslations('mood.camera')
   const [readyVideo, setReadyVideo] = useState<HTMLVideoElement>()
 
@@ -59,6 +68,8 @@ export function LiveCamera({ stream, onStop, onSwitch, onPhoto, onError }: LiveC
         />
       </div>
 
+      <AutomaticMode automatic={automatic} video={readyVideo} onError={onError} />
+
       <PhotoFooter>
         <Button look="quiet" onClick={onStop}>
           {text('stop')}
@@ -74,7 +85,7 @@ export function LiveCamera({ stream, onStop, onSwitch, onPhoto, onError }: LiveC
 
         <Button
           look="primary"
-          disabled={!readyVideo}
+          disabled={!readyVideo || automatic.isOn}
           onClick={readyVideo && (() => takePhoto(readyVideo))}
         >
           <CameraIcon />
