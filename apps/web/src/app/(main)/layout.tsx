@@ -15,15 +15,21 @@ export default function MainLayout({ children }: LayoutProps<'/'>) {
         {text('skip')}
       </a>
 
-      <Sidebar />
+      <div className={styles.wideOnly}>
+        <Sidebar />
+      </div>
 
-      <PhoneBar />
+      <div className={styles.phoneOnly}>
+        <PhoneBar />
+      </div>
 
       <main id="content" className={styles.content}>
         {children}
       </main>
 
-      <PhoneTabs />
+      <div className={styles.phoneOnly}>
+        <PhoneTabs />
+      </div>
     </div>
   )
 }

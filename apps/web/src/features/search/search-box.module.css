@@ -1,21 +1,11 @@
-.search {
-  display: grid;
-  gap: 1.25rem;
-}
-
 .field {
+  composes: frame from '../../components/field.module.css';
   display: flex;
   gap: 0.5rem;
   align-items: center;
   min-height: 2.5rem;
   padding-inline: 0.75rem;
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-control);
   background: var(--color-surface);
-}
-
-.field:focus-within {
-  border-color: var(--color-accent);
 }
 
 .field svg {
@@ -26,31 +16,11 @@
 }
 
 .input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-}
-
-.input::placeholder {
-  color: var(--color-text-soft);
-  opacity: 1;
-}
-
-.result {
-  overflow-wrap: anywhere;
-  color: var(--color-text-soft);
+  composes: input from '../../components/field.module.css';
 }
 
 @media (pointer: coarse) {
   .field {
     min-height: 2.75rem;
-  }
-
-  .input {
-    font-size: 1rem;
   }
 }

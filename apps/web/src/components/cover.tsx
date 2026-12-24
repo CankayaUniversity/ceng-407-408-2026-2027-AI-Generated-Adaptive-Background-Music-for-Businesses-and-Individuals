@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { useId } from 'react'
 
 import type { Mood } from '@/lib/mood'
@@ -19,7 +20,7 @@ export function Cover({ mood }: CoverProps) {
 
   return (
     <svg
-      className={[styles.cover, styles[chooseCoverColor(mood)]].join(' ')}
+      className={clsx(styles.cover, styles[chooseCoverColor(mood)])}
       viewBox="0 0 100 100"
       aria-hidden="true"
     >

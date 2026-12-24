@@ -8,7 +8,7 @@ export function Logo() {
 
   return (
     <span className={styles.logo}>
-      <MusicalNoteIcon className={styles.icon} aria-hidden="true" />
+      <MusicalNoteIcon className={styles.icon} />
 
       {text('name')}
     </span>

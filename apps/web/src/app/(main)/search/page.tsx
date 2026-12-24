@@ -8,12 +8,12 @@ import { createPageTitle } from '@/lib/page-title'
 export const generateMetadata = () => createPageTitle('search')
 
 export default function SearchPage() {
-  const text = useTranslations('search')
+  const text = useTranslations()
 
   return (
     <>
-      <PageHeader title={text('title')} description={text('description')}>
-        <ButtonLink href="/explore">{text('explore')}</ButtonLink>
+      <PageHeader title={text('pages.search')} description={text('search.description')}>
+        <ButtonLink href="/explore">{text('pages.explore')}</ButtonLink>
       </PageHeader>
 
       <SearchBox />

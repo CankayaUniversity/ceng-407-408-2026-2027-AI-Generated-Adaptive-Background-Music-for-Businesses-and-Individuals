@@ -1,61 +1,42 @@
-import { CameraIcon, VideoCameraIcon } from '@heroicons/react/24/outline'
+import { VideoCameraIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/components/button'
 
 import styles from './camera.module.css'
+import { LiveCamera } from './live-camera'
+import { PhotoFooter } from './photo-footer'
 import { useCamera } from './use-camera'
 
 type CameraProps = {
-  onPhoto: (photo: Blob | null) => void
+  onPhoto: (photo: Blob) => void
 }
 
 export function Camera({ onPhoto }: CameraProps) {
   const text = useTranslations('mood.camera')
-  const { video, isOn, hasPicture, problem, start, stop, showPicture, takePhoto } = useCamera()
+  const { state, start, stop, fail } = useCamera()
 
   return (
     <div className={styles.camera}>
-      <div className={styles.screen}>
-        <video
-          ref={video}
-          className={styles.video}
-          autoPlay
-          muted
-          playsInline
-          hidden={!isOn}
-          onLoadedData={showPicture}
-          aria-label={text('picture')}
-        />
+      {state.name === 'on' ? (
+        <LiveCamera stream={state.stream} onStop={stop} onPhoto={onPhoto} onError={fail} />
+      ) : (
+        <>
+          <div className={styles.screen}>
+            <p className={styles.message} role="status">
+              {text(state.name)}
+            </p>
+          </div>
 
-        {!isOn && (
-          <p className={styles.message} role={problem ? 'alert' : undefined}>
-            {text(problem ?? 'off')}
-          </p>
-        )}
-      </div>
+          <PhotoFooter>
+            <Button disabled={state.name === 'starting'} onClick={start}>
+              <VideoCameraIcon />
 
-      <div className={styles.actions}>
-        {isOn ? (
-          <>
-            <Button look="quiet" onClick={stop}>
-              {text('stop')}
+              {text('start')}
             </Button>
-
-            <Button look="primary" disabled={!hasPicture} onClick={() => takePhoto(onPhoto)}>
-              <CameraIcon aria-hidden="true" />
-
-              {text('take')}
-            </Button>
-          </>
-        ) : (
-          <Button onClick={start}>
-            <VideoCameraIcon aria-hidden="true" />
-
-            {text('start')}
-          </Button>
-        )}
-      </div>
+          </PhotoFooter>
+        </>
+      )}
     </div>
   )
 }

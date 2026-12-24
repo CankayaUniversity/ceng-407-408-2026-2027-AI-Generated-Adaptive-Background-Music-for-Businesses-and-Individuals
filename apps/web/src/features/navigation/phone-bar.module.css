@@ -29,9 +29,3 @@
   position: absolute;
   clip-path: inset(50%);
 }
-
-@media (min-width: 48rem) {
-  .bar {
-    display: none;
-  }
-}

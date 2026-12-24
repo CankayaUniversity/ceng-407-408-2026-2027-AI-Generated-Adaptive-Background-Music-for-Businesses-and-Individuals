@@ -10,20 +10,20 @@ import { createPageTitle } from '@/lib/page-title'
 export const generateMetadata = () => createPageTitle('create')
 
 export default function CreatePage() {
-  const text = useTranslations('create')
+  const text = useTranslations()
 
   return (
     <>
-      <PageHeader title={text('title')} description={text('description')} />
+      <PageHeader title={text('create.title')} description={text('create.description')} />
 
       <TwoColumns>
         <SongWishes />
 
         <EmptyState
           look="quiet"
-          title={text('noSongs')}
-          description={text('noSongsDescription')}
-          icon={<MusicalNoteIcon aria-hidden="true" />}
+          title={text('shared.noSongs')}
+          description={text('create.noSongsDescription')}
+          icon={<MusicalNoteIcon />}
         />
       </TwoColumns>
     </>

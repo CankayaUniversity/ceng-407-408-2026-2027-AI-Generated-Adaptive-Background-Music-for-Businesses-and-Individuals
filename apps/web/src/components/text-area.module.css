@@ -12,42 +12,20 @@
 }
 
 .field {
+  composes: frame from './field.module.css';
   display: grid;
   gap: 0.25rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-control);
-}
-
-.field:focus-within {
-  border-color: var(--color-accent);
 }
 
 .input {
-  width: 100%;
+  composes: input from './field.module.css';
   padding: 0;
-  border: 0;
-  outline: none;
-  background: none;
-  color: inherit;
-  font: inherit;
   resize: vertical;
-}
-
-.input::placeholder {
-  color: var(--color-text-soft);
-  opacity: 1;
 }
 
 .count {
   justify-self: end;
   font-size: 0.75rem;
   line-height: 1rem;
-}
-
-@media (pointer: coarse) {
-  .input {
-    font-size: 1rem;
-    line-height: 1.5rem;
-  }
 }

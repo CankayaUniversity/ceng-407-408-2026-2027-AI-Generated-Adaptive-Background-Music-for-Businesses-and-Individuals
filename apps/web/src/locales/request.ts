@@ -1,15 +1,12 @@
 import { cookies } from 'next/headers'
+import { hasLocale } from 'next-intl'
 import { getRequestConfig } from 'next-intl/server'
 
-import english from './en.json'
-import turkish from './tr.json'
+import { languages, texts } from './languages'
 
 export default getRequestConfig(async () => {
   const chosenLanguage = (await cookies()).get('language')?.value
+  const locale = hasLocale(languages, chosenLanguage) ? chosenLanguage : 'tr'
 
-  if (chosenLanguage === 'en') {
-    return { locale: 'en', messages: english }
-  }
-
-  return { locale: 'tr', messages: turkish }
+  return { locale, messages: texts[locale] }
 })

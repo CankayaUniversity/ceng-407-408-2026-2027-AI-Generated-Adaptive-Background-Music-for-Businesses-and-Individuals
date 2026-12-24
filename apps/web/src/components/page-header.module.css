@@ -13,8 +13,7 @@
 }
 
 .description {
-  margin-top: 0.25rem;
-  color: var(--color-text-soft);
+  composes: description from './card.module.css';
 }
 
 .actions {

@@ -7,14 +7,17 @@ import { createPageTitle } from '@/lib/page-title'
 export const generateMetadata = () => createPageTitle('notifications')
 
 export default function NotificationsPage() {
-  const text = useTranslations('notifications')
+  const text = useTranslations()
 
   return (
     <>
-      <PageHeader title={text('title')} description={text('description')} />
+      <PageHeader
+        title={text('pages.notifications')}
+        description={text('notifications.description')}
+      />
 
-      <Card title={text('recent')}>
-        <p>{text('empty')}</p>
+      <Card title={text('notifications.recent')}>
+        <p>{text('notifications.empty')}</p>
       </Card>
     </>
   )

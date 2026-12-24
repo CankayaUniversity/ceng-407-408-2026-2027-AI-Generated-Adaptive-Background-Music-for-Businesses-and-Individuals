@@ -1,8 +1,8 @@
-import type turkish from './tr.json'
+import type { Language, texts } from './languages'
 
 declare module 'next-intl' {
   interface AppConfig {
-    Locale: 'en' | 'tr'
-    Messages: typeof turkish
+    Locale: Language
+    Messages: (typeof texts)[Language]
   }
 }

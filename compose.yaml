@@ -26,7 +26,7 @@ services:
       retries: 12
 
   api:
-    build:
+    build: &api
       context: apps/api
       target: production
 
@@ -48,9 +48,7 @@ services:
       retries: 12
 
   migrations:
-    build:
-      context: apps/api
-      target: production
+    build: *api
 
     command: alembic upgrade head
 
