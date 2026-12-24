@@ -37,6 +37,8 @@ test('a mood bar shows a word from red to green and no number', async ({ page })
   const valence = page.getByRole('slider', { name: 'Valence' })
   const card = page.getByRole('region').or(page.locator('section')).filter({ has: valence }).first()
 
+  const word = (name: string) => card.getByText(name, { exact: true }).first()
+
   await expect(valence).toHaveAttribute('aria-valuetext', 'Neutral')
 
   await expect(async () => {
@@ -45,10 +47,10 @@ test('a mood bar shows a word from red to green and no number', async ({ page })
     await expect(valence).toHaveAttribute('aria-valuetext', 'Sad', { timeout: 1000 })
   }).toPass()
 
-  await expect(card.getByText('Sad', { exact: true })).toHaveCSS('color', 'rgb(198, 40, 40)')
+  await expect(word('Sad')).toHaveCSS('color', 'rgb(198, 40, 40)')
 
   await valence.fill('1')
-  await expect(card.getByText('Joyful', { exact: true })).toHaveCSS('color', 'rgb(21, 122, 60)')
+  await expect(word('Joyful')).toHaveCSS('color', 'rgb(21, 122, 60)')
 
   await expect(card).not.toContainText(/\d[.,]\d|→|—/)
 })

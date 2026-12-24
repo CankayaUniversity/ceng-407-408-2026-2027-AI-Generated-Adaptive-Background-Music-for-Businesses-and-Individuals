@@ -1,4 +1,5 @@
 import { BlueBackdrop } from '@/components/blue-backdrop'
+import { Closing } from '@/features/landing/closing'
 import { Hero } from '@/features/landing/hero'
 import { HowItWorks } from '@/features/landing/how-it-works'
 import { Reveal } from '@/features/landing/reveal'
@@ -24,6 +25,8 @@ export default function LandingPage() {
         <Reveal>
           <VenueCovers />
         </Reveal>
+
+        <Closing />
       </main>
     </div>
   )

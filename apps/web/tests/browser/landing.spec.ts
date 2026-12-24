@@ -15,3 +15,14 @@ test('the logo goes to the start page', async ({ page }) => {
 
   await expect(page).toHaveURL('/')
 })
+
+test('the guide goes step by step', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'How it works' }).click()
+
+  for (let step = 1; step < 7; step += 1) {
+    await page.getByRole('button', { name: 'Continue' }).click()
+  }
+
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Start now' })).toBeVisible()
+})

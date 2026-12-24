@@ -1,0 +1,13 @@
+.closing {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: center;
+  padding: 3rem 1.25rem 4rem;
+  text-align: center;
+}
+
+.closing h2 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  text-wrap: balance;
+}

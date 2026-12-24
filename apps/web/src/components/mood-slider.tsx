@@ -37,6 +37,14 @@ export function MoodSlider({ axis, value, onChange }: MoodSliderProps) {
         aria-valuetext={text(level)}
         onChange={(event) => onChange(event.target.valueAsNumber)}
       />
+
+      <span className={styles.end} aria-hidden="true">
+        {text('veryLow')}
+      </span>
+
+      <span className={styles.end} aria-hidden="true">
+        {text('veryHigh')}
+      </span>
     </div>
   )
 }

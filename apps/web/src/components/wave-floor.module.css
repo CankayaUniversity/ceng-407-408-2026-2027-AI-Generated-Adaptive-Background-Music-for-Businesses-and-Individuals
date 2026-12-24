@@ -1,0 +1,23 @@
+.floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(7rem, 22vh, 13rem);
+}
+
+.blue {
+  stop-color: #2f8fff;
+}
+
+.teal {
+  stop-color: #3fc9b8;
+}
+
+.back {
+  opacity: 0.16;
+}
+
+.front {
+  opacity: 0.22;
+}
