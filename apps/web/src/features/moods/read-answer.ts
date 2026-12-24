@@ -1,6 +1,11 @@
 import { moodAxes, type Mood } from '@/lib/mood'
 
-export type RoomMood = Mood & { summary: string; tags: string[] }
+export type RoomMood = Mood & {
+  summary: string
+  tags: string[]
+  level: string
+  new_results: string[]
+}
 
 export type Answer = { name: 'done'; mood: RoomMood } | { name: 'failed'; message?: string }
 
@@ -8,13 +13,18 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+function isTextList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
 function isRoomMood(value: unknown): value is RoomMood {
   return (
     isObject(value) &&
     moodAxes.every((axis) => typeof value[axis] === 'number') &&
     typeof value.summary === 'string' &&
-    Array.isArray(value.tags) &&
-    value.tags.every((tag) => typeof tag === 'string')
+    isTextList(value.tags) &&
+    typeof value.level === 'string' &&
+    isTextList(value.new_results)
   )
 }
 

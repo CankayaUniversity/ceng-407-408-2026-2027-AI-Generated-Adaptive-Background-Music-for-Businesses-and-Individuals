@@ -1,10 +1,25 @@
-import { readAnswer, type Answer } from './read-answer'
+import { readAnswer, type Answer, type RoomMood } from './read-answer'
 
 const longestWait = 30_000
 
-export async function analyzePhoto(photo: Blob, signal: AbortSignal): Promise<Answer> {
+function writeAddress(earlier: RoomMood | undefined) {
+  const room = new URLSearchParams()
+
+  if (earlier) {
+    room.set('level', earlier.level)
+    earlier.new_results.forEach((result) => room.append('new_results', result))
+  }
+
+  return `/api/moods/analysis?${room}`
+}
+
+export async function analyzePhoto(
+  photo: Blob,
+  signal: AbortSignal,
+  earlier?: RoomMood,
+): Promise<Answer> {
   try {
-    const response = await fetch('/api/moods/analysis', {
+    const response = await fetch(writeAddress(earlier), {
       method: 'POST',
       body: photo,
       signal: AbortSignal.any([signal, AbortSignal.timeout(longestWait)]),

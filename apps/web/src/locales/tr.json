@@ -155,6 +155,17 @@
       "title": "Odanın havası",
       "reset": "İlk sonuca dön",
       "removed": "Fotoğrafı ekrandan kaldırdık. Kaydetmedik."
+    },
+    "automatic": {
+      "interval": "Yeni fotoğraf aralığı",
+      "intervals": {
+        "20": "20 saniye",
+        "60": "1 dakika",
+        "300": "5 dakika"
+      },
+      "start": "Otomatik modu başlat",
+      "stop": "Otomatik modu durdur",
+      "on": "Otomatik mod açık. Kamera şu aralıkla fotoğraf çekiyor: {interval}."
     }
   }
 }

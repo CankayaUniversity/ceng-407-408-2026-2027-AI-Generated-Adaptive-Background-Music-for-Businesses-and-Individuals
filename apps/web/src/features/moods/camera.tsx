@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl'
 
 import { Button } from '@/components/button'
 
+import type { Automatic } from './automatic-mode'
 import styles from './camera.module.css'
 import { LiveCamera } from './live-camera'
 import { PhotoFooter } from './photo-footer'
@@ -10,9 +11,10 @@ import { useCamera } from './use-camera'
 
 type CameraProps = {
   onPhoto: (photo: Blob) => void
+  automatic: Automatic
 }
 
-export function Camera({ onPhoto }: CameraProps) {
+export function Camera({ onPhoto, automatic }: CameraProps) {
   const text = useTranslations('mood.camera')
   const { state, start, stop, switchSide, fail } = useCamera()
 
@@ -25,6 +27,7 @@ export function Camera({ onPhoto }: CameraProps) {
           onSwitch={switchSide}
           onPhoto={onPhoto}
           onError={fail}
+          automatic={automatic}
         />
       ) : (
         <>
