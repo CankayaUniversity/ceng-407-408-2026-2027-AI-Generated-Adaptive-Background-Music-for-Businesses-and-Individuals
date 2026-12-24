@@ -9,7 +9,7 @@ VISITOR_HASH_PURPOSE = b"visitor"
 VISITOR_HASH_BYTES = 32
 
 
-class BrokenEncryptionKeysFile(RuntimeError):
+class BrokenKeysFileError(RuntimeError):
     def __init__(self) -> None:
         super().__init__("The secrets file encryption_keys is missing or broken.")
 
@@ -20,7 +20,7 @@ def load_keys() -> tuple[list[str], MultiFernet]:
 
         return lines, MultiFernet([Fernet(line) for line in lines])
     except (FileNotFoundError, ValueError) as error:
-        raise BrokenEncryptionKeysFile from error
+        raise BrokenKeysFileError from error
 
 
 keys, cipher = load_keys()

@@ -1,7 +1,7 @@
 from datetime import timedelta
 
+import sqlalchemy as sa
 from fastapi import Depends
-from sqlalchemy import text
 
 from app.core.access import public
 from app.core.api import Api
@@ -19,6 +19,6 @@ app = Api()
 @app.get("/api/health", dependencies=[Depends(public(HEALTH_LIMIT))])
 def check_health() -> dict[str, str]:
     with engine.connect() as connection:
-        connection.execute(text("SELECT 1"))
+        connection.execute(sa.text("SELECT 1"))
 
     return {"status": "ok"}

@@ -8,10 +8,19 @@ from sqlalchemy.orm import Session
 from app.core.database import engine
 from app.core.limits import Limit, count_attempt
 from app.core.models import Attempt
-from app.core.queue import add_task, queue
+from app.core.queue import Queue, add_task, queue
 from app.core.tasks import clean_up, run_lost_tasks_again
 
 pytestmark = pytest.mark.usefixtures("empty_queue")
+
+
+def add_waiting_task() -> None:
+    @queue.task(name="example", queue=Queue.TEXT)
+    def example() -> None:
+        pass
+
+    with Session(engine) as session, session.begin():
+        add_task(session, example)
 
 
 def make_days_pass(days: int) -> None:
@@ -46,12 +55,7 @@ def test_a_finished_task_is_removed_after_a_week(
     find_task_states: Callable[[str], list[str]],
     start_periodic_task: Callable[[str], None],
 ) -> None:
-    @queue.task(name="example")
-    def example() -> None:
-        pass
-
-    with Session(engine) as session, session.begin():
-        add_task(session, example)
+    add_waiting_task()
 
     run_waiting_tasks()
     make_days_pass(days)
@@ -70,19 +74,10 @@ def test_a_task_without_success_is_removed_too(
     find_task_states: Callable[[str], list[str]],
     start_periodic_task: Callable[[str], None],
 ) -> None:
-    @queue.task(name="example")
-    def example() -> None:
-        pass
-
-    with Session(engine) as session, session.begin():
-        add_task(session, example)
+    add_waiting_task()
 
     with engine.begin() as connection:
-        connection.execute(sa.text("UPDATE procrastinate_jobs SET status = 'doing'"))
-        connection.execute(
-            sa.text("UPDATE procrastinate_jobs SET status = :end"),
-            {"end": end},
-        )
+        connection.execute(sa.text("UPDATE procrastinate_jobs SET status = :end"), {"end": end})
 
     make_days_pass(8)
 
@@ -104,12 +99,7 @@ def test_a_lost_task_runs_again_until_it_had_three_attempts(
     find_task_states: Callable[[str], list[str]],
     start_periodic_task: Callable[[str], None],
 ) -> None:
-    @queue.task(name="example")
-    def example() -> None:
-        pass
-
-    with Session(engine) as session, session.begin():
-        add_task(session, example)
+    add_waiting_task()
 
     leave_task_without_a_worker(earlier_attempts)
 
@@ -141,12 +131,7 @@ def test_the_task_of_a_live_worker_is_left_alone(
     find_task_states: Callable[[str], list[str]],
     start_periodic_task: Callable[[str], None],
 ) -> None:
-    @queue.task(name="example")
-    def example() -> None:
-        pass
-
-    with Session(engine) as session, session.begin():
-        add_task(session, example)
+    add_waiting_task()
 
     add_worker(20)
     give_task_to_the_worker()

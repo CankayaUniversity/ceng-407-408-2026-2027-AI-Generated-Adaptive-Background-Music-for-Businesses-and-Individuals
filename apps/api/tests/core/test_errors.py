@@ -1,6 +1,4 @@
-import importlib
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
@@ -11,8 +9,7 @@ from pydantic import BaseModel
 from app.core.api import Api
 from app.core.errors import AppError, NotFound, Unexpected, WrongInput
 from app.core.language import TEXTS, Language
-
-API_FOLDER = Path(__file__).parents[2]
+from app.core.modules import import_modules
 
 
 class Song(BaseModel):
@@ -100,8 +97,7 @@ def find_app_errors(kind: type[AppError]) -> Iterator[type[AppError]]:
 
 @pytest.mark.parametrize("language", Language)
 def test_each_error_has_a_text_and_each_text_has_an_error(language: Language) -> None:
-    for file in (API_FOLDER / "app").rglob("*.py"):
-        importlib.import_module(".".join(file.relative_to(API_FOLDER).with_suffix("").parts))
+    import_modules("*.py")
 
     texts = TEXTS[language]["errors"]
 

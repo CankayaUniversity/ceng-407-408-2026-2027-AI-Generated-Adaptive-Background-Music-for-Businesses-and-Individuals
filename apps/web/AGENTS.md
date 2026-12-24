@@ -12,7 +12,7 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 - All text is in `src/locales/tr.json` and `src/locales/en.json`. Turkish is the default, and the cookie `language` holds the choice of the user. Names of pages are in `pages`, and texts that two parts use are in `shared`. A test fails when a language has no such text or when a text has two names.
 - The source of each page contains all texts of these files. Thus the texts of the admin area go to `src/locales/admin`, and only the admin layout loads them.
 - `src/proxy.ts` gives each page a strict content policy. A script, a picture or a sound from a new place needs a change there.
-- Next.js cuts each request body for `/api` at 10 MB and gives no error. `proxyClientMaxBodySize` in `next.config.ts` changes this limit.
+- Next.js cuts each request body for `/api` at 10 MB and does not tell the user. `experimental.proxyClientMaxBodySize` in `next.config.ts` changes this limit.
 - There is no design system package. `src/app/globals.css` holds the colours, sizes and motion curves as CSS variables. Each component has one CSS module.
 - Share a look with `composes`, for example from `card.module.css` or `field.module.css`. Do not set a property of the shared class again, because the order of the styles can be different in production.
 - Only `src/app/(main)/layout.module.css` decides between phone and wide screen. A part that is only for phones goes into its `phoneOnly` area.

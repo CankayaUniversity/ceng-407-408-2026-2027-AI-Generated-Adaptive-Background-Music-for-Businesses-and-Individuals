@@ -25,16 +25,16 @@ version_locations = ["%(here)s/migrations/versions", "procrastinate.contrib.alem
 file_template = "%%(year)d_%%(month).2d_%%(day).2d_%%(slug)s"
 
 [[tool.alembic.post_write_hooks]]
-name = "lint"
-type = "exec"
-executable = "%(here)s/.venv/bin/ruff"
-options = "check --fix --no-cache --quiet REVISION_SCRIPT_FILENAME"
-
-[[tool.alembic.post_write_hooks]]
 name = "format"
 type = "exec"
 executable = "%(here)s/.venv/bin/ruff"
 options = "format --no-cache --quiet REVISION_SCRIPT_FILENAME"
+
+[[tool.alembic.post_write_hooks]]
+name = "lint"
+type = "exec"
+executable = "%(here)s/.venv/bin/ruff"
+options = "check --fix --no-cache --quiet REVISION_SCRIPT_FILENAME"
 
 [tool.ruff]
 line-length = 100
@@ -90,7 +90,8 @@ ban-relative-imports = "all"
 "contextlib.suppress".msg = "Handle the error or let it go on."
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["PLR2004", "S101", "S603"]
+"tests/**" = ["PLR2004", "S101"]
+"tests/core/test_logs.py" = ["S603"]
 
 [tool.ruff.lint.pylint]
 max-statements = 20

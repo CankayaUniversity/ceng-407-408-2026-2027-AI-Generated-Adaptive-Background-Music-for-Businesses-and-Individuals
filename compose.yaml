@@ -50,19 +50,10 @@ services:
       retries: 12
 
   worker:
-    build: *api
+    extends: api
 
     command: python -m app.worker
     init: true
-
-    networks: [files, private, public]
-    secrets: [database_password, encryption_keys, storage_users]
-
-    depends_on:
-      migrations:
-        condition: service_completed_successfully
-      storage:
-        condition: service_healthy
 
     restart: unless-stopped
     stop_grace_period: 10m

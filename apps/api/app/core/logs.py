@@ -9,7 +9,6 @@ from collections.abc import Mapping
 from contextvars import ContextVar
 from datetime import UTC, datetime
 from http import HTTPMethod
-from pathlib import Path
 from time import perf_counter
 from types import TracebackType
 from typing import TextIO, override
@@ -18,7 +17,8 @@ from uuid import uuid4
 from fastapi.routing import APIRoute
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-API_FOLDER = Path(__file__).parents[2]
+from app.core.modules import API_FOLDER
+
 JOB_FIELDS = ("id", "task_name", "attempts")
 FAILED_LINE = json.dumps({"level": "error", "message": "a log line could not be written"})
 

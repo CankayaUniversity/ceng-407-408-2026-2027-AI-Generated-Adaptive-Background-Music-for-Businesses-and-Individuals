@@ -23,13 +23,15 @@ The tasks are in implementation order. Each task comes after the tasks that it n
 
 4. ACCOUNTS
 - HTTPS address for the app, because email links, the Google sign-in and the camera need it
-- Give the API the real address of each visitor, so that the limits count each visitor alone
+- Send /api from Caddy directly to the API. Then the limits count each visitor alone, and the log of the web app never has an address with data of a user
+- Refuse a request that changes data and does not come from the app
+- Limit the size of each request body. Only a photo can have 10 MB
 - User, moderator and admin roles
 - Make the first admin with a command
 - Separate area for admins. A moderator sees only reports and content
 - Ask for the password again at the entrance
 - Audit log of each admin action
-- First admin page: enter and test the mail account and the Google sign-in
+- First admin page: enter and test the mail account and the Google sign-in. A saved key shows only its last four characters
 - Terms, with the use policy of the music model
 - Privacy with the KVKK text, cookies and copyright pages
 - Emails in Turkish and English: verify, reset, welcome, new device, account deleted

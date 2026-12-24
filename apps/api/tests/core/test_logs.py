@@ -11,10 +11,10 @@ from pathlib import Path
 
 import httpx2
 import pytest
+import sqlalchemy as sa
 from fastapi import APIRouter
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
-from sqlalchemy import text
 from starlette.applications import Starlette
 from starlette.types import Receive, Scope, Send
 
@@ -40,11 +40,11 @@ def make_example_api() -> Api:
         del name
 
         with engine.begin() as connection:
-            connection.execute(text("CREATE TEMPORARY TABLE people (email text PRIMARY KEY)"))
+            connection.execute(sa.text("CREATE TEMPORARY TABLE people (email text PRIMARY KEY)"))
 
             for _ in range(2):
                 connection.execute(
-                    text("INSERT INTO people VALUES (:email)"), {"email": person.email}
+                    sa.text("INSERT INTO people VALUES (:email)"), {"email": person.email}
                 )
 
     api = Api()

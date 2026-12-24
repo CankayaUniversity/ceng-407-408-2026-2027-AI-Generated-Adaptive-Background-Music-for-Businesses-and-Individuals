@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import URL
 
 SECRETS_FOLDER = Path("/run/secrets")
@@ -26,6 +26,8 @@ class StorageIdentity(BaseModel):
 
 
 class StorageUsers(BaseModel):
+    model_config = ConfigDict(hide_input_in_errors=True)
+
     identities: tuple[StorageIdentity]
 
 

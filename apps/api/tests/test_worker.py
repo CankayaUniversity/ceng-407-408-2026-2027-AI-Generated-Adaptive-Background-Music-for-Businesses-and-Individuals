@@ -3,8 +3,6 @@ import multiprocessing
 import time
 from collections.abc import Callable, Iterator
 from datetime import datetime
-from importlib import import_module
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -13,11 +11,11 @@ from procrastinate.periodic import PeriodicDeferrer
 from procrastinate.tasks import Task
 
 from app.admin.tasks import encrypt_saved_keys_again
+from app.core.modules import import_modules
 from app.core.queue import NoLiveWorkerError, Queue, check_workers, queue
 from app.core.tasks import clean_up, run_lost_tasks_again
-from app.worker import TASK_MODULES, main
+from app.worker import main
 
-API_FOLDER = Path(__file__).parents[1]
 SECONDS_TO_WAIT = 30
 TURKEY = ZoneInfo("Europe/Istanbul")
 
@@ -25,8 +23,7 @@ NIGHTLY_TASKS = [clean_up, encrypt_saved_keys_again]
 
 
 def find_own_tasks() -> list[Task[..., object, ...]]:
-    for module in TASK_MODULES:
-        import_module(module)
+    import_modules("tasks.py")
 
     return [task for task in set(queue.tasks.values()) if task.func.__module__.startswith("app.")]
 
@@ -60,15 +57,6 @@ def worker() -> Iterator[multiprocessing.process.BaseProcess]:
     process.join()
 
 
-def test_the_worker_knows_each_task_module() -> None:
-    known_files = {module.replace(".", "/") + ".py" for module in TASK_MODULES}
-    task_files = {
-        file.relative_to(API_FOLDER).as_posix() for file in (API_FOLDER / "app").rglob("tasks.py")
-    }
-
-    assert known_files == task_files
-
-
 def test_the_worker_serves_each_queue_with_four_tasks_at_a_time(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -93,6 +81,11 @@ def test_a_task_takes_only_numbers_and_returns_nothing(task: Task[..., object, .
     assert [value for value in values if value.annotation is not int] == []
     assert [value.name for value in unnamed if value.name != "timestamp"] == []
     assert signature.return_annotation is None
+
+
+@pytest.mark.parametrize("task", find_own_tasks(), ids=lambda task: task.name)
+def test_a_task_waits_in_a_queue_that_the_worker_serves(task: Task[..., object, ...]) -> None:
+    assert task.queue in Queue
 
 
 def find_last_start(task_name: str, now: datetime) -> datetime:
@@ -138,14 +131,11 @@ def test_a_care_task_waits_only_one_time(
 @pytest.mark.usefixtures("empty_queue")
 def test_the_worker_does_tasks_until_it_is_asked_to_stop(
     worker: multiprocessing.process.BaseProcess,
-    start_periodic_task: Callable[[str], None],
     find_task_states: Callable[[str], list[str]],
 ) -> None:
-    wait_until(has_live_worker)
+    wait_until(lambda: find_task_states(clean_up.name) == ["succeeded"])
 
-    start_periodic_task(clean_up.name)
-
-    wait_until(lambda: "succeeded" in find_task_states(clean_up.name))
+    assert has_live_worker()
 
     worker.terminate()
     worker.join(SECONDS_TO_WAIT)

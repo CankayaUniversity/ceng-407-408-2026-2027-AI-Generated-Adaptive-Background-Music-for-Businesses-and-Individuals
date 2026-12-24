@@ -10,7 +10,7 @@ from app.admin.models import SavedKey
 from app.core import config, security
 from app.core.database import Base, engine
 from app.core.models import Attempt
-from app.core.queue import queue
+from app.core.queue import Queue, queue
 from app.main import app
 
 
@@ -94,7 +94,9 @@ def run_waiting_tasks(monkeypatch: pytest.MonkeyPatch) -> Callable[[], None]:
         with monkeypatch.context() as without_periodic_tasks:
             without_periodic_tasks.setattr(queue.periodic_registry, "periodic_tasks", {})
 
-            queue.run_worker(wait=False, install_signal_handlers=False, listen_notify=False)
+            queue.run_worker(
+                queues=list(Queue), wait=False, install_signal_handlers=False, listen_notify=False
+            )
 
     return run
 
