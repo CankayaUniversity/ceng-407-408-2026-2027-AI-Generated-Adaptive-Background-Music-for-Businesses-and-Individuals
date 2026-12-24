@@ -1,0 +1,39 @@
+import { useTranslations } from 'next-intl'
+
+import type { Mood } from '@/lib/mood'
+
+import styles from './mood-map.module.css'
+
+export function MoodMap({ mood }: { mood: Mood }) {
+  const text = useTranslations('moodAxes')
+  const x = 110 + mood.valence * 78
+  const y = 110 - mood.energy * 78
+
+  return (
+    <svg className={styles.map} viewBox="0 0 220 220" aria-hidden="true">
+      <circle className={styles.glow} cx="110" cy="110" r="86" />
+
+      <path className={styles.axis} d="M22 110H198M110 22V198" />
+
+      <text x="110" y="14">
+        {text('energy.veryHigh')}
+      </text>
+
+      <text x="110" y="214">
+        {text('energy.veryLow')}
+      </text>
+
+      <text x="22" y="102">
+        {text('valence.veryLow')}
+      </text>
+
+      <text x="198" y="102">
+        {text('valence.veryHigh')}
+      </text>
+
+      <circle className={styles.halo} cx={x} cy={y} r="12" />
+
+      <circle className={styles.dot} cx={x} cy={y} r="6" />
+    </svg>
+  )
+}

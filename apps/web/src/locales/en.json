@@ -45,7 +45,12 @@
     "followingEmpty": "Follow profiles on Explore to fill this list.",
     "recent": "Recently played",
     "recentEmpty": "Play a song and it shows up here.",
-    "mine": "Your songs"
+    "mine": "Your songs",
+    "currentMood": "Current mood",
+    "moodHistory": "Mood history",
+    "sampleChart": "A sample view of a café evening.",
+    "sampleDay": "A sample view of one day.",
+    "shownAxis": "Value shown"
   },
   "search": {
     "description": "Songs, playlists and people.",

@@ -45,7 +45,12 @@
     "followingEmpty": "Bu listeyi doldurmak için Keşfet sayfasından profil takip edin.",
     "recent": "Son çalınanlar",
     "recentEmpty": "Bir şarkı çalın, burada görünsün.",
-    "mine": "Şarkılarınız"
+    "mine": "Şarkılarınız",
+    "currentMood": "Şu anki hava",
+    "moodHistory": "Gün içindeki hava",
+    "sampleChart": "Bir kafe akşamından örnek görünüm.",
+    "sampleDay": "Bir günden örnek görünüm.",
+    "shownAxis": "Gösterilen değer"
   },
   "search": {
     "description": "Şarkılar, çalma listeleri ve kişiler.",
