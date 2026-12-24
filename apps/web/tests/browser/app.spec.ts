@@ -110,7 +110,7 @@ test('a tab on the profile shows its own list', async ({ page }) => {
   await page.goto('/profile')
 
   await expect(page.getByRole('link', { name: 'Make a song' })).toBeVisible()
-  await page.getByText('Followers', { exact: true }).click()
+  await page.getByRole('button', { name: /Followers/ }).click()
 
   await expect(page.getByRole('radio', { name: 'Followers' })).toBeChecked()
   await expect(page.getByText('People who follow you appear here.')).toBeVisible()

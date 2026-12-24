@@ -1,5 +1,3 @@
-'use client'
-
 import {
   MusicalNoteIcon,
   QueueListIcon,
@@ -7,30 +5,27 @@ import {
   UserPlusIcon,
 } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { ButtonLink } from '@/components/button-link'
 import { ChoiceGroup } from '@/components/choice-group'
 import { EmptyState } from '@/components/empty-state'
 
+import { profileTabs, type ProfileTab } from './profile-tab'
+import { profileTabIcons } from './profile-tab-icons'
 import styles from './profile-tabs.module.css'
+import { useProfileTabLabels } from './use-profile-tab-labels'
 
-const tabs = ['songs', 'playlists', 'followers', 'following'] as const
+type ProfileTabsProps = {
+  tab: ProfileTab
+  onSelect: (tab: ProfileTab) => void
+}
 
-type Tab = (typeof tabs)[number]
-
-export function ProfileTabs() {
+export function ProfileTabs({ tab, onSelect }: ProfileTabsProps) {
   const text = useTranslations()
-  const [tab, setTab] = useState<Tab>('songs')
+  const labels = useProfileTabLabels()
 
-  const labels: Record<Tab, string> = {
-    songs: text('profile.songs'),
-    playlists: text('library.playlists'),
-    followers: text('profile.followers'),
-    following: text('profile.following'),
-  }
-
-  const panels: Record<Tab, ReactNode> = {
+  const panels: Record<ProfileTab, ReactNode> = {
     songs: (
       <EmptyState
         icon={<MusicalNoteIcon aria-hidden="true" />}
@@ -79,9 +74,13 @@ export function ProfileTabs() {
         <ChoiceGroup
           label={text('pages.profile')}
           look="tabs"
-          choices={tabs.map((value) => ({ value, label: labels[value] }))}
+          choices={profileTabs.map((value) => {
+            const Icon = profileTabIcons[value]
+
+            return { value, label: labels[value], icon: <Icon aria-hidden="true" /> }
+          })}
           value={tab}
-          onChange={setTab}
+          onChange={onSelect}
         />
       </div>
 

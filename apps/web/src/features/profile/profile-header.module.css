@@ -1,88 +1,31 @@
 .header {
-  position: relative;
-  display: grid;
-  gap: 1rem;
-  justify-items: center;
+  composes: surface from '../../components/card.module.css';
   overflow: hidden;
-  padding: 2rem 1.25rem 1.5rem;
-  border-radius: var(--radius-card);
-  background: linear-gradient(
-    var(--color-accent),
-    color-mix(in srgb, var(--color-accent) 80%, var(--color-page))
-  );
-  color: var(--color-on-accent);
 }
 
-.decorations {
-  position: absolute;
-  inset: 0;
+.body {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0 1.5rem 1.25rem;
 }
 
-.decoration {
-  position: absolute;
-  width: 1.75rem;
-  height: 1.75rem;
-  translate: -50% 0;
-  opacity: 0.25;
-}
-
-.decoration:nth-child(1) {
-  left: 6%;
-  top: 18%;
-  rotate: -18deg;
-}
-
-.decoration:nth-child(2) {
-  left: 18%;
-  top: 55%;
-  rotate: 12deg;
-}
-
-.decoration:nth-child(3) {
-  left: 31%;
-  top: 14%;
-  rotate: 8deg;
-}
-
-.decoration:nth-child(4) {
-  left: 44%;
-  top: 48%;
-  rotate: -10deg;
-}
-
-.decoration:nth-child(5) {
-  left: 57%;
-  top: 12%;
-  rotate: 16deg;
-}
-
-.decoration:nth-child(6) {
-  left: 68%;
-  top: 56%;
-  rotate: -14deg;
-}
-
-.decoration:nth-child(7) {
-  left: 80%;
-  top: 20%;
-  rotate: 10deg;
-}
-
-.decoration:nth-child(8) {
-  left: 92%;
-  top: 50%;
-  rotate: -8deg;
+.identity {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
 }
 
 .avatar {
   position: relative;
   display: grid;
+  flex: none;
   place-items: center;
   width: 8rem;
   height: 8rem;
+  margin-top: -3rem;
+  border: 0.25rem solid var(--color-surface);
   border-radius: 50%;
-  background: var(--color-surface);
-  box-shadow: 0 0.5rem 1.5rem #00000040;
+  background: var(--color-page);
   color: var(--color-accent);
 }
 
@@ -92,24 +35,8 @@
 }
 
 .name {
-  position: relative;
-  font-size: clamp(2.5rem, 1rem + 5vw, 5rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-@media (min-width: 48rem) {
-  .header {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: end;
-    justify-items: start;
-    padding: 4rem 1.5rem 1.5rem;
-  }
-
-  .avatar {
-    width: 12rem;
-    height: 12rem;
-  }
+  margin-top: 1rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
 }

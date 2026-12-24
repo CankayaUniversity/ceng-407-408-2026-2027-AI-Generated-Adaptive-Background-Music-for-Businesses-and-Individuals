@@ -8,3 +8,9 @@
   overflow-x: auto;
   padding: 0.25rem;
 }
+
+@media (max-width: 30rem) {
+  .bar svg {
+    display: none;
+  }
+}
