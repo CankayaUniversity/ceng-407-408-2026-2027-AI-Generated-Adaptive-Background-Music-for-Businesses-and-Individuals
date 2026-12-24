@@ -1,10 +1,12 @@
 import { ArrowUpTrayIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+
+import { shrinkPhoto } from '@/lib/photo'
 
 import styles from './photo-field.module.css'
 
-type PhotoProblem = 'tooLarge' | 'wrongType'
+type PhotoProblem = 'tooLarge' | 'wrongType' | 'unreadable'
 
 type PhotoFieldProps = {
   onPhoto: (photo: Blob) => void
@@ -24,6 +26,33 @@ function findProblem(file: File): PhotoProblem | null {
 export function PhotoField({ onPhoto }: PhotoFieldProps) {
   const text = useTranslations('mood.photo')
   const [problem, setProblem] = useState<PhotoProblem | null>(null)
+  const isShown = useRef(false)
+
+  useEffect(() => {
+    isShown.current = true
+
+    return () => {
+      isShown.current = false
+    }
+  }, [])
+
+  async function preparePhoto(file: File) {
+    try {
+      const photo = await shrinkPhoto(file)
+
+      if (!photo) {
+        setProblem('unreadable')
+      } else if (isShown.current) {
+        onPhoto(photo)
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException)) {
+        throw error
+      }
+
+      setProblem('unreadable')
+    }
+  }
 
   function choosePhoto(file: File | undefined) {
     if (!file) {
@@ -35,7 +64,7 @@ export function PhotoField({ onPhoto }: PhotoFieldProps) {
     setProblem(newProblem)
 
     if (!newProblem) {
-      onPhoto(file)
+      void preparePhoto(file)
     }
   }
 
