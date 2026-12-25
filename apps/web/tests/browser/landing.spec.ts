@@ -29,13 +29,16 @@ test('the guide goes step by step', async ({ page }) => {
 
 test('a visitor changes the language and it stays', async ({ page }) => {
   await page.goto('/')
+  await expect(page).toHaveTitle('Zonedio | Mood music')
 
   const languages = page.getByRole('form', { name: 'Language' })
 
   await languages.getByRole('button', { name: 'Türkçe' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
+  await expect(page).toHaveTitle('Zonedio | Ortam müziği')
 
   await page.goto('/login')
+  await expect(page).toHaveTitle('Giriş yap | Zonedio')
   await expect(page.getByRole('heading', { level: 1, name: 'Giriş yap' })).toBeVisible()
 
   await page.goto('/')

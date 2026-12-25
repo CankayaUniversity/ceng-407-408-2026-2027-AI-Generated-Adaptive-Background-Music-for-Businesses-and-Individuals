@@ -10,7 +10,7 @@ import {
 } from './addresses'
 
 type PublicPage = {
-  title: string
+  title: NonNullable<Metadata['title']>
   description: string
   address: Route
 }

@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const text = await getTranslations()
 
   return createPublicPage({
-    title: text('help.title'),
+    title: text('pages.help'),
     description: text('help.description'),
     address: helpAddress,
   })

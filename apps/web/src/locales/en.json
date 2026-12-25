@@ -24,6 +24,11 @@
     "editProfile": "Edit profile",
     "help": "Help"
   },
+  "tabTitles": {
+    "landing": "Mood music",
+    "privacy": "Privacy",
+    "forgotPassword": "Password help"
+  },
   "shared": {
     "analyzeMood": "Analyze mood",
     "noMood": "No mood yet",

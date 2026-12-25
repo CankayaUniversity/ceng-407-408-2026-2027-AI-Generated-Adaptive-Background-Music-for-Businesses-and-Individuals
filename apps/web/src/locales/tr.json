@@ -24,6 +24,11 @@
     "editProfile": "Profili düzenle",
     "help": "Yardım"
   },
+  "tabTitles": {
+    "landing": "Ortam müziği",
+    "privacy": "Gizlilik",
+    "forgotPassword": "Şifre yardımı"
+  },
   "shared": {
     "analyzeMood": "Ortamı analiz et",
     "noMood": "Henüz analiz yok",
