@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 
 import { password } from './people'
+import { test } from './returning'
 
 test('the password and sign-up links share a row', async ({ page }) => {
   await page.goto('/login')

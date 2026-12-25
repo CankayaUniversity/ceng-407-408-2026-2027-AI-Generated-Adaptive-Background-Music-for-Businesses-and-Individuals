@@ -1,7 +1,7 @@
 .place {
   position: fixed;
   right: 1rem;
-  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  bottom: var(--space-above-tabs);
   left: 1rem;
   z-index: 2;
   display: grid;
@@ -43,15 +43,11 @@
 }
 
 :global(body):has([data-player-bar]) .place {
-  bottom: calc(9.25rem + env(safe-area-inset-bottom));
+  bottom: var(--space-above-player);
 }
 
 @media (min-width: 48rem) {
   .place {
     bottom: 1rem;
-  }
-
-  :global(body):has([data-player-bar]) .place {
-    bottom: 6.5rem;
   }
 }

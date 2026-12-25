@@ -7,8 +7,6 @@ import { Closing } from '@/features/landing/closing'
 import { Hero } from '@/features/landing/hero'
 import { HowItWorks } from '@/features/landing/how-it-works'
 import { Reveal } from '@/features/landing/reveal'
-import { SectionLinks } from '@/features/landing/section-links'
-import { TopBar } from '@/features/landing/top-bar'
 import { VenueCovers } from '@/features/landing/venue-covers'
 import { homeAddress, landingAddress } from '@/lib/addresses'
 import { formatPageTitle } from '@/lib/page-title'
@@ -37,10 +35,6 @@ export default async function LandingPage() {
 
   return (
     <>
-      <TopBar>
-        <SectionLinks />
-      </TopBar>
-
       <main>
         <Hero />
 

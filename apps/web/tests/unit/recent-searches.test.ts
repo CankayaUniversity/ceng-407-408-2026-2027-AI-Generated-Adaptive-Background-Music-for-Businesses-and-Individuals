@@ -8,12 +8,15 @@ import {
   rememberSearch,
 } from '../../src/lib/recent-searches'
 
+import { allowSaving } from './allow-saving'
+
 const saved = new Map<string, string>()
 
 const readSaved = () => readSearches(saved.get('recent searches of a visitor') ?? null)
 
 beforeEach(() => {
   saved.clear()
+  allowSaving()
 
   vi.stubGlobal('window', {
     localStorage: {

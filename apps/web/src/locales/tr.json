@@ -74,6 +74,33 @@
     "nothingFound": "“{words}” için sonuç yok",
     "back": "Geri"
   },
+  "cookies": {
+    "title": "Çerez tercihleri",
+    "summary": "Çerezler oturumunuzu açık tutar ve tercihlerinizi hatırlar. İzin verirseniz bu tarayıcı çalma sıranızı, aramalarınızı ve şarkı planındaki değişiklikleri de hatırlar.",
+    "details": "Çerezleri nasıl kullanıyoruz?",
+    "dismiss": "İsteğe bağlı çerezlere izin vermeden kapat",
+    "accept": "Tümünü kabul et",
+    "reject": "İsteğe bağlıları reddet",
+    "customize": "Özelleştir",
+    "save": "Tercihleri kaydet",
+    "failed": "Tercihleriniz kaydedilemedi. Tarayıcınızın çerez ayarlarını kontrol edip tekrar deneyin.",
+    "description": "Tekrar geldiğinizde bu tarayıcının neleri hatırlayacağını seçin.",
+    "necessary": "Zorunlu çerezler",
+    "required": "Oturumunuzu açık tutar, dil ve çerez tercihlerinizi hatırlar.",
+    "player": {
+      "name": "Bu cihazda çalma",
+      "description": "Çalma sıranızı, şarkıda kaldığınız yeri, ses düzeyini ve çalma modlarını saklar."
+    },
+    "searches": {
+      "name": "Arama geçmişi",
+      "description": "Arama sayfasını açtığınızda son aramalarınızı gösterir."
+    },
+    "plans": {
+      "name": "Şarkı planı değişiklikleri",
+      "description": "Değiştirdiğiniz açıklamaları ve plandan çıkardığınız şarkıları hatırlar."
+    },
+    "withdraw": "Tercihlerinizi dilediğiniz zaman değiştirebilirsiniz. Bir seçeneği kapatıp kaydettiğinizde o seçeneğe ait kayıtlar bu tarayıcıdan silinir."
+  },
   "landing": {
     "title": "Mekânınızın mood’una uyan <accent>müzik</accent>",
     "description": "Zonedio mekânınızın mood’unu anlar ve bu mood’a uygun yeni şarkılar yapar.",

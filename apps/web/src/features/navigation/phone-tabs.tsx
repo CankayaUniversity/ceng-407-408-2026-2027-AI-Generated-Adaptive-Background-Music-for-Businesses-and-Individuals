@@ -17,7 +17,7 @@ export function PhoneTabs() {
   const text = useTranslations()
 
   return (
-    <nav className={styles.tabs} aria-label={text('navigation.label')}>
+    <nav data-phone-tabs className={styles.tabs} aria-label={text('navigation.label')}>
       {tabs.map(({ page, label }) => (
         <NavLink key={page} page={page} label={text(label)} className={styles.tab} />
       ))}

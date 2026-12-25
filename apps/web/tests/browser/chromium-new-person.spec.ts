@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
 import { answerTheQuestions, deleteAccount, invite, openPageAs, signUp } from './new-account'
@@ -12,6 +12,7 @@ import {
   planSongs,
   readTheRoom,
 } from './new-song'
+import { test } from './returning'
 
 function makePerson() {
   const key = randomUUID().slice(0, 8)

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 
-import { TopBar } from '@/features/landing/top-bar'
 import { LegalPage } from '@/features/legal/legal-page'
 import { Operator } from '@/features/legal/operator'
 import { termsAddress } from '@/lib/addresses'
@@ -26,17 +25,13 @@ export default async function TermsPage() {
   const { terms } = legalTexts[await getLocale()]
 
   return (
-    <>
-      <TopBar />
-
-      <main>
-        <LegalPage
-          title={pages('terms')}
-          document={terms}
-          changedOn={changedOn}
-          facts={{ copyright: <Operator /> }}
-        />
-      </main>
-    </>
+    <main>
+      <LegalPage
+        title={pages('terms')}
+        document={terms}
+        changedOn={changedOn}
+        facts={{ copyright: <Operator /> }}
+      />
+    </main>
   )
 }

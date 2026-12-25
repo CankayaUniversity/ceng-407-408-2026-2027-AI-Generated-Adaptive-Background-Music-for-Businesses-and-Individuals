@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
 import { Card } from '@/components/card'
+import { CookieSettings } from '@/components/cookies/cookie-settings'
 import { Switch } from '@/components/switch'
 import type { Schema } from '@/lib/api/schema-type'
 
@@ -56,9 +57,13 @@ export function PreferenceCards({ saved }: { saved: Schema<'Preferences'> }) {
             onChange={(isOn) => changePreferences({ tells_about_followers: isOn })}
           />
 
-          <Link className={styles.link} href="/privacy">
-            {text('pages.privacy')}
-          </Link>
+          <div className={styles.actions}>
+            <CookieSettings />
+
+            <Link className={styles.link} href="/privacy">
+              {text('pages.privacy')}
+            </Link>
+          </div>
         </div>
       </Card>
     </>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 
-import { TopBar } from '@/features/landing/top-bar'
+import { CookieSettings } from '@/components/cookies/cookie-settings'
 import { Companies } from '@/features/legal/companies'
 import { LegalPage } from '@/features/legal/legal-page'
 import { Operator } from '@/features/legal/operator'
@@ -27,17 +27,13 @@ export default async function PrivacyPage() {
   const { privacy } = legalTexts[await getLocale()]
 
   return (
-    <>
-      <TopBar />
-
-      <main>
-        <LegalPage
-          title={pages('privacy')}
-          document={privacy}
-          changedOn={changedOn}
-          facts={{ operator: <Operator />, companies: <Companies /> }}
-        />
-      </main>
-    </>
+    <main>
+      <LegalPage
+        title={pages('privacy')}
+        document={privacy}
+        changedOn={changedOn}
+        facts={{ operator: <Operator />, companies: <Companies />, cookies: <CookieSettings /> }}
+      />
+    </main>
   )
 }

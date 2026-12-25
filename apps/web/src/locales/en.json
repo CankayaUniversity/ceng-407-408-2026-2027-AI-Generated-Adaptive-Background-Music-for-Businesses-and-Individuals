@@ -74,6 +74,33 @@
     "nothingFound": "No results for “{words}”",
     "back": "Back"
   },
+  "cookies": {
+    "title": "Cookie preferences",
+    "summary": "Cookies keep you signed in and remember your choices. With your permission, this browser can also remember your playback, searches and song plan edits.",
+    "details": "How we use cookies",
+    "dismiss": "Close without allowing optional cookies",
+    "accept": "Accept all",
+    "reject": "Reject optional",
+    "customize": "Customize",
+    "save": "Save preferences",
+    "failed": "We couldn’t save your preferences. Check your browser’s cookie settings and try again.",
+    "description": "Choose what this browser remembers when you return.",
+    "necessary": "Required cookies",
+    "required": "These keep you signed in and remember your language and cookie preferences.",
+    "player": {
+      "name": "Playback on this device",
+      "description": "Keep your queue, playback position, volume and play modes."
+    },
+    "searches": {
+      "name": "Search history",
+      "description": "Show your recent searches when you open Search."
+    },
+    "plans": {
+      "name": "Song plan edits",
+      "description": "Remember the descriptions you changed and the songs you removed from your plan."
+    },
+    "withdraw": "You can change your mind at any time. Turning an option off and saving clears its saved data from this browser."
+  },
   "landing": {
     "title": "<accent>Music</accent> that fits the mood of your place",
     "description": "Zonedio reads the mood of your place and makes songs for it.",

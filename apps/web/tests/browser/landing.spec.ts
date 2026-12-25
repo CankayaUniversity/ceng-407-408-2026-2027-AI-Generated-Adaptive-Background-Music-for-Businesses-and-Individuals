@@ -48,3 +48,24 @@ test('a visitor changes the language and it stays', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Music that fits')
 })
+
+test('the logo stays in place across the start page and legal pages', async ({ page }) => {
+  const header = page.getByRole('banner')
+  const logo = header.getByRole('img', { name: 'Zonedio' })
+
+  await page.goto('/')
+  await expect(logo).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  const start = await logo.boundingBox()
+
+  for (const address of ['/privacy', '/terms']) {
+    await page.goto(address)
+    await expect(logo).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+
+    expect(await logo.boundingBox()).toEqual(start)
+  }
+
+  await header.getByRole('link', { name: 'Places' }).click()
+  await expect(page.locator('#venues')).toBeInViewport()
+})

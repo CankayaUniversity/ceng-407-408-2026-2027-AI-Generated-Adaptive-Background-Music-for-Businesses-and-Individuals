@@ -91,7 +91,8 @@
         "id": "operator",
         "title": "Kim sorumlu?",
         "content": [
-          "Zonedio, Çankaya Üniversitesi öğrencilerinin yürüttüğü ücretsiz bir araştırma projesidir. Bu sayfa, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 10. maddesine göre hazırlanan aydınlatma metnidir."
+          "Zonedio, Çankaya Üniversitesi öğrencilerinin yürüttüğü ücretsiz bir araştırma projesidir. Bu aydınlatma metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (KVKK) 10. maddesi uyarınca verilerinizi nasıl kullandığımızı açıklar. Avrupa Birliği Genel Veri Koruma Tüzüğü’nün (GDPR) uygulandığı durumlarda sahip olduğunuz hakları da anlatır.",
+          "Bu metni okumanız veya kullanım koşullarını kabul etmeniz, tarayıcınıza isteğe bağlı bilgileri kaydetmemize ya da ortam fotoğrafınızı işlememize izin verdiğiniz anlamına gelmez. Her amaç için ayrı ayrı rızanızı isteriz."
         ]
       },
       {
@@ -124,11 +125,11 @@
         "id": "basis",
         "title": "Hukuki sebepler",
         "content": [
-          "Bilgileri bu site üzerinden, elektronik yolla toplarız ve Kanun’un 5. maddesindeki şu sebeplere dayanırız:",
+          "Bilgilerinizi siteyi kullandığınız sırada elektronik ortamda toplarız. Aşağıdaki hukuki sebepler KVKK’nın 5. maddesine ve uygulandığı durumlarda GDPR’nin 6. maddesine dayanır.",
           [
-            "Hesap ve müzik bilgileri: aramızdaki kullanım sözleşmesini yerine getirmek için gereklidir (ikinci fıkra, c bendi).",
-            "Güvenlik bilgileri ve şikâyetler: siteyi ve kullanıcıları korumaya yönelik meşru menfaatimiz için gereklidir (ikinci fıkra, f bendi).",
-            "Fotoğraflar: yalnızca açık rızanızla işlenir (birinci fıkra)."
+            "Hesabınızı açmak ve istediğiniz müzik özelliklerini sunmak için hesap ve müzik bilgilerinizi ve oturum çerezini kullanırız. Bu bilgiler, aramızdaki sözleşmenin yerine getirilmesi için gereklidir (KVKK 5(2)(c), GDPR 6(1)(b)).",
+            "Siteyi ve kullanıcıları korumak için güvenlik bilgilerini ve şikâyetleri işleriz. Seçimlerinize uymak için dil ve çerez tercihlerinizi hatırlarız. Bu meşru menfaatlerimize ancak temel hak ve özgürlüklerinize zarar vermemek kaydıyla dayanırız (KVKK 5(2)(f), GDPR 6(1)(f)).",
+            "Ortam fotoğrafınızı işlemek ve aşağıdaki isteğe bağlı bilgilerin her birini tarayıcınızda saklamak için açık rızanızı alırız (KVKK 5(1), GDPR 6(1)(a)). Rızanızı istediğiniz zaman geri alabilirsiniz. Bu karar, daha önce rızanıza dayanarak yaptığımız işlemlerin hukuka uygunluğunu etkilemez."
           ]
         ]
       },
@@ -154,33 +155,51 @@
       },
       {
         "id": "cookies",
-        "title": "Çerezler",
+        "title": "Çerezler ve tarayıcı tercihleri",
         "content": [
-          "Yalnızca sitenin çalışması için gereken iki çerez kullanırız. Reklam veya izleme çerezi yoktur.",
+          "Zonedio kendi çerezlerini yerleştirir ve siteyi ziyaret ettiğinizde okur. Reklam veya takip çerezi kullanmayız. İsteğe bağlı seçeneklerin tümünü reddetseniz bile oturumunuzu açık tutmak ve tercihlerinizi uygulamak için şu çerezleri kullanırız.",
           [
-            "session: oturumunuzu açık tutar. Son kullanımdan 30 gün sonra biter.",
-            "language: seçtiğiniz dili hatırlar. Bir yıl sonra biter."
+            "“session” çerezi oturumunuzu açık tutar. Çıkış yaptığınızda veya siteyi 30 gün boyunca kullanmadığınızda silinir.",
+            "“language” çerezi, Türkçe veya İngilizce seçiminizi bir yıl boyunca hatırlar.",
+            "“preferences” çerezi hangi seçenekleri ne zaman seçtiğinizi ve gördüğünüz formun sürümünü kaydeder. Süresi 180 gündür. İsteğe bağlı seçeneklerin tümünü reddettiğinizde de aynı süre geçerlidir."
           ],
-          "Çalma sırası, ses düzeyi, son aramalarınız ve şarkı planınızdaki değişiklikler yalnızca bu cihazda, tarayıcınızda durur."
+          "Aşağıdaki bilgileri bir sonraki ziyaretiniz için kaydetmeden de siteyi kullanabilirsiniz. Başlangıçta tüm seçenekler kapalıdır. Bu tarayıcıda yalnızca izin verdiğiniz bilgilerin kopyalarını saklar ve okuruz.",
+          [
+            "Müzik çalar, çalma sıranızı, şarkıda kaldığınız yeri, ses düzeyini ve çalma ayarlarınızı hatırlayabilir.",
+            "Siteye döndüğünüzde son sekiz aramanızı görebilirsiniz.",
+            "Son şarkı planınızda düzenlediğiniz açıklamaları ve plandan çıkardığınız şarkıları hatırlayabiliriz."
+          ],
+          "Rızanızı değiştirmek veya geri almak için bu sayfanın altındaki ya da Ayarlar’daki Çerez tercihleri bölümünü açın. Dilediğiniz seçenekleri kapatıp kaydedin veya isteğe bağlı seçeneklerin tümünü reddedin. Her tarayıcıda ayrı seçim yapın.",
+          "Bir seçeneği kapattığınızda ilgili kopyaları, oturumunuzu kapattığınızda ise tüm isteğe bağlı kopyaları sileriz. Tercihinizin süresi dolarsa bu kopyaları siteyi bir sonraki kullanışınızda temizleriz. Site verilerini tarayıcınızdan da silebilirsiniz. Hesabınızı ve dinleme geçmişinizi ayrı ayarlardan yönetebilirsiniz."
         ]
       },
       {
         "id": "rights",
         "title": "Haklarınız",
         "content": [
-          "Kanun’un 11. maddesine göre bize başvurarak şunları isteyebilirsiniz:",
+          "KVKK’nın 11. maddesi kapsamında aşağıdaki haklara sahipsiniz.",
           [
             "Kişisel verilerinizin işlenip işlenmediğini öğrenmek ve bilgi almak",
             "İşleme amacını ve verilerin bu amaca uygun kullanılıp kullanılmadığını öğrenmek",
             "Verilerin yurt içinde veya yurt dışında kimlere aktarıldığını bilmek",
             "Eksik veya yanlış verileri düzelttirmek",
-            "Verilerin silinmesini veya yok edilmesini istemek",
+            "Yasal koşullar oluştuğunda verilerin silinmesini veya yok edilmesini istemek",
             "Düzeltme ve silme işlemlerinin verilerin aktarıldığı kişilere bildirilmesini istemek",
-            "Yalnızca otomatik sistemlerle yapılan bir analizin aleyhinize sonuç doğurmasına itiraz etmek",
+            "Verilerinizin yalnızca otomatik sistemlerle analiz edilmesiyle ortaya çıkan ve aleyhinize olan bir sonuca itiraz etmek",
             "Kanuna aykırı işleme nedeniyle uğradığınız zararın giderilmesini istemek"
           ],
-          "Başvurunuzu bu sayfadaki iletişim adresine veya Yardım sayfasındaki formla gönderebilirsiniz. En geç 30 gün içinde yanıt veririz. Yanıt kural olarak ücretsizdir.",
+          "Sorularınız için yukarıdaki iletişim adresini veya giriş yaptıktan sonra Yardım sayfasındaki formu kullanabilirsiniz. KVKK kapsamındaki başvurunuzu 13. maddede belirtilen yöntemlerle Türkçe olarak iletin. Elektronik posta kullanırsanız bize daha önce bildirdiğiniz ve kayıtlarımızda yer alan adresinizden yazın. Başvurunuzu en kısa sürede, en geç 30 gün içinde ve kural olarak ücretsiz yanıtlarız.",
           "Başvurunuz reddedilirse, yanıtı yetersiz bulursanız veya süresinde yanıt alamazsanız Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz. Süre, yanıtı öğrendiğiniz günden itibaren 30 gün, her durumda başvurudan itibaren 60 gündür."
+        ]
+      },
+      {
+        "id": "gdpr",
+        "title": "GDPR kapsamındaki haklarınız",
+        "content": [
+          "GDPR’nin uygulandığı durumlarda kişisel verilerinizin bir kopyasını ve hataların düzeltilmesini isteyebilirsiniz. 15 ila 22. maddelerdeki koşullar sağlandığında verilerinizin silinmesini veya işlenmesinin kısıtlanmasını isteyebilirsiniz. Verilerinizi yeniden kullanabileceğiniz bir biçimde size vermemizi veya başka bir hizmet sağlayıcıya aktarmamızı da talep edebilirsiniz.",
+          "Meşru menfaatlerimize dayanarak yaptığımız işlemlere kendi durumunuzla ilgili nedenlerle istediğiniz zaman itiraz edebilirsiniz. Haklarınızı kullanmak için yukarıdaki iletişim adresinden bize ulaşabilirsiniz.",
+          "Kural olarak bir ay içinde yanıt veririz. Başvuruların sayısı veya karmaşıklığı nedeniyle ek süre gerekirse ilk ay içinde gerekçesini bildiririz. Bu süreyi en fazla iki ay daha uzatabiliriz.",
+          "Bir veri koruma makamına doğrudan şikâyette bulunabilirsiniz. Özellikle yaşadığınız, çalıştığınız ya da ihlalin gerçekleştiğini düşündüğünüz AB ülkesindeki makama başvurabilirsiniz."
         ]
       }
     ]
