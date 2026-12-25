@@ -1,0 +1,9 @@
+.press {
+  transition: transform var(--time-press) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press:active:not(:disabled, [data-disabled]) {
+    transform: scale(0.97);
+  }
+}

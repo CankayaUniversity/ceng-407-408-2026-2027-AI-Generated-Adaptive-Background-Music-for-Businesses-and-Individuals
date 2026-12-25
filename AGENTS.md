@@ -6,14 +6,13 @@ Read the file for your part before you work:
 
 | File | Content |
 | --- | --- |
-| `TASKS.md` | Open tasks in build order, and the done rule |
-| `apps/web/AGENTS.md` | Pages, words, animation, responsive layout, visual tests |
+| `apps/web/AGENTS.md` | Pages, words, animation, responsive layout, browser tests |
 | `apps/api/AGENTS.md` | API, sign-in, security, data, behaviour, background work, models |
 
 ## Rules that you never break
 
-1. **Write no comments.** This applies to code, tests, styles, SQL and config. It includes docstrings, TODO notes, section titles, commented-out code and lint suppressions. A comment such as "this is safe" is not proof. If code is not clear, change the names or the structure. If you want to say that code works, write a test. If a decision needs a reason, write it in the pull request. Only generated files can contain comments.
-2. **Show no technical details to users.** Outside the admin area, nothing tells how the product works inside. This applies to pages, messages, API answers, headers, file names and page source. `apps/web/AGENTS.md` has the word list and the two exceptions.
+1. **Write no comments.** This applies to code, tests, styles, SQL and config. It includes docstrings, TODO notes, section titles, commented-out code and lint suppressions. A comment such as "this is safe" is not proof. If code is not clear, change the names or the structure. If you want to say that code works, write a test. If a decision needs a reason, write it in the pull request. Only generated files can contain comments. The checks refuse all others.
+2. **Show no technical details to users.** Outside the admin area, nothing tells how the product works inside. This applies to pages, messages, API answers, headers, file names and page source. `apps/web/AGENTS.md` has the word list and the exception.
 3. **Do not write an API from memory.** Read the documentation of the installed version first. Your training data is older than these packages.
 4. **Give proof.** Say that something works only after you ran it and saw the result. Put the command and the result in the pull request. Say what you did not test.
 5. **Finish the work.** No stubs, no placeholder text, no fake data in product code, no disabled tests, no skipped checks.
@@ -42,13 +41,11 @@ Use these versions or newer. The lockfiles pin the exact versions.
 | Part | Versions |
 | --- | --- |
 | Web | Node.js 26, Next.js 16.5, React 19.3, TypeScript 5.9, CSS Modules |
-| Web packages | Heroicons 2.2, Base UI 1.10, Motion 15, Sonner 2, `@dnd-kit/react` 0.5, Virtuoso 4.18, Zustand 5.1, TanStack Query 5.108, openapi-fetch 0.17, openapi-react-query 0.5, next-intl 4.17, NumberFlow 0.6, Recharts 3.11, clsx 2.1 |
+| Web packages | Heroicons 2.2, Base UI 1.10, Motion 15, Sonner 2, `@dnd-kit/dom` and `@dnd-kit/react` 0.5, Virtuoso 4.18, Zustand 5.1, TanStack Query 5.108, openapi-fetch 0.17, openapi-react-query 0.5, next-intl 4.17, NumberFlow 0.6, Recharts 3.11, clsx 2.1 |
 | Web tools | ESLint 9.39, ESLint Stylistic 6.1, Prettier 3.10, Vitest 5.1, Playwright 1.66, axe 4.14, openapi-typescript 7.13 |
-| API | Python 3.14, FastAPI 0.168, Pydantic 2.14, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3, Procrastinate 3.12, Authlib 1.10, argon2-cffi 25.1, cryptography 51, Pillow 13, httpx2 2.18, openai 3.76, boto3 1.45, Uvicorn 0.58 |
+| API | Python 3.14, FastAPI 0.168, Pydantic 2.14, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3, Procrastinate 3.12, argon2-cffi 25.1, cryptography 51, Pillow 13, httpx2 2.18, openai 3.76, boto3 1.45, Uvicorn 0.58 |
 | API tools | uv 0.13, Ruff 0.17, mypy 2.5, pytest 9.2 |
 | Data | PostgreSQL 18.7, SeaweedFS 4.59 |
-| Music | ElevenLabs API for the demo. Google Lyria or ACE Music v1 Flash can replace it |
-| Local models | Qwen4-35B-A3B in llama.cpp, FLUX.2 klein 4B |
 | Operation | Docker Compose, Mailpit 1.35, Caddy 2.11 |
 
 Two tools stay on an older major version. `openapi-typescript` accepts only TypeScript 5. Three plugins of `eslint-config-next` do not accept ESLint 10. Update both when this changes.
@@ -57,22 +54,26 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 
 ```text
 .
-├── .claude/skills/               animation, accessibility, web quality
 ├── apps/
 │   ├── api/
 │   │   ├── app/
-│   │   │   ├── admin/            settings, reports, jobs, logs
-│   │   │   ├── auth/             sign-up, login, Google, email links
-│   │   │   ├── clients/          language model, music, covers, mail, storage
-│   │   │   ├── core/             access, database, errors, limits, logs, queue, security
-│   │   │   ├── locales/          tr.json, en.json for errors and emails
-│   │   │   ├── moods/            photo, mood, automatic mode
-│   │   │   ├── notifications/    song ready, new follower, announcement
+│   │   │   ├── admin/            settings, invitations, accounts, dashboard, audit log
+│   │   │   ├── auth/             sign-up, login, devices, email links
+│   │   │   ├── clients/          language model, music, mail, storage
+│   │   │   ├── core/             access, database, errors, limits, logs, photos, queue, security
+│   │   │   ├── document/         document of the API for the team
+│   │   │   ├── locales/          tr.json, en.json for errors, emails and names of genres
+│   │   │   ├── moods/            photo, words, saved moods, automatic mode
+│   │   │   ├── notifications/    messages for a person
+│   │   │   ├── plans/            five planned songs for one mood
 │   │   │   ├── player/           plays, listening history
-│   │   │   ├── playlists/        playlists, folders, likes, forks
-│   │   │   ├── search/           search, Home, Explore
-│   │   │   ├── songs/            new songs, lyrics, covers, downloads
-│   │   │   ├── users/            onboarding, profiles, followers, settings
+│   │   │   ├── playlists/        playlists, their songs, saves, copies
+│   │   │   ├── reports/          reports and decisions
+│   │   │   ├── search/           search, Explore
+│   │   │   ├── songs/            new songs, limits, likes, audio, downloads
+│   │   │   ├── suggestions/      similar songs, closest songs, Home
+│   │   │   ├── users/            onboarding, styles, profiles, followers, settings
+│   │   │   ├── development.py    starts the API with its document
 │   │   │   ├── main.py           starts the API
 │   │   │   └── worker.py         starts the workers
 │   │   ├── migrations/           database changes
@@ -87,52 +88,58 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 │       │   │   └── admin/        admin panel
 │       │   ├── components/       parts that two or more features use
 │       │   ├── features/         one folder for each part of the app
-│       │   ├── lib/              API client, generated types, formats
-│       │   └── locales/          tr.json, en.json
+│       │   ├── lib/              API client, generated types, player, formats
+│       │   └── locales/          tr.json, en.json, texts of the admin area and the legal pages
 │       └── tests/
-│           ├── browser/          the app in a real browser, with screenshots
+│           ├── browser/          the app in a real browser
 │           └── unit/             single functions and components
-├── docs/                         reports of the team, pictures of the design
-├── scripts/                      secrets, types, checks, backup
+├── docs/                         reports of the team
+├── scripts/                      secrets, first admin, types, checks
 ├── AGENTS.md
+├── Caddyfile                     the one address of the web app and the API
 ├── README.md
-├── TASKS.md
+├── compose.check.yaml            checks: all data in memory
+├── compose.domain.yaml           a real domain with HTTPS
 ├── compose.override.yaml         development: live reload and a local mailbox
 └── compose.yaml                  all services, as users get them
 ```
 
-- The tree is the target. Make a folder when it gets its first real file. Never add a blank file, also no `__init__.py`.
-- A part of the app has the same folder name in the API and in the web app.
-- Imports go one way, and the checks refuse all others. In the web app, `app` uses `features`, `features` use `components`, and `components` use `lib`. In the API, a part uses `core`, `clients` and the `service`, `models` and `schemas` of other parts.
+- Make a folder when it gets its first real file. Never add a blank file, also no `__init__.py`.
+- A part that is in the API and in the web app has the same folder name in both.
+- Imports go one way, and the checks refuse all others. In the web app, `app` uses `features`, `features` use `components`, and `components` use `lib`. In the API, a part uses `core`, `clients` and other parts, but never the `router` or the `tasks` of another part.
 - A web feature never imports another feature. What two features need goes to `components` if the user sees it, and to `lib` if not.
 - The web app talks to the API only over HTTP. The TypeScript types come from the API schema. Do not write them by hand.
 - There is no `.env` file. `scripts/create-secrets.sh` makes the secrets for the database, the storage and the encryption in `secrets/`, which is not in Git. An admin enters all other settings and keys in the app.
-- `docs/` has no rules and no plans. If a report is different from the `AGENTS.md` files or `TASKS.md`, do not follow the report.
+- `docs/` has only the reports of the team. If a report is different from the `AGENTS.md` files, do not follow the report.
 
 ## Commands
 
 | Work | Command |
 | --- | --- |
 | Make the secrets, one time | `scripts/create-secrets.sh` |
+| Make a link for the first admin | `scripts/create-admin.sh you@example.com` |
 | Start with live reload | `docker compose up --build --watch` |
 | Start as users get it | `docker compose --file compose.yaml up --build` |
+| Start with a real domain | `DOMAIN=music.example.com docker compose --file compose.yaml --file compose.domain.yaml up --build` |
 | Make the TypeScript types after a change of a route | `scripts/create-types.sh` |
 | Run all checks | `scripts/check.sh` |
 | Run the checks of one part | `scripts/check.sh web`, `scripts/check.sh api` or `scripts/check.sh browser` |
 | Repair the format | `npm run format` in `apps/web`, `uv run ruff format` in `apps/api` |
 
+The checks keep their images, so that the next run is fast. They remove their containers and data. Do not run the checks two times at the same moment on one computer, because both runs use the same images.
+
 The app is on `http://localhost:3000` and the mailbox is on `http://localhost:8025`. If port 3000 is in use, put `WEB_PORT=3001` before the command.
 
 ## How to do a task
 
-1. Take the first open task in `TASKS.md`. Read the code that it touches.
+1. Read the code that the task touches.
 2. Create a branch from an up-to-date `main`.
 3. Write the test first for access, limits, budget and job states.
 4. Do the API first. Then run `scripts/create-types.sh` and do the web.
-5. Run `scripts/check.sh`. It runs lint, types, tests, the build and the browser tests.
-6. Use the feature in a real browser at 375 and 1440 pixels. Look at each new screenshot.
+5. Run `scripts/check.sh`. It looks for comments and secrets and runs lint, types, tests, the build and the browser tests. While you work, run only the part that you change.
+6. Use the feature in a real browser at 375 and 1440 pixels. Look at each new or changed page.
 7. Read your own change one time. Remove comments, technical words, unused code and guesses.
-8. Delete the task line from `TASKS.md` and open a pull request.
+8. Open a pull request.
 
 ## Code style
 
@@ -142,33 +149,32 @@ The app is on `http://localhost:3000` and the mailbox is on `http://localhost:80
 - Use strict types. Do not use `any` or a cast to hide an error.
 
 ```python
-def publish_playlist(session: Session, user: User, playlist_id: str) -> Playlist:
-    playlist = find_own_playlist(session, user, playlist_id)
+def read_words(
+    session: Session, user: User, connect: Connect[LanguageModel], words: MoodWords
+) -> SavedMood:
+    language_model = prepare_reader(session, user, WORDS_OF_A_PERSON, connect)
 
-    private_songs = find_songs_that_must_stay_private(session, playlist)
+    mood = find_mood_of_words(RecordedWordsReader(language_model, user), words, user.language)
 
-    if private_songs:
-        raise SongsMustStayPrivate(private_songs)
-
-    playlist.visibility = Visibility.PUBLIC
-
-    session.commit()
-
-    return playlist
+    return save_mood(session, user, MoodSource.WORDS, mood)
 ```
 
 ```tsx
-export function PlaylistHeader({ playlist }: PlaylistHeaderProps) {
-  const { play } = usePlayer()
-
+export function MoodBars({ mood }: { mood: Mood }) {
   return (
-    <header className={styles.header}>
-      <Cover image={playlist.cover} title={playlist.title} />
+    <dl className={styles.bars}>
+      {useMoodWords(mood).map(({ axis, level, label, word }) => (
+        <div key={axis} className={styles.row}>
+          <dt>{label}</dt>
 
-      <h1>{playlist.title}</h1>
+          <dd className={levels[level]}>{word}</dd>
 
-      <PlayButton onPlay={() => play(playlist)} />
-    </header>
+          <span className={styles.track} aria-hidden="true">
+            <span style={{ transform: `scaleX(${mood[axis]})` }} />
+          </span>
+        </div>
+      ))}
+    </dl>
   )
 }
 ```
@@ -181,3 +187,7 @@ export function PlaylistHeader({ playlist }: PlaylistHeaderProps) {
 - There is no CI on GitHub. Do not add workflows. Put the result of `scripts/check.sh` in the pull request.
 - Commit with the identity of the human operator and the trailer `Agent-Role: coder`. Never add an AI name, a `Co-Authored-By` line or a "generated by" line.
 - Get approval before you force-push, delete a remote branch or skip a hook.
+
+## Not built yet
+
+- Backup: a daily copy of the database and the storage. It never contains the encryption key, which needs its own copy in a different place.

@@ -1,0 +1,13 @@
+.preview {
+  position: relative;
+  justify-self: center;
+  overflow: hidden;
+  width: min(100%, 14rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-fill);
+}
+
+.preview img {
+  object-fit: cover;
+}

@@ -1,0 +1,677 @@
+{
+  "people": [
+    {"key": "ada", "username": "ada", "name": "Ada Aksoy", "role": "admin", "venue_type": "office"},
+    {"key": "mert", "username": "mert", "name": "Mert Demir", "role": "moderator", "venue_type": "home"},
+    {
+      "key": "kule",
+      "username": "kule",
+      "name": "Kule Kahve",
+      "venue_type": "cafe",
+      "bio": "Galata'da küçük bir kahveci. Sabahları sessiz, akşamları kalabalık.",
+      "favourite_styles": ["folk", "jazz", "bossa_nova"]
+    },
+    {
+      "key": "deniz",
+      "username": "deniz",
+      "name": "Deniz Lokantası",
+      "venue_type": "restaurant",
+      "bio": "İskelenin yanındaki masalar.",
+      "favourite_styles": ["anatolian", "jazz"]
+    },
+    {
+      "key": "liman",
+      "username": "liman_kitap",
+      "name": "Liman Kitabevi",
+      "venue_type": "shop",
+      "favourite_styles": ["classical"]
+    },
+    {
+      "key": "ece",
+      "username": "ece",
+      "name": "Ece Yıldırım",
+      "language": "en",
+      "venue_type": "home",
+      "bio": "Plants, bread and slow songs.",
+      "favourite_styles": ["lofi", "soul"]
+    },
+    {
+      "key": "long",
+      "username": "karadeniz_universitesi_spor_01",
+      "name": "Karadeniz Üniversitesi Öğrenci Spor Salonu Ekibi",
+      "venue_type": "gym",
+      "bio": "Sabah altıdan gece yarısına kadar açık. Isınma, ağır setler, koşu ve esneme için dört ayrı salonumuz var. Müziği her gün yeniden seçiyoruz, çünkü sabahın sesi ile akşamın sesi aynı değil. Gelirken havlunuzu, suyunuzu ve en sevdiğiniz şarkıyı da getirin.",
+      "favourite_styles": ["electronic", "house", "rock"]
+    },
+    {"key": "z", "username": "zzz", "name": "Z", "venue_type": "bar"},
+    {"key": "new", "username": "yeni_mekan", "name": "Yeni Mekân", "has_finished_onboarding": false}
+  ],
+  "songs": [
+    {
+      "maker": "kule",
+      "title": "Pencere Kenarı",
+      "genre": "folk",
+      "tempo": 76,
+      "mood": [0.4, -0.8, -0.5],
+      "seconds": 142,
+      "tags": ["sakin", "gitar", "sabah"],
+      "description": "Yumuşak bir gitar ve ince bir çello. Yavaş başlayan sabahlar için."
+    },
+    {
+      "maker": "kule",
+      "title": "Fincanda Güneş",
+      "genre": "bossa_nova",
+      "tempo": 112,
+      "mood": [0.6, -0.7, -0.1],
+      "seconds": 128,
+      "tags": ["güneşli", "flüt", "kahve"],
+      "description": "Hafif bir flüt ve sallanan bir ritim. Öğleden sonra kahvesine eşlik eder."
+    },
+    {
+      "maker": "kule",
+      "title": "İnce Yağmur",
+      "genre": "classical",
+      "tempo": 62,
+      "mood": [-0.2, -0.9, -0.7],
+      "seconds": 156,
+      "tags": ["yağmur", "piyano", "sessiz"],
+      "description": "Piyano damla damla iner, yaylılar arkasından gelir."
+    },
+    {
+      "maker": "kule",
+      "title": "Köşe Masası",
+      "genre": "jazz",
+      "tempo": 88,
+      "mood": [0.3, -0.7, -0.3],
+      "seconds": 131,
+      "tags": ["sıcak", "kontrbas", "akşamüstü"],
+      "description": "Kontrbas yürür, piyano kısa cümlelerle cevap verir."
+    },
+    {
+      "maker": "kule",
+      "title": "Tarçın",
+      "genre": "lofi",
+      "tempo": 80,
+      "mood": [0.4, -0.2, -0.4],
+      "seconds": 118,
+      "tags": ["rahat", "vibrafon", "ev"],
+      "description": "Yuvarlak bir ritim ve parlayan bir vibrafon. Acelesi olmayan bir öğleden sonra."
+    },
+    {
+      "maker": "kule",
+      "title": "Bir Dilim Limon",
+      "genre": "indie",
+      "tempo": 106,
+      "mood": [0.7, -0.3, 0.2],
+      "seconds": 122,
+      "tags": ["ferah", "gitar", "yaz"],
+      "description": "Çınlayan gitarlar ve canlı bir davul. Kapıyı açık bırakmak isteyeceğiniz günler için."
+    },
+    {
+      "maker": "kule",
+      "title": "Sıcak Ekmek",
+      "genre": "acoustic",
+      "tempo": 92,
+      "mood": [0.6, -0.9, -0.2],
+      "seconds": 109,
+      "tags": ["neşeli", "akustik", "sabah"],
+      "description": "Parmakla çalınan bir gitar ve hafif el vuruşları."
+    },
+    {
+      "maker": "kule",
+      "title": "Kapanışa Yakın",
+      "genre": "ambient",
+      "tempo": 66,
+      "mood": [-0.1, 0.1, -0.8],
+      "seconds": 164,
+      "tags": ["gece", "yavaş", "ışık"],
+      "description": "Uzun sesler ve çok az hareket. Günün son misafirleri için."
+    },
+    {
+      "maker": "deniz",
+      "title": "Uzun Sofra",
+      "genre": "jazz",
+      "tempo": 72,
+      "mood": [0.1, -0.8, -0.6],
+      "seconds": 171,
+      "tags": ["akşam yemeği", "piyano", "zarif"],
+      "description": "Kuyruklu piyano ve fırçayla çalınan davul. Sohbetin önüne geçmez."
+    },
+    {
+      "maker": "deniz",
+      "title": "Rüzgârlı İskele",
+      "genre": "anatolian",
+      "tempo": 98,
+      "mood": [0.3, -0.6, 0.2],
+      "seconds": 149,
+      "tags": ["bağlama", "deniz", "akşam"],
+      "description": "Bağlama önde, darbuka arkada. Deniz kenarında kalabalık bir masa."
+    },
+    {
+      "maker": "deniz",
+      "title": "Yakamoz",
+      "genre": "anatolian",
+      "tempo": 84,
+      "mood": [-0.1, -0.5, -0.4],
+      "seconds": 158,
+      "tags": ["ney", "gece", "su"],
+      "description": "Ney uzun uzun söyler, su sesi gibi bir ritim altından akar."
+    },
+    {
+      "maker": "deniz",
+      "title": "Meze Tabağı",
+      "genre": "folk",
+      "tempo": 102,
+      "mood": [0.7, -0.8, 0.3],
+      "seconds": 126,
+      "tags": ["neşeli", "klarnet", "kalabalık"],
+      "description": "Klarnet ve ut yarış hâlinde. Masalar dolunca açın."
+    },
+    {
+      "maker": "deniz",
+      "title": "Kadife Ceket",
+      "genre": "soul",
+      "tempo": 78,
+      "mood": [0.2, -0.3, -0.2],
+      "seconds": 137,
+      "tags": ["sıcak", "org", "gece"],
+      "description": "Eski bir org, yumuşak nefesliler ve ağır bir bas."
+    },
+    {
+      "maker": "deniz",
+      "title": "Tuz ve Limon",
+      "genre": "bossa_nova",
+      "tempo": 118,
+      "mood": [0.5, -0.6, 0.0],
+      "seconds": 121,
+      "tags": ["ferah", "yaz", "gitar"],
+      "description": "Naylon telli gitar ve hafif bir marakas."
+    },
+    {
+      "maker": "deniz",
+      "title": "Mum Işığı",
+      "genre": "classical",
+      "tempo": 60,
+      "mood": [0.0, -1.0, -0.8],
+      "seconds": 168,
+      "tags": ["çello", "yavaş", "zarif"],
+      "description": "Dört çalgı, tek bir uzun nefes."
+    },
+    {
+      "maker": "deniz",
+      "title": "Son Vapur",
+      "genre": "soul",
+      "tempo": 86,
+      "mood": [-0.4, -0.4, -0.3],
+      "seconds": 144,
+      "tags": ["hüzünlü", "saksafon", "gece"],
+      "description": "Saksafon iskeleden uzaklaşır gibi çalar."
+    },
+    {
+      "maker": "liman",
+      "title": "Yeni Vitrin",
+      "genre": "indie",
+      "tempo": 108,
+      "mood": [0.7, -0.2, 0.4],
+      "seconds": 115,
+      "tags": ["parlak", "gitar", "canlı"],
+      "description": "Parlak bir gitar ve düz bir davul. İçeri girenin adımını hızlandırır."
+    },
+    {
+      "maker": "liman",
+      "title": "Sessiz Raf",
+      "genre": "ambient",
+      "tempo": 64,
+      "mood": [0.1, 0.2, -0.9],
+      "seconds": 173,
+      "tags": ["okuma", "sessiz", "yumuşak"],
+      "description": "Neredeyse duyulmayan sıcak sesler. Okurken arkanızda kalır."
+    },
+    {
+      "maker": "liman",
+      "title": "Kâğıt Gemiler",
+      "genre": "classical",
+      "tempo": 70,
+      "mood": [0.3, -0.9, -0.6],
+      "seconds": 139,
+      "tags": ["arp", "nazik", "okuma"],
+      "description": "Arp ve küçük çanlar su gibi hareket eder."
+    },
+    {
+      "maker": "liman",
+      "title": "Cam Asansör",
+      "genre": "house",
+      "tempo": 122,
+      "mood": [0.5, 0.8, 0.5],
+      "seconds": 133,
+      "tags": ["parlak", "şehir", "akşam"],
+      "description": "Derin bir vuruş ve camdan sesler. Mağazayı uyanık tutar."
+    },
+    {
+      "maker": "liman",
+      "title": "Dokuzuncu Bölüm",
+      "genre": "lofi",
+      "tempo": 74,
+      "mood": [-0.2, 0.0, -0.6],
+      "seconds": 151,
+      "tags": ["düşünceli", "bant", "gece"],
+      "description": "Eski bir banttan geliyormuş gibi. Son sayfaya kadar."
+    },
+    {
+      "maker": "liman",
+      "title": "Yürüyen Merdiven",
+      "genre": "electronic",
+      "tempo": 116,
+      "mood": [0.4, 0.7, 0.4],
+      "seconds": 124,
+      "tags": ["ritmik", "sentez", "gündüz"],
+      "description": "Basamak basamak yükselen sentezler."
+    },
+    {
+      "maker": "liman",
+      "title": "Cumartesi",
+      "genre": "funk",
+      "tempo": 104,
+      "mood": [0.9, -0.1, 0.6],
+      "seconds": 119,
+      "tags": ["eğlenceli", "bas", "kalabalık"],
+      "description": "Zıplayan bir bas ve kısa nefesliler."
+    },
+    {
+      "maker": "ece",
+      "title": "Slow Sunday",
+      "genre": "acoustic",
+      "tempo": 74,
+      "mood": [0.2, -0.8, -0.6],
+      "seconds": 146,
+      "tags": ["home", "guitar", "slow"],
+      "description": "One guitar, one room and nowhere to go."
+    },
+    {
+      "maker": "ece",
+      "title": "Glass Garden",
+      "genre": "ambient",
+      "tempo": 68,
+      "mood": [0.3, 0.4, -0.7],
+      "seconds": 162,
+      "tags": ["airy", "plants", "light"],
+      "description": "Bright, slow sounds that grow like plants behind a window."
+    },
+    {
+      "maker": "ece",
+      "title": "Kitchen Radio",
+      "genre": "soul",
+      "tempo": 94,
+      "mood": [0.7, -0.5, 0.1],
+      "seconds": 127,
+      "tags": ["warm", "organ", "cooking"],
+      "description": "An old organ and a lazy beat for a long breakfast."
+    },
+    {
+      "maker": "ece",
+      "title": "Moonlight Run",
+      "genre": "electronic",
+      "tempo": 120,
+      "mood": [0.1, 0.9, 0.7],
+      "seconds": 134,
+      "tags": ["night", "synth", "fast"],
+      "description": "A steady pulse and lights that pass by."
+    },
+    {
+      "maker": "ece",
+      "title": "Friends Over",
+      "genre": "pop",
+      "tempo": 110,
+      "mood": [0.9, 0.3, 0.6],
+      "seconds": 116,
+      "tags": ["happy", "party", "claps"],
+      "description": "Claps, clean guitars and a big smile."
+    },
+    {
+      "maker": "ece",
+      "title": "Deep Focus",
+      "genre": "lofi",
+      "tempo": 76,
+      "mood": [0.0, 0.3, -0.8],
+      "seconds": 170,
+      "tags": ["work", "calm", "vinyl"],
+      "description": "A round loop that stays out of your way."
+    },
+    {
+      "maker": "ece",
+      "title": "Rooftop",
+      "genre": "house",
+      "tempo": 118,
+      "mood": [0.6, 0.6, 0.4],
+      "seconds": 129,
+      "tags": ["summer", "organ", "sunset"],
+      "description": "Soft organ and a warm kick while the sun goes down."
+    },
+    {
+      "maker": "ece",
+      "title": "Last Train",
+      "genre": "hip_hop",
+      "tempo": 88,
+      "mood": [-0.3, 0.1, -0.1],
+      "seconds": 125,
+      "tags": ["night", "piano", "city"],
+      "description": "A dusty beat and a piano that looks out of the window."
+    },
+    {
+      "maker": "ece",
+      "title": "Orange Peel",
+      "genre": "funk",
+      "tempo": 108,
+      "mood": [0.8, 0.0, 0.5],
+      "seconds": 113,
+      "tags": ["bright", "bass", "fun"],
+      "description": "A bouncing bass with a sweet finish."
+    },
+    {
+      "maker": "long",
+      "title": "Ağır Set",
+      "genre": "electronic",
+      "tempo": 174,
+      "mood": [0.0, 1.0, 1.0],
+      "seconds": 111,
+      "tags": ["güçlü", "hızlı", "antrenman"],
+      "description": "Hızlı davul ve sert bir bas. Son tekrar için."
+    },
+    {
+      "maker": "long",
+      "title": "Son Tur",
+      "genre": "house",
+      "tempo": 128,
+      "mood": [0.8, 1.0, 0.9],
+      "seconds": 117,
+      "tags": ["koşu", "enerjik", "parlak"],
+      "description": "Bitişe kadar yükselir."
+    },
+    {
+      "maker": "long",
+      "title": "Nefes",
+      "genre": "ambient",
+      "tempo": 60,
+      "mood": [0.2, 0.2, -1.0],
+      "seconds": 175,
+      "tags": ["esneme", "yavaş", "derin"],
+      "description": "Uzun ve sakin sesler. Esneme hareketleri için."
+    },
+    {
+      "maker": "long",
+      "title": "Çift Kale",
+      "genre": "rock",
+      "tempo": 124,
+      "mood": [0.6, -0.1, 0.8],
+      "seconds": 123,
+      "tags": ["gitar", "maç", "yüksek"],
+      "description": "Kalın gitarlar ve düz davul."
+    },
+    {
+      "maker": "long",
+      "title": "Isınma",
+      "genre": "hip_hop",
+      "tempo": 94,
+      "mood": [0.4, 0.4, 0.3],
+      "seconds": 112,
+      "tags": ["ritim", "hazırlık", "canlı"],
+      "description": "Yavaş yavaş hızlanan bir ritim."
+    },
+    {
+      "maker": "long",
+      "title": "Karadeniz Kıyısında Sabaha Dek Süren Uzun Bir Yağmur Gecesi",
+      "genre": "anatolian",
+      "tempo": 90,
+      "mood": [-0.5, -0.7, -0.2],
+      "seconds": 300,
+      "tags": ["kemençe", "yağmurlu bir kıyı akşamı", "uzun yol"],
+      "description": "Kemençe durmadan anlatır, dalgalar cevap verir. Bu şarkının bir de çok uzun bir hikâyesi var: sahil yolunda bozulan bir minibüs, sabaha kadar yanan bir soba ve hiç bitmeyen bir çay."
+    },
+    {
+      "maker": "z",
+      "title": "Ş",
+      "genre": "pop",
+      "tempo": 100,
+      "mood": [0.5, 0.1, 0.2],
+      "seconds": 31,
+      "tags": ["kısa"],
+      "description": "Kısa."
+    },
+    {
+      "maker": "z",
+      "title": "Afyon–İzmir Otobüsünde Çalan O Şarkı",
+      "genre": "rock",
+      "tempo": 112,
+      "mood": [0.3, -0.2, 0.4],
+      "seconds": 138,
+      "tags": ["yol", "gitar", "anı"],
+      "description": "Camda yansıyan ışıklar ve bir türlü bitmeyen bir yol."
+    }
+  ],
+  "songs_of_kule": [
+    {
+      "maker": "kule",
+      "title": "Deneme Kaydı",
+      "genre": "folk",
+      "tempo": 76,
+      "mood": [0.4, -0.8, -0.5],
+      "seconds": 142,
+      "tags": ["sakin", "gitar", "sabah"],
+      "description": "Yumuşak bir gitar ve ince bir çello. Yavaş başlayan sabahlar için.",
+      "visibility": "private"
+    },
+    {
+      "maker": "kule",
+      "title": "Personel Molası",
+      "genre": "jazz",
+      "tempo": 88,
+      "mood": [0.3, -0.7, -0.3],
+      "seconds": 131,
+      "tags": ["sıcak", "kontrbas", "akşamüstü"],
+      "description": "Kontrbas yürür, piyano kısa cümlelerle cevap verir.",
+      "visibility": "private"
+    },
+    {
+      "maker": "kule",
+      "title": "Sadece Bağlantıyla",
+      "genre": "ambient",
+      "tempo": 66,
+      "mood": [-0.1, 0.1, -0.8],
+      "seconds": 164,
+      "tags": ["gece", "yavaş", "ışık"],
+      "description": "Uzun sesler ve çok az hareket. Günün son misafirleri için.",
+      "visibility": "unlisted"
+    }
+  ],
+  "playlists": [
+    {
+      "maker": "kule",
+      "title": "Sabah Işığı",
+      "visibility": "public",
+      "songs": [
+        "Pencere Kenarı",
+        "Fincanda Güneş",
+        "İnce Yağmur",
+        "Köşe Masası",
+        "Tarçın",
+        "Bir Dilim Limon",
+        "Sıcak Ekmek",
+        "Kapanışa Yakın",
+        "Uzun Sofra",
+        "Rüzgârlı İskele",
+        "Yakamoz",
+        "Meze Tabağı"
+      ],
+      "description": "Kapıyı açarken. Sakin başlar."
+    },
+    {
+      "maker": "kule",
+      "title": "Akşam Servisi",
+      "visibility": "unlisted",
+      "songs": ["Uzun Sofra", "Rüzgârlı İskele", "Yakamoz", "Meze Tabağı", "Kadife Ceket", "Tuz ve Limon", "Mum Işığı"],
+      "description": ""
+    },
+    {
+      "maker": "kule",
+      "title": "Kapanış",
+      "visibility": "private",
+      "songs": ["Bir Dilim Limon", "Sıcak Ekmek", "Kapanışa Yakın", "Uzun Sofra"],
+      "description": "Sandalyeler toplanırken."
+    },
+    {"maker": "kule", "title": "Yeni Liste", "visibility": "private", "songs": [], "description": ""},
+    {
+      "maker": "deniz",
+      "title": "Uzun Akşam Yemeği",
+      "visibility": "public",
+      "songs": [
+        "Uzun Sofra",
+        "Rüzgârlı İskele",
+        "Yakamoz",
+        "Meze Tabağı",
+        "Kadife Ceket",
+        "Tuz ve Limon",
+        "Mum Işığı",
+        "Son Vapur",
+        "Yeni Vitrin",
+        "Sessiz Raf",
+        "Kâğıt Gemiler",
+        "Cam Asansör"
+      ],
+      "description": "Üç saatlik bir sofra için."
+    },
+    {
+      "maker": "deniz",
+      "title": "Balık ve Klarnet",
+      "visibility": "public",
+      "songs": ["Rüzgârlı İskele", "Yakamoz", "Meze Tabağı", "Kadife Ceket"],
+      "description": ""
+    },
+    {
+      "maker": "liman",
+      "title": "Okurken",
+      "visibility": "public",
+      "songs": [
+        "Yeni Vitrin",
+        "Kâğıt Gemiler",
+        "Dokuzuncu Bölüm",
+        "Cumartesi",
+        "Glass Garden",
+        "Moonlight Run",
+        "Deep Focus"
+      ],
+      "description": "Sayfa sesinden biraz yüksek."
+    },
+    {
+      "maker": "ece",
+      "title": "Sunday Plants",
+      "visibility": "public",
+      "songs": [
+        "Slow Sunday",
+        "Glass Garden",
+        "Kitchen Radio",
+        "Moonlight Run",
+        "Friends Over",
+        "Deep Focus",
+        "Rooftop",
+        "Last Train",
+        "Orange Peel"
+      ],
+      "description": "Water them, then sit down."
+    },
+    {
+      "maker": "ece",
+      "title": "Work From Home",
+      "visibility": "public",
+      "songs": [
+        "Glass Garden",
+        "Kitchen Radio",
+        "Moonlight Run",
+        "Friends Over",
+        "Deep Focus",
+        "Rooftop",
+        "Last Train"
+      ],
+      "description": ""
+    },
+    {
+      "maker": "long",
+      "title": "Pazartesi, Çarşamba ve Cuma Akşamları Dolu Salon İçin Uzun Antrenman Listesi",
+      "visibility": "public",
+      "songs": [
+        "Pencere Kenarı",
+        "Fincanda Güneş",
+        "İnce Yağmur",
+        "Köşe Masası",
+        "Tarçın",
+        "Bir Dilim Limon",
+        "Sıcak Ekmek",
+        "Kapanışa Yakın",
+        "Uzun Sofra",
+        "Rüzgârlı İskele",
+        "Yakamoz",
+        "Meze Tabağı",
+        "Kadife Ceket",
+        "Tuz ve Limon",
+        "Mum Işığı",
+        "Son Vapur",
+        "Yeni Vitrin",
+        "Sessiz Raf",
+        "Kâğıt Gemiler",
+        "Cam Asansör",
+        "Dokuzuncu Bölüm",
+        "Yürüyen Merdiven",
+        "Cumartesi",
+        "Slow Sunday",
+        "Glass Garden",
+        "Kitchen Radio",
+        "Moonlight Run",
+        "Friends Over",
+        "Deep Focus",
+        "Rooftop",
+        "Last Train",
+        "Orange Peel",
+        "Ağır Set",
+        "Son Tur",
+        "Nefes",
+        "Çift Kale",
+        "Isınma",
+        "Karadeniz Kıyısında Sabaha Dek Süren Uzun Bir Yağmur Gecesi",
+        "Ş",
+        "Afyon–İzmir Otobüsünde Çalan O Şarkı"
+      ],
+      "description": "Isınma, ağır setler, koşu ve esneme. Listenin ilk yarısı salon dolarken, ikinci yarısı herkes yorulduğunda çalar. Sıralamayı değiştirmeyin, çünkü her şarkı bir sonrakine hazırlar. Arada kısa bir sessizlik duyarsanız su içme zamanı demektir. Son iki şarkı ışıklar kapanırken biter."
+    }
+  ],
+  "moods_of_kule": [
+    {
+      "summary": "Ahşap masaları ve sıcak ışığıyla sakin bir kafe.",
+      "tags": ["sıcak", "sakin", "ahşap"],
+      "mood": [0.4, -0.6, -0.3],
+      "source": "photo",
+      "activity": "quiet"
+    },
+    {
+      "summary": "Kalabalık bir akşam. Neredeyse her masa dolu.",
+      "tags": ["canlı", "akşam"],
+      "mood": [0.6, 0.2, 0.5],
+      "source": "words",
+      "activity": "busy"
+    },
+    {
+      "summary": "Yağmurlu bir öğle arası, camlar buğulu.",
+      "tags": ["yağmur", "loş"],
+      "mood": [-0.3, -0.5, -0.5],
+      "source": "photo",
+      "activity": "quiet"
+    },
+    {
+      "summary": "Açık kapı, bol güneş, birkaç bitki.",
+      "tags": ["ferah", "yaz"],
+      "mood": [0.8, -0.4, 0.1],
+      "source": "words",
+      "activity": "moderate"
+    }
+  ],
+  "wish_that_failed": "Yağmurlu bir akşam için yavaş bir piyano",
+  "complaint": "Bu ezgiyi daha önce başka bir yerde duydum.",
+  "question": "Şarkıları iki ayrı salonda aynı anda çalabilir miyim?"
+}

@@ -1,0 +1,41 @@
+.row {
+  display: flex;
+  align-items: center;
+  padding-block: 0.25rem;
+  border-radius: var(--radius-control);
+  list-style: none;
+}
+
+.taken {
+  z-index: 1;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-inline-start: -0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text-soft);
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .handle {
+    width: 2rem;
+    margin-inline-start: -0.5rem;
+  }
+}

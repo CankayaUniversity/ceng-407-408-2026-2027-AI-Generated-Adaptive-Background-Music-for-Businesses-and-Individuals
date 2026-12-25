@@ -1,0 +1,79 @@
+.backdrop {
+  composes: backdrop from './overlay.module.css';
+  transition: opacity var(--time-drawer) var(--ease-drawer);
+}
+
+.viewport {
+  composes: viewport from './overlay.module.css';
+  display: flex;
+  align-items: end;
+}
+
+.drawer {
+  width: 100%;
+  max-height: 85dvh;
+  padding: 0.5rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1.25rem 1.25rem 0 0;
+  outline: none;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popup);
+  transform: translateY(var(--drawer-swipe-movement-y));
+  transition:
+    transform var(--time-drawer) var(--ease-drawer),
+    opacity var(--time-drawer) var(--ease-drawer);
+}
+
+.drawer[data-starting-style],
+.drawer[data-ending-style] {
+  transform: translateY(100%);
+}
+
+.backdrop[data-ending-style],
+.drawer[data-ending-style] {
+  transition-duration: var(--time-leave-drawer);
+}
+
+.drawer[data-swiping] {
+  transition-duration: 0ms;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer[data-starting-style],
+  .drawer[data-ending-style] {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+.handle {
+  width: 2.5rem;
+  height: 0.25rem;
+  margin: 0 auto 0.75rem;
+  border-radius: 0.125rem;
+  background: var(--color-line-strong);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.title {
+  composes: name from './card.module.css';
+  padding-inline: 0.625rem;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  padding-inline: 0.625rem;
+  grid-column: 1 / -1;
+}
+
+.close {
+  grid-area: 1 / 2;
+}

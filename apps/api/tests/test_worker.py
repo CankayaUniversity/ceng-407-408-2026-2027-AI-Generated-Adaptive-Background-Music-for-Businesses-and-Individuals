@@ -11,17 +11,27 @@ from procrastinate.periodic import PeriodicDeferrer
 from procrastinate.tasks import Task
 
 from app.admin.tasks import encrypt_saved_keys_again
+from app.auth.tasks import delete_ended_links_and_sessions
+from app.clients.tasks import delete_unused_files_again
 from app.core.modules import import_modules
 from app.core.queue import NoLiveWorkerError, Queue, check_workers, queue
 from app.core.tasks import clean_up, run_lost_tasks_again
+from app.plans.tasks import take_care_of_plans
+from app.playlists.tasks import delete_old_playlists
 from app.songs.tasks import take_care_of_songs
 from app.worker import main
 
 SECONDS_TO_WAIT = 30
 TURKEY = ZoneInfo("Europe/Istanbul")
 
-NIGHTLY_TASKS = [clean_up, encrypt_saved_keys_again]
-TASKS_OF_EVERY_FIVE_MINUTES = [run_lost_tasks_again, take_care_of_songs]
+NIGHTLY_TASKS = [
+    clean_up,
+    delete_ended_links_and_sessions,
+    delete_old_playlists,
+    delete_unused_files_again,
+    encrypt_saved_keys_again,
+]
+TASKS_OF_EVERY_FIVE_MINUTES = [run_lost_tasks_again, take_care_of_plans, take_care_of_songs]
 
 
 def find_own_tasks() -> list[Task[..., object, ...]]:
@@ -59,19 +69,19 @@ def worker() -> Iterator[multiprocessing.process.BaseProcess]:
     process.join()
 
 
-def test_the_worker_serves_each_queue_with_four_tasks_at_a_time(
+def test_songs_have_three_places_and_all_other_tasks_have_four(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    starts: list[dict[str, object]] = []
+    places: dict[Queue, int] = {}
 
-    def record_start(**options: object) -> None:
-        starts.append(options)
+    async def record_start(*, queues: list[Queue], concurrency: int, **_: object) -> None:
+        places.update(dict.fromkeys(queues, concurrency))
 
-    monkeypatch.setattr(queue, "run_worker", record_start)
+    monkeypatch.setattr(queue, "run_worker_async", record_start)
 
     main()
 
-    assert starts == [{"queues": list(Queue), "concurrency": 4}]
+    assert places == {Queue.TEXT: 4, Queue.MUSIC: 3, Queue.MAIL: 4, Queue.CARE: 4}
 
 
 @pytest.mark.parametrize("task", find_own_tasks(), ids=lambda task: task.name)

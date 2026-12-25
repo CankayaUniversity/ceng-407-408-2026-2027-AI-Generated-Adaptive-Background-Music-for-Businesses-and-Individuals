@@ -110,7 +110,6 @@ def test_a_lost_task_runs_again_until_it_had_three_attempts(
     assert find_task_states("example") == [state]
 
 
-@pytest.mark.usefixtures("empty_attempts")
 def test_the_attempts_of_an_ended_period_are_removed_at_night(
     run_waiting_tasks: Callable[[], None],
     start_periodic_task: Callable[[str], None],

@@ -1,50 +1,51 @@
-import {
-  ArrowsPointingOutIcon,
-  ChatBubbleBottomCenterTextIcon,
-  QueueListIcon,
-} from '@heroicons/react/24/outline'
+import { ArrowsPointingOutIcon, QueueListIcon, ViewColumnsIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
-import { Cover } from '@/components/cover'
+import { IconButton } from '@/components/icon-button'
+import { LikeButton } from '@/components/song-list/like-button'
+import type { Song } from '@/lib/player/song'
 
-import { IconButton } from './icon-button'
+import { NextButton } from './next-button'
+import { PlayButton } from './play-button'
 import styles from './player-bar.module.css'
-import { usePlayer } from './player-provider'
+import { PlayerMessage } from './player-message'
 import type { PlayerView, ViewTab } from './player-view'
+import { ProgressLine } from './progress-line'
 import { SeekBar } from './seek-bar'
-import { songMoods } from './songs'
+import { SleepMenu } from './sleep-menu'
+import { SongSummary } from './song-summary'
 import { TransportControls } from './transport-controls'
 import { VolumeControl } from './volume-control'
 
 type PlayerBarProps = {
+  song: Song
   view: PlayerView
   onView: (view: PlayerView) => void
 }
 
-export function PlayerBar({ view, onView }: PlayerBarProps) {
+const panels = [
+  { tab: 'now', Icon: ViewColumnsIcon },
+  { tab: 'queue', Icon: QueueListIcon },
+] as const
+
+export function PlayerBar({ song, view, onView }: PlayerBarProps) {
   const text = useTranslations('player')
-  const { current } = usePlayer().playlist
-
-  if (!current) {
-    return null
-  }
-
-  const isOpen = (tab: ViewTab) => view.kind === 'panel' && view.tab === tab
-  const toggle = (tab: ViewTab) => onView(isOpen(tab) ? { kind: 'bar' } : { kind: 'panel', tab })
+  const open = () => onView({ place: 'full', tab: 'now' })
+  const isOpen = (tab: ViewTab) => view.place === 'panel' && view.tab === tab
 
   return (
     <section className={styles.bar} aria-label={text('name')} data-player-bar>
-      <button
-        type="button"
-        className={styles.song}
-        onClick={() => onView({ kind: 'full', tab: 'now' })}
-      >
-        <span className={styles.cover}>
-          <Cover mood={songMoods[current]} />
-        </span>
+      <div className={styles.song}>
+        <SongSummary song={song} onOpen={open} />
 
-        {text(`songs.${current}`)}
-      </button>
+        <LikeButton song={song} />
+      </div>
+
+      <div className={styles.quick}>
+        <PlayButton />
+
+        <NextButton />
+      </div>
 
       <div className={styles.center}>
         <TransportControls />
@@ -53,32 +54,31 @@ export function PlayerBar({ view, onView }: PlayerBarProps) {
       </div>
 
       <div className={styles.side}>
-        <IconButton
-          label={text('view.lyrics')}
-          Icon={ChatBubbleBottomCenterTextIcon}
-          className={styles.panelButton}
-          isPressed={isOpen('lyrics')}
-          onClick={() => toggle('lyrics')}
-        />
+        {panels.map(({ tab, Icon }) => (
+          <span key={tab} className={styles.panelButton}>
+            <IconButton
+              label={text(`view.${tab}`)}
+              Icon={Icon}
+              isPressed={isOpen(tab)}
+              onClick={() => onView({ place: isOpen(tab) ? 'bar' : 'panel', tab })}
+            />
+          </span>
+        ))}
 
-        <IconButton
-          label={text('view.queue')}
-          Icon={QueueListIcon}
-          className={styles.panelButton}
-          isPressed={isOpen('queue')}
-          onClick={() => toggle('queue')}
-        />
+        <SleepMenu />
 
         <span className={styles.volume}>
           <VolumeControl />
         </span>
 
-        <IconButton
-          label={text('full')}
-          Icon={ArrowsPointingOutIcon}
-          onClick={() => onView({ kind: 'full', tab: 'now' })}
-        />
+        <IconButton label={text('full')} Icon={ArrowsPointingOutIcon} onClick={open} />
       </div>
+
+      <div className={styles.message}>
+        <PlayerMessage />
+      </div>
+
+      <ProgressLine className={styles.progress} />
     </section>
   )
 }

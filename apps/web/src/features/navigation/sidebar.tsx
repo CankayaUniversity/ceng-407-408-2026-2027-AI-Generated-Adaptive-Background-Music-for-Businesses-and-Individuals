@@ -2,45 +2,42 @@
 
 import { useTranslations } from 'next-intl'
 
-import { LogoLink } from '@/components/logo-link'
+import { SideMenu } from '@/components/side-menu'
+import { useMe } from '@/lib/session/session-provider'
+import { useUnreadCount } from '@/lib/use-unread-count'
 
-import { NavLink } from './nav-link'
-import styles from './sidebar.module.css'
+import { menuPages, type MenuPageName } from './pages'
+import { PersonMenu } from './person-menu'
+import { UnreadBadge } from './unread-badge'
+import { useLoginLink } from './use-login-link'
 
-const listenPages = [
-  'home',
-  'search',
-  'explore',
-  'library',
-  'history',
-  'notifications',
-  'profile',
-] as const
+const listenPages = ['home', 'search', 'explore', 'library', 'history', 'notifications'] as const
 
 const createPages = ['create', 'mood'] as const
 
 export function Sidebar() {
   const text = useTranslations()
+  const me = useMe()
+  const unread = useUnreadCount()
+  const loginLink = useLoginLink()
+
+  const writeLinks = (pages: readonly MenuPageName[]) =>
+    pages.map((page) => ({
+      page: menuPages[page],
+      label: text(`pages.${page}`),
+      badge: page === 'notifications' && <UnreadBadge count={unread} />,
+    }))
 
   return (
-    <nav className={styles.sidebar} aria-label={text('navigation.label')}>
-      <div className={styles.logo}>
-        <LogoLink />
-      </div>
-
-      <div className={styles.group}>
-        {listenPages.map((page) => (
-          <NavLink key={page} page={page} label={text(`pages.${page}`)} className={styles.link} />
-        ))}
-      </div>
-
-      <h2 className={styles.heading}>{text('navigation.createHeading')}</h2>
-
-      <div className={styles.group}>
-        {createPages.map((page) => (
-          <NavLink key={page} page={page} label={text(`pages.${page}`)} className={styles.link} />
-        ))}
-      </div>
-    </nav>
+    <SideMenu
+      label={text('navigation.label')}
+      groups={[
+        { links: writeLinks(listenPages) },
+        { heading: text('navigation.createHeading'), links: writeLinks(createPages) },
+      ]}
+      lastLinks={[...writeLinks(['help']), ...(me ? [] : [loginLink])]}
+    >
+      {me && <PersonMenu me={me} />}
+    </SideMenu>
   )
 }

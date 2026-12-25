@@ -10,10 +10,12 @@ from sqlalchemy.orm import Session
 from app.core.config import make_database_address
 from app.core.database import engine
 
+MOST_SONGS_AT_ONCE = 3
+OTHER_TASKS_AT_THE_SAME_TIME = 4
 SECONDS_WITHOUT_A_SIGN_OF_LIFE = 30
 SECONDS_TO_CATCH_UP_A_PERIODIC_TASK = 24 * 60 * 60
-TASKS_AT_THE_SAME_TIME = 4
 NIGHTLY_CRON = "0 5 * * *"
+CARE_CRON = "*/5 * * * *"
 TASK_VALUES = TypeAdapter(dict[str, int], config=ConfigDict(strict=True))
 
 

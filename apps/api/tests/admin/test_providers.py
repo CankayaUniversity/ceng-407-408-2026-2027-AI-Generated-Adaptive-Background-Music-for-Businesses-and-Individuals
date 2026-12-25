@@ -13,13 +13,15 @@ from app.admin.providers import (
     connect_language_model,
     connect_music_service,
     connect_photo_reader,
+    connect_song_planner,
 )
 from app.admin.schemas import (
-    BudgetSettings,
+    ChangedBudget,
     NewLanguageModelSettings,
     NewMusicSettings,
 )
 from app.admin.service import (
+    FIRST_SITE_CHOICES,
     ServiceNotReady,
     find_monthly_budget,
     find_providers,
@@ -27,7 +29,7 @@ from app.admin.service import (
     save_budget,
     save_provider,
 )
-from app.clients.language_model import OWN_FIELDS, OpenAiLanguageModel
+from app.clients.language_model import OWN_FIELDS, OpenAiLanguageModel, OpenAiSongPlanner
 from app.clients.music.elevenlabs import ElevenLabsMusicService
 from app.core.database import engine
 from app.core.errors import WrongInput
@@ -52,7 +54,7 @@ MUSIC = {
     "key": KEY,
 }
 
-pytestmark = pytest.mark.usefixtures("empty_providers", "empty_site_settings")
+pytestmark = pytest.mark.usefixtures("empty_database")
 
 
 def save_language_model(**changes: object) -> None:
@@ -106,8 +108,8 @@ def test_the_language_model_gets_the_saved_settings() -> None:
 
     language_model = connect_text()
 
-    assert str(language_model.client.base_url) == f"{ADDRESS}/"
-    assert language_model.client.api_key == KEY
+    assert language_model.address == ADDRESS
+    assert language_model.key == KEY
     assert language_model.model == "words-1"
     assert language_model.extra_fields == {"thinking": {"type": "disabled"}}
 
@@ -120,8 +122,18 @@ def test_photos_and_text_have_their_own_settings() -> None:
         photo_reader = connect_photo_reader(session)
 
     assert isinstance(photo_reader, OpenAiLanguageModel)
-    assert (photo_reader.model, photo_reader.client.api_key) == ("pictures-1", OTHER_KEY)
-    assert (connect_text().model, connect_text().client.api_key) == ("words-1", KEY)
+    assert (photo_reader.model, photo_reader.key) == ("pictures-1", OTHER_KEY)
+    assert (connect_text().model, connect_text().key) == ("words-1", KEY)
+
+
+def test_the_song_planner_uses_the_model_for_texts_with_more_time() -> None:
+    save_language_model()
+
+    with Session(engine) as session:
+        planner = connect_song_planner(session)
+
+    assert isinstance(planner, OpenAiSongPlanner)
+    assert (planner.model, planner.key) == ("words-1", KEY)
 
 
 def test_the_music_service_gets_the_saved_settings() -> None:
@@ -135,7 +147,13 @@ def test_the_music_service_gets_the_saved_settings() -> None:
 
 
 @pytest.mark.parametrize(
-    "connect", [connect_photo_reader, connect_language_model, connect_music_service]
+    "connect",
+    [
+        connect_photo_reader,
+        connect_language_model,
+        connect_song_planner,
+        connect_music_service,
+    ],
 )
 def test_a_service_without_settings_is_not_ready(connect: Callable[[Session], object]) -> None:
     with Session(engine) as session, pytest.raises(ServiceNotReady):
@@ -170,7 +188,7 @@ def test_the_key_stays_when_only_the_model_and_the_extra_fields_change() -> None
     language_model = connect_text()
 
     assert (language_model.model, language_model.extra_fields) == ("words-2", {})
-    assert language_model.client.api_key == KEY
+    assert language_model.key == KEY
 
 
 def test_the_old_key_never_goes_to_a_new_address() -> None:
@@ -179,11 +197,11 @@ def test_the_old_key_never_goes_to_a_new_address() -> None:
     with pytest.raises(WrongInput):
         save_language_model(address="https://other.example/v1", key=None)
 
-    assert str(connect_text().client.base_url) == f"{ADDRESS}/"
+    assert connect_text().address == ADDRESS
 
     save_language_model(address="https://other.example/v1", key=OTHER_KEY)
 
-    assert connect_text().client.api_key == OTHER_KEY
+    assert connect_text().key == OTHER_KEY
 
 
 @pytest.mark.parametrize(
@@ -203,7 +221,7 @@ def test_the_old_key_never_goes_to_a_new_address() -> None:
 def test_an_encrypted_or_a_local_address_is_accepted(address: str) -> None:
     save_language_model(address=address)
 
-    assert connect_text().client.api_key == KEY
+    assert connect_text().key == KEY
 
 
 @pytest.mark.parametrize(
@@ -263,6 +281,7 @@ def test_an_extra_field_must_be_correct_json() -> None:
         {"kind": "covers"},
         {"address": None},
         {"extra_fields": None},
+        {"extra_fields": {"stop": ["\x00"]}},
         {"key": ""},
         {"key": "two words"},
         {"key": "schlüssel"},
@@ -334,7 +353,7 @@ def test_the_key_and_the_settings_are_saved_together(monkeypatch: pytest.MonkeyP
     with pytest.raises(ZeroDivisionError):
         save_language_model(address="https://other.example/v1", key=OTHER_KEY)
 
-    assert str(connect_text().client.base_url) == f"{ADDRESS}/"
+    assert connect_text().address == ADDRESS
     assert find_key("text") == KEY
 
 
@@ -364,7 +383,7 @@ def test_the_database_refuses_incomplete_settings(provider: dict[str, object]) -
 
 def save_dollars(budget: str | None) -> None:
     with Session(engine) as session:
-        save_budget(session, BudgetSettings.model_validate({"monthly_budget": budget}))
+        save_budget(session, ChangedBudget.model_validate({"monthly_budget": budget}))
 
 
 def read_dollars() -> Decimal | None:
@@ -397,8 +416,10 @@ def test_a_wrong_budget_is_refused(budget: str) -> None:
 def test_the_database_has_one_row_for_the_budget() -> None:
     save_dollars("1")
 
-    with pytest.raises(IntegrityError), Session(engine) as session, session.begin():
-        session.add(SiteSettings(is_only_row=False, monthly_budget=Decimal(1)))
+    second_row = FIRST_SITE_CHOICES.model_dump() | {"is_only_row": False}
+
+    with pytest.raises(IntegrityError, match="only_one_row"), engine.begin() as connection:
+        connection.execute(sa.insert(SiteSettings).values(second_row))
 
 
 def test_a_read_provider_is_checked_again() -> None:

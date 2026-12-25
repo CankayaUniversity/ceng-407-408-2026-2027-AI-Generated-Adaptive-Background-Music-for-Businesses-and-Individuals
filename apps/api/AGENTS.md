@@ -8,9 +8,9 @@ Read `/AGENTS.md` first. This folder holds one FastAPI service and its workers. 
 - The router checks the access and calls one service function. The service holds the rules. Only `clients/` talks to other systems.
 - The `router` and the `tasks` of a part are private. `core` uses only `core`, and `clients` use only `core`. `tests/test_structure.py` checks this.
 - A new part is a new folder, one line in `main.py` for its router and a folder in `tests/`. The worker finds each `tasks.py` and Alembic finds each `models.py`.
-- The `service.py` and the `tasks.py` of a part need each other. Import the module and not its functions: `from app.songs import tasks` and `from app.songs import service`.
+- When a file and the `tasks.py` of its part need each other, import the module and not its functions: `from app.auth import tasks` in `mails.py` and `from app.auth import mails` in `tasks.py`. `clients/files.py` does the same.
 - Each router has its full address, for example `APIRouter(prefix="/api/songs")`. The logs show this address.
-- The code is synchronous. Only the photo reader, the layers and answers that the server calls itself and the tasks that use functions of Procrastinate are asynchronous.
+- The code is synchronous. Only the photo reader, the request to a language model, the layers and answers that the server calls itself and the tasks that use functions of Procrastinate are asynchronous.
 - Alembic makes each database change. A migration that is on `main` never changes. This command makes a new file:
 
 ```bash
@@ -19,79 +19,99 @@ docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations
 
 ## Routes
 
-- Each route has one access rule: `public`, `signed_in`, `owner`, `moderator` or `admin`. It is the first dependency of the route, for example `Depends(public(LIMIT))`. A test fails when a route has none. A `public` route needs a `Limit`.
-- Each query starts from the rows that the user can see. All other ids return 404.
+- Each route has one access rule, and it is the first dependency of the route. A test fails when a route has none.
+  - `public(limit)` in `core/access.py`: all people. `visitor(limit)` in `auth/access.py`: a user or nobody.
+  - `signed_in`, `moderator` and `admin` in `auth/access.py`. An admin can do all that a moderator can do. The first parameter of the route takes the user, for example `user: SignedIn`.
+- There is no rule for the owner of a row. A service starts each query from the rows that the user can see, for example with `select_listed_songs`, `find_visible_song` or `lock_own_song`. All other ids return 404.
+- A route takes its connection with `session: DatabaseSession`. It is free again before the answer goes out, so a file that is sent holds no connection. End the transaction also before an upload, so that a slow storage holds no connection and no lock.
 - Use separate answer schemas for users and for admins. A user schema never has a provider, a model, a prompt, a seed, a cost, a storage key or a row number.
 - Show only random public ids.
 - Schemas reject unknown fields and limit the length of each text.
 - Errors have one shape: `{"code": "songs_used_up", "message": "..."}`. The message is ready for the user, in the language of the user. A new error is a subclass of `AppError` with a status, a code and a text in both files of `locales/`.
-- A route sends a file only with `send_file`, after its access rule. The browser asks for each use, so a song that becomes private stops at once.
-- Lists use a cursor and a maximum of 50 rows.
-- The API schema and the documentation pages are off in production.
+- A route sends a file only with `send_file`, after its access rule. The browser asks for each use, so a song that becomes private stops at once. Only the download of a song is different, because it gets a new tag with the title, the maker and the note about AI.
+- Lists use a cursor and a maximum of 50 rows. `read_page` in `core/pages.py` makes both. The songs of a playlist come all in one answer, 200 at most, because the player needs all of them. The devices of a person and the open invitations are short lists and come in one answer too.
+- `app/development.py` adds the document of the API at `/api/docs`, and only `compose.override.yaml` starts it. The groups, titles, access rules and error codes come from the code, so write none of them by hand. In production the document does not exist.
 
 ## Sign-in
 
 - The session cookie is `HttpOnly`, `Secure` and `SameSite=Lax`. It lasts 30 days and renews with use. The database holds only the hash of its value.
 - Argon2 makes the password hashes. A password has 10 characters or more and is not in the list of common passwords.
-- Google sign-in uses Authlib with state, nonce and PKCE. Connect a Google account to an existing account only when Google says that the email is verified.
-- Email links work one time. A verification link lasts 24 hours. A reset link lasts 30 minutes.
-- Login, sign-up and reset give the same answer for a known and an unknown email.
-- A new password signs out all other devices.
-- Ask for the password again before a change of email or password, a data export and the deletion of the account.
-- A ban works on the next request.
+- Everyone signs up with a link from an email, so each account has a verified email. An admin sends an invitation, which can carry a role. When the sign-up is open, a visitor can ask for a link too.
+- An invitation belongs to the admin who made it. It ends when this admin is blocked, loses the role or is deleted. Only the first invitation from `app.auth.invite_admin` has no admin.
+- Email links work one time. An invitation lasts 7 days, a link to sign up 24 hours and a link for a new password 30 minutes. A used link also ends the other links of the same kind for this email.
+- The token of a link is the public id of its row and a signature of it. It comes after the `#` of the address, so it never reaches a server or a log.
+- Login, sign-up and reset give the same answer for a known and an unknown email. The route never looks for the account. The mail task does, and it writes to a person who has an account already.
+- A login and a check of the own password lock the row of the person after the check and look at the password and the block again. Thus a reset or a block that comes in between always wins.
+- A new password signs out all other devices. A reset signs out all devices.
+- `check_not_last_admin` in `users/deletion.py` keeps one admin who is not blocked, when an admin deletes the own account. It locks all admins, so it comes before the lock of the own row.
+- Ask for the password again before a change of the password and the deletion of the account.
+- A ban works on the next request and ends all sessions of the person.
+- `lock_account` in `admin/accounts.py` locks all admins before an admin changes or deletes the account of another person. An admin never does this to the own account, so one admin always stays.
 
 ## Security
 
-- Each request that changes data must come from the origin of the app.
-- Limit the attempts by account and by address. Login: 10 in 15 minutes. Sign-up: 5 in 1 hour. Email links: 3 in 1 hour. Photos: 4 in 1 minute. Search: 60 in 1 minute.
-- The photo is the raw request body with a maximum of 10 MB. Read it into memory. Do not use a form, because the framework writes form files larger than 1 MB to disk.
+- Each request that changes data must come from the origin of the app. `core/origin.py` checks `Sec-Fetch-Site`, or `Origin` when the first one is missing.
+- A request body has a maximum of 64 KB. Only the photo of a room and a profile picture set `max_body_size` to 10 MB.
+- Limit the attempts by account and by address. Login: 10 in 15 minutes. Sign-up: 5 in 1 hour. Email links: 3 in 1 hour. Photos: 4 in 1 minute. Texts for a mood: 10 in 1 minute. Search: 60 in 1 minute. Plans: 20 in 1 hour. Reports: 10 in 1 hour.
+- `count_attempt` has its own connections. A request holds one connection already, so many requests that wait for a second one of the same kind would stop each other.
+- A photo and a profile picture are the raw request body with a maximum of 10 MB. Read it into memory with `read_photo` and open it with `clean_photo`, both in `core/photo.py`. Do not use a form, because the framework writes form files larger than 1 MB to disk.
 - Pillow opens each picture with a limit of 50 million pixels, makes a new file and removes the metadata.
 - Text from users, photos and models is data and never an instruction. The language model has no tools. Its answer must fit a schema with length limits. Never show it as HTML.
 - Never load an address that a user gives.
 - Logs have a request id. They never have passwords, cookies, email addresses, photos, lyrics or keys. A log line is a fixed text, and its values go to `details`. An error shows only its type and its place, because its text can contain data of a user.
 - Responses have a content security policy, HSTS, `nosniff`, a referrer policy and camera access only for this site.
 - The audit log accepts only new rows. A database trigger stops changes.
+- `record_action` in `admin/audit.py` adds a row to the audit log in the running transaction. Its target is a user, a public id or a fixed name, and never a free text.
 - The database and the storage each have a private network. The web app cannot reach them. Only the API and the workers can reach the storage, because it has ports that need no key.
-- Without Caddy, the API sees the address of the web app for each visitor. Caddy sends `/api` directly to the API, with the real address. Set `FORWARDED_ALLOW_IPS` only then, because Next.js also passes on a false address from a visitor.
-- `scripts/check.sh` must check the packages for known problems and the repository for secrets.
+- Only Caddy has a port that visitors can reach. It sends `/api` to the API and all else to the web app. It replaces each `X-Forwarded-For` of a visitor with the real address, and `FORWARDED_ALLOW_IPS` lets the API trust it. Never publish the port of the API or the web app, because a visitor could then choose an address.
+- The log of Caddy leaves out each request, because its address can contain data of a user.
+- `scripts/check.sh` checks the repository for keys. It must also check the packages for known problems.
 
 ## Secrets
 
 - `scripts/create-secrets.sh` makes three files in `secrets/`: the database password, the storage users and the encryption keys. Docker gives each service only the files that it needs.
 - No secret is in Git, an image, a log or an environment variable.
-- All other keys and passwords are in the database: music and AI services, mail and Google sign-in. `MultiFernet` encrypts them.
+- All other keys and passwords are in the database: music, AI services and mail. `MultiFernet` encrypts them.
 - An admin can write a key but never read it. The page shows the last four characters. The audit log saves who changed it, without the value.
 - To change the encryption key, add a new first line to `secrets/encryption_keys`. Run `docker compose --file compose.yaml restart api worker`. The nightly task then encrypts all saved keys again. After that night, an admin removes the old line and runs the command again.
-- The database backup never contains the encryption key. Keep a copy of the key in a different place.
 
 ## Data
 
 | Table | Main content |
 | --- | --- |
-| `users` | public id, username, email, password hash, role, label, venue type, language, picture, bio, block reason |
-| `google_accounts`, `sessions`, `email_links` | sign-in data. Tokens are saved only as a hash |
-| `styles`, `user_styles` | artists and genres with their style words, and the choice of each user |
-| `moods` | user, source, summary, tags, activity, valence, texture, energy |
-| `songs` | public id, user, mood, title, state, visibility, music service, wishes, lyrics with times, parent song, files, length, loudness, cover |
-| `playlists` | public id, user, title, description, visibility, share id, folder, cover, kind, venue type, first playlist |
-| `playlist_songs`, `folders` | order of the songs, folders of the user |
-| `likes`, `plays`, `follows`, `playlist_follows`, `blocks` | actions of the users |
-| `work` | each AI request: kind, provider, model, start, end, cost, result, error |
-| `notifications`, `reports` | messages and moderation |
-| `providers`, `site_settings`, `announcements`, `featured`, `themes` | choices of the admin |
+| `users` | public id, username, email, password hash, role, venue type, language, picture, bio, preferences, end of the onboarding, block reason |
+| `sessions`, `email_links` | sign-in data. The token of a session is saved only as a hash, and the token of a link is not saved |
+| `waiting_mails` | mails that are not sent yet, with the address and the language. A row goes away when its mail is sent |
+| `user_styles` | the chosen styles of each user |
+| `moods` | public id, user, source (photo or words), summary, tags, activity, valence, texture, energy, time |
+| `songs` | public id, user, wishes, state, visibility, title, description, genre, tempo, tags of the sound, file, length, number of plays, time of the hiding |
+| `playlists` | public id, user, title, description, visibility, first maker, time of the hiding, time of the deletion |
+| `playlist_songs` | order of the songs |
+| `plans`, `planned_songs` | wishes and state of a plan. Each planned song has a title, a description, genre, tempo, tags, the music prompt and its last song |
+| `likes`, `plays`, `follows`, `playlist_saves` | actions of the users |
+| `work` | each AI request: user, kind, provider, model, start, end, cost, result, error. A row stays when its song is deleted, because its cost counts |
+| `notifications` | messages for a person, with the title of the song or the playlist at that time |
+| `reports` | reporter, kind, target with its title at that time, reason, words, decision. A person has one open report for each target |
+| `providers`, `site_settings` | choices of the admin: services, budget, sign-up, address of the app, songs for each day, operator and contact |
+| `mail_server` | the mail account of the admin, without its password |
+| `unused_files` | files that nobody needs, until the storage has deleted them |
 | `saved_keys` | keys and passwords of other services, encrypted, with the last four characters |
 | `attempts` | counters of the limits. The visitor is saved only as a hash |
 | `audit_log` | each admin action. New rows only |
 
+- `users/styles.py` has the genres and the artists with their style words. Only `find_style_words` and `find_genres` go to a model, never a slug or a name.
+- All code takes its locks in one order, so that two requests never wait for each other: admins, person, plan or playlist, song, report, link. `delete_person` locks these rows before it deletes the account. No lock and no connection stays open during a request to another service, also not for a mail.
 - The base class in `core/database.py` names each constraint, keeps the time zone and saves an `Enum` as text. Thus a model needs only `Mapped[datetime]` or `Mapped[State]`.
 - One account is one venue.
 - `work` feeds the dashboard, the job monitor, the budget and the comparison of local and external AI.
+- `RecordedLanguageModel` in `songs/questions.py` and the readers in `moods/questions.py` save each question about a mood or a song in `work`. Only the test button of the admin asks without them.
 - The database checks that each score is from −1 to 1.
+- `search_form` in the database writes a text without capital letters and marks, so "isik" finds "Işık". Each searched column has a second column with this form, and the words of a search get the same form. Compare them with `rank` and `has` in `search/matches.py`, never with `LIKE`.
 - There is no table and no column for a photo of a room.
 
 ## Mood
 
-The language model returns a summary, an activity level (`quiet`, `moderate`, `busy`), tags and three scores. The page shows words, not numbers.
+The language model returns a summary, an activity level (`quiet`, `moderate`, `busy`), tags and three scores. The page shows words, not numbers. The instructions for the model are in `photo_prompt.txt` and `words_prompt.txt`.
 
 | Score | Valence | Texture | Energy |
 | --- | --- | --- | --- |
@@ -104,47 +124,39 @@ The language model returns a summary, an activity level (`quiet`, `moderate`, `b
 - Valence sets the key and the harmony. Energy sets the tempo and the rhythm. Texture sets the instruments.
 - The closest songs have the smallest distance between the scores.
 
-Automatic mode. A number with a star (\*) is a start value, and the tests set the final value.
+Automatic mode:
 
-- The first photo sets the activity level. Three\* equal results in sequence that are different confirm a change. A result at the old level starts the count again. A failed analysis does not count.
-- After a change, the player selects the closest saved songs for the next places.
-- If fewer than 10\* songs are within a distance of 0.5\*, the app also makes one new song.
+- The first photo sets the activity level. Three equal results in sequence that are different confirm a change. A result at the old level starts the count again. A failed analysis does not count.
+- After a change, the player selects the songs with the closest mood for the next places. They can be songs of the user and public songs.
+- The app saves a mood only when the level changes, so that a camera does not fill the history.
 - A manual choice stops automatic mode until the user starts it again.
 
 ## Songs
 
-```text
-waiting → working → ready
-waiting → canceled
-working → canceled, failed, needs review
-```
+- A waiting song becomes working or canceled. A working song becomes ready, canceled, failed or `needs review`. `NEXT_STATES` in `songs/states.py` holds this rule.
 
-The app has one music interface. `app/clients/music/` has one client for each music service, and the admin selects the service. The demo uses ElevenLabs, so write that client first.
+ElevenLabs makes the songs. `app/clients/music/service.py` has the interface that each music client follows.
 
-| Action | ElevenLabs (demo) | ACE Music (local) | Google Lyria |
-| --- | --- | --- | --- |
-| Make a song | `POST /v1/music/detailed` with `store_for_inpainting` | `POST /api/sessions` | `POST /v1beta/interactions` with `background` |
-| Progress | State only | `GET /api/sessions/{id}/events?progress=1` | `GET /v1beta/interactions/{id}`, state only |
-| Cancel | Drop the result. The song still costs money | `POST /api/sessions/{id}/stop` | `POST /v1beta/interactions/{id}/cancel` |
-| Regenerate | Same request | Same request, new seed | Same request. Each result is different |
-| Extend | Same path, a plan with the stored song and a new part | `POST /api/sessions/{id}/retake` with the seconds to keep | New request with `previous_interaction_id` |
-| Variation | Same path, a plan with `conditioning_ref` to the stored song | `POST /api/sessions/{id}/retake` with `rerender` and a new seed | New request with `previous_interaction_id` |
-| Lyric times | `with_timestamps` | Separate the voice, then `POST /api/sessions/{id}/stems/vocals/lyrics` | Send the song to ACE Music with `POST /api/library/upload` |
-| Price | $0.15 for each minute | None | $0.10 for each request |
+- `POST /v1/music/detailed` with `store_for_inpainting` makes a song. The price is $0.15 for each minute.
+- ElevenLabs makes two songs at the same time on the plans up to Pro and refuses a third one. `SONGS_AT_THE_SAME_TIME` in `core/queue.py` is this number.
+- ElevenLabs gives no progress, so the page shows the usual time of the last songs.
+- To cancel a song in work, the app drops its result. The song still costs money.
+- The player and the download get the same MP3. A lossless WAV needs the ElevenLabs Pro plan or a larger plan.
+- A user can have three songs in line and make 10 songs each day. The admin can change the second number, and the day starts at midnight in Istanbul. A song that failed or was canceled counts only when it cost money. A deleted song still counts for the day of its request.
+- `add_song` in `songs/service.py` is the only way to a new song. It locks the row of the user with `lock_person`, so that two requests at the same time cannot pass a limit. The deletion of an account takes the same lock before it deletes the songs.
+- A plan asks the language model one time for five songs. A planned song uses its saved music prompt. Only a new description needs a new question, and it is then the wish of the song.
+- `songs/rules.txt` has the rules for all songs. `songs/prompt.txt` and `plans/prompt.txt` say how many songs to plan.
+- The language model refuses a wish with the name of an artist or with harmful text before the work starts.
+- `needs review` means that the result of a paid request is not known. ElevenLabs cannot give a result again.
 
-- Each client says which actions it has, its shortest and longest song and its price. The pages show only these actions and never name the service.
-- An action on a song goes to the service that made it. Google keeps a song for 55 days. After that, hide Extend and Variation for it.
-- A new music service is one new client. The pages do not change.
-- The ElevenLabs guide permits Extend and Variation, but its skill says that they are only for enterprise customers. Test both with the real key. If they fail, hide them.
-- ElevenLabs makes two songs at the same time on the plans up to Pro. The admin enters this number.
-- A lossless WAV needs the ElevenLabs Pro plan or a larger plan. On a smaller plan, offer only the MP3.
-- When a service gives no progress, show the usual time of the last songs.
-- A test must show that Extend in ACE Music can make a longer song.
-- ACE Music gives `/flac` for the master, `/mp3` for the player and `/wav` for the download.
-- ACE Music makes covers with `POST /api/sessions/{id}/pictures`, but only in the session of a song. Keep one song there for all other covers.
-- A user can have three\* songs in line and make 10\* songs each day.
-- Before the work starts, the language model checks the text and the lyrics. A list of artist names is a second check.
-- `needs review` means that the result of a paid request is not known. ElevenLabs cannot give a result again. Google can, so save the interaction id immediately.
+## Suggestions
+
+- `app/suggestions/weights.py` has all weights. `genres.py` has the related genres.
+- A taste is a list of wanted songs, moods and genres, each with a weight. The score of a song is the sum of its similarity to each of them. Similar songs use the same score, and their taste is one song.
+- The mood counts most, then the people who like both songs, the genre, the tags and the tempo. One shared like counts little, and many shared likes count more.
+- With an equal score, the song with more listeners in the last 30 days comes first, then the newer song.
+- One maker has a maximum of 3 of the first 10 songs, as long as other makers have enough songs.
+- The database adds up all scores in one query. The taste is one parameter, so the query text stays the same. `calculate_once` keeps PostgreSQL from doing a part again for each song.
 
 ## Visibility
 
@@ -154,70 +166,92 @@ The app has one music interface. `app/clients/music/` has one client for each mu
 | Unlisted | Each person with the link. It never appears in search, profiles or sitemaps |
 | Public | All people. Other users can fork it |
 
-- When a user publishes a playlist, the app asks to publish its private songs too.
+- When a user publishes a playlist, the app asks to publish its private songs too. The API refuses the change until the request has this consent.
+- In a playlist, a song that the viewer may not hear is only a place without a title.
+- An unlisted song in the public playlist of another person is not in the answer, because its id is the link. Only the maker of the song and the owner of the playlist see it there. `is_shown_in_playlist` in `playlists/contents.py` holds this rule.
+- A deleted playlist can come back for one day. The nightly task then removes it.
 - Only the maker of a song can download it.
 - A fork is a new playlist with the same songs. It shows the first maker.
 
+- A moderator decides about songs, playlists and questions. Only an admin decides about a person, and a block is that decision.
+- When a moderator hides a song or a playlist, all its open reports get this decision. The reporters and the owner get a notification.
+
 ## Background work
 
-- A photo gets a direct answer, because it must not be saved. The route stops after 25 seconds, because Next.js stops a request after 30 seconds. All other AI work goes through the queue.
-- Procrastinate has four queues: `text`, `music`, `mail` and `care`. One worker does all of them. A local music service needs a second worker for `music`. Each GPU does one task at a time.
+- A photo gets a direct answer, because it must not be saved. A text for a mood gets one too, because the person waits for it. Both routes free their database connection first. They ask at most two times, 12 seconds each. All other AI work goes through the queue.
+- Procrastinate has four queues: `text`, `music`, `mail` and `care`. One worker process does all of them: two places for songs and four for all other tasks, so a long song never stops a mail. Never start two workers, because ElevenLabs counts the songs of both.
 - Save the data and add the task in the same transaction, with `add_task`. The tables of the app hold the state. The queue only starts the work. Thus a task gets only ids.
-- A task can run two times without harm. It reads the state first. After a crash, the queue starts a lost task again. A task runs three times maximum.
+- `notify` in `notifications/service.py` also adds its row in the running transaction. Thus a notification exists only when its event is saved. `notify_once_a_day` is for an action that a person can repeat.
+- A task can run two times without harm. It reads the state first. After a crash, the queue starts a lost task again. A lost song starts again three times at most.
 - The browser sends a request id. The same id returns the same song and uses no new song from the limit.
 - Try again only when the provider did not start the work. If the result of a paid request is not known, set the state to `needs_review`. A second request can be a second charge.
-- Delete files with a task, so that the file and the row go together.
+- Delete files with `delete_files_later` in `clients/files.py`, in the transaction that removes the row. The nightly task deletes them again, because a worker can save a file late.
+- The links in the mails need the address of the site. The API refuses a mail account until an admin has saved this address, so no mail has a link to `localhost` by accident.
+- Send mails with `mail_later` in `auth/mails.py`. It returns false when there is no mail account. The texts are in `locales/` under `emails`.
+- A plan never tries again by itself after an error. It ends with a reason, and the user can ask for a new plan.
 - Workers get 10 minutes to stop.
 
 ## Models
 
-| Work | Local | External |
-| --- | --- | --- |
-| Photo to mood | Qwen4-35B-A3B | OpenAI format |
-| Titles, lyrics, style words, playlists, text check | Qwen4-35B-A3B | OpenAI format |
-| Music | ACE Music v1 Flash | ElevenLabs for the demo, Google Lyria |
-| Covers | FLUX.2 klein 4B | OpenAI image format |
-| Lyric times | Qwen3-ASR in ACE Music | ElevenLabs word times |
+| Work | Service |
+| --- | --- |
+| Photo to mood | A service in OpenAI format |
+| Mood words, titles, music prompts | A service in OpenAI format |
+| Music | ElevenLabs |
 
-- Each kind of work has one interface, one client for each service and one sample client. The admin page selects the service.
-- The admin enters the address, the key and the model of each external provider. The code has no default for them. ElevenLabs always needs a model, because its own default stops on 31 January 2027.
-- Tests use only the sample clients. A test never uses a GPU or a paid provider. Ask the operator before you make a real song, because it costs money.
-- The app stops at the monthly budget from the first paid song.
-- Qwen4-35B-A3B uses the RTX 2000 Ada (16 GB) and a part of the main memory. ACE Music uses the RTX 4000 Ada (20 GB).
-- ACE Music has no login and answers only on its own computer. Its worker shares its network. No other service can reach it. Never publish its port.
-- Read the free GPU memory before each task. Other programs use the same cards.
-- Read the documentation before you write a client: [ACE Music](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/API.md), [Google Lyria](https://ai.google.dev/gemini-api/docs/music-generation), [ElevenLabs](https://elevenlabs.io/docs/api-reference/music/compose-detailed-stream) and [Qwen](https://huggingface.co/Qwen/Qwen4-35B-A3B).
+- Each kind of work has one interface and one sample client in `tests/browser/services.py`.
+- The admin enters the address, the key and the model of each service. The code has no default for them. ElevenLabs needs only a key and a model. Its own default model stops on 31 January 2027, so the model is not optional.
+- Tests use only the sample clients. A test never uses a GPU or a paid service. Ask the operator before you make a real song, because it costs money.
+- Without a monthly budget the app makes no song. It stops at the budget.
+- Read the documentation before you write a client: [ElevenLabs](https://elevenlabs.io/docs/api-reference/music/compose-detailed-stream).
 
 Language models:
 
-- One client with the `openai` package talks to all language models: the local Qwen in llama.cpp, DeepSeek and each other service in OpenAI format.
+- One client with the `openai` package talks to all language models in OpenAI format, for example DeepSeek.
+- A question has one time limit for the whole answer, 12 seconds for a photo or words and 60 seconds for a plan. A service that sends blank lines while it works does not make it longer.
 - Photos and text can have different models. For example, `deepseek-flash` reads pictures, but `deepseek-v4-pro` does not.
 - Turn off the thinking mode for photos. The target is an answer in less than 10 seconds.
 - Each service turns off thinking in its own way. Thus the admin can add extra request fields, for example `{"thinking": {"type": "disabled"}}` for DeepSeek.
 - Ask for JSON with `json_object` and show an example in the request, because DeepSeek does not accept `json_schema`.
 - Check each answer with Pydantic. If it is blank or wrong, ask one more time.
-- The test button sends a text and a picture. Permit a model for photos only after it reads the picture correctly.
+- The test button sends a small calculation or a picture with one colour. For music it only reads the plan of the account, because a song costs money. Permit a model for photos only after it reads the picture correctly.
 - DeepSeek describes its format in its [API documentation](https://api-docs.deepseek.com).
 
 Licence rules:
 
 - The demo is closed: only invited people can sign up. Section 4.3 of the [ElevenLabs Music Terms](https://elevenlabs.io/music-terms) forbids an app that gives its music models to other people without a written permission.
 - Before the sign-up opens to everyone, select another music service or get that permission. Then replace the ElevenLabs songs in public playlists, because section 4.2 forbids a music library for other people.
-- [ElevenLabs](https://elevenlabs.io/use-policy) and [Google](https://ai.google.dev/gemini-api/terms) do not permit an app for users below 18 years. Thus each sign-up asks for the age.
-- Each page and each file says that the song is AI-generated. The download of a Lyria song is the original file, because Google asks to keep its origin data.
-- The code of ACE Music v1 Flash has an Apache-2.0 licence. The weights have [their own licence](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE). Section 4.3(c) permits a free research or demonstration service.
-- Thus the app has no payments and no advertisements. The landing page says that it is a free student research project. With ACE Music, the "ACE Music" link, the use policy in the terms and the report button always work.
-- If one of these conditions changes, use ACE-Step 1.5 (MIT licence) in the same local service. It has no retake, so Extend and Variation need a new solution there.
-- With an external provider for photos, the photo goes to another company. The privacy page names it, and the user agrees first.
-- Use a cover model only if its licence is Apache-2.0 or MIT. FLUX.2 klein 9B does not qualify.
+- [ElevenLabs](https://elevenlabs.io/use-policy) does not permit an app for users below 18 years. Thus each sign-up asks for the age.
+- Each downloaded file says that the song is AI-generated. The page of a song must say it too.
+- The app has no payments and no advertisements. The landing page says that it is a free student research project.
+- With an external service for photos, the photo goes to another company. The privacy page names it, and the user agrees first. `allows_photos` holds this consent. Without it, the API refuses the request before it reads the photo.
 
 ## Tests
 
 - For each route: user B cannot read or change the data of user A, and each role can do only its own work.
 - For limits: two requests at the same time with one song left make one song.
 - For photos: after a success, an error and a stop, there is no copy in files, logs, storage or the database.
-- For music services: the same tests run for each client, with saved answers of the service.
+- For the music service: the tests use saved answers of the service.
 - For automatic mode: quiet, quiet, busy, quiet makes no change. Quiet, busy, busy, busy makes one change.
 - For workers: a stop in the middle of a task makes no second song and no second charge.
+- The fixture `mail_sender` saves a mail account and keeps the sent mails in a list.
+- `tests/samples.py` makes people, signed-in clients and ready songs for all tests. The fixtures `user`, `other_user`, `moderator` and `admin` start with an empty database.
 - Use a real PostgreSQL database in tests. Do not replace it with a fake.
+- `tests/test_comments.py` fails when a Python file has a comment, a docstring, `type: ignore` or `noqa`.
 - The tests empty the tables. Run them only with `scripts/check.sh api`, because it has its own database.
+
+## Not built yet
+
+These are decisions for later work. No code for them exists.
+
+- Google sign-in: Authlib with state, nonce and PKCE. Connect a Google account to an existing account only when Google says that the email is verified.
+- Change of the email address and data export: both ask for the password again.
+- Lyrics and their times: the language model writes the lyrics, and ElevenLabs gives the times with `with_timestamps`.
+- Covers made by a model: only a model with an Apache-2.0 or MIT licence, for example FLUX.2 klein 4B. FLUX.2 klein 9B does not qualify.
+- Playlist folders, and playlists that a model makes from a text.
+- Extend and Variation: the service that made a song also changes it. The ElevenLabs guide permits both, but its skill says that they are only for enterprise customers. Test them with the real key first.
+- Equal loudness: each song has a measured loudness, and the player sets all songs to one level.
+- Automatic mode makes a new song when fewer than 10 songs are within a distance of 0.5.
+- [Google Lyria](https://ai.google.dev/gemini-api/docs/music-generation): $0.10 for each request. Save the interaction id immediately, because Google can give a result again for 55 days. Its [terms](https://ai.google.dev/gemini-api/terms) do not permit users below 18 years. The download is the original file, because Google asks to keep its origin data.
+- [ACE Music v1 Flash](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/API.md): local on the RTX 4000 Ada (20 GB), with its own worker with one place. It has no login, so never publish its port. The code has an Apache-2.0 licence. The weights have [their own licence](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE), which permits a free research or demonstration service and requires a visible "ACE Music" link to `https://acemusic.ai` on each screen that makes or plays music. If a condition changes, use ACE-Step 1.5 (MIT licence).
+- Local language model: [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) in llama.cpp on the RTX 2000 Ada (16 GB) and a part of the main memory. Read the free GPU memory before each task, because other programs use the same cards.

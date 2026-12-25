@@ -1,0 +1,27 @@
+.languages {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.language {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.language[aria-pressed='true'] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .language:hover {
+    color: var(--color-accent);
+  }
+}

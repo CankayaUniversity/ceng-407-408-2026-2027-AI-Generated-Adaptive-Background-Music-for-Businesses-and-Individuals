@@ -7,17 +7,35 @@ from pydantic import SecretStr
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 
-from app.admin.models import SHOWN_CHARACTERS, Provider, ProviderKind, SavedKey, SiteSettings
+from app.admin.audit import record_action
+from app.admin.models import (
+    SHOWN_CHARACTERS,
+    AuditAction,
+    Provider,
+    ProviderKind,
+    SavedKey,
+    SettingsGroup,
+    SiteSettings,
+)
 from app.admin.schemas import (
-    BudgetSettings,
+    ChangedBudget,
     NewLanguageModelSettings,
     NewMusicSettings,
     SavedProvider,
+    SiteChoices,
 )
 from app.core.errors import AppError, WrongInput
 from app.core.security import decrypt, encrypt, encrypt_again
+from app.users.models import User
 
 SHORTEST_KEY_THAT_SHOWS_ITS_END = 16
+
+FIRST_SITE_CHOICES = SiteChoices(
+    sign_up_is_open=False,
+    web_address="http://localhost:3000",
+    songs_each_day=10,
+    operator="",
+)
 
 FIND_PROVIDERS = (
     sa.select(Provider, SavedKey)
@@ -53,12 +71,6 @@ def write_key(session: Session, name: str, key: SecretStr) -> None:
             set_={column.key: new.excluded[column.key] for column in replaced_columns},
         )
     )
-
-
-def save_key(session: Session, name: str, key: SecretStr) -> None:
-    write_key(session, name, key)
-
-    session.commit()
 
 
 def read_key(session: Session, name: str) -> SecretStr | None:
@@ -144,15 +156,46 @@ def find_providers(session: Session) -> list[SavedProvider]:
     ]
 
 
-def save_budget(session: Session, settings: BudgetSettings) -> None:
-    new = postgresql.insert(SiteSettings).values(settings.model_dump())
+def write_site_settings(session: Session, settings: ChangedBudget | SiteChoices) -> None:
+    changes = settings.model_dump()
+
+    first = FIRST_SITE_CHOICES.model_dump(exclude={"web_address"})
+    new = postgresql.insert(SiteSettings).values(first | changes)
 
     session.execute(
         new.on_conflict_do_update(
             index_elements=[SiteSettings.is_only_row],
-            set_={"monthly_budget": new.excluded.monthly_budget},
+            set_={name: new.excluded[name] for name in changes},
         )
     )
+
+
+def find_site_choices(session: Session) -> SiteChoices:
+    settings = session.scalar(sa.select(SiteSettings).execution_options(populate_existing=True))
+
+    if settings is None:
+        return FIRST_SITE_CHOICES
+
+    saved = {name: getattr(settings, name) for name in SiteChoices.model_fields}
+    web_address = settings.web_address or FIRST_SITE_CHOICES.web_address
+
+    return SiteChoices.model_validate(saved | {"web_address": web_address})
+
+
+def has_web_address(session: Session) -> bool:
+    return session.scalar(sa.select(SiteSettings.web_address)) is not None
+
+
+def save_site_choices(session: Session, admin: User, choices: SiteChoices) -> None:
+    write_site_settings(session, choices)
+
+    record_action(session, admin, AuditAction.CHANGE_SITE_CHOICES, SettingsGroup.SITE_CHOICES)
+
+    session.commit()
+
+
+def save_budget(session: Session, settings: ChangedBudget) -> None:
+    write_site_settings(session, settings)
 
     session.commit()
 

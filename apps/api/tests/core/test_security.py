@@ -48,6 +48,22 @@ def test_a_visitor_has_one_hash_that_needs_the_key(
     assert security.hash_visitor("someone@example.com") != first
 
 
+def test_a_signature_is_accepted_until_its_key_leaves_the_file(
+    start_with_keys: Callable[..., None],
+) -> None:
+    start_with_keys(OLD_KEY)
+    signature = security.sign(b"value")
+
+    start_with_keys(NEW_KEY, OLD_KEY)
+    assert security.is_signed(b"value", signature)
+    assert not security.is_signed(b"other", signature)
+    assert not security.is_signed(b"value", b"")
+    assert security.sign(b"value") != signature
+
+    start_with_keys(NEW_KEY)
+    assert not security.is_signed(b"value", signature)
+
+
 def test_blank_lines_in_the_keys_file_are_no_keys(
     start_with_keys: Callable[..., None],
 ) -> None:

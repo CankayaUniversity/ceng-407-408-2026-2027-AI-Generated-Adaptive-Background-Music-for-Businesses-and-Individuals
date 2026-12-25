@@ -1,0 +1,8 @@
+.state {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  text-wrap: balance;
+}

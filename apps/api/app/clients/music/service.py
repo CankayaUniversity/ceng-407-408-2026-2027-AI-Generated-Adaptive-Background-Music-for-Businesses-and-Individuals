@@ -9,6 +9,12 @@ class MadeSong:
     audio: bytes
 
 
+@dataclass(frozen=True)
+class MusicAccount:
+    plan: str
+    can_make_songs: bool
+
+
 class MusicError(Exception):
     pass
 
@@ -59,3 +65,7 @@ class MusicService(Protocol):
     def find_price(self, length_ms: int) -> Decimal: ...
 
     def make_song(self, prompt: str, length_ms: int, *, instrumental: bool) -> MadeSong: ...
+
+
+class MusicAccountReader(Protocol):
+    def read_account(self) -> MusicAccount: ...

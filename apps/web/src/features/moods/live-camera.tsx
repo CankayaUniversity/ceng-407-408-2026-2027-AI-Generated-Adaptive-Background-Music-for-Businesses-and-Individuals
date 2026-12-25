@@ -1,35 +1,28 @@
 import { ArrowPathIcon, CameraIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/button'
 
-import { AutomaticMode, type Automatic } from './automatic-mode'
+import { AutomaticMode } from './automatic-mode'
+import { failCamera, stopCamera, switchCamera } from './camera-store'
+import { CameraVideo } from './camera-video'
 import styles from './camera.module.css'
 import { drawPhoto } from './draw-photo'
+import type { LiveCameraState } from './open-camera'
 import { PhotoFooter } from './photo-footer'
 
 type LiveCameraProps = {
-  stream: MediaStream
-  onStop: () => void
-  onSwitch: () => void
+  camera: LiveCameraState
   onPhoto: (photo: Blob) => void
-  onError: (error: unknown) => void
-  automatic: Automatic
 }
 
-export function LiveCamera({
-  stream,
-  onStop,
-  onSwitch,
-  onPhoto,
-  onError,
-  automatic,
-}: LiveCameraProps) {
+export function LiveCamera({ camera, onPhoto }: LiveCameraProps) {
   const text = useTranslations('mood.camera')
-  const [readyVideo, setReadyVideo] = useState<HTMLVideoElement>()
-
+  const { stream, interval } = camera
+  const [video, setVideo] = useState<HTMLVideoElement>()
   const [hasTwoCameras, setHasTwoCameras] = useState(false)
+  const isAutomatic = interval !== null
 
   useEffect(() => {
     navigator.mediaDevices.enumerateDevices().then((devices) => {
@@ -39,45 +32,31 @@ export function LiveCamera({
 
   const hasSide = stream.getVideoTracks().some((track) => track.getSettings().facingMode)
 
-  const showStream = useCallback(
-    (video: HTMLVideoElement) => {
-      video.srcObject = stream
-
-      return () => {
-        video.srcObject = null
-      }
-    },
-    [stream],
-  )
-
-  function takePhoto(video: HTMLVideoElement) {
-    drawPhoto(video).then(onPhoto, onError)
+  function takePhoto(source: HTMLVideoElement) {
+    drawPhoto(source).then(onPhoto, failCamera)
   }
 
   return (
     <>
       <div className={styles.screen}>
-        <video
-          ref={showStream}
+        <CameraVideo
+          stream={stream}
           className={styles.video}
-          autoPlay
-          muted
-          playsInline
-          onLoadedData={(event) => setReadyVideo(event.currentTarget)}
-          aria-label={text('picture')}
+          label={text('picture')}
+          onReady={setVideo}
         />
       </div>
 
-      <AutomaticMode automatic={automatic} video={readyVideo} onError={onError} />
+      <AutomaticMode interval={interval} isReady={video !== undefined} />
 
       <PhotoFooter>
-        <Button look="quiet" onClick={onStop}>
+        <Button look="quiet" onClick={stopCamera}>
           {text('stop')}
         </Button>
 
         {hasSide && hasTwoCameras && (
-          <Button look="quiet" onClick={onSwitch}>
-            <ArrowPathIcon />
+          <Button look="quiet" disabled={isAutomatic} onClick={switchCamera}>
+            <ArrowPathIcon aria-hidden="true" />
 
             {text('switch')}
           </Button>
@@ -85,10 +64,10 @@ export function LiveCamera({
 
         <Button
           look="primary"
-          disabled={!readyVideo || automatic.isOn}
-          onClick={readyVideo && (() => takePhoto(readyVideo))}
+          disabled={!video || isAutomatic}
+          onClick={video && (() => takePhoto(video))}
         >
-          <CameraIcon />
+          <CameraIcon aria-hidden="true" />
 
           {text('take')}
         </Button>

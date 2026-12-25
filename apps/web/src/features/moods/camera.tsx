@@ -1,45 +1,39 @@
 import { VideoCameraIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
+import { useEffect } from 'react'
 
 import { Button } from '@/components/button'
 
-import type { Automatic } from './automatic-mode'
+import { showCamera, startCamera, useCamera } from './camera-store'
 import styles from './camera.module.css'
 import { LiveCamera } from './live-camera'
 import { PhotoFooter } from './photo-footer'
-import { useCamera } from './use-camera'
 
 type CameraProps = {
   onPhoto: (photo: Blob) => void
-  automatic: Automatic
 }
 
-export function Camera({ onPhoto, automatic }: CameraProps) {
+export function Camera({ onPhoto }: CameraProps) {
   const text = useTranslations('mood.camera')
-  const { state, start, stop, switchSide, fail } = useCamera()
+  const camera = useCamera()
+
+  useEffect(showCamera, [])
 
   return (
     <div className={styles.camera}>
-      {state.name === 'on' ? (
-        <LiveCamera
-          stream={state.stream}
-          onStop={stop}
-          onSwitch={switchSide}
-          onPhoto={onPhoto}
-          onError={fail}
-          automatic={automatic}
-        />
+      {camera.name === 'on' ? (
+        <LiveCamera camera={camera} onPhoto={onPhoto} />
       ) : (
         <>
           <div className={styles.screen}>
             <p className={styles.message} role="status">
-              {text(state.name)}
+              {text(camera.name)}
             </p>
           </div>
 
           <PhotoFooter>
-            <Button disabled={state.name === 'starting'} onClick={start}>
-              <VideoCameraIcon />
+            <Button disabled={camera.name === 'starting'} onClick={startCamera}>
+              <VideoCameraIcon aria-hidden="true" />
 
               {text('start')}
             </Button>

@@ -1,31 +1,23 @@
-import { MusicalNoteIcon } from '@heroicons/react/24/outline'
-import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 
-import { EmptyState } from '@/components/empty-state'
 import { PageHeader } from '@/components/page-header'
-import { TwoColumns } from '@/components/two-columns'
-import { SongWishes } from '@/features/songs/song-wishes'
+import { SongPlanner } from '@/features/songs/song-planner'
 import { createPageTitle } from '@/lib/page-title'
+import { requireMe } from '@/lib/session/me'
 
 export const generateMetadata = () => createPageTitle('create')
 
-export default function CreatePage() {
-  const text = useTranslations()
+export default async function CreatePage({ searchParams }: PageProps<'/create'>) {
+  await requireMe()
+
+  const text = await getTranslations('create')
+  const { plan } = await searchParams
 
   return (
     <>
-      <PageHeader title={text('create.title')} description={text('create.description')} />
+      <PageHeader title={text('title')} description={text('description')} />
 
-      <TwoColumns>
-        <SongWishes />
-
-        <EmptyState
-          look="quiet"
-          title={text('shared.noSongs')}
-          description={text('create.noSongsDescription')}
-          icon={<MusicalNoteIcon />}
-        />
-      </TwoColumns>
+      <SongPlanner planId={typeof plan === 'string' ? plan : undefined} />
     </>
   )
 }

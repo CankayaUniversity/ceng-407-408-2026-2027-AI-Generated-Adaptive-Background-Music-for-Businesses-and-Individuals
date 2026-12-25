@@ -1,0 +1,35 @@
+.use {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.summary {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+
+.track {
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: var(--color-fill);
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.calm {
+  background: var(--color-accent);
+}
+
+.warning {
+  background: var(--color-mood-2);
+}
+
+.full {
+  background: var(--color-danger);
+}

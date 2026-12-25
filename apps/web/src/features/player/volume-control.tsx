@@ -1,30 +1,34 @@
 import { SpeakerWaveIcon, SpeakerXMarkIcon } from '@heroicons/react/24/outline'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 
-import { IconButton } from './icon-button'
-import { usePlayer } from './player-provider'
+import { IconButton } from '@/components/icon-button'
+import { usePlayer } from '@/lib/player/player'
+
+import { Slider } from './slider'
 import styles from './volume-control.module.css'
 
 export function VolumeControl() {
   const text = useTranslations('player')
-  const { volume, setVolume } = usePlayer()
+  const format = useFormatter()
+  const volume = usePlayer((player) => (player.isMuted ? 0 : player.volume))
+  const setVolume = usePlayer((player) => player.setVolume)
+  const toggleMute = usePlayer((player) => player.toggleMute)
 
   return (
     <div className={styles.volume}>
       <IconButton
         label={text(volume === 0 ? 'unmute' : 'mute')}
         Icon={volume === 0 ? SpeakerXMarkIcon : SpeakerWaveIcon}
-        onClick={() => setVolume(volume === 0 ? 0.7 : 0)}
+        onClick={toggleMute}
       />
 
-      <input
-        type="range"
-        min={0}
-        max={1}
-        step={0.05}
-        value={volume}
-        aria-label={text('volume')}
-        onChange={(event) => setVolume(Number(event.target.value))}
+      <Slider
+        label={text('volume')}
+        value={Math.round(volume * 100)}
+        max={100}
+        step={5}
+        aria-valuetext={format.number(volume, { style: 'percent' })}
+        onSlide={(percent) => setVolume(percent / 100)}
       />
     </div>
   )

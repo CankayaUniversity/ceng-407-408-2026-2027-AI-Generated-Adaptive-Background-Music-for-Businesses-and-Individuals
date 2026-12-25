@@ -2,47 +2,48 @@ import {
   ArrowPathRoundedSquareIcon,
   ArrowsRightLeftIcon,
   BackwardIcon,
-  ForwardIcon,
-  PauseIcon,
-  PlayIcon,
-} from '@heroicons/react/24/solid'
+} from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
-import { IconButton } from './icon-button'
-import { usePlayer } from './player-provider'
+import { IconButton } from '@/components/icon-button'
+import { usePlayer } from '@/lib/player/player'
+import type { Repeat } from '@/lib/player/player-state'
+
+import { NextButton } from './next-button'
+import { PlayButton } from './play-button'
 import styles from './transport-controls.module.css'
+
+const nextRepeat: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off' }
 
 export function TransportControls() {
   const text = useTranslations('player')
-  const player = usePlayer()
-  const { isShuffle, repeat } = player.playlist
+  const isShuffled = usePlayer((player) => player.isShuffled)
+  const repeat = usePlayer((player) => player.repeat)
+  const previous = usePlayer((player) => player.previous)
+  const setShuffle = usePlayer((player) => player.setShuffle)
+  const setRepeat = usePlayer((player) => player.setRepeat)
 
   return (
     <div className={styles.controls}>
       <IconButton
         label={text('shuffle')}
         Icon={ArrowsRightLeftIcon}
-        isPressed={isShuffle}
-        onClick={player.toggleShuffle}
+        isPressed={isShuffled}
+        onClick={() => setShuffle(!isShuffled)}
       />
 
-      <IconButton label={text('previous')} Icon={BackwardIcon} onClick={player.previous} />
+      <IconButton label={text('previous')} Icon={BackwardIcon} onClick={previous} />
 
-      <IconButton
-        label={text(player.isPlaying ? 'pause' : 'play')}
-        Icon={player.isPlaying ? PauseIcon : PlayIcon}
-        isMain
-        onClick={player.toggle}
-      />
+      <PlayButton />
 
-      <IconButton label={text('next')} Icon={ForwardIcon} onClick={player.next} />
+      <NextButton />
 
       <span className={styles.repeat}>
         <IconButton
           label={text(`repeat.${repeat}`)}
           Icon={ArrowPathRoundedSquareIcon}
           isPressed={repeat !== 'off'}
-          onClick={() => player.change({ type: 'repeat' })}
+          onClick={() => setRepeat(nextRepeat[repeat])}
         />
 
         {repeat === 'one' && <span aria-hidden="true">1</span>}

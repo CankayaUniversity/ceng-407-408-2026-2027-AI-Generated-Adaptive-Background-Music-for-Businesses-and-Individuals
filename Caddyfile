@@ -1,0 +1,23 @@
+{
+	admin off
+
+	log {
+		format filter {
+			request delete
+		}
+	}
+}
+
+{$DOMAIN::3000} {
+	header {
+		-Server
+		-Via
+	}
+
+	reverse_proxy /api/* api:8000
+	reverse_proxy web:3000
+
+	handle_errors {
+		header -Server
+	}
+}

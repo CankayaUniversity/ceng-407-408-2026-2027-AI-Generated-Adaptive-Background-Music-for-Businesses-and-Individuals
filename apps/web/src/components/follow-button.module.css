@@ -1,0 +1,16 @@
+.states {
+  display: grid;
+}
+
+.state {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--time-press) var(--ease-out);
+}
+
+.state[aria-hidden='true'] {
+  opacity: 0;
+}

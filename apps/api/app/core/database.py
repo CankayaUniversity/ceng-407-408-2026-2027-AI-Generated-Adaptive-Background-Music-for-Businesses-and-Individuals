@@ -1,13 +1,29 @@
+from collections.abc import Callable, Iterator
 from datetime import datetime
 from enum import Enum
-from typing import Any, ClassVar
+from typing import Annotated, Any, ClassVar
 
 import sqlalchemy as sa
-from sqlalchemy.orm import DeclarativeBase
+from fastapi import Depends
+from sqlalchemy.orm import DeclarativeBase, Session
 
 from app.core.config import make_database_address
 
 engine = sa.create_engine(make_database_address(), pool_pre_ping=True)
+
+
+def open_session() -> Iterator[Session]:
+    with Session(engine) as session:
+        yield session
+
+
+DatabaseSession = Annotated[Session, Depends(open_session, scope="function")]
+
+type Connect[Service] = Callable[[Session], Service]
+
+
+def count_rows[Entry](session: Session, query: sa.Select[Entry]) -> int:
+    return session.scalars(sa.select(sa.func.count()).select_from(query.subquery())).one()
 
 
 def list_values(choices: type[Enum]) -> list[str]:

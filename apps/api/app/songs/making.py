@@ -1,6 +1,7 @@
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from contextlib import contextmanager
 from decimal import Decimal
+from functools import partial
 from time import monotonic, sleep
 from typing import NoReturn
 
@@ -8,11 +9,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.admin.service import ServiceNotReady
-from app.clients.language_model import (
-    LanguageModel,
-    LanguageModelRefused,
-    LanguageModelUnavailable,
-)
+from app.clients.language_model import LanguageModel, LanguageModelUnavailable
 from app.clients.music.service import (
     MadeSong,
     MusicError,
@@ -31,25 +28,26 @@ from app.clients.storage import (
     read_file,
     save_file,
 )
-from app.core.database import engine
+from app.core.database import Connect, engine
 from app.songs.audio import find_length_ms, is_good_audio
 from app.songs.budget import fits_in_budget, round_cost
 from app.songs.lock import lock_song
 from app.songs.models import FailureReason, Song, SongState, Work, WorkError, WorkKind
 from app.songs.planning import (
-    ArtistNameRefused,
-    HarmfulTextRefused,
-    UnreadableSongPlan,
+    ERRORS_WITHOUT_A_PLAN,
+    find_failure_reason,
+    make_song_request,
     plan_song,
 )
-from app.songs.schemas import RECENT_TITLES, SongRequest, SongWishes
+from app.songs.questions import RecordedLanguageModel
+from app.songs.schemas import RECENT_TITLES, SongPlan, SongRequest
 from app.songs.states import change_state, fail_song
 from app.songs.work import count_errors, end_interrupted_work, end_work, has_no_tries_left
+from app.users.service import find_chosen_styles
+from app.users.styles import find_style_words
 
 SECONDS_BETWEEN_SAVES = (1, 2, 4, 8, 16)
 LAST_SECOND_TO_SAVE_AGAIN = 35
-
-type Connect[Service] = Callable[[Session], Service]
 
 
 class TryAgainLater(Exception):
@@ -63,7 +61,12 @@ class SongNotInWork(Exception):
 @contextmanager
 def open_song(song_id: int) -> Iterator[tuple[Session, Song]]:
     with Session(engine, expire_on_commit=False) as session, session.begin():
-        yield session, session.get_one(Song, song_id, with_for_update=True)
+        song = session.get(Song, song_id, with_for_update=True)
+
+        if song is None:
+            raise SongNotInWork
+
+        yield session, song
 
 
 def check_in_work(song: Song) -> None:
@@ -75,45 +78,12 @@ def start_work(song_id: int, work: Work) -> int:
     with open_song(song_id) as (session, song):
         check_in_work(song)
 
+        work.song_id = song.id
+        work.user_id = song.user_id
+
         session.add(work)
 
     return work.id
-
-
-class RecordedLanguageModel:
-    def __init__(self, language_model: LanguageModel, song_id: int) -> None:
-        self.service = language_model.service
-        self.model = language_model.model
-        self.language_model = language_model
-        self.song_id = song_id
-
-    def ask_about_text(self, instructions: str, text: str) -> str:
-        work_id = start_work(
-            self.song_id,
-            Work(
-                song_id=self.song_id,
-                kind=WorkKind.PLAN,
-                service=self.service,
-                model=self.model,
-            ),
-        )
-
-        try:
-            answer = self.language_model.ask_about_text(instructions, text)
-        except LanguageModelUnavailable:
-            self.end(work_id, WorkError.UNREACHABLE)
-            raise
-        except LanguageModelRefused:
-            self.end(work_id, WorkError.REFUSED)
-            raise
-
-        self.end(work_id, None)
-
-        return answer
-
-    def end(self, work_id: int, error: WorkError | None) -> None:
-        with open_song(self.song_id) as (session, _):
-            end_work(session.get_one(Work, work_id), error)
 
 
 def take_song(song_id: int) -> Song:
@@ -122,9 +92,9 @@ def take_song(song_id: int) -> Song:
 
         if song.state is SongState.WORKING:
             if WorkKind.MUSIC in interrupted:
-                change_state(song, SongState.NEEDS_REVIEW)
+                change_state(session, song, SongState.NEEDS_REVIEW)
             elif has_no_tries_left(session, song):
-                fail_song(song, FailureReason.OTHER)
+                fail_song(session, song, FailureReason.OTHER)
 
     check_in_work(song)
 
@@ -134,24 +104,24 @@ def take_song(song_id: int) -> Song:
 def make_request(song: Song) -> SongRequest:
     recent_titles = (
         sa.select(Song.title)
-        .where(Song.title.is_not(None), Song.id != song.id)
+        .where(Song.user_id == song.user_id, Song.title.is_not(None), Song.id != song.id)
         .order_by(Song.created_at.desc(), Song.id.desc())
         .limit(RECENT_TITLES)
     )
 
     with Session(engine) as session:
-        titles = session.scalars(recent_titles).all()
-
-    wishes = SongWishes.model_validate(song, from_attributes=True)
-
-    return SongRequest.model_validate(wishes.model_dump() | {"recent_titles": titles})
+        return make_song_request(
+            song,
+            favourite_styles=find_style_words(find_chosen_styles(session, song.user_id)),
+            recent_titles=session.scalars(recent_titles).all(),
+        )
 
 
 def fail_without_music(song_id: int, reason: FailureReason) -> NoReturn:
-    with open_song(song_id) as (_, song):
+    with open_song(song_id) as (session, song):
         check_in_work(song)
 
-        fail_song(song, reason)
+        fail_song(session, song, reason)
 
     raise SongNotInWork
 
@@ -161,32 +131,36 @@ def stop_without_language_model(song_id: int) -> NoReturn:
         check_in_work(song)
 
         if has_no_tries_left(session, song):
-            fail_song(song, FailureReason.OTHER)
+            fail_song(session, song, FailureReason.OTHER)
 
     check_in_work(song)
 
     raise TryAgainLater
 
 
+def save_plan(song: Song, song_plan: SongPlan) -> None:
+    song.title = song.title or song_plan.title
+    song.description = song_plan.description
+    song.genre = song_plan.genre
+    song.tempo = song_plan.tempo
+    song.sound_tags = song_plan.tags
+    song.prompt = song_plan.prompt
+
+
 def make_prompt(language_model: LanguageModel, song: Song) -> str:
-    recorded = RecordedLanguageModel(language_model, song.id)
+    recorded = RecordedLanguageModel(language_model, partial(start_work, song.id))
 
     try:
         song_plan = plan_song(recorded, make_request(song))
     except LanguageModelUnavailable:
         stop_without_language_model(song.id)
-    except ArtistNameRefused:
-        fail_without_music(song.id, FailureReason.ARTIST_NAME)
-    except HarmfulTextRefused:
-        fail_without_music(song.id, FailureReason.HARMFUL_TEXT)
-    except UnreadableSongPlan, LanguageModelRefused:
-        fail_without_music(song.id, FailureReason.OTHER)
+    except ERRORS_WITHOUT_A_PLAN as error:
+        fail_without_music(song.id, find_failure_reason(error))
 
     with open_song(song.id) as (_, saved):
         check_in_work(saved)
 
-        saved.title = song_plan.title
-        saved.prompt = song_plan.prompt
+        save_plan(saved, song_plan)
 
     return song_plan.prompt
 
@@ -216,12 +190,12 @@ def find_next_prompt(session: Session, song: Song, error: PromptRefused) -> str 
 def stop_after_error(session: Session, song: Song, error: MusicError) -> None:
     match error:
         case ResultUnknown():
-            change_state(song, SongState.NEEDS_REVIEW)
+            change_state(session, song, SongState.NEEDS_REVIEW)
         case ServiceBusy() | ServiceUnreachable():
             if has_no_tries_left(session, song):
-                fail_song(song, FailureReason.OTHER)
+                fail_song(session, song, FailureReason.OTHER)
         case _:
-            fail_song(song, FailureReason.OTHER)
+            fail_song(session, song, FailureReason.OTHER)
 
 
 def end_music_with_error(song_id: int, work_id: int, error: MusicError) -> str:
@@ -263,7 +237,7 @@ def save_result(song_id: int, work_id: int, made: MadeSong, real_length_ms: int)
             if made.audio:
                 song.file_name = file_name
             else:
-                change_state(song, SongState.NEEDS_REVIEW)
+                change_state(session, song, SongState.NEEDS_REVIEW)
 
     check_in_work(song)
 
@@ -279,7 +253,7 @@ def check_budget(music_service: MusicService, song: Song) -> None:
         check_in_work(saved)
 
         if not fits_in_budget(session, find_cost(music_service, song)):
-            fail_song(saved, FailureReason.UNAVAILABLE)
+            fail_song(session, saved, FailureReason.UNAVAILABLE)
 
     check_in_work(saved)
 
@@ -289,10 +263,12 @@ def start_paid_work(music_service: MusicService, song: Song) -> int:
 
     work = Work(
         song_id=song.id,
+        user_id=song.user_id,
         kind=WorkKind.MUSIC,
         service=music_service.name,
         model=music_service.model,
         cost=cost,
+        asked_at=song.created_at,
     )
 
     with open_song(song.id) as (session, saved):
@@ -301,7 +277,7 @@ def start_paid_work(music_service: MusicService, song: Song) -> int:
         if fits_in_budget(session, cost):
             session.add(work)
         else:
-            fail_song(saved, FailureReason.UNAVAILABLE)
+            fail_song(session, saved, FailureReason.UNAVAILABLE)
 
     check_in_work(saved)
 
@@ -339,7 +315,7 @@ def save_audio(file_name: str, audio: bytes) -> None:
 
 
 def end_song(song_id: int, audio: bytes | None) -> None:
-    with open_song(song_id) as (_, song):
+    with open_song(song_id) as (session, song):
         check_in_work(song)
 
         is_good = (
@@ -348,14 +324,14 @@ def end_song(song_id: int, audio: bytes | None) -> None:
             and is_good_audio(audio, song.real_length_ms, song.length_ms)
         )
 
-        change_state(song, SongState.READY if is_good else SongState.NEEDS_REVIEW)
+        change_state(session, song, SongState.READY if is_good else SongState.NEEDS_REVIEW)
 
 
 def delete_audio_of_canceled_song(song_id: int) -> None:
     with Session(engine) as session:
-        song = session.get_one(Song, song_id)
+        song = session.get(Song, song_id)
 
-    if song.state is SongState.CANCELED and song.file_name:
+    if song is not None and song.state is SongState.CANCELED and song.file_name:
         delete_file(song.file_name)
 
         with open_song(song_id) as (_, saved):

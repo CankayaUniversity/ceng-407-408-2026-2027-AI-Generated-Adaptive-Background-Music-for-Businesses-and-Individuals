@@ -4,6 +4,456 @@
  */
 
 export interface paths {
+  '/api/admin/accounts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Accounts */
+    get: operations['list_accounts']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/accounts/{account_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete Account */
+    delete: operations['delete_account']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/accounts/{account_id}/block': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Block Account */
+    put: operations['block_account']
+    post?: never
+    /** Unblock Account */
+    delete: operations['unblock_account']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/accounts/{account_id}/role': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Change Role */
+    put: operations['change_role']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/audit': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Audit Entries */
+    get: operations['list_audit_entries']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/budget': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Budget */
+    get: operations['read_budget']
+    /** Change Budget */
+    put: operations['change_budget']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/dashboard': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Dashboard */
+    get: operations['read_dashboard']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/invitations': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Invitations */
+    get: operations['list_invitations']
+    put?: never
+    /** Invite Person */
+    post: operations['invite_person']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/invitations/{invitation_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete Invitation */
+    delete: operations['delete_invitation']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/mail': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Mail Account */
+    get: operations['read_mail_account']
+    /** Change Mail Account */
+    put: operations['change_mail_account']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/mail/test': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Send Test Mail */
+    post: operations['send_test_mail']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/providers': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Providers */
+    get: operations['list_providers']
+    /** Change Provider */
+    put: operations['change_provider']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/providers/{kind}/test': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Test Provider */
+    post: operations['test_provider']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/site': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Site Choices */
+    get: operations['read_site_choices']
+    /** Change Site Choices */
+    put: operations['change_site_choices']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/work': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Work */
+    get: operations['list_work']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/devices': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Devices */
+    get: operations['list_devices']
+    put?: never
+    post?: never
+    /** Sign Out Other Devices */
+    delete: operations['sign_out_other_devices']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/devices/{device_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Sign Out Device */
+    delete: operations['sign_out_device']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/login': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Log In */
+    post: operations['log_in']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/logout': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Log Out */
+    post: operations['log_out']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/options': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Sign Up Options */
+    get: operations['read_sign_up_options']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/password': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Change Password */
+    put: operations['change_password']
+    /** Reset Password */
+    post: operations['reset_password']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/password-links': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Send Password Link */
+    post: operations['send_password_link']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/sign-up': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Sign Up */
+    post: operations['sign_up']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/sign-up-links': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Send Sign Up Link */
+    post: operations['send_sign_up_link']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/sign-up-links/open': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Open Sign Up Link */
+    post: operations['open_sign_up_link']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/explore': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Explore */
+    get: operations['read_explore']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/health': {
     parameters: {
       query?: never
@@ -21,16 +471,2097 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/home': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Home */
+    get: operations['read_home']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/moods': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Moods */
+    get: operations['list_moods']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/moods/{mood_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Mood */
+    get: operations['read_mood']
+    put?: never
+    post?: never
+    /** Delete Mood */
+    delete: operations['delete_mood']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/moods/analysis': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Analyze Room */
+    post: operations['analyze_room']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/moods/words': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Read Mood Words */
+    post: operations['read_mood_words']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/notifications': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Notifications */
+    get: operations['list_notifications']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/notifications/count': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Count Unread Notifications */
+    get: operations['count_unread_notifications']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/notifications/read': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Mark Notifications As Read */
+    post: operations['mark_notifications_as_read']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/plans': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Create Plan */
+    post: operations['create_plan']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/plans/{plan_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Plan */
+    get: operations['read_plan']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/plans/{plan_id}/songs/{number}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Make Planned Song */
+    post: operations['make_planned_song']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/playlists': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List My Playlists */
+    get: operations['list_my_playlists']
+    put?: never
+    /** Create Playlist */
+    post: operations['create_playlist']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/playlists/{playlist_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Playlist */
+    get: operations['read_playlist']
+    put?: never
+    post?: never
+    /** Delete Playlist */
+    delete: operations['delete_playlist']
+    options?: never
+    head?: never
+    /** Change Playlist */
+    patch: operations['change_playlist']
+    trace?: never
+  }
+  '/api/playlists/{playlist_id}/copy': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Copy Playlist */
+    post: operations['copy_playlist']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/playlists/{playlist_id}/restore': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Restore Playlist */
+    post: operations['restore_playlist']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/playlists/{playlist_id}/save': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Save Playlist */
+    put: operations['save_playlist']
+    post?: never
+    /** Unsave Playlist */
+    delete: operations['unsave_playlist']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/playlists/{playlist_id}/songs': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Replace Songs Of Playlist */
+    put: operations['replace_songs_of_playlist']
+    /** Add Songs To Playlist */
+    post: operations['add_songs_to_playlist']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/plays': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Plays */
+    get: operations['list_plays']
+    put?: never
+    /** Count Play */
+    post: operations['count_play']
+    /** Clear History */
+    delete: operations['clear_history']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/reports': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Reports */
+    get: operations['list_reports']
+    put?: never
+    /** Send Report */
+    post: operations['send_report']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/reports/{report_id}/decision': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Decide Report */
+    post: operations['decide_report']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/search': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Search */
+    get: operations['search']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/site': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Site Information */
+    get: operations['read_site_information']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/songs': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List My Songs */
+    get: operations['list_my_songs']
+    put?: never
+    /** Make Song From Mood */
+    post: operations['make_song_from_mood']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/songs/{song_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Song */
+    get: operations['read_song']
+    put?: never
+    post?: never
+    /** Delete Song */
+    delete: operations['delete_song']
+    options?: never
+    head?: never
+    /** Change Song */
+    patch: operations['change_song']
+    trace?: never
+  }
+  '/api/songs/{song_id}/again': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Make Song Again */
+    post: operations['make_song_again']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/songs/{song_id}/audio': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Audio */
+    get: operations['read_audio']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/songs/{song_id}/cancel': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Cancel My Song */
+    post: operations['cancel_my_song']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/songs/{song_id}/download': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Download Song */
+    get: operations['download_song']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/songs/{song_id}/like': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Like Song */
+    put: operations['like_song']
+    post?: never
+    /** Unlike Song */
+    delete: operations['unlike_song']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/songs/{song_id}/similar': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Similar Songs */
+    get: operations['list_similar_songs']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/songs/{song_id}/status': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Song Status */
+    get: operations['read_song_status']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/songs/allowance': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Song Allowance */
+    get: operations['read_song_allowance']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/songs/closest': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Closest Songs */
+    get: operations['list_closest_songs']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/songs/liked': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Liked Songs */
+    get: operations['list_liked_songs']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/styles': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Styles */
+    get: operations['list_styles']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{username}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Profile */
+    get: operations['read_profile']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{username}/follow': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Follow Person */
+    put: operations['follow_person']
+    post?: never
+    /** Unfollow Person */
+    delete: operations['unfollow_person']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{username}/followers': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Followers */
+    get: operations['list_followers']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{username}/following': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Following */
+    get: operations['list_following']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{username}/picture': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Picture */
+    get: operations['read_picture']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{username}/playlists': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Playlists Of Person */
+    get: operations['list_playlists_of_person']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{username}/songs': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Songs Of Person */
+    get: operations['list_songs_of_person']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/me': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Me */
+    get: operations['read_me']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /** Change Me */
+    patch: operations['change_me']
+    trace?: never
+  }
+  '/api/users/me/deletion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Delete Me */
+    post: operations['delete_me']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/me/picture': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Save My Picture */
+    put: operations['save_my_picture']
+    post?: never
+    /** Delete My Picture */
+    delete: operations['delete_my_picture']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/me/username': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Check Username */
+    get: operations['check_username']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** Account */
+    Account: {
+      /** Block Reason */
+      block_reason: string | null
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Email */
+      email: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Name */
+      name: string
+      role: components['schemas']['Role']
+      /** Song Count */
+      song_count: number
+      /** Username */
+      username: string
+    }
+    /**
+     * Activity
+     * @enum {string}
+     */
+    Activity: 'quiet' | 'moderate' | 'busy'
+    /** AddedSongs */
+    AddedSongs: {
+      /** Added */
+      added: number
+      /** Already There */
+      already_there: number
+    }
+    /** AuditEntry */
+    AuditEntry: {
+      /** Action */
+      action: string
+      /** Admin */
+      admin: string
+      /** Id */
+      id: number
+      /**
+       * Made At
+       * Format: date-time
+       */
+      made_at: string
+      /** Target */
+      target: string
+    }
+    /** Budget */
+    Budget: {
+      /** Monthly Budget */
+      monthly_budget: string | null
+      /** Spent This Month */
+      spent_this_month: string
+    }
+    /** ChangedBudget */
+    ChangedBudget: {
+      /** Monthly Budget */
+      monthly_budget: number | string | null
+    }
+    /** ChangedMe */
+    ChangedMe: {
+      /** Bio */
+      bio?: string | null
+      /** Favourite Styles */
+      favourite_styles?: string[] | null
+      /** Has Finished Onboarding */
+      has_finished_onboarding?: true | null
+      language?: components['schemas']['Language'] | null
+      /** Name */
+      name?: string | null
+      preferences?: components['schemas']['ChangedPreferences'] | null
+      /** Username */
+      username?: string | null
+      venue_type?: components['schemas']['VenueType'] | null
+    }
+    /** ChangedPassword */
+    ChangedPassword: {
+      /**
+       * Current Password
+       * Format: password
+       */
+      current_password: string
+      /**
+       * New Password
+       * Format: password
+       */
+      new_password: string
+    }
+    /** ChangedPlaylist */
+    ChangedPlaylist: {
+      /** Description */
+      description?: string | null
+      /**
+       * Shares Private Songs
+       * @default false
+       */
+      shares_private_songs?: boolean
+      /** Title */
+      title?: string | null
+      visibility?: components['schemas']['Visibility'] | null
+    }
+    /** ChangedPreferences */
+    ChangedPreferences: {
+      /** Allows Photos */
+      allows_photos?: boolean | null
+      /** Crossfade Seconds */
+      crossfade_seconds?: number | null
+      /** Keeps History */
+      keeps_history?: boolean | null
+      /** Plays Similar Songs */
+      plays_similar_songs?: boolean | null
+      /** Tells About Followers */
+      tells_about_followers?: boolean | null
+    }
+    /** ChangedRole */
+    ChangedRole: {
+      role: components['schemas']['Role']
+    }
+    /** ChangedSong */
+    ChangedSong: {
+      /** Title */
+      title?: string | null
+      visibility?: components['schemas']['Visibility'] | null
+    }
+    /** ChosenSong */
+    ChosenSong: {
+      /** Description */
+      description?: string | null
+      /**
+       * Request Id
+       * Format: uuid
+       */
+      request_id: string
+      /** Title */
+      title?: string | null
+    }
+    /** Company */
+    Company: {
+      /** Name */
+      name: string
+      purpose: components['schemas']['CompanyPurpose']
+    }
+    /**
+     * CompanyPurpose
+     * @enum {string}
+     */
+    CompanyPurpose: 'photo' | 'text' | 'music' | 'mail'
+    /** ConnectionTest */
+    ConnectionTest: {
+      /** Answer */
+      answer: string
+      /** Seconds */
+      seconds: number
+      /** Works */
+      works: boolean
+    }
+    /** Credentials */
+    Credentials: {
+      /** Email */
+      email: string
+      /**
+       * Password
+       * Format: password
+       */
+      password: string
+    }
+    /** Dashboard */
+    Dashboard: {
+      /** Cost */
+      cost: string
+      /** Days */
+      days: components['schemas']['DashboardDay'][]
+      /** Plays */
+      plays: number
+      /** Problems */
+      problems: number
+      /** Songs */
+      songs: number
+      /** Users */
+      users: number
+    }
+    /** DashboardDay */
+    DashboardDay: {
+      /** Cost */
+      cost: string
+      /**
+       * Day
+       * Format: date
+       */
+      day: string
+      /** Plays */
+      plays: number
+      /** Problems */
+      problems: number
+      /** Songs */
+      songs: number
+    }
+    /** Device */
+    Device: {
+      /** Browser */
+      browser: string | null
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Is This One */
+      is_this_one: boolean
+      /**
+       * Last Used At
+       * Format: date-time
+       */
+      last_used_at: string
+      /** System */
+      system: string | null
+    }
+    /** EmailAddress */
+    EmailAddress: {
+      /** Email */
+      email: string
+    }
     /** ErrorAnswer */
     ErrorAnswer: {
       /** Code */
       code: string
       /** Message */
       message: string
+    }
+    /** Explore */
+    Explore: {
+      /** People */
+      people: components['schemas']['PersonCard'][]
+      /** Playlists */
+      playlists: components['schemas']['PlaylistCard'][]
+      /** Songs */
+      songs: components['schemas']['SongCard'][]
+    }
+    /**
+     * FailureReason
+     * @enum {string}
+     */
+    FailureReason: 'artist_name' | 'harmful_text' | 'unavailable' | 'other'
+    /**
+     * Genre
+     * @enum {string}
+     */
+    Genre:
+      | 'acoustic'
+      | 'ambient'
+      | 'anatolian'
+      | 'bossa_nova'
+      | 'classical'
+      | 'electronic'
+      | 'folk'
+      | 'funk'
+      | 'hip_hop'
+      | 'house'
+      | 'indie'
+      | 'jazz'
+      | 'lofi'
+      | 'pop'
+      | 'rock'
+      | 'soul'
+    /** Home */
+    Home: {
+      /** From People You Follow */
+      from_people_you_follow: components['schemas']['SongCard'][]
+      last_mood: components['schemas']['SavedMood'] | null
+      /** Made For You */
+      made_for_you: components['schemas']['SongCard'][]
+      /** Popular Songs */
+      popular_songs: components['schemas']['SongCard'][]
+      /** Recently Played */
+      recently_played: components['schemas']['SongCard'][]
+      /** Your Songs */
+      your_songs: components['schemas']['SongCard'][]
+    }
+    /** Invitation */
+    Invitation: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Email */
+      email: string
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      role: components['schemas']['Role']
+    }
+    JsonValue: unknown
+    /**
+     * Language
+     * @enum {string}
+     */
+    Language: 'tr' | 'en'
+    /** LanguageModelSettings */
+    LanguageModelSettings: {
+      /** Address */
+      address: string
+      /** Extra Fields */
+      extra_fields: {
+        [key: string]: components['schemas']['JsonValue']
+      }
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: 'photo' | 'text'
+      /** Model */
+      model: string
+      /**
+       * Service
+       * @constant
+       */
+      service: 'openai_format'
+    }
+    /** LinkToken */
+    LinkToken: {
+      /** Token */
+      token: string
+    }
+    /** MadeInvitation */
+    MadeInvitation: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Email */
+      email: string
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Link */
+      link: string
+      role: components['schemas']['Role']
+      /** Was Mailed */
+      was_mailed: boolean
+    }
+    /** MailAccount */
+    MailAccount: {
+      /** Port */
+      port: number
+      security: components['schemas']['MailSecurity']
+      /** Sender */
+      sender: string
+      /** Server */
+      server: string
+      /** Username */
+      username?: string | null
+    }
+    /**
+     * MailSecurity
+     * @enum {string}
+     */
+    MailSecurity: 'none' | 'starttls' | 'tls'
+    /** Maker */
+    Maker: {
+      /** Name */
+      name: string
+      /** Picture */
+      picture: string | null
+      /** Username */
+      username: string
+    }
+    /** Me */
+    Me: {
+      /** Bio */
+      bio: string
+      /** Email */
+      email: string
+      /** Favourite Styles */
+      favourite_styles: string[]
+      /** Has Finished Onboarding */
+      has_finished_onboarding: boolean
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      language: components['schemas']['Language']
+      /** Name */
+      name: string
+      /** Picture */
+      picture: string | null
+      preferences: components['schemas']['Preferences']
+      role: components['schemas']['Role']
+      /** Username */
+      username: string
+      venue_type: components['schemas']['VenueType'] | null
+    }
+    /**
+     * MoodSource
+     * @enum {string}
+     */
+    MoodSource: 'photo' | 'words'
+    /** MoodWords */
+    MoodWords: {
+      /** Words */
+      words: string
+    }
+    /** MusicSettings */
+    MusicSettings: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: 'music'
+      /** Model */
+      model: string
+      /**
+       * Service
+       * @constant
+       */
+      service: 'elevenlabs'
+      /** Songs At Once */
+      songs_at_once: number
+    }
+    /** Named */
+    Named: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Title */
+      title: string | null
+    }
+    /** NewAccount */
+    NewAccount: {
+      /**
+       * Accepts Terms
+       * @constant
+       */
+      accepts_terms: true
+      /**
+       * Is Adult
+       * @constant
+       */
+      is_adult: true
+      /** Name */
+      name: string
+      /**
+       * Password
+       * Format: password
+       */
+      password: string
+      /** Token */
+      token: string
+    }
+    /** NewBlock */
+    NewBlock: {
+      /** Reason */
+      reason: string
+    }
+    /** NewDecision */
+    NewDecision: {
+      decision: components['schemas']['ReportDecision']
+    }
+    /** NewInvitation */
+    NewInvitation: {
+      /** Email */
+      email: string
+      /** @default user */
+      role?: components['schemas']['Role']
+    }
+    /** NewLanguageModelSettings */
+    NewLanguageModelSettings: {
+      /**
+       * Address
+       * Format: uri
+       */
+      address: string
+      /** Extra Fields */
+      extra_fields: {
+        [key: string]: components['schemas']['JsonValue']
+      }
+      /** Key */
+      key?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: 'photo' | 'text'
+      /** Model */
+      model: string
+      /**
+       * Service
+       * @constant
+       */
+      service: 'openai_format'
+    }
+    /** NewMailAccount */
+    NewMailAccount: {
+      /** Password */
+      password?: string | null
+      /** Port */
+      port: number
+      security: components['schemas']['MailSecurity']
+      /** Sender */
+      sender: string
+      /** Server */
+      server: string
+      /** Username */
+      username?: string | null
+    }
+    /** NewMusicSettings */
+    NewMusicSettings: {
+      /** Key */
+      key?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: 'music'
+      /** Model */
+      model: string
+      /**
+       * Service
+       * @constant
+       */
+      service: 'elevenlabs'
+      /** Songs At Once */
+      songs_at_once: number
+    }
+    /** NewPassword */
+    NewPassword: {
+      /**
+       * Password
+       * Format: password
+       */
+      password: string
+      /** Token */
+      token: string
+    }
+    /** NewPlan */
+    NewPlan: {
+      /** Energy */
+      energy: number
+      /**
+       * Instrumental
+       * @default true
+       */
+      instrumental?: boolean
+      /**
+       * Length Ms
+       * @default 120000
+       */
+      length_ms?: number
+      /** Summary */
+      summary?: string | null
+      /** Tags */
+      tags?: string[] | null
+      /** Texture */
+      texture: number
+      /** Valence */
+      valence: number
+      /**
+       * Wish
+       * @default
+       */
+      wish?: string
+    }
+    /** NewPlay */
+    NewPlay: {
+      /**
+       * Song Id
+       * Format: uuid
+       */
+      song_id: string
+    }
+    /** NewPlaylist */
+    NewPlaylist: {
+      /**
+       * Description
+       * @default
+       */
+      description?: string
+      /** Song Ids */
+      song_ids?: string[]
+      /** Title */
+      title: string
+    }
+    /** NewReport */
+    NewReport: {
+      kind: components['schemas']['ReportKind']
+      /** Playlist Id */
+      playlist_id?: string | null
+      reason: components['schemas']['ReportReason']
+      /** Song Id */
+      song_id?: string | null
+      /** Username */
+      username?: string | null
+      /**
+       * Words
+       * @default
+       */
+      words?: string
+    }
+    /** NewSong */
+    NewSong: {
+      /** Energy */
+      energy: number
+      /**
+       * Instrumental
+       * @default true
+       */
+      instrumental?: boolean
+      /**
+       * Length Ms
+       * @default 120000
+       */
+      length_ms?: number
+      /**
+       * Request Id
+       * Format: uuid
+       */
+      request_id: string
+      /** Summary */
+      summary?: string | null
+      /** Tags */
+      tags?: string[] | null
+      /** Texture */
+      texture: number
+      /** Valence */
+      valence: number
+      /**
+       * Wish
+       * @default
+       */
+      wish?: string
+    }
+    /** Notification */
+    Notification: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Is Read */
+      is_read: boolean
+      kind: components['schemas']['NotificationKind']
+      person: components['schemas']['Maker'] | null
+      playlist: components['schemas']['Named'] | null
+      song: components['schemas']['Named'] | null
+    }
+    /** NotificationCount */
+    NotificationCount: {
+      /** Unread */
+      unread: number
+    }
+    /**
+     * NotificationKind
+     * @enum {string}
+     */
+    NotificationKind:
+      'song_ready' | 'song_failed' | 'new_follower' | 'playlist_copied' | 'report_decided'
+    /** OpenedLink */
+    OpenedLink: {
+      /** Email */
+      email: string
+    }
+    /** Page[Account] */
+    Page_Account_: {
+      /** Items */
+      items: components['schemas']['Account'][]
+      /** Next */
+      next: string | null
+    }
+    /** Page[AuditEntry] */
+    Page_AuditEntry_: {
+      /** Items */
+      items: components['schemas']['AuditEntry'][]
+      /** Next */
+      next: string | null
+    }
+    /** Page[Notification] */
+    Page_Notification_: {
+      /** Items */
+      items: components['schemas']['Notification'][]
+      /** Next */
+      next: string | null
+    }
+    /** Page[PersonCard] */
+    Page_PersonCard_: {
+      /** Items */
+      items: components['schemas']['PersonCard'][]
+      /** Next */
+      next: string | null
+    }
+    /** Page[Play] */
+    Page_Play_: {
+      /** Items */
+      items: components['schemas']['Play'][]
+      /** Next */
+      next: string | null
+    }
+    /** Page[PlaylistCard] */
+    Page_PlaylistCard_: {
+      /** Items */
+      items: components['schemas']['PlaylistCard'][]
+      /** Next */
+      next: string | null
+    }
+    /** Page[Report] */
+    Page_Report_: {
+      /** Items */
+      items: components['schemas']['Report'][]
+      /** Next */
+      next: string | null
+    }
+    /** Page[SavedMood] */
+    Page_SavedMood_: {
+      /** Items */
+      items: components['schemas']['SavedMood'][]
+      /** Next */
+      next: string | null
+    }
+    /** Page[SongCard] */
+    Page_SongCard_: {
+      /** Items */
+      items: components['schemas']['SongCard'][]
+      /** Next */
+      next: string | null
+    }
+    /** Page[SongStatus] */
+    Page_SongStatus_: {
+      /** Items */
+      items: components['schemas']['SongStatus'][]
+      /** Next */
+      next: string | null
+    }
+    /** Page[WorkEntry] */
+    Page_WorkEntry_: {
+      /** Items */
+      items: components['schemas']['WorkEntry'][]
+      /** Next */
+      next: string | null
+    }
+    /** PasswordCheck */
+    PasswordCheck: {
+      /**
+       * Password
+       * Format: password
+       */
+      password: string
+    }
+    /** PersonCard */
+    PersonCard: {
+      /** Is Followed */
+      is_followed: boolean
+      /** Is Me */
+      is_me: boolean
+      /** Name */
+      name: string
+      /** Picture */
+      picture: string | null
+      /** Username */
+      username: string
+      venue_type: components['schemas']['VenueType'] | null
+    }
+    /** Plan */
+    Plan: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Energy */
+      energy: number
+      failure: components['schemas']['FailureReason'] | null
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Instrumental */
+      instrumental: boolean
+      /** Length Ms */
+      length_ms: number
+      /** Songs */
+      songs: components['schemas']['PlannedSong'][]
+      state: components['schemas']['PlanState']
+      /** Summary */
+      summary: string | null
+      /** Tags */
+      tags: string[] | null
+      /** Texture */
+      texture: number
+      /** Valence */
+      valence: number
+      /** Wish */
+      wish: string
+    }
+    /** PlannedSong */
+    PlannedSong: {
+      /** Description */
+      description: string
+      genre: components['schemas']['Genre']
+      /** Number */
+      number: number
+      status: components['schemas']['SongStatus'] | null
+      /** Tags */
+      tags: string[]
+      /** Tempo */
+      tempo: number
+      /** Title */
+      title: string
+    }
+    /**
+     * PlanState
+     * @enum {string}
+     */
+    PlanState: 'working' | 'ready' | 'failed'
+    /** Play */
+    Play: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /**
+       * Played At
+       * Format: date-time
+       */
+      played_at: string
+      song: components['schemas']['SongCard']
+    }
+    /** PlaylistCard */
+    PlaylistCard: {
+      /** Covers */
+      covers: components['schemas']['Scores'][]
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Is Mine */
+      is_mine: boolean
+      /** Is Saved */
+      is_saved: boolean
+      /** Length Ms */
+      length_ms: number
+      maker: components['schemas']['Maker']
+      /** Song Count */
+      song_count: number
+      /** Title */
+      title: string
+      visibility: components['schemas']['Visibility']
+    }
+    /** PlaylistDetails */
+    PlaylistDetails: {
+      /** Covers */
+      covers: components['schemas']['Scores'][]
+      /** Description */
+      description: string
+      /** Entries */
+      entries: components['schemas']['PlaylistEntry'][]
+      first_maker: components['schemas']['Maker'] | null
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Is Mine */
+      is_mine: boolean
+      /** Is Saved */
+      is_saved: boolean
+      /** Length Ms */
+      length_ms: number
+      maker: components['schemas']['Maker']
+      /** Song Count */
+      song_count: number
+      /** Title */
+      title: string
+      visibility: components['schemas']['Visibility']
+    }
+    /** PlaylistEntry */
+    PlaylistEntry: {
+      song: components['schemas']['SongCard'] | null
+      /**
+       * Song Id
+       * Format: uuid
+       */
+      song_id: string
+    }
+    /** PlaylistSongs */
+    PlaylistSongs: {
+      /** Song Ids */
+      song_ids: string[]
+    }
+    /** Preferences */
+    Preferences: {
+      /** Allows Photos */
+      allows_photos: boolean
+      /** Crossfade Seconds */
+      crossfade_seconds: number
+      /** Keeps History */
+      keeps_history: boolean
+      /** Plays Similar Songs */
+      plays_similar_songs: boolean
+      /** Tells About Followers */
+      tells_about_followers: boolean
+    }
+    /** Profile */
+    Profile: {
+      /** Bio */
+      bio: string
+      /** Favourite Genres */
+      favourite_genres: components['schemas']['Genre'][]
+      /** Follower Count */
+      follower_count: number
+      /** Following Count */
+      following_count: number
+      /** Is Followed */
+      is_followed: boolean
+      /** Is Me */
+      is_me: boolean
+      /** Name */
+      name: string
+      /** Picture */
+      picture: string | null
+      /** Playlist Count */
+      playlist_count: number
+      /** Song Count */
+      song_count: number
+      /** Username */
+      username: string
+      venue_type: components['schemas']['VenueType'] | null
+    }
+    /**
+     * ProviderKind
+     * @enum {string}
+     */
+    ProviderKind: 'photo' | 'text' | 'music'
+    /** Reading */
+    Reading: {
+      activity: components['schemas']['Activity']
+      /** Energy */
+      energy: number
+      level: components['schemas']['Activity']
+      /** New Results */
+      new_results: components['schemas']['Activity'][]
+      /** Saved Id */
+      saved_id: string | null
+      /** Summary */
+      summary: string
+      /** Tags */
+      tags: string[]
+      /** Texture */
+      texture: number
+      /** Valence */
+      valence: number
+    }
+    /** Report */
+    Report: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Decided At */
+      decided_at: string | null
+      decision: components['schemas']['ReportDecision'] | null
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      kind: components['schemas']['ReportKind']
+      person: components['schemas']['Maker'] | null
+      playlist: components['schemas']['Named'] | null
+      reason: components['schemas']['ReportReason']
+      reporter: components['schemas']['Maker']
+      song: components['schemas']['Named'] | null
+      /** Words */
+      words: string
+    }
+    /**
+     * ReportDecision
+     * @enum {string}
+     */
+    ReportDecision: 'keep' | 'hide'
+    /**
+     * ReportKind
+     * @enum {string}
+     */
+    ReportKind: 'song' | 'playlist' | 'person' | 'question'
+    /**
+     * ReportReason
+     * @enum {string}
+     */
+    ReportReason: 'copyright' | 'harmful' | 'spam' | 'other'
+    /**
+     * Role
+     * @enum {string}
+     */
+    Role: 'user' | 'moderator' | 'admin'
+    /** SavedMailAccount */
+    SavedMailAccount: {
+      account: components['schemas']['MailAccount']
+      /**
+       * Changed At
+       * Format: date-time
+       */
+      changed_at: string
+      /** Last Four */
+      last_four: string | null
+    }
+    /** SavedMood */
+    SavedMood: {
+      activity: components['schemas']['Activity']
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Energy */
+      energy: number
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      source: components['schemas']['MoodSource']
+      /** Summary */
+      summary: string
+      /** Tags */
+      tags: string[]
+      /** Texture */
+      texture: number
+      /** Valence */
+      valence: number
+    }
+    /** SavedProvider */
+    SavedProvider: {
+      /**
+       * Changed At
+       * Format: date-time
+       */
+      changed_at: string
+      /** Last Four */
+      last_four: string
+      /** Settings */
+      settings:
+        components['schemas']['LanguageModelSettings'] | components['schemas']['MusicSettings']
+    }
+    /** Scores */
+    Scores: {
+      /** Energy */
+      energy: number
+      /** Texture */
+      texture: number
+      /** Valence */
+      valence: number
+    }
+    /** SearchResults */
+    SearchResults: {
+      /** People */
+      people: components['schemas']['PersonCard'][]
+      /** Playlists */
+      playlists: components['schemas']['PlaylistCard'][]
+      /** Songs */
+      songs: components['schemas']['SongCard'][]
+    }
+    /** SignUpOptions */
+    SignUpOptions: {
+      /** Sign Up Is Open */
+      sign_up_is_open: boolean
+    }
+    /** SiteChoices */
+    SiteChoices: {
+      /** Contact Email */
+      contact_email?: string | null
+      /** Operator */
+      operator: string
+      /** Sign Up Is Open */
+      sign_up_is_open: boolean
+      /** Songs Each Day */
+      songs_each_day: number
+      /** Web Address */
+      web_address: string
+    }
+    /** SiteInformation */
+    SiteInformation: {
+      /** Companies */
+      companies: components['schemas']['Company'][]
+      /** Contact Email */
+      contact_email: string | null
+      /** Operator */
+      operator: string
+    }
+    /** SongAllowance */
+    SongAllowance: {
+      /** Each Day */
+      each_day: number
+      /** In Line */
+      in_line: number
+      /** In Line At Most */
+      in_line_at_most: number
+      /** Left Today */
+      left_today: number
+    }
+    /** SongCard */
+    SongCard: {
+      /** Energy */
+      energy: number
+      genre: components['schemas']['Genre']
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Is Liked */
+      is_liked: boolean
+      /** Is Mine */
+      is_mine: boolean
+      /** Length Ms */
+      length_ms: number
+      maker: components['schemas']['Maker']
+      /** Texture */
+      texture: number
+      /** Title */
+      title: string
+      /** Valence */
+      valence: number
+      visibility: components['schemas']['Visibility']
+    }
+    /** SongDetails */
+    SongDetails: {
+      /** Description */
+      description: string
+      /** Energy */
+      energy: number
+      genre: components['schemas']['Genre']
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Instrumental */
+      instrumental: boolean
+      /** Is Liked */
+      is_liked: boolean
+      /** Is Mine */
+      is_mine: boolean
+      /** Length Ms */
+      length_ms: number
+      /** Like Count */
+      like_count: number
+      /**
+       * Made At
+       * Format: date-time
+       */
+      made_at: string
+      maker: components['schemas']['Maker']
+      /** Play Count */
+      play_count: number
+      /** Tags */
+      tags: string[]
+      /** Tempo */
+      tempo: number
+      /** Texture */
+      texture: number
+      /** Title */
+      title: string
+      /** Valence */
+      valence: number
+      visibility: components['schemas']['Visibility']
+    }
+    /** SongRequestId */
+    SongRequestId: {
+      /**
+       * Request Id
+       * Format: uuid
+       */
+      request_id: string
+    }
+    /**
+     * SongState
+     * @enum {string}
+     */
+    SongState: 'waiting' | 'working' | 'ready' | 'canceled' | 'failed' | 'needs_review'
+    /** SongStatus */
+    SongStatus: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Energy */
+      energy: number
+      failure: components['schemas']['FailureReason'] | null
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Place In Line */
+      place_in_line: number | null
+      /** Seconds Left */
+      seconds_left: number | null
+      song: components['schemas']['SongCard'] | null
+      state: components['schemas']['SongState']
+      /** Texture */
+      texture: number
+      /** Title */
+      title: string | null
+      /** Valence */
+      valence: number
+    }
+    /** Style */
+    Style: {
+      kind: components['schemas']['StyleKind']
+      /** Name */
+      name: string
+      /** Slug */
+      slug: string
+    }
+    /**
+     * StyleKind
+     * @enum {string}
+     */
+    StyleKind: 'genre' | 'artist'
+    /** UsernameAnswer */
+    UsernameAnswer: {
+      /** Is Free */
+      is_free: boolean
+    }
+    /**
+     * VenueType
+     * @enum {string}
+     */
+    VenueType: 'cafe' | 'restaurant' | 'bar' | 'shop' | 'gym' | 'hotel' | 'office' | 'home'
+    /**
+     * Visibility
+     * @enum {string}
+     */
+    Visibility: 'private' | 'unlisted' | 'public'
+    /** WorkEntry */
+    WorkEntry: {
+      /** Cost */
+      cost: string | null
+      /** Error */
+      error: string | null
+      /** Id */
+      id: number
+      /** Kind */
+      kind: string
+      /** Model */
+      model: string
+      /** Result */
+      result: string | null
+      /** Seconds */
+      seconds: number | null
+      /** Service */
+      service: string
+      song: components['schemas']['Named'] | null
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string
     }
   }
   responses: never
@@ -41,6 +2572,1041 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  list_accounts: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+        words?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_Account_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  delete_account: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        account_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  block_account: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        account_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewBlock']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  unblock_account: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        account_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  change_role: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        account_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangedRole']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_audit_entries: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AuditEntry_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_budget: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Budget']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  change_budget: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangedBudget']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_dashboard: {
+    parameters: {
+      query?: {
+        days?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Dashboard']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_invitations: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Invitation'][]
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  invite_person: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewInvitation']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MadeInvitation']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  delete_invitation: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        invitation_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_mail_account: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SavedMailAccount'] | null
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  change_mail_account: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewMailAccount']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  send_test_mail: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_providers: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SavedProvider'][]
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  change_provider: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json':
+          | components['schemas']['NewLanguageModelSettings']
+          | components['schemas']['NewMusicSettings']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  test_provider: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        kind: components['schemas']['ProviderKind']
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ConnectionTest']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_site_choices: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SiteChoices']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  change_site_choices: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SiteChoices']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_work: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_WorkEntry_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_devices: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Device'][]
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  sign_out_other_devices: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  sign_out_device: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        device_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  log_in: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Credentials']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Me']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  log_out: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_sign_up_options: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SignUpOptions']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  change_password: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangedPassword']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  reset_password: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewPassword']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  send_password_link: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EmailAddress']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  sign_up: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewAccount']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Me']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  send_sign_up_link: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EmailAddress']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  open_sign_up_link: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LinkToken']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OpenedLink']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_explore: {
+    parameters: {
+      query?: {
+        genre?: components['schemas']['Genre'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Explore']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
   check_health: {
     parameters: {
       query?: never
@@ -59,6 +3625,1934 @@ export interface operations {
           'application/json': {
             [key: string]: string
           }
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_home: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Home']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_moods: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_SavedMood_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_mood: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        mood_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SavedMood']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  delete_mood: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        mood_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  analyze_room: {
+    parameters: {
+      query?: {
+        level?: components['schemas']['Activity'] | null
+        new_results?: components['schemas']['Activity'][] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Reading']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_mood_words: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MoodWords']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SavedMood']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_notifications: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_Notification_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  count_unread_notifications: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NotificationCount']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  mark_notifications_as_read: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  create_plan: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewPlan']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Plan']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_plan: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        plan_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Plan']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  make_planned_song: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        number: number
+        plan_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChosenSong']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SongStatus']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_my_playlists: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_PlaylistCard_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  create_playlist: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewPlaylist']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlaylistDetails']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_playlist: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        playlist_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlaylistDetails']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  delete_playlist: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        playlist_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  change_playlist: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        playlist_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangedPlaylist']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlaylistDetails']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  copy_playlist: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        playlist_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlaylistDetails']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  restore_playlist: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        playlist_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  save_playlist: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        playlist_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  unsave_playlist: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        playlist_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  replace_songs_of_playlist: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        playlist_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PlaylistSongs']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlaylistDetails']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  add_songs_to_playlist: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        playlist_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PlaylistSongs']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AddedSongs']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_plays: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_Play_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  count_play: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewPlay']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  clear_history: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_reports: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+        is_open?: boolean
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_Report_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  send_report: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewReport']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  decide_report: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        report_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewDecision']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  search: {
+    parameters: {
+      query: {
+        words: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SearchResults']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_site_information: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SiteInformation']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_my_songs: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+        state?: components['schemas']['SongState'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_SongStatus_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  make_song_from_mood: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewSong']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SongStatus']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_song: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        song_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SongDetails']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  delete_song: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        song_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  change_song: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        song_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangedSong']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SongDetails']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  make_song_again: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        song_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SongRequestId']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SongStatus']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_audio: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        song_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  cancel_my_song: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        song_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SongStatus']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  download_song: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        song_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  like_song: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        song_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  unlike_song: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        song_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_similar_songs: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        song_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SongCard'][]
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_song_status: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        song_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SongStatus']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_song_allowance: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SongAllowance']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_closest_songs: {
+    parameters: {
+      query: {
+        energy: number
+        texture: number
+        valence: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SongCard'][]
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_liked_songs: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_SongCard_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_styles: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Style'][]
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_profile: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        username: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Profile']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  follow_person: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        username: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  unfollow_person: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        username: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_followers: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+      }
+      header?: never
+      path: {
+        username: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_PersonCard_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_following: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+      }
+      header?: never
+      path: {
+        username: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_PersonCard_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_picture: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        username: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_playlists_of_person: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+      }
+      header?: never
+      path: {
+        username: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_PlaylistCard_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  list_songs_of_person: {
+    parameters: {
+      query?: {
+        cursor?: string | null
+      }
+      header?: never
+      path: {
+        username: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_SongCard_']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  read_me: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Me']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  change_me: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangedMe']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Me']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  delete_me: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PasswordCheck']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  save_my_picture: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Me']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  delete_my_picture: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Me']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  check_username: {
+    parameters: {
+      query: {
+        username: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UsernameAnswer']
         }
       }
       /** @description Default Response */

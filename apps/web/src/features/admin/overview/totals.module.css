@@ -1,0 +1,24 @@
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.total {
+  composes: surface from '@/components/card.module.css';
+  flex: 1 1 8.5rem;
+  min-width: 0;
+  padding: 0.875rem 1rem;
+}
+
+.name {
+  color: var(--color-text-soft);
+}
+
+.value {
+  margin: 0.125rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+  overflow-wrap: anywhere;
+}

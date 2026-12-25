@@ -1,6 +1,7 @@
 import importlib
 from collections.abc import Callable, Iterator
 from decimal import Decimal
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -8,20 +9,24 @@ import sqlalchemy as sa
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.admin.models import Provider, SavedKey, SiteSettings
-from app.admin.schemas import BudgetSettings
+from app.admin.schemas import ChangedBudget
 from app.admin.service import save_budget
+from app.auth import tasks as mail_tasks
 from app.core import config, security
-from app.core.database import Base, engine
-from app.core.models import Attempt
+from app.core.database import engine
+from app.core.modules import import_modules
 from app.core.queue import Queue, queue
-from app.main import app
-from app.songs.models import Song, Work
+from app.users.models import User
+from app.users.schemas import Role
+from tests.samples import SampleMailSender, add_mail_server, add_user, visit
+from tests.songs.samples import save_music_settings
+
+import_modules("models.py")
 
 
 @pytest.fixture
 def client() -> TestClient:
-    return TestClient(app, client=("203.0.113.7", 50000))
+    return visit()
 
 
 @pytest.fixture
@@ -44,47 +49,65 @@ def start_with_keys(
     importlib.reload(security)
 
 
-def keep_table_empty(model: type[Base]) -> Iterator[None]:
+@cache
+def write_deletion_of_all_rows() -> str:
+    tables = set(sa.inspect(engine).get_table_names()) - {"alembic_version"}
+
+    return ";".join(str(sa.delete(sa.table(table))) for table in sorted(tables))
+
+
+def remove_all_rows() -> None:
     with engine.begin() as connection:
-        connection.execute(sa.delete(model))
+        connection.execute(sa.text("SET LOCAL session_replication_role = replica"))
+        connection.execute(sa.text(write_deletion_of_all_rows()))
+
+
+@pytest.fixture
+def empty_database() -> Iterator[None]:
+    remove_all_rows()
 
     yield
 
-    with engine.begin() as connection:
-        connection.execute(sa.delete(model))
+    remove_all_rows()
 
 
 @pytest.fixture
-def empty_attempts() -> Iterator[None]:
-    yield from keep_table_empty(Attempt)
+def user(empty_database: None) -> User:
+    del empty_database
+
+    return add_user()
 
 
 @pytest.fixture
-def empty_saved_keys() -> Iterator[None]:
-    yield from keep_table_empty(SavedKey)
+def other_user(empty_database: None) -> User:
+    del empty_database
+
+    return add_user(name="Deniz Kaya")
 
 
 @pytest.fixture
-def empty_providers(empty_saved_keys: None) -> Iterator[None]:
-    del empty_saved_keys
+def moderator(empty_database: None) -> User:
+    del empty_database
 
-    yield from keep_table_empty(Provider)
-
-
-@pytest.fixture
-def empty_site_settings() -> Iterator[None]:
-    yield from keep_table_empty(SiteSettings)
+    return add_user(name="Mert Demir", role=Role.MODERATOR)
 
 
 @pytest.fixture
-def set_budget(empty_site_settings: None) -> Callable[[str | None], None]:
-    del empty_site_settings
+def admin(empty_database: None) -> User:
+    del empty_database
+
+    return add_user(name="Ada Aksoy", role=Role.ADMIN)
+
+
+@pytest.fixture
+def set_budget(empty_database: None) -> Callable[[str | None], None]:
+    del empty_database
 
     def set_to(dollars: str | None) -> None:
         budget = None if dollars is None else Decimal(dollars)
 
         with Session(engine) as session:
-            save_budget(session, BudgetSettings(monthly_budget=budget))
+            save_budget(session, ChangedBudget(monthly_budget=budget))
 
     return set_to
 
@@ -94,36 +117,30 @@ def large_budget(set_budget: Callable[[str | None], None]) -> None:
     set_budget("1000")
 
 
-def remove_all_tasks_and_workers() -> None:
-    with engine.begin() as connection:
-        connection.execute(sa.text("TRUNCATE procrastinate_jobs, procrastinate_workers CASCADE"))
+@pytest.fixture
+def music_settings(empty_database: None) -> None:
+    del empty_database
 
-
-def remove_all_songs() -> None:
-    remove_all_tasks_and_workers()
-
-    with engine.begin() as connection:
-        connection.execute(sa.delete(Work))
-        connection.execute(sa.delete(Song))
+    save_music_settings(songs_at_once=3)
 
 
 @pytest.fixture
-def empty_songs() -> Iterator[None]:
-    remove_all_songs()
+def empty_queue(empty_database: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    del empty_database
 
-    yield
-
-    remove_all_songs()
-
-
-@pytest.fixture
-def empty_queue(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setattr(queue, "tasks", dict(queue.tasks))
-    remove_all_tasks_and_workers()
 
-    yield
 
-    remove_all_tasks_and_workers()
+@pytest.fixture
+def mail_sender(empty_queue: None, monkeypatch: pytest.MonkeyPatch) -> SampleMailSender:
+    del empty_queue
+
+    sender = SampleMailSender()
+    add_mail_server()
+
+    monkeypatch.setattr(mail_tasks, "connect_mail_sender", lambda _: sender)
+
+    return sender
 
 
 @pytest.fixture

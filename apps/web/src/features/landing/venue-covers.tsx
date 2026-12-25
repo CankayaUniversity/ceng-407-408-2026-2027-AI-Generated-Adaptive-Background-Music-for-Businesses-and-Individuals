@@ -16,10 +16,10 @@ const venues = [
 ] as const
 
 export function VenueCovers() {
-  const text = useTranslations('landing.venues')
+  const text = useTranslations()
 
   return (
-    <Section id="venues" title={text('title')}>
+    <Section id="venues" title={text('landing.venues.title')}>
       <ul className={styles.venues}>
         {venues.map(({ name, mood }) => (
           <li key={name} className={styles.venue}>
@@ -29,7 +29,7 @@ export function VenueCovers() {
               <VenueIcon venue={name} />
             </div>
 
-            <span>{text(name)}</span>
+            <span>{text(`venueTypes.${name}`)}</span>
           </li>
         ))}
       </ul>

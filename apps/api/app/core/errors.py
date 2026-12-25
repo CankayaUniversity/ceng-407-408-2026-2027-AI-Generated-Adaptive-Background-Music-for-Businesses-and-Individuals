@@ -8,17 +8,22 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
-from app.core.language import TEXTS, Language, find_language
+from app.core.language import TEXTS, find_language
 
 
 class AppError(Exception):
     status: ClassVar[HTTPStatus]
     code: ClassVar[str]
 
-    def __init__(self, headers: Mapping[str, str] | None = None) -> None:
+    def __init__(
+        self,
+        headers: Mapping[str, str] | None = None,
+        values: Mapping[str, str] | None = None,
+    ) -> None:
         super().__init__()
 
         self.headers = headers
+        self.values = values or {}
 
 
 class NotFound(AppError):
@@ -31,6 +36,11 @@ class WrongInput(AppError):
     code = "wrong_input"
 
 
+class TooLarge(AppError):
+    status = HTTPStatus.CONTENT_TOO_LARGE
+    code = "too_large"
+
+
 class Unexpected(AppError):
     status = HTTPStatus.INTERNAL_SERVER_ERROR
     code = "unexpected"
@@ -41,12 +51,9 @@ class ErrorAnswer(BaseModel):
     message: str
 
 
-def make_error_answer(error: type[AppError], language: Language) -> ErrorAnswer:
-    return ErrorAnswer(code=error.code, message=TEXTS[language]["errors"][error.code])
-
-
 def answer_app_error(request: Request, error: AppError) -> JSONResponse:
-    answer = make_error_answer(type(error), find_language(request))
+    text = TEXTS[find_language(request)]["errors"][error.code]
+    answer = ErrorAnswer(code=error.code, message=text.format_map(error.values))
 
     return JSONResponse(answer.model_dump(), status_code=error.status, headers=error.headers)
 

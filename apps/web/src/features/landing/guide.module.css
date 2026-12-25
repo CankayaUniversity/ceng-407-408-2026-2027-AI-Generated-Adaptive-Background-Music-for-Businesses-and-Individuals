@@ -8,7 +8,26 @@
   margin: 0;
   padding: 0;
   border: 0;
+  opacity: 0;
   text-align: center;
+  transform: translateY(2rem);
+  transition:
+    opacity var(--time-dialog) var(--ease-out),
+    transform var(--time-dialog) var(--ease-out),
+    overlay var(--time-dialog) allow-discrete,
+    display var(--time-dialog) allow-discrete;
+}
+
+.panel[open] {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .panel[open] {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
 }
 
 .screen {
@@ -23,81 +42,13 @@
 
 .top {
   display: flex;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
 }
 
 .middle {
   display: grid;
   min-height: 0;
   overflow-y: auto;
-}
-
-.page {
-  display: grid;
-  width: min(100%, 56rem);
-  margin: auto;
-  overflow: hidden;
-  border-radius: 1.5rem;
-  background: var(--color-surface);
-  color: var(--color-text);
-  text-align: start;
-}
-
-.picture {
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  background: linear-gradient(160deg, var(--color-page-top), var(--color-page));
-}
-
-.words {
-  display: grid;
-  gap: 1rem;
-  align-content: center;
-  padding: 1.5rem;
-}
-
-.words h2 {
-  font-size: 1.5rem;
-  line-height: 2rem;
-}
-
-.words p {
-  font-size: 1rem;
-  line-height: 1.5rem;
-}
-
-.words ul {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0;
-  list-style: none;
-}
-
-.words li {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.words li svg {
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  color: var(--color-accent);
-}
-
-@media (min-width: 48rem) {
-  .page {
-    grid-template-columns: 1fr 1fr;
-    min-height: 24rem;
-  }
-
-  .picture,
-  .words {
-    padding: 2rem;
-  }
 }
 
 .actions {
@@ -112,8 +63,8 @@
 
 .screen .top button,
 .screen .actions > * {
-  background: #ffffff;
-  color: #001a5e;
+  background: var(--color-night-text);
+  color: var(--color-night-strong);
 }
 
 .screen .actions button:disabled {
@@ -123,41 +74,13 @@
 @media (hover: hover) and (pointer: fine) {
   .screen .top button:hover,
   .screen .actions > *:hover {
-    background: #e8f2ff;
-  }
-}
-
-.panel[open] {
-  animation: rise 300ms var(--ease-out);
-}
-
-.page {
-  animation: turn 250ms var(--ease-out);
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(2rem);
-  }
-}
-
-@keyframes turn {
-  from {
-    opacity: 0;
-    transform: translateX(2rem);
+    background: var(--color-night-hover);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel[open],
-  .page {
-    animation-name: fade;
-  }
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
+  .panel {
+    transform: none;
+    transition-property: opacity, overlay, display;
   }
 }

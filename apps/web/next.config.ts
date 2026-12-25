@@ -12,6 +12,8 @@ const config: NextConfig = {
 
   experimental: {
     agentUpgrade: false,
+    authInterrupts: true,
+    useOffline: true,
   },
 
   headers: async () => [
@@ -23,13 +25,6 @@ const config: NextConfig = {
         { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
         { key: 'X-Content-Type-Options', value: 'nosniff' },
       ],
-    },
-  ],
-
-  rewrites: async () => [
-    {
-      source: '/api/:path*',
-      destination: 'http://api:8000/api/:path*',
     },
   ],
 }

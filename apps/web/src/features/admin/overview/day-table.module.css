@@ -1,0 +1,40 @@
+.summary {
+  width: fit-content;
+  min-height: 2.75rem;
+  padding-block: 0.75rem;
+  color: var(--color-accent);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.scroll {
+  overflow: auto;
+  max-height: 24rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.table th {
+  font-weight: 500;
+}
+
+.table thead th {
+  color: var(--color-text-soft);
+}
+
+.table th:first-child {
+  padding-inline-start: 0;
+  text-align: start;
+}

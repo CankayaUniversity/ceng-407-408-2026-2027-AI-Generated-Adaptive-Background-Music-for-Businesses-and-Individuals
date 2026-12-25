@@ -1,7 +1,6 @@
-'use client'
+import type { ReactNode } from 'react'
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { PageLink } from '@/components/page-link'
 
 import { menuPages, type MenuPageName } from './pages'
 
@@ -9,18 +8,9 @@ type NavLinkProps = {
   page: MenuPageName
   label: string
   className: string | undefined
+  badge?: ReactNode
 }
 
-export function NavLink({ page, label, className }: NavLinkProps) {
-  const { href, Icon, OpenIcon } = menuPages[page]
-  const isOpen = usePathname() === href
-  const CurrentIcon = isOpen ? OpenIcon : Icon
-
-  return (
-    <Link className={className} href={href} aria-current={isOpen ? 'page' : undefined}>
-      <CurrentIcon />
-
-      <span>{label}</span>
-    </Link>
-  )
+export function NavLink({ page, ...link }: NavLinkProps) {
+  return <PageLink page={menuPages[page]} {...link} />
 }

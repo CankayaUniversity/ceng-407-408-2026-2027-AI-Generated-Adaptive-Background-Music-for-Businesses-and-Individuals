@@ -1,0 +1,8 @@
+.sound {
+  width: min(100%, 26rem);
+  height: 2.75rem;
+}
+
+.problem {
+  color: var(--color-text-soft);
+}

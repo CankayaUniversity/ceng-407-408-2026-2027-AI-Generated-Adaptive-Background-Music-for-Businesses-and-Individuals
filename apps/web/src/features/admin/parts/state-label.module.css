@@ -1,0 +1,28 @@
+.state {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  font-weight: 500;
+}
+
+.state svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.good svg {
+  color: var(--color-mood-5);
+}
+
+.waiting svg {
+  color: var(--color-text-soft);
+}
+
+.warning svg {
+  color: var(--color-mood-2);
+}
+
+.bad svg {
+  color: var(--color-danger);
+}

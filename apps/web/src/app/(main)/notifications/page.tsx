@@ -1,13 +1,16 @@
-import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 
-import { Card } from '@/components/card'
 import { PageHeader } from '@/components/page-header'
+import { NotificationList } from '@/features/notifications/notification-list'
 import { createPageTitle } from '@/lib/page-title'
+import { requireMe } from '@/lib/session/me'
 
 export const generateMetadata = () => createPageTitle('notifications')
 
-export default function NotificationsPage() {
-  const text = useTranslations()
+export default async function NotificationsPage() {
+  await requireMe()
+
+  const text = await getTranslations()
 
   return (
     <>
@@ -16,9 +19,7 @@ export default function NotificationsPage() {
         description={text('notifications.description')}
       />
 
-      <Card title={text('notifications.recent')}>
-        <p>{text('notifications.empty')}</p>
-      </Card>
+      <NotificationList />
     </>
   )
 }

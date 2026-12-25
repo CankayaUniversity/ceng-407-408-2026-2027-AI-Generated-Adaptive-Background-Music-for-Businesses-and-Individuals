@@ -1,5 +1,5 @@
-export const viewTabs = ['now', 'queue', 'lyrics'] as const
+export const viewTabs = ['now', 'queue'] as const
 
 export type ViewTab = (typeof viewTabs)[number]
 
-export type PlayerView = { kind: 'bar' } | { kind: 'panel' | 'full'; tab: ViewTab }
+export type PlayerView = { place: 'bar' | 'panel' | 'full'; tab: ViewTab }

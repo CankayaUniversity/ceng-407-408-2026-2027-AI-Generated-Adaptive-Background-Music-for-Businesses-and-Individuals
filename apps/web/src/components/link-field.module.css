@@ -1,0 +1,7 @@
+.line {
+  composes: line from './field.module.css';
+}
+
+.input {
+  composes: input from './field.module.css';
+}

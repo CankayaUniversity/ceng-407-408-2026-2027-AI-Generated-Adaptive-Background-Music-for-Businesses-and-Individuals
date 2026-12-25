@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 from pydantic import ValidationError
@@ -13,11 +14,11 @@ from app.songs.planning import (
     UnreadableSongPlan,
     plan_song,
 )
-from app.songs.schemas import SongRequest
+from app.songs.schemas import SongPlan, SongRequest
+from tests.songs.samples import PLAN
 
 MOOD = {"valence": 0.4, "texture": -0.6, "energy": -0.3}
 SCENE = {"summary": "Ahşap ve güneşli bir kafe", "tags": ["güneşli", "sakin"]}
-PLAN = {"result": "plan", "title": "Rain on the Window", "prompt": "Soft folk at 72 BPM."}
 
 
 class ListedLanguageModel:
@@ -37,23 +38,36 @@ class ListedLanguageModel:
 
 
 def make_request(**changes: object) -> SongRequest:
-    request = {"instrumental": True, "recent_titles": [], "title_language": Language.ENGLISH}
+    request: dict[str, object] = {
+        "summary": None,
+        "tags": None,
+        "wish": "",
+        "instrumental": True,
+        "title_language": Language.ENGLISH,
+        "favourite_styles": [],
+        "recent_titles": [],
+    }
 
     return SongRequest.model_validate(MOOD | request | changes)
 
 
 def test_a_mood_and_a_wish_become_a_plan() -> None:
     language_model = ListedLanguageModel(PLAN)
-    request = make_request(**SCENE, wish="yumuşak piyano", recent_titles=["Old Song"])
+    request = make_request(
+        **SCENE,
+        wish="yumuşak piyano",
+        favourite_styles=["bossa nova"],
+        recent_titles=["Old Song"],
+    )
 
     plan = plan_song(language_model, request)
 
-    assert plan.title == PLAN["title"]
-    assert plan.prompt == PLAN["prompt"]
+    assert plan.model_dump() == PLAN
     assert len(language_model.requests) == 1
     assert json.loads(language_model.requests[0][1]) == MOOD | SCENE | {
         "wish": "yumuşak piyano",
         "instrumental": True,
+        "favourite_styles": ["bossa nova"],
         "recent_titles": ["Old Song"],
     }
 
@@ -64,10 +78,10 @@ def test_the_title_gets_the_chosen_language(language: Language) -> None:
 
     plan_song(language_model, make_request(title_language=language))
 
-    assert f"title in {language.english_name}." in language_model.requests[0][0]
+    assert f"description and all tags in {language.english_name}." in language_model.requests[0][0]
 
 
-@pytest.mark.parametrize("wish", ["", "   ", "a" * 200])
+@pytest.mark.parametrize("wish", ["", "   ", "a" * 800])
 def test_a_blank_and_the_longest_wish_are_accepted(wish: str) -> None:
     language_model = ListedLanguageModel(PLAN)
 
@@ -78,7 +92,7 @@ def test_a_blank_and_the_longest_wish_are_accepted(wish: str) -> None:
 @pytest.mark.parametrize(
     "changes",
     [
-        {"wish": "a" * 201},
+        {"wish": "a" * 801},
         {"recent_titles": ["Song"] * 21},
         {"valence": 1.1},
         {"tags": []},
@@ -113,6 +127,12 @@ def test_a_command_in_the_data_stays_out_of_the_instructions() -> None:
         PLAN | {"title": " "},
         PLAN | {"prompt": ""},
         PLAN | {"length": 90},
+        PLAN | {"description": ""},
+        PLAN | {"genre": "polka"},
+        PLAN | {"tempo": 39},
+        PLAN | {"tempo": 221},
+        PLAN | {"tempo": 72.5},
+        PLAN | {"tags": []},
         {"result": "refusal", "reason": "other"},
         PLAN | {"result": "refusal"},
     ],
@@ -174,4 +194,16 @@ def test_the_examples_in_the_instructions_are_correct_answers() -> None:
     lines = PROMPT_PATH.read_text(encoding="utf-8").splitlines()
     examples = [PLAN_ANSWER.validate_json(line) for line in lines if line.startswith("{")]
 
-    assert [example.result for example in examples] == ["plan", "refusal"]
+    assert [example.result for example in examples] == ["plan", "plan", "refusal"]
+
+
+def test_the_example_prompts_follow_their_own_rules() -> None:
+    lines = PROMPT_PATH.read_text(encoding="utf-8").splitlines()
+    examples = [PLAN_ANSWER.validate_json(line) for line in lines if line.startswith("{")]
+    plans = [example for example in examples if isinstance(example, SongPlan)]
+
+    for plan in plans:
+        assert 300 <= len(plan.prompt) <= 600
+        assert len(plan.description) <= 200
+        assert f"{plan.tempo} BPM" in plan.prompt
+        assert re.search(r"\b(valence|texture|energy|wish)\b", plan.prompt, re.IGNORECASE) is None

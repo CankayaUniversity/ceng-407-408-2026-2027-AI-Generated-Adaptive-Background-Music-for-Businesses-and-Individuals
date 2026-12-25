@@ -1,0 +1,35 @@
+.track {
+  grid-column: 1 / -1;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: 0.125rem;
+  background: var(--color-fill);
+}
+
+.bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transform-origin: left;
+}
+
+.unknown {
+  composes: bar;
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    transition: transform 2s linear;
+  }
+
+  .unknown {
+    animation: breathe 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.15;
+  }
+}

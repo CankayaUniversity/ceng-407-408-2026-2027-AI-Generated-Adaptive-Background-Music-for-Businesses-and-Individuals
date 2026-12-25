@@ -4,10 +4,12 @@ import nextTypescript from 'eslint-config-next/typescript'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import { readdirSync } from 'node:fs'
 
+import { generatedFiles } from './generated-files.mjs'
+
 const features = readdirSync('src/features')
 
 export default defineConfig([
-  globalIgnores(['.next/**', 'next-env.d.ts', 'src/lib/api/schema.ts']),
+  globalIgnores(['.next/**', ...generatedFiles]),
 
   ...nextVitals,
   ...nextTypescript,

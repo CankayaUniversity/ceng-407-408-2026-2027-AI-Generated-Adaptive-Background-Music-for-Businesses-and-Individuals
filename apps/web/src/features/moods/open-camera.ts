@@ -2,8 +2,13 @@ export type CameraProblem = 'blocked' | 'failed' | 'missing' | 'stopped'
 
 export type CameraSide = 'environment' | 'user'
 
-export type CameraState =
-  { name: 'off' | 'starting' | CameraProblem } | { name: 'on'; stream: MediaStream }
+export const intervals = ['20', '60', '300'] as const
+
+export type Interval = (typeof intervals)[number]
+
+export type LiveCameraState = { name: 'on'; stream: MediaStream; interval: Interval | null }
+
+export type CameraState = { name: 'off' | 'starting' | CameraProblem } | LiveCameraState
 
 const problemsByError = new Map<string, CameraProblem>([
   ['AbortError', 'failed'],
@@ -48,7 +53,7 @@ export function openCamera(side: CameraSide, onChange: (state: CameraState) => v
         track.addEventListener('ended', () => onChange({ name: 'stopped' })),
       )
 
-      onChange({ name: 'on', stream })
+      onChange({ name: 'on', stream, interval: null })
     }
   }
 

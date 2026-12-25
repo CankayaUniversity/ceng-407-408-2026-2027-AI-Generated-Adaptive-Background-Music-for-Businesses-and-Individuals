@@ -5,10 +5,13 @@ from http import HTTPStatus
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
+from app.core.config import make_database_address
 from app.core.database import engine
 from app.core.errors import AppError
 from app.core.models import Attempt
 from app.core.security import hash_visitor
+
+engine_of_attempts = sa.create_engine(make_database_address(), pool_pre_ping=True)
 
 
 @dataclass(frozen=True)
@@ -16,6 +19,9 @@ class Limit:
     name: str
     attempts: int
     period: timedelta
+
+    def describe(self) -> str:
+        return f"{self.attempts} in {self.period // timedelta(minutes=1)} min"
 
 
 class TooManyAttempts(AppError):
@@ -50,7 +56,7 @@ def count_attempt(limit: Limit, visitor: str) -> None:
         },
     ).returning(Attempt.count, seconds_to_wait)
 
-    with engine.begin() as connection:
+    with engine_of_attempts.begin() as connection:
         count, wait = connection.execute(add_attempt).one()
 
     if count > limit.attempts:

@@ -1,6 +1,7 @@
 import json
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from threading import Event
 
@@ -28,8 +29,12 @@ from app.songs import making
 from app.songs.lock import lock_song
 from app.songs.making import TryAgainLater
 from app.songs.models import FailureReason, Song, SongState, WorkError, WorkKind, WorkResult
+from app.songs.schemas import Visibility
+from app.users.models import User
+from tests.samples import add_ready_song
 from tests.songs.samples import (
     GOOD_AUDIO,
+    PLAN,
     PRICE,
     SampleLanguageModel,
     SampleMusicService,
@@ -42,7 +47,7 @@ from tests.songs.samples import (
     run,
 )
 
-pytestmark = pytest.mark.usefixtures("empty_songs", "music_settings", "large_budget")
+pytestmark = pytest.mark.usefixtures("music_settings", "large_budget")
 
 
 class Crash(BaseException):
@@ -81,7 +86,6 @@ def test_a_song_becomes_ready_with_its_audio_and_its_records() -> None:
     made = run(song, music, language_model)
 
     assert made.state is SongState.READY
-    assert made.title == "Quiet Rain"
     assert made.service_song_id == "service-song"
     assert made.real_length_ms == 30_000
     assert made.started_at is not None
@@ -100,19 +104,36 @@ def test_a_song_becomes_ready_with_its_audio_and_its_records() -> None:
     assert paid.ended_at is not None
 
 
+def test_a_song_keeps_its_plan_beside_the_wishes() -> None:
+    made = run(add_song(), SampleMusicService())
+
+    assert made.title == PLAN["title"]
+    assert made.description == PLAN["description"]
+    assert made.genre == PLAN["genre"]
+    assert made.tempo == PLAN["tempo"]
+    assert made.sound_tags == PLAN["tags"]
+    assert made.tags == ["calm"]
+    assert made.visibility is Visibility.PRIVATE
+    assert made.play_count == 0
+
+
 def test_each_question_has_a_record() -> None:
     run(add_song(), SampleMusicService(), SampleLanguageModel("not json"))
 
     assert find_errors(WorkKind.PLAN) == [None, None]
 
 
-def test_the_last_twenty_titles_come_from_the_database() -> None:
+def test_the_last_twenty_titles_of_the_user_come_from_the_database(user: User) -> None:
+    before_today = datetime.now(UTC) - timedelta(days=2)
+
     for number in range(22):
-        title = answer_with(title=f"Song {number}")
-        run(add_song(), SampleMusicService(), SampleLanguageModel(title))
+        made_at = before_today + timedelta(minutes=number)
+        add_ready_song(user, title=f"Song {number}", created_at=made_at)
+
+    run(add_song(), SampleMusicService(), SampleLanguageModel(answer_with(title="Secret")))
 
     language_model = SampleLanguageModel()
-    run(add_song(), SampleMusicService(), language_model)
+    run(add_song(user=user), SampleMusicService(), language_model)
 
     titles = json.loads(language_model.texts[0])["recent_titles"]
 

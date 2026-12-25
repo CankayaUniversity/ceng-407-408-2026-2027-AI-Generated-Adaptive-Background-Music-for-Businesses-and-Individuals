@@ -1,47 +1,90 @@
+import { Drawer } from '@base-ui/react/drawer'
 import { ChevronDownIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
+import { Cover } from '@/components/cover'
+import { IconButton } from '@/components/icon-button'
+import { SoftChange } from '@/components/soft-change'
+import { LikeButton } from '@/components/song-list/like-button'
+import { SongText } from '@/components/song-list/song-text'
+import type { Song } from '@/lib/player/song'
+
 import styles from './full-player.module.css'
-import { IconButton } from './icon-button'
-import { PlaybackOptions } from './playback-options'
+import { KeysHelp } from './keys-help'
+import { PlayerMessage } from './player-message'
 import type { ViewTab } from './player-view'
+import { QueueList } from './queue-list'
 import { SeekBar } from './seek-bar'
+import { SleepMenu } from './sleep-menu'
 import { TransportControls } from './transport-controls'
-import { ViewContent } from './view-content'
+import { ViewChoice } from './view-choice'
 import { VolumeControl } from './volume-control'
 
 type FullPlayerProps = {
+  song: Song
   tab: ViewTab
   onSelect: (tab: ViewTab) => void
   onClose: () => void
 }
 
-function openDialog(dialog: HTMLDialogElement | null) {
-  if (dialog && !dialog.open) {
-    dialog.showModal()
-  }
-}
-
-export function FullPlayer({ tab, onSelect, onClose }: FullPlayerProps) {
+export function FullPlayer({ song, tab, onSelect, onClose }: FullPlayerProps) {
   const text = useTranslations('player')
 
   return (
-    <dialog ref={openDialog} className={styles.dialog} aria-label={text('full')} onClose={onClose}>
-      <IconButton label={text('close')} Icon={ChevronDownIcon} onClick={onClose} />
+    <Drawer.Portal>
+      <Drawer.Viewport className={styles.viewport}>
+        <Drawer.Popup
+          className={styles.popup}
+          aria-label={text('full')}
+          onClick={({ target }) => {
+            if (target instanceof Element && target.closest('a')) {
+              onClose()
+            }
+          }}
+        >
+          <div className={styles.header}>
+            <IconButton label={text('close')} Icon={ChevronDownIcon} onClick={onClose} />
 
-      <div className={styles.content}>
-        <ViewContent tab={tab} onSelect={onSelect} />
-      </div>
+            <div className={styles.choice}>
+              <ViewChoice tab={tab} onSelect={onSelect} />
+            </div>
 
-      <div className={styles.controls}>
-        <SeekBar />
+            <KeysHelp />
+          </div>
 
-        <TransportControls />
+          <div className={styles.content} data-tab={tab}>
+            <div className={styles.song}>
+              <div className={styles.cover}>
+                <SoftChange name={song.id}>
+                  <Cover mood={song} />
+                </SoftChange>
+              </div>
 
-        <VolumeControl />
+              <div className={styles.name}>
+                <SongText song={song} />
 
-        <PlaybackOptions />
-      </div>
-    </dialog>
+                <LikeButton song={song} />
+              </div>
+
+              <SeekBar />
+
+              <TransportControls />
+
+              <PlayerMessage />
+
+              <div className={styles.extras}>
+                <VolumeControl />
+
+                <SleepMenu />
+              </div>
+            </div>
+
+            <div className={styles.queue}>
+              <QueueList current={song} />
+            </div>
+          </div>
+        </Drawer.Popup>
+      </Drawer.Viewport>
+    </Drawer.Portal>
   )
 }

@@ -1,0 +1,188 @@
+{
+  "terms": {
+    "description": "Zonedio’yu kullanırken geçerli olan kurallar.",
+    "sections": [
+      {
+        "id": "about",
+        "title": "Zonedio nedir?",
+        "content": [
+          "Zonedio, Çankaya Üniversitesi öğrencilerinin yürüttüğü ücretsiz bir araştırma projesidir. Mekânınızın mood’unu okur ve bu mood’a uygun şarkıları yapay zekâ ile yapar. Ödeme ve reklam yoktur.",
+          "Bu bir öğrenci projesi olduğu için site bir süre kapanabilir, değişebilir veya tamamen sona erebilir. Sizin için önemli olan şarkıları indirip saklayın."
+        ]
+      },
+      {
+        "id": "account",
+        "title": "Hesabınız",
+        "content": [
+          [
+            "Zonedio’yu yalnızca 18 yaşındaki ve daha büyük kişiler kullanabilir.",
+            "Parolanızı kimseyle paylaşmayın. Hesabınızla yapılan işlemlerden siz sorumlusunuz.",
+            "Hesabınızı Ayarlar sayfasından istediğiniz zaman silebilirsiniz."
+          ]
+        ]
+      },
+      {
+        "id": "songs",
+        "title": "Yapılan şarkılar",
+        "content": [
+          "Şarkıları yapay zekâ yapar. Bu yüzden başka birinin şarkısı sizinkine benzeyebilir.",
+          [
+            "Şarkıları Zonedio’da dinleyebilir, mekânınızda çalabilir ve kendiniz için indirebilirsiniz.",
+            "Şarkıları satmayın, müzik platformlarına yüklemeyin ve film, televizyon, radyo veya oyunlarda kullanmayın.",
+            "Şarkılardan başkalarına sunulan bir müzik arşivi kurmayın ve şarkıları yapay zekâ eğitmek için kullanmayın.",
+            "Bir şarkıyı paylaşırken yapay zekâ ile yapıldığını gizlemeyin.",
+            "Müzik Yayın İzin Belgesi gibi mekânla ilgili izinleri almak işletmenin sorumluluğundadır."
+          ]
+        ]
+      },
+      {
+        "id": "requests",
+        "title": "Müzik isterken",
+        "content": [
+          "Yazdığınız metinlerde ve yüklediğiniz resimlerde şunlar olamaz:",
+          [
+            "Sanatçı, söz yazarı, şarkı, albüm, yayıncı veya plak şirketi adları",
+            "Var olan bir şarkının sözleri veya ezgisi",
+            "Gerçek bir kişinin sesinin veya kimliğinin taklidi",
+            "Nefret, taciz, şiddete çağrı, cinsel içerik veya yasalara aykırı her türlü içerik",
+            "Başkalarının izinsiz fotoğrafları ve kişisel bilgileri",
+            "Seçim propagandası, dolandırıcılık veya yanıltıcı içerik"
+          ],
+          "Siteyi otomatik araçlarla kullanmak, sınırları aşmaya çalışmak ve güvenliği bozmak da yasaktır."
+        ]
+      },
+      {
+        "id": "public",
+        "title": "Herkese açık içerik",
+        "content": [
+          "Şarkılarınızı ve çalma listelerinizi başta yalnızca siz görürsünüz. Herkese açık yaptığınız içeriği başkaları dinleyebilir, beğenebilir, önerilerinde görebilir ve kendi listelerine ekleyebilir. İstediğiniz zaman yeniden gizleyebilirsiniz.",
+          "Bu kurallara uymayan içeriği gizleyebilir ve hesabı kapatabiliriz. Hesabınız kapanırsa nedenini size gösteririz."
+        ]
+      },
+      {
+        "id": "copyright",
+        "title": "Telif hakkı",
+        "content": [
+          "Bir şarkının, resmin veya metnin hakkınızı ihlal ettiğini düşünüyorsanız içeriğin menüsündeki şikâyet seçeneğini kullanın veya bize yazın. Hangi içerikten söz ettiğinizi, hangi hakkın size ait olduğunu ve size nasıl ulaşabileceğimizi belirtin.",
+          "Her şikâyeti inceleriz. Haklı bulduğumuz şikâyette içeriği gizler ve sonucu iki tarafa da bildiririz."
+        ]
+      },
+      {
+        "id": "responsibility",
+        "title": "Sorumluluk",
+        "content": [
+          "Zonedio’yu özenle geliştiriyoruz, ancak her zaman kesintisiz ve hatasız çalışacağına söz veremeyiz. Bir şarkıyı mekânınızda çalmadan önce kendiniz dinleyin.",
+          "Bu koşullar yasalardan doğan haklarınızı sınırlamaz."
+        ]
+      },
+      {
+        "id": "law",
+        "title": "Değişiklikler ve hukuk",
+        "content": [
+          "Koşullar değişirse sayfanın başındaki tarih de değişir. Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "description": "Hangi bilgilerinizi neden kullandığımız ve haklarınız.",
+    "sections": [
+      {
+        "id": "operator",
+        "title": "Kim sorumlu?",
+        "content": [
+          "Zonedio, Çankaya Üniversitesi öğrencilerinin yürüttüğü ücretsiz bir araştırma projesidir. Bu sayfa, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 10. maddesine göre hazırlanan aydınlatma metnidir."
+        ]
+      },
+      {
+        "id": "photo",
+        "title": "Fotoğraflarınız",
+        "content": [
+          "Fotoğrafı yalnızca ortamın mood’unu okumak için kullanırız. Okuma bittiğinde geriye yalnızca mood sonucu kalır. Zonedio fotoğrafı saklamaz.",
+          [
+            "Fotoğrafı yalnızca siz izin verdikten sonra okuruz. İzninizi Ayarlar sayfasından istediğiniz zaman geri alabilirsiniz.",
+            "Okuma için fotoğraf, aşağıda adı yazan şirkete gider. Bu şirket fotoğrafı kendi kurallarına göre işler.",
+            "Fotoğrafta insan olmamasına dikkat edin. Zonedio kişileri tanımaz ve kişiler hakkında bilgi çıkarmaz.",
+            "Otomatik modu bir işletmede kullanıyorsanız misafirlerinize kameradan söz etmek sizin sorumluluğunuzdadır."
+          ],
+          "İzin vermek istemezseniz ortamı kendi sözlerinizle anlatabilirsiniz."
+        ]
+      },
+      {
+        "id": "information",
+        "title": "Hangi bilgileri neden kullanıyoruz?",
+        "content": [
+          [
+            "Hesap bilgileri: ad, kullanıcı adı, e-posta adresi, parola, dil, profil resmi, tanıtım yazısı, mekân türü ve sevdiğiniz müzik türleri. Hesabınızı açmak ve size uygun müzik önermek için kullanırız. Parolanızı kimsenin okuyamayacağı biçimde saklarız.",
+            "Müzik bilgileri: mood sonuçları, müzik için yazdıklarınız, şarkılarınız, çalma listeleriniz, beğenileriniz, takip ettikleriniz ve dinleme geçmişiniz. Şarkı yapmak, çalmak ve benzer şarkılar önermek için kullanırız.",
+            "Güvenlik bilgileri: giriş yaptığınız tarayıcının ve cihazın türü, son kullanım zamanı ve bağlantı adresinizin geri çevrilemeyen bir özeti. Hesabınızı ve siteyi kötüye kullanıma karşı korumak için kullanırız.",
+            "Şikâyetler: şikâyet ettiğiniz içerik ve yazdığınız açıklama. İçeriği incelemek ve size yanıt vermek için kullanırız."
+          ]
+        ]
+      },
+      {
+        "id": "basis",
+        "title": "Hukuki sebepler",
+        "content": [
+          "Bilgileri bu site üzerinden, elektronik yolla toplarız ve Kanun’un 5. maddesindeki şu sebeplere dayanırız:",
+          [
+            "Hesap ve müzik bilgileri: aramızdaki kullanım sözleşmesini yerine getirmek için gereklidir (ikinci fıkra, c bendi).",
+            "Güvenlik bilgileri ve şikâyetler: siteyi ve kullanıcıları korumaya yönelik meşru menfaatimiz için gereklidir (ikinci fıkra, f bendi).",
+            "Fotoğraflar: yalnızca açık rızanızla işlenir (birinci fıkra)."
+          ]
+        ]
+      },
+      {
+        "id": "companies",
+        "title": "Bilgiler kimlere gider?",
+        "content": [
+          "Bilgilerinizi satmayız ve reklam için kullanmayız. Bazı işleri başka şirketlerin hizmetleriyle yaparız ve onlara yalnızca o iş için gereken bilgiyi göndeririz. Bu şirketler yurt dışında olabilir. Böyle bir durumda bilgi yurt dışına aktarılır.",
+          "Herkese açık yaptığınız şarkıları, çalma listelerini ve profilinizi siteyi açan herkes görebilir."
+        ]
+      },
+      {
+        "id": "time",
+        "title": "Bilgileri ne kadar saklıyoruz?",
+        "content": [
+          [
+            "Hesabınızı sildiğinizde profiliniz, şarkılarınız, çalma listeleriniz, beğenileriniz ve geçmişiniz de silinir. Geriye yalnızca sizinle bağı olmayan kullanım ve maliyet sayıları kalır.",
+            "Mood sonuçlarını tek tek silebilir, dinleme geçmişini temizleyebilir veya tamamen kapatabilirsiniz.",
+            "Bir cihazı 30 gün kullanmazsanız oturumu kapanır ve cihaz bilgisi silinir.",
+            "Süresi biten davet ve parola bağlantılarını ve bağlantı adresi özetlerini en geç birkaç gün içinde sileriz."
+          ]
+        ]
+      },
+      {
+        "id": "cookies",
+        "title": "Çerezler",
+        "content": [
+          "Yalnızca sitenin çalışması için gereken iki çerez kullanırız. Reklam veya izleme çerezi yoktur.",
+          [
+            "session: oturumunuzu açık tutar. Son kullanımdan 30 gün sonra biter.",
+            "language: seçtiğiniz dili hatırlar. Bir yıl sonra biter."
+          ],
+          "Çalma sırası, ses düzeyi, son aramalarınız ve şarkı planınızdaki değişiklikler yalnızca bu cihazda, tarayıcınızda durur."
+        ]
+      },
+      {
+        "id": "rights",
+        "title": "Haklarınız",
+        "content": [
+          "Kanun’un 11. maddesine göre bize başvurarak şunları isteyebilirsiniz:",
+          [
+            "Kişisel verilerinizin işlenip işlenmediğini öğrenmek ve bilgi almak",
+            "İşleme amacını ve verilerin bu amaca uygun kullanılıp kullanılmadığını öğrenmek",
+            "Verilerin yurt içinde veya yurt dışında kimlere aktarıldığını bilmek",
+            "Eksik veya yanlış verileri düzelttirmek",
+            "Verilerin silinmesini veya yok edilmesini istemek",
+            "Düzeltme ve silme işlemlerinin verilerin aktarıldığı kişilere bildirilmesini istemek",
+            "Yalnızca otomatik sistemlerle yapılan bir analizin aleyhinize sonuç doğurmasına itiraz etmek",
+            "Kanuna aykırı işleme nedeniyle uğradığınız zararın giderilmesini istemek"
+          ],
+          "Başvurunuzu bu sayfadaki iletişim adresine veya Yardım sayfasındaki formla gönderebilirsiniz. En geç 30 gün içinde yanıt veririz. Yanıt kural olarak ücretsizdir.",
+          "Başvurunuz reddedilirse, yanıtı yetersiz bulursanız veya süresinde yanıt alamazsanız Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz. Süre, yanıtı öğrendiğiniz günden itibaren 30 gün, her durumda başvurudan itibaren 60 gündür."
+        ]
+      }
+    ]
+  }
+}

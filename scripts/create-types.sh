@@ -7,7 +7,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 if [[ -z "${COMPOSE_PROJECT_NAME:-}" ]]; then
   export COMPOSE_PROJECT_NAME=adaptive-music-types
 
-  trap 'docker compose --progress quiet down --rmi local --volumes' EXIT
+  trap 'docker compose --progress quiet down --volumes' EXIT
 fi
 
 action="${1:-}"

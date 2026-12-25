@@ -1,0 +1,48 @@
+.row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding-block: 0.625rem;
+}
+
+.person {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  border-radius: var(--radius-control);
+  color: inherit;
+  text-decoration: none;
+}
+
+.texts {
+  min-width: 0;
+}
+
+.name,
+.username {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.username {
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .person:hover .name {
+    text-decoration: underline;
+  }
+}

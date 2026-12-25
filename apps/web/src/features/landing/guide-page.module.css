@@ -1,0 +1,99 @@
+.page {
+  display: grid;
+  width: min(100%, 56rem);
+  margin: auto;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: start;
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: linear-gradient(160deg, var(--color-page-top), var(--color-page));
+}
+
+.words {
+  display: grid;
+  gap: 1rem;
+  align-content: center;
+  padding: 1.5rem;
+}
+
+.words h2 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
+.words p {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.words ul {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.words li {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.words li svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-accent);
+}
+
+@media (min-width: 48rem) {
+  .page {
+    grid-template-columns: 1fr 1fr;
+    min-height: 24rem;
+  }
+
+  .picture,
+  .words {
+    padding: 2rem;
+  }
+}
+
+.page[data-direction='forward'] :is(.picture > *, .words) {
+  animation: forward var(--time-enter) var(--ease-out);
+}
+
+.page[data-direction='back'] :is(.picture > *, .words) {
+  animation: back var(--time-enter) var(--ease-out);
+}
+
+@keyframes forward {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+}
+
+@keyframes back {
+  from {
+    opacity: 0;
+    transform: translateX(-1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page[data-direction] :is(.picture > *, .words) {
+    animation-name: fade;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

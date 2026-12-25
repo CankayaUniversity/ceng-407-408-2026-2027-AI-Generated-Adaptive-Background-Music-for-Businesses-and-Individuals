@@ -1,0 +1,4 @@
+.card {
+  composes: surface from './card.module.css';
+  padding: 1.25rem;
+}

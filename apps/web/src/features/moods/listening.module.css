@@ -1,0 +1,50 @@
+.listening {
+  display: grid;
+  place-items: center;
+  min-height: 15rem;
+}
+
+.bars {
+  width: 7rem;
+}
+
+.bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: listen 1.4s ease-in-out -2.8s infinite alternate;
+}
+
+.bar:nth-child(2) {
+  animation-delay: -2.4s;
+}
+
+.bar:nth-child(3) {
+  animation-delay: -2s;
+}
+
+.bar:nth-child(4) {
+  animation-delay: -1.6s;
+}
+
+.bar:nth-child(5) {
+  animation-delay: -1.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation-name: breathe;
+    animation-delay: 0s;
+  }
+}
+
+@keyframes listen {
+  from {
+    transform: scaleY(0.6);
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}

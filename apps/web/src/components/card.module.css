@@ -13,9 +13,22 @@
 .card {
   composes: surface;
   display: grid;
+  grid-template-rows: auto 1fr;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   padding: 1.25rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: start;
+  justify-content: space-between;
+}
+
+.header:not(:has(.description)) {
+  align-items: center;
 }
 
 .title {
@@ -34,4 +47,5 @@
 .description {
   margin-top: 0.25rem;
   color: var(--color-text-soft);
+  overflow-wrap: anywhere;
 }

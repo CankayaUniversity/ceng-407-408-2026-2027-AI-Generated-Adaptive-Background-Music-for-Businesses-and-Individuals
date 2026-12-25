@@ -1,0 +1,42 @@
+.label {
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.trigger {
+  composes: line from './field.module.css';
+  justify-content: space-between;
+  width: 100%;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.trigger:disabled,
+.trigger[data-disabled] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.trigger svg {
+  flex: none;
+  margin-right: 0.5rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-soft);
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chosen {
+  display: flex;
+  margin-left: auto;
+  color: var(--color-accent);
+}

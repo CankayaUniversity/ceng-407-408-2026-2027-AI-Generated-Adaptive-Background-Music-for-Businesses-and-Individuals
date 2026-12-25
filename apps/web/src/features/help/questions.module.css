@@ -1,0 +1,33 @@
+.questions {
+  margin: 0;
+}
+
+.questions > div {
+  padding-block: 0.75rem;
+}
+
+.questions > div:first-child {
+  padding-top: 0;
+}
+
+.questions > div:last-child {
+  padding-bottom: 0;
+}
+
+.questions > div + div {
+  border-top: 1px solid var(--color-line);
+}
+
+.questions dt {
+  font-weight: 500;
+}
+
+.questions dd {
+  max-width: 80ch;
+  margin: 0.125rem 0 0;
+  color: var(--color-text-soft);
+}
+
+.questions a {
+  color: var(--color-accent);
+}

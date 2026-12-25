@@ -1,0 +1,30 @@
+.facts {
+  composes: surface from '@/components/card.module.css';
+  overflow: hidden;
+}
+
+.fact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+}
+
+.fact + .fact {
+  border-top: 1px solid var(--color-line);
+}
+
+.name {
+  color: var(--color-text-soft);
+}
+
+.value {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.value a {
+  color: var(--color-accent);
+}

@@ -1,6 +1,7 @@
 import json
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from threading import Lock
 from time import sleep
@@ -13,13 +14,16 @@ from sqlalchemy.orm import Session
 from app.admin.models import Provider
 from app.clients.music.service import MadeSong, ServiceBusy
 from app.core.database import engine
-from app.core.queue import TASKS_AT_THE_SAME_TIME, Queue, queue
+from app.core.queue import MOST_SONGS_AT_ONCE, Queue, queue
 from app.core.tasks import run_lost_tasks_again
 from app.songs import tasks
 from app.songs.line import SONGS_FOR_THE_USUAL_TIME, find_place_in_line, find_usual_seconds
 from app.songs.models import FailureReason, Song, SongState, WorkKind
+from app.songs.removal import delete_songs_of_person
 from app.songs.service import SongAlreadyEnded
 from app.songs.tasks import make_waiting_song, take_care_of_songs
+from app.users.models import User
+from tests.samples import add_ready_song, add_user
 from tests.songs.samples import (
     SampleLanguageModel,
     SampleMusicService,
@@ -32,14 +36,14 @@ from tests.songs.samples import (
     save_music_settings,
     wait_until,
 )
-from tests.songs.worker_that_waits import kill_worker_after_the_paid_request
+from tests.songs.slow_worker import start_slow_worker
 
 type FindTaskStates = Callable[[str], list[str]]
 type RunTasks = Callable[[], None]
 type StartTask = Callable[[str], None]
 type UseServices = Callable[[SampleLanguageModel, SampleMusicService], None]
 
-pytestmark = pytest.mark.usefixtures("empty_queue", "empty_songs", "music_settings", "large_budget")
+pytestmark = pytest.mark.usefixtures("empty_queue", "music_settings", "large_budget")
 
 
 class EchoLanguageModel(SampleLanguageModel):
@@ -97,7 +101,7 @@ def test_five_songs_with_two_places_are_made_in_order(
     def is_done() -> bool:
         queue.run_worker(
             queues=[Queue.MUSIC],
-            concurrency=TASKS_AT_THE_SAME_TIME,
+            concurrency=MOST_SONGS_AT_ONCE,
             wait=False,
             install_signal_handlers=False,
             listen_notify=False,
@@ -180,6 +184,30 @@ def test_a_canceled_song_keeps_its_place_until_the_request_ends(
     assert find_states([first, second]) == [SongState.CANCELED, SongState.READY]
 
 
+def test_the_request_of_a_deleted_song_keeps_its_place_until_it_ends(
+    user: User, use_services: UseServices, run_waiting_tasks: RunTasks
+) -> None:
+    save_music_settings(songs_at_once=1)
+    add_song(user=user)
+    second = add_song()
+    states: list[SongState] = []
+
+    def delete_first() -> None:
+        if not states:
+            with Session(engine) as session, session.begin():
+                delete_songs_of_person(session, user)
+
+            tasks.fill_free_places()
+            states.append(find_song(second).state)
+
+    use_services(SampleLanguageModel(), SampleMusicService(before_answer=delete_first))
+
+    run_waiting_tasks()
+
+    assert states == [SongState.WAITING]
+    assert find_song(second).state is SongState.READY
+
+
 def test_a_canceled_song_without_a_request_gives_its_place_away() -> None:
     save_music_settings(songs_at_once=1)
     first, second = add_song(), add_song()
@@ -200,7 +228,7 @@ def test_a_killed_worker_gives_its_place_back(
     save_music_settings(songs_at_once=1)
     first, second = add_song(), add_song()
 
-    with kill_worker_after_the_paid_request(tmp_path / "requests"):
+    with start_slow_worker(tmp_path / "requests"):
         if is_canceled:
             cancel(first)
 
@@ -346,34 +374,34 @@ def test_the_place_counts_only_songs_that_wait() -> None:
     assert [find_place(song) for song in (first, second, third)] == [None, 1, 2]
 
 
-def add_ready_song(seconds: int, hours_ago: int) -> None:
-    song = add_song()
+def add_finished_song(seconds: int, hours_ago: int, length_ms: int = 30_000) -> None:
+    ended_at = datetime.now(UTC) - timedelta(hours=hours_ago)
 
-    query = sa.text(
-        "UPDATE songs SET state = 'ready', title = 't', file_name = 'f', service_song_id = 's',"
-        " real_length_ms = 1, ended_at = now() - make_interval(hours => :hours),"
-        " started_at = now() - make_interval(hours => :hours, secs => :seconds) WHERE id = :id"
+    add_ready_song(
+        add_user(),
+        length_ms=length_ms,
+        started_at=ended_at - timedelta(seconds=seconds),
+        ended_at=ended_at,
     )
 
-    with engine.begin() as connection:
-        connection.execute(query, {"hours": hours_ago, "seconds": seconds, "id": song.id})
 
-
-def test_the_usual_time_is_the_middle_of_the_last_ready_songs() -> None:
+def test_the_usual_time_is_the_middle_of_the_last_ready_songs_of_a_similar_length() -> None:
     def find() -> int | None:
         with Session(engine) as session:
-            return find_usual_seconds(session)
+            return find_usual_seconds(session, length_ms=30_000)
 
     add_song()
 
     assert find() is None
 
     for seconds in (40, 50, 600):
-        add_ready_song(seconds, hours_ago=2)
+        add_finished_song(seconds, hours_ago=2)
+
+    add_finished_song(300, hours_ago=1, length_ms=300_000)
 
     assert find() == 50
 
     for _ in range(SONGS_FOR_THE_USUAL_TIME):
-        add_ready_song(30, hours_ago=1)
+        add_finished_song(30, hours_ago=1)
 
     assert find() == 30

@@ -1,0 +1,71 @@
+.backdrop {
+  composes: backdrop from './overlay.module.css';
+  transition: opacity var(--time-dialog) var(--ease-out);
+}
+
+.viewport {
+  composes: viewport from './overlay.module.css';
+  display: grid;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.window {
+  composes: surface from './card.module.css';
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.25rem 0.75rem;
+  align-items: center;
+  width: min(100%, 28rem);
+  margin: auto;
+  padding: 1.25rem;
+  outline: none;
+  box-shadow: var(--shadow-popup);
+  transition:
+    transform var(--time-dialog) var(--ease-out),
+    opacity var(--time-dialog) var(--ease-out);
+}
+
+.header {
+  grid-area: 1 / 1;
+}
+
+.close {
+  grid-area: 1 / 2;
+  align-self: start;
+}
+
+.window[data-starting-style],
+.window[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.backdrop[data-ending-style],
+.window[data-ending-style] {
+  transition-duration: var(--time-leave-dialog);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window[data-starting-style],
+  .window[data-ending-style] {
+    transform: none;
+  }
+}
+
+.title {
+  composes: name from './card.module.css';
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin-top: 0.25rem;
+  color: var(--color-text-soft);
+}
+
+.body {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}

@@ -1,21 +1,34 @@
 import { useTranslations } from 'next-intl'
 
+import hidden from '@/components/hidden.module.css'
+import type { Schema } from '@/lib/api/schema-type'
 import { findMoodLevel, type MoodAxis } from '@/lib/mood'
+import { useTimeTexts } from '@/lib/use-time-texts'
 
 import styles from './mood-chart.module.css'
-import { moodHistory } from './sample-moods'
+
+const mostTimes = 5
 
 const levels = ['veryHigh', 'high', 'middle', 'low', 'veryLow'] as const
 
-export function MoodChart({ axis }: { axis: MoodAxis }) {
-  const text = useTranslations('moodAxes')
+type MoodChartProps = {
+  moods: readonly Schema<'SavedMood'>[]
+  axis: MoodAxis
+}
 
-  const points = moodHistory.map(({ time, mood }, step) => ({
-    time,
+export function MoodChart({ moods, axis }: MoodChartProps) {
+  const text = useTranslations('moodAxes')
+  const { writeTime } = useTimeTexts()
+
+  const points = moods.map((mood, step) => ({
+    id: mood.id,
+    time: writeTime(mood.created_at),
     value: mood[axis],
-    x: (step / (moodHistory.length - 1)) * 100,
+    x: (step / (moods.length - 1)) * 100,
     y: (1 - mood[axis]) * 50,
   }))
+
+  const pointsForATime = Math.ceil(points.length / mostTimes)
 
   const line = points.map(({ x, y }) => `${x},${y}`).join(' ')
 
@@ -36,11 +49,11 @@ export function MoodChart({ axis }: { axis: MoodAxis }) {
       </svg>
 
       <ol className={styles.times}>
-        {points.map(({ time, value }) => (
-          <li key={time}>
+        {points.map(({ id, time, value }, step) => (
+          <li key={id} className={step % pointsForATime === 0 ? undefined : styles.withoutTime}>
             {time}
 
-            <span className={styles.hidden}>{text(`${axis}.${findMoodLevel(value)}`)}</span>
+            <span className={hidden.text}>{text(`${axis}.${findMoodLevel(value)}`)}</span>
           </li>
         ))}
       </ol>

@@ -1,8 +1,10 @@
-import { ProfileView } from '@/features/profile/profile-view'
-import { createPageTitle } from '@/lib/page-title'
+import { redirect } from 'next/navigation'
 
-export const generateMetadata = () => createPageTitle('profile')
+import { writePersonAddress } from '@/lib/addresses'
+import { requireMe } from '@/lib/session/me'
 
-export default function ProfilePage() {
-  return <ProfileView />
+export default async function OwnProfilePage() {
+  const { username } = await requireMe()
+
+  redirect(writePersonAddress(username))
 }

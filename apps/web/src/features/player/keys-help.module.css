@@ -1,0 +1,9 @@
+.trigger {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger {
+    display: block;
+  }
+}

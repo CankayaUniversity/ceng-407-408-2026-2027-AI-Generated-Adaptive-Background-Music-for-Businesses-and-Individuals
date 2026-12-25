@@ -1,3 +1,8 @@
+.field {
+  display: grid;
+  gap: 0.5rem;
+}
+
 .zone {
   position: relative;
   display: grid;
@@ -37,11 +42,6 @@
 
 .input::file-selector-button {
   cursor: pointer;
-}
-
-.problem {
-  margin-top: 0.5rem;
-  color: var(--color-mood-1);
 }
 
 @media (hover: hover) and (pointer: fine) {

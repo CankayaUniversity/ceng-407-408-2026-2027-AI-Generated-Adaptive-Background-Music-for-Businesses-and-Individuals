@@ -1,0 +1,10 @@
+.content {
+  position: relative;
+  min-width: 0;
+}
+
+.leaving {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}

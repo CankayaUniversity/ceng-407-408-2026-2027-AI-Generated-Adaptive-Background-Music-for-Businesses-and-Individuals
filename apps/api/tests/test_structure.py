@@ -8,7 +8,7 @@ APP_FILES = sorted(APP_FOLDER.rglob("*.py"))
 
 PARTS_BELOW = {"clients": {"clients", "core"}, "core": {"core"}}
 PRIVATE_FILES = {"router", "tasks"}
-START_FILES = {"main.py", "worker.py"}
+START_FILES = {"development.py", "main.py", "worker.py"}
 
 
 def find_app_imports(code: str) -> set[str]:

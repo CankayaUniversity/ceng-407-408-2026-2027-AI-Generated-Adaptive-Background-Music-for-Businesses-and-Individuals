@@ -31,9 +31,9 @@ def end_lost_song(session: Session, song: Song) -> None:
     end_interrupted_work(session, song)
 
     if has_paid_work(session, song):
-        change_state(song, SongState.NEEDS_REVIEW)
+        change_state(session, song, SongState.NEEDS_REVIEW)
     else:
-        fail_song(song, FailureReason.OTHER)
+        fail_song(session, song, FailureReason.OTHER)
 
 
 def delete_leftover_audio(song_id: int) -> None:

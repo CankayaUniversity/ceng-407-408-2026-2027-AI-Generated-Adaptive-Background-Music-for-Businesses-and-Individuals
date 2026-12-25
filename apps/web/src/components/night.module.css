@@ -1,9 +1,9 @@
 .night {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 35%, #00205f, #06307f 55%, #1565d8);
-  box-shadow: 0 1.25rem 3rem #1352cc40;
-  color: #ffffff;
+  background: var(--picture-night);
+  box-shadow: var(--shadow-night);
+  color: var(--color-night-text);
 }
 
 .night > *:not(:first-child) {
@@ -11,5 +11,5 @@
 }
 
 .night :focus-visible {
-  outline-color: #ffffff;
+  outline-color: var(--color-night-text);
 }

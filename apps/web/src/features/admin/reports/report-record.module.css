@@ -1,0 +1,5 @@
+.words {
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

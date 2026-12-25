@@ -1,8 +1,10 @@
+import { clsx } from 'clsx'
 import { useTranslations } from 'next-intl'
 import { useId } from 'react'
 
 import { findMoodLevel, type MoodAxis } from '@/lib/mood'
 
+import levels from './mood-level.module.css'
 import styles from './mood-slider.module.css'
 
 type MoodSliderProps = {
@@ -22,7 +24,7 @@ export function MoodSlider({ axis, value, onChange }: MoodSliderProps) {
     <div className={styles.slider} style={{ '--place': place }}>
       <label htmlFor={id}>{text('label')}</label>
 
-      <span className={styles[level]} aria-hidden="true">
+      <span className={clsx(styles.word, levels[level])} aria-hidden="true">
         {text(level)}
       </span>
 

@@ -1,44 +1,38 @@
-import { useTranslations } from 'next-intl'
-
-import { BlueBackdrop } from '@/components/blue-backdrop'
+import { PageFrame } from '@/components/page-frame'
+import { Providers } from '@/components/providers'
+import { Windows } from '@/components/windows/windows'
+import { AutomaticCamera } from '@/features/moods/automatic-camera'
 import { PhoneBar } from '@/features/navigation/phone-bar'
 import { PhoneTabs } from '@/features/navigation/phone-tabs'
 import { Sidebar } from '@/features/navigation/sidebar'
 import { Player } from '@/features/player/player'
-import { PlayerProvider } from '@/features/player/player-provider'
+import { SongNews } from '@/features/songs/song-news'
+import { readMe } from '@/lib/session/me'
+import { SessionProvider } from '@/lib/session/session-provider'
 
-import styles from './layout.module.css'
-
-export default function MainLayout({ children }: LayoutProps<'/'>) {
-  const text = useTranslations('navigation')
-
+export default async function MainLayout({ children }: LayoutProps<'/'>) {
   return (
-    <PlayerProvider>
-      <div className={styles.frame}>
-        <BlueBackdrop dimmed />
+    <Providers>
+      <SessionProvider me={await readMe()}>
+        <PageFrame
+          menu={<Sidebar />}
+          phoneBar={<PhoneBar />}
+          phoneTabs={<PhoneTabs />}
+          player={
+            <>
+              <Player />
 
-        <a className={styles.skipLink} href="#content">
-          {text('skip')}
-        </a>
-
-        <div className={styles.wideOnly}>
-          <Sidebar />
-        </div>
-
-        <div className={styles.phoneOnly}>
-          <PhoneBar />
-        </div>
-
-        <main id="content" className={styles.content}>
+              <AutomaticCamera />
+            </>
+          }
+        >
           {children}
-        </main>
+        </PageFrame>
 
-        <Player />
+        <SongNews />
 
-        <div className={styles.phoneOnly}>
-          <PhoneTabs />
-        </div>
-      </div>
-    </PlayerProvider>
+        <Windows />
+      </SessionProvider>
+    </Providers>
   )
 }

@@ -8,6 +8,7 @@ from pydantic import BaseModel, ValidationError
 from app.clients.keys import is_usable_key
 from app.clients.music.service import (
     MadeSong,
+    MusicAccount,
     MusicError,
     PromptRefused,
     ResultUnknown,
@@ -19,6 +20,7 @@ from app.clients.music.service import (
 )
 
 ADDRESS = "https://api.elevenlabs.io/v1/music/detailed"
+ACCOUNT_ADDRESS = "https://api.elevenlabs.io/v1/user/subscription"
 KILOBITS_PER_SECOND = 128
 OUTPUT_FORMAT = f"mp3_44100_{KILOBITS_PER_SECOND}"
 DOLLARS_PER_MINUTE = Decimal("0.15")
@@ -26,6 +28,8 @@ MS_PER_MINUTE = 60_000
 SHORTEST_SONG_MS = 3_000
 LONGEST_SONG_MS = 600_000
 TIMEOUT = httpx2.Timeout(540, connect=10)
+ACCOUNT_TIMEOUT = httpx2.Timeout(10)
+PAID_STATUSES = {"active", "trialing"}
 
 
 class PromptAdvice(BaseModel):
@@ -39,6 +43,11 @@ class BadPrompt(BaseModel):
 
 class BadPromptAnswer(BaseModel):
     detail: BadPrompt
+
+
+class Subscription(BaseModel):
+    tier: str
+    status: str
 
 
 def read_bad_prompt(response: httpx2.Response) -> BadPrompt | None:
@@ -102,6 +111,18 @@ def read_song(response: httpx2.Response) -> MadeSong:
     return MadeSong(service_id=service_id, audio=read_audio(response.content))
 
 
+def read_subscription(response: httpx2.Response) -> MusicAccount:
+    try:
+        subscription = Subscription.model_validate_json(response.content)
+    except ValidationError:
+        raise ResultUnknown from None
+
+    return MusicAccount(
+        plan=f"{subscription.tier}, {subscription.status}",
+        can_make_songs=subscription.status in PAID_STATUSES,
+    )
+
+
 class ElevenLabsMusicService:
     name = "elevenlabs"
     kilobits_per_second = KILOBITS_PER_SECOND
@@ -149,3 +170,16 @@ class ElevenLabsMusicService:
             raise ServiceUnreachable from None
         except httpx2.RequestError:
             raise ResultUnknown from None
+
+    def read_account(self) -> MusicAccount:
+        try:
+            response = self.client.get(
+                ACCOUNT_ADDRESS, headers={"xi-api-key": self.key}, timeout=ACCOUNT_TIMEOUT
+            )
+        except httpx2.RequestError:
+            raise ServiceUnreachable from None
+
+        if not response.is_success:
+            raise read_error(response)
+
+        return read_subscription(response)

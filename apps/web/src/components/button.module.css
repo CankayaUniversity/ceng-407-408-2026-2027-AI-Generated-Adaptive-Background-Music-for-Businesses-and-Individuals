@@ -1,4 +1,5 @@
 .button {
+  composes: press from './press.module.css';
   display: inline-flex;
   gap: 0.5rem;
   align-items: center;
@@ -30,6 +31,11 @@
   color: var(--color-on-accent);
 }
 
+.danger {
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+}
+
 .quiet {
   background: none;
 }
@@ -46,6 +52,10 @@
 
   .primary:hover:not(:disabled) {
     background: var(--color-accent-hover);
+  }
+
+  .danger:hover:not(:disabled) {
+    background: var(--color-danger-hover);
   }
 }
 

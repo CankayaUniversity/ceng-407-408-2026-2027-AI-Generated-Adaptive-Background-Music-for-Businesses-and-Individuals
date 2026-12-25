@@ -20,12 +20,12 @@
   right: 50%;
   width: 100%;
   height: 0.125rem;
-  background: #ffffff40;
+  background: var(--color-night-line);
   content: '';
 }
 
 .steps li[data-done='true']::before {
-  background: #8fe8d0;
+  background: var(--color-night-done);
 }
 
 .steps button {
@@ -38,7 +38,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #d6e6ff;
+  color: var(--color-night-soft);
   font: inherit;
   font-size: 0.75rem;
   cursor: pointer;
@@ -49,27 +49,27 @@
   place-items: center;
   width: 2.375rem;
   height: 2.375rem;
-  border: 0.125rem solid #ffffff59;
+  border: 0.125rem solid var(--color-night-edge);
   border-radius: 50%;
-  background: #06307f;
+  background: var(--color-night-step);
 }
 
 .steps li[data-done='true'] i {
-  border-color: #8fe8d0;
-  background: #8fe8d0;
-  color: #001a5e;
+  border-color: var(--color-night-done);
+  background: var(--color-night-done);
+  color: var(--color-night-strong);
 }
 
 .steps button[aria-current='step'] {
-  color: #ffffff;
+  color: var(--color-night-text);
   font-weight: 600;
 }
 
 .steps button[aria-current='step'] i {
-  border-color: #ffffff;
-  background: #ffffff;
-  color: #001a5e;
-  box-shadow: 0 0 0 0.375rem #ffffff33;
+  border-color: var(--color-night-text);
+  background: var(--color-night-text);
+  color: var(--color-night-strong);
+  box-shadow: 0 0 0 0.375rem var(--color-night-ring);
 }
 
 .steps svg {
@@ -79,7 +79,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .steps button:hover i {
-    border-color: #ffffff;
+    border-color: var(--color-night-text);
   }
 }
 

@@ -1,0 +1,23 @@
+.row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.row a {
+  color: var(--color-accent);
+}
+
+.box {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-accent);
+  cursor: inherit;
+}
+
+.problem {
+  composes: problem from '../../components/field.module.css';
+}

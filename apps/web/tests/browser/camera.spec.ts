@@ -1,9 +1,13 @@
 import { expect } from '@playwright/test'
 
 import { test } from './english'
+import { stateOf } from './people'
+import { openMoodPage } from './rooms'
+
+test.use({ storageState: stateOf('ece') })
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/mood')
+  await openMoodPage(page)
   await page.getByRole('radio', { name: 'Camera' }).check()
 })
 

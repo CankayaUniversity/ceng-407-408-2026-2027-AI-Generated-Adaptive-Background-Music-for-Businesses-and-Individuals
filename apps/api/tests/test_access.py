@@ -8,8 +8,10 @@ from fastapi.routing import APIRoute, iter_route_contexts
 from fastapi.testclient import TestClient
 from starlette.staticfiles import StaticFiles
 
+from app.auth.access import SignedIn, visitor
 from app.core.access import AccessRule, MissingClientError, public
 from app.core.api import Api
+from app.core.database import DatabaseSession
 from app.core.errors import NotFound
 from app.core.limits import Limit
 from app.main import app
@@ -59,6 +61,18 @@ def add_rule_after_another_dependency(api: FastAPI) -> None:
     api.get("/songs", dependencies=dependencies)(read_nothing)
 
 
+def add_user_after_the_session(api: FastAPI) -> None:
+    @api.get("/songs")
+    def read_songs(session: DatabaseSession, user: SignedIn) -> None:
+        del session, user
+
+
+def add_user_after_a_public_rule(api: FastAPI) -> None:
+    @api.get("/songs", dependencies=[Depends(public(ONE_ATTEMPT))])
+    def read_songs(user: SignedIn) -> None:
+        del user
+
+
 def add_mount(api: FastAPI) -> None:
     api.mount("/songs", StaticFiles(directory="."))
 
@@ -73,6 +87,8 @@ def add_websocket(api: FastAPI) -> None:
         add_route_without_rule,
         add_route_with_two_rules,
         add_rule_after_another_dependency,
+        add_user_after_the_session,
+        add_user_after_a_public_rule,
         add_mount,
         add_websocket,
     ],
@@ -97,7 +113,12 @@ def test_the_check_accepts_a_rule_on_a_route_a_router_and_an_inclusion() -> None
     on_inclusion = APIRouter(prefix="/inclusion")
     on_inclusion.get("/songs")(read_nothing)
 
+    @api.get("/me")
+    def read_me(user: SignedIn, session: DatabaseSession) -> None:
+        del user, session
+
     api.get("/songs", dependencies=[rule])(read_nothing)
+    api.get("/visits", dependencies=[Depends(visitor(ONE_ATTEMPT))])(read_nothing)
     api.include_router(on_router)
     api.include_router(on_inclusion, dependencies=[rule])
 
@@ -121,7 +142,7 @@ def ask_from(address: str) -> int:
     return TestClient(example, client=(address, 50000)).get("/songs").status_code
 
 
-@pytest.mark.usefixtures("empty_attempts")
+@pytest.mark.usefixtures("empty_database")
 @pytest.mark.parametrize(
     ("first", "second"),
     [
@@ -136,7 +157,7 @@ def test_one_person_shares_one_limit(first: str, second: str) -> None:
     assert ask_from(second) == 429
 
 
-@pytest.mark.usefixtures("empty_attempts")
+@pytest.mark.usefixtures("empty_database")
 @pytest.mark.parametrize(
     ("first", "second"),
     [
@@ -160,7 +181,7 @@ def test_a_request_without_a_client_is_a_failure_of_the_server() -> None:
         public(ONE_ATTEMPT)(Request({"type": "http"}))
 
 
-@pytest.mark.usefixtures("empty_attempts")
+@pytest.mark.usefixtures("empty_database")
 def test_the_health_check_allows_sixty_attempts_in_a_minute(client: TestClient) -> None:
     answers = [client.get("/api/health") for _ in range(61)]
 

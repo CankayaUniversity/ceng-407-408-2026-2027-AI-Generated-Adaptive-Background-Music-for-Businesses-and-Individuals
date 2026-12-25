@@ -1,0 +1,14 @@
+.preview {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.photo {
+  composes: picture from './camera.module.css';
+  position: relative;
+  background: var(--color-fill);
+}
+
+.photo img {
+  object-fit: contain;
+}

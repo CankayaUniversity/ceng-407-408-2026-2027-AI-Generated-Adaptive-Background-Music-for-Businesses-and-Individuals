@@ -1,0 +1,60 @@
+.list {
+  max-height: 40dvh;
+  margin-inline: -0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.list p {
+  padding-inline: 0.5rem;
+  color: var(--color-text-soft);
+}
+
+.playlist {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.playlist:focus-visible {
+  outline-offset: -2px;
+}
+
+.playlist:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.title {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .playlist:hover:enabled {
+    background: var(--color-fill);
+  }
+}
+
+.cover {
+  display: block;
+}

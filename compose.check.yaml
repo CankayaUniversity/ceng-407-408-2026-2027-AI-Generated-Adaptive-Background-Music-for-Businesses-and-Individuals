@@ -1,0 +1,35 @@
+services:
+  api:
+    command: uvicorn tests.browser.api:app --host 0.0.0.0 --no-server-header
+
+    volumes: &tests
+      - ./apps/api/tests:/api/tests:ro
+
+  worker:
+    command: python -m tests.browser.worker
+
+    volumes: *tests
+
+    depends_on:
+      sample-data:
+        condition: service_completed_successfully
+
+  sample-data:
+    extends:
+      file: compose.yaml
+      service: api
+
+    command: python -m tests.browser.fill
+
+    volumes: *tests
+
+    restart: "no"
+
+volumes:
+  database:
+    driver_opts: &memory
+      type: tmpfs
+      device: tmpfs
+
+  storage:
+    driver_opts: *memory

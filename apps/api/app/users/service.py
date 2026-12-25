@@ -1,0 +1,111 @@
+from collections.abc import Collection, Sequence
+from dataclasses import asdict, dataclass
+from hashlib import sha256
+from itertools import count
+
+import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
+from sqlalchemy.orm import Session
+
+from app.core.errors import NotFound
+from app.core.language import TEXTS, Language
+from app.users.models import User, UserStyle
+from app.users.schemas import Maker, Me, Preferences, Role, Style
+from app.users.styles import ARTISTS, GENRES, StyleKind
+from app.users.usernames import make_username
+
+VERSION_LENGTH = 8
+
+
+@dataclass(frozen=True)
+class NewUser:
+    email: str
+    name: str
+    password_hash: str
+    language: Language
+    role: Role = Role.USER
+
+
+def create_user(session: Session, new_user: NewUser) -> User:
+    numbers = count(1)
+
+    while True:
+        username = make_username(new_user.name, next(numbers))
+
+        user: User | None = session.scalar(
+            postgresql.insert(User)
+            .values(asdict(new_user) | {"username": username})
+            .on_conflict_do_nothing(index_elements=[User.username])
+            .returning(User)
+        )
+
+        if user is not None:
+            return user
+
+
+def lock_person(session: Session, user_id: int) -> User:
+    user = session.scalar(
+        sa.select(User)
+        .where(User.id == user_id)
+        .with_for_update(key_share=True)
+        .execution_options(populate_existing=True)
+    )
+
+    if user is None:
+        raise NotFound
+
+    return user
+
+
+def find_chosen_styles(session: Session, user_id: int) -> Sequence[str]:
+    chosen = sa.select(UserStyle.slug).where(UserStyle.user_id == user_id).order_by(UserStyle.slug)
+
+    return session.scalars(chosen).all()
+
+
+def find_picture_address(user: User) -> str | None:
+    if user.picture_file is None:
+        return None
+
+    version = sha256(user.picture_file.encode()).hexdigest()[:VERSION_LENGTH]
+
+    return f"/api/users/{user.username}/picture?version={version}"
+
+
+def make_maker(user: User) -> Maker:
+    return Maker(username=user.username, name=user.name, picture=find_picture_address(user))
+
+
+def find_makers(session: Session, user_ids: Collection[int]) -> dict[int, Maker]:
+    users = session.scalars(sa.select(User).where(User.id.in_(user_ids)))
+
+    return {user.id: make_maker(user) for user in users}
+
+
+def make_me(user: User) -> Me:
+    return Me(
+        id=user.public_id,
+        email=user.email,
+        username=user.username,
+        name=user.name,
+        role=user.role,
+        bio=user.bio,
+        picture=find_picture_address(user),
+        venue_type=user.venue_type,
+        favourite_styles=[style.slug for style in user.styles],
+        language=user.language,
+        preferences=Preferences.model_validate(user, from_attributes=True),
+        has_finished_onboarding=user.finished_onboarding_at is not None,
+    )
+
+
+def make_styles(language: Language) -> list[Style]:
+    names = TEXTS[language]["genres"]
+
+    genres = [Style(slug=genre, name=names[genre], kind=StyleKind.GENRE) for genre in GENRES]
+    artists = [
+        Style(slug=slug, name=artist.name, kind=StyleKind.ARTIST)
+        for slug, artist in ARTISTS.items()
+    ]
+
+    return genres + artists

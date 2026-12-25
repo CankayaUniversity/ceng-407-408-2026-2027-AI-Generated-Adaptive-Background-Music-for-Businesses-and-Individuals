@@ -15,12 +15,13 @@ from app.core.security import encrypt_again
 
 LONG_KEY = "example-key-1234"
 
-pytestmark = pytest.mark.usefixtures("empty_saved_keys")
+pytestmark = pytest.mark.usefixtures("empty_database")
 
 
 def save(value: str) -> None:
     with Session(engine) as session:
-        service.save_key(session, "music", SecretStr(value))
+        service.write_key(session, "music", SecretStr(value))
+        session.commit()
 
 
 def read(name: str = "music") -> str | None:

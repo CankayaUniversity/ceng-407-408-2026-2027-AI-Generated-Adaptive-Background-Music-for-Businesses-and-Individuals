@@ -1,0 +1,102 @@
+.card {
+  composes: surface from '../../components/card.module.css';
+  container-type: inline-size;
+  padding: 1.25rem;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: clamp(5rem, 37%, 7rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.texts {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.maker {
+  max-width: 100%;
+  color: var(--color-accent);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.numbers {
+  color: var(--color-text-soft);
+}
+
+.numbers span {
+  white-space: nowrap;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+}
+
+.actions > :first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@container (width >= 32rem) {
+  .content {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+@container (width >= 48rem) {
+  .content {
+    grid-template-rows: 1fr auto auto 1fr;
+    row-gap: 0.75rem;
+  }
+
+  .cover {
+    grid-row: 1 / -1;
+  }
+
+  .texts {
+    grid-row: 2;
+  }
+
+  .actions {
+    grid-row: 3;
+    grid-column: 2;
+  }
+}
+
+@container (32rem <= width < 54rem) {
+  .content .actions:has(> :nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (width < 32rem) {
+  .content .actions > * {
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .maker:hover {
+    text-decoration: underline;
+  }
+}

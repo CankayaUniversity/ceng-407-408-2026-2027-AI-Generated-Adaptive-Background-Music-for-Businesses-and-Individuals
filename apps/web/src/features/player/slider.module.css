@@ -1,0 +1,13 @@
+.slider {
+  composes: line from '../../components/slider-line.module.css';
+
+  --thumb: 1rem;
+  --track: linear-gradient(
+    to right,
+    var(--color-accent) calc(var(--thumb) / 2 + var(--filled) * (100% - var(--thumb))),
+    var(--color-line-strong) 0
+  );
+
+  flex: 1;
+  min-width: 0;
+}

@@ -1,0 +1,33 @@
+.empty,
+.full {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-pressed='true'] .empty,
+[data-pressed='true'] .full {
+  transition:
+    transform var(--time-press) var(--ease-out),
+    opacity var(--time-press) var(--ease-out);
+}
+
+.full {
+  color: var(--color-mood-1);
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+[data-liked='true'] .full {
+  opacity: 1;
+  transform: none;
+}
+
+[data-liked='true'] .empty {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .full {
+    transform: none;
+  }
+}

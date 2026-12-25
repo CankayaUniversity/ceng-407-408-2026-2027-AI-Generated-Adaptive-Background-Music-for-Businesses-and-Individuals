@@ -12,47 +12,75 @@
     "notifications": "Bildirimler",
     "create": "Müzik yap",
     "mood": "Ortam analizi",
-    "profile": "Profil"
+    "profile": "Profil",
+    "terms": "Kullanım koşulları",
+    "privacy": "Gizlilik ve kişisel veriler",
+    "login": "Giriş yap",
+    "signUp": "Hesap aç",
+    "forgotPassword": "Şifremi unuttum",
+    "resetPassword": "Yeni şifre belirleyin",
+    "onboarding": "Hoş geldiniz",
+    "settings": "Ayarlar",
+    "editProfile": "Profili düzenle",
+    "help": "Yardım"
   },
   "shared": {
     "analyzeMood": "Ortamı analiz et",
     "noMood": "Henüz analiz yok",
-    "noSongs": "Henüz şarkı yok"
+    "noSongs": "Henüz şarkı yok",
+    "language": "Dil",
+    "length": "{hours, plural, =0 {} other {# sa }}{minutes} dk",
+    "cancel": "Vazgeç",
+    "clearSearch": "Aramayı temizle",
+    "closeWindow": "Pencereyi kapat",
+    "done": "Bitti",
+    "hidePassword": "Şifreyi gizle",
+    "loading": "Yükleniyor",
+    "more": "Daha fazla göster",
+    "optional": "İsteğe bağlı",
+    "save": "Kaydet",
+    "showPassword": "Şifreyi göster",
+    "songCount": "{count, number} şarkı",
+    "tryAgain": "Yeniden dene",
+    "undo": "Geri al",
+    "photoProblems": {
+      "wrongType": "Bu dosya burada açılmıyor. JPG, PNG veya WebP bir fotoğraf seçin.",
+      "tooLarge": "Bu fotoğraf {size} MB’tan büyük. Daha küçük bir fotoğraf seçin.",
+      "unreadable": "Bu fotoğraf açılmıyor. Başka bir fotoğraf seçin."
+    },
+    "email": "E-posta adresi",
+    "password": "Şifre",
+    "newPassword": "Yeni şifre",
+    "passwordRule": "En az {count} karakter yazın. Kolay tahmin edilen bir şifre seçmeyin.",
+    "nameMissing": "Bir ad yazın.",
+    "photoLimits": "JPG, PNG veya WebP, en fazla {size} MB",
+    "playAll": "Tümünü çal",
+    "all": "Tümü",
+    "songs": "Şarkılar",
+    "people": "Kişiler",
+    "follow": "Takip et",
+    "followed": "Takip ediliyor",
+    "copyLink": "Bağlantıyı kopyala",
+    "link": "Bağlantı",
+    "linkCopied": "Bağlantı kopyalandı.",
+    "linkNotCopied": "Bağlantı kopyalanmadı. Alandan seçip kendiniz kopyalayın.",
+    "deleteAccount": "Hesabı sil",
+    "ownPlaylists": "Listeleriniz",
+    "nothingFound": "“{words}” için sonuç yok",
+    "back": "Geri"
   },
   "landing": {
     "title": "Mekânınızın mood’una uyan <accent>müzik</accent>",
     "description": "Zonedio mekânınızın mood’unu anlar ve bu mood’a uygun yeni şarkılar yapar.",
     "open": "Zonedio’yu aç",
     "menu": "Sayfa bölümleri",
+    "howItWorks": "Nasıl çalışır",
     "start": "Hemen başla",
-    "steps": {
-      "title": "Nasıl çalışır",
-      "photo": {
-        "title": "Fotoğraf çekin",
-        "description": "Mekânınızın bir fotoğrafını çekin veya yükleyin."
-      },
-      "mood": {
-        "title": "Mood’u görün",
-        "description": "Zonedio ortamın mood’unu belirler. İsterseniz bunu değiştirebilirsiniz."
-      },
-      "music": {
-        "title": "Dinleyin",
-        "description": "Bu mood’a uygun şarkılar mekânınızda çalmaya başlar."
-      }
-    },
     "venues": {
       "title": "Her mekâna bir ses",
-      "cafe": "Kafe",
-      "restaurant": "Restoran",
-      "shop": "Mağaza",
-      "gym": "Spor salonu",
-      "hotel": "Otel",
-      "home": "Ev",
       "link": "Mekânlar"
     },
     "guide": {
-      "progress": "{total} adımda {step}. adım",
-      "back": "Geri",
       "forward": "İleri",
       "goal": {
         "label": "Hedef",
@@ -69,8 +97,8 @@
         "title": "Projenin kapsamı",
         "what": "Zonedio, Çankaya Üniversitesi öğrencilerinin yürüttüğü ücretsiz bir araştırma projesidir.",
         "points": {
-          "first": "İlk aşamada fotoğraf analizi, yeni şarkı üretimi ve müzik çalar bulunuyor.",
-          "second": "Sonraki aşamada hesaplar, şarkı kitaplığı ve gün içinde otomatik uyum eklenecek.",
+          "first": "Fotoğraf analizi, yeni şarkı üretimi ve müzik çalar bir arada çalışır.",
+          "second": "Hesabınızda çalma listeleri, şarkı kitaplığı ve gün içinde otomatik uyum bulunur.",
           "third": "Ödeme alma ve kişileri tanıma projenin kapsamında değil."
         }
       },
@@ -127,6 +155,26 @@
     },
     "closing": {
       "title": "Mekânınıza uygun müziği dinlemeye hazır mısınız?"
+    },
+    "footer": {
+      "menu": "Koşullar ve gizlilik",
+      "project": "Çankaya Üniversitesi öğrencilerinin ücretsiz araştırma projesi"
+    }
+  },
+  "legal": {
+    "changed": "Son değişiklik: {date}",
+    "contents": "Bu sayfadaki bölümler",
+    "operator": {
+      "name": "Veri sorumlusu",
+      "contact": "İletişim adresi",
+      "missing": "Bu bilgi henüz eklenmedi"
+    },
+    "companies": {
+      "photo": "Oda fotoğrafını okur",
+      "text": "Yazdığınız anlatımı okur",
+      "music": "Şarkıları yapar",
+      "mail": "E-postaları gönderir",
+      "none": "Şu anda hiçbir şirkete bilgi gitmiyor."
     }
   },
   "notFound": {
@@ -138,65 +186,148 @@
     "label": "Ana menü",
     "skip": "İçeriğe geç",
     "createHeading": "Oluştur",
-    "moodShort": "Ortam"
+    "moodShort": "Ortam",
+    "account": "Hesap menüsü",
+    "admin": "Yönetim",
+    "logOut": "Oturumu kapat"
   },
   "home": {
-    "title": "Merhaba",
+    "title": "Merhaba, {name}",
     "description": "Ortamınıza uyan müzik.",
     "noSongsDescription": "Bir mood seçin ve ilk şarkınızı yapın.",
     "noMoodDescription": "Fotoğraf çekin veya yükleyin, ortamın mood’u burada görünsün.",
     "forYou": "Sizin için",
     "following": "Takip ettiklerinizden",
-    "followingEmpty": "Bu listeyi doldurmak için Keşfet sayfasından profil takip edin.",
     "recent": "Son çalınanlar",
-    "recentEmpty": "Bir şarkı çalın, burada görünsün.",
     "mine": "Şarkılarınız",
-    "currentMood": "Şu anki mood",
+    "currentMood": "Son okunan mood",
     "moodHistory": "Gün içindeki mood",
-    "sampleChart": "Bir kafe akşamından örnek görünüm.",
-    "sampleDay": "Bir günden örnek görünüm.",
-    "shownAxis": "Gösterilen değer"
+    "shownAxis": "Gösterilen değer",
+    "oneReading": "Ortamı gün içinde yeniden okuyun, değişimi burada görün.",
+    "start": {
+      "title": "Müziğiniz üç adımda hazır",
+      "description": "Mekânınızı gösterin, gerisini Zonedio yapsın."
+    }
   },
   "search": {
     "description": "Şarkılar, çalma listeleri ve kişiler.",
     "field": "Şarkı, çalma listesi ve kişi ara",
     "example": "“caz”, “kahve” veya bir isim yazın",
-    "songs": "Bulunan şarkılar",
-    "nothing": "Bu adda bir şarkı yok."
+    "filter": "Sonuç türü",
+    "recent": "Son aramalar",
+    "forget": "“{words}” aramasını kaldır",
+    "forgetAll": "Aramaları temizle",
+    "start": {
+      "title": "Ne dinlemek istersiniz?",
+      "description": "Bir şarkının, çalma listesinin veya kişinin adını yazın."
+    },
+    "nothing": {
+      "description": "Yazımı kontrol edin veya başka bir kelime deneyin."
+    },
+    "nothingOfKind": "Burada sonuç yok. Diğer sonuçlar için Tümü seçeneğine dönün."
   },
   "explore": {
     "description": "Popüler şarkılar, çalma listeleri ve profiller.",
     "popular": "Popüler şarkılar",
-    "empty": "Henüz herkese açık şarkı yok."
+    "empty": "Henüz herkese açık şarkı yok.",
+    "genre": "Müzik türü",
+    "genreEmpty": "Bu türde henüz herkese açık şarkı yok. Başka bir tür seçin."
   },
   "library": {
     "description": "Çalma listeleriniz, beğenileriniz ve şarkılarınız.",
     "playlists": "Çalma listeleri",
-    "empty": "Çalma listeleriniz burada görünür.",
     "views": "Kitaplık görünümleri",
-    "likedEmpty": "Beğendiğiniz şarkılar burada görünür.",
-    "mineEmpty": "Yaptığınız şarkılar burada görünür.",
     "tabs": {
       "playlists": "Listeler ({count})",
       "liked": "Beğenilen ({count})",
       "mine": "Şarkılarım ({count})"
     },
     "titles": {
-      "playlists": "Listeleriniz",
       "liked": "Beğenilen şarkılar",
       "mine": "Şarkılarım"
-    }
+    },
+    "noPlaylists": "Henüz listeniz yok",
+    "empty": "Çalma listeleriniz burada görünür.",
+    "likedEmpty": "Beğendiğiniz şarkılar burada görünür.",
+    "mineEmpty": "Yaptığınız şarkılar burada görünür.",
+    "search": "Kitaplıkta ara",
+    "example": "Ad veya yapan kişi",
+    "sort": "Sıralama",
+    "sorts": {
+      "newest": "Önce yeniler",
+      "oldest": "Önce eskiler",
+      "title": "Ada göre"
+    },
+    "newSong": "Yeni şarkı",
+    "remove": "Kaldır"
+  },
+  "playlist": {
+    "firstMaker": "İlk yapan: <person>{name}</person>",
+    "save": "Kitaplığa ekle",
+    "unsave": "Kitaplıktan çıkar",
+    "copy": "Kopyasını oluştur",
+    "copied": "“{title}” listesinin kopyası kitaplığınızda.",
+    "edit": "Düzenle",
+    "editTitle": "Listeyi düzenle",
+    "name": "Listenin adı",
+    "description": "Açıklama",
+    "create": "Listeyi oluştur",
+    "delete": "Listeyi sil",
+    "songs": "Bu listedeki şarkılar",
+    "editSongs": "Şarkıları düzenle",
+    "chooseSongs": "Şarkı seç",
+    "chosen": "{count, number} şarkı seçildi",
+    "chooseAll": "Tümünü seç",
+    "remove": "Listeden çıkar",
+    "removed": "{count, number} şarkı listeden çıktı.",
+    "hiddenSong": "Kapalı şarkı",
+    "hiddenDescription": "Bu şarkıyı şu anda dinleyemezsiniz",
+    "emptyMine": "Bir şarkının seçeneklerinden “Listeye ekle” ile başlayın.",
+    "emptyOther": "Bu listeye henüz şarkı eklenmedi."
+  },
+  "song": {
+    "described": "Nasıl tarif edildi",
+    "plays": "{count, number} dinlenme",
+    "likes": "{count, number} beğeni",
+    "tempo": "Dakikada {count} vuruş",
+    "madeWithAi": "Yapay zekâ ile yapıldı",
+    "similar": "Buna benzeyenler",
+    "noSimilar": "Henüz buna benzeyen bir şarkı yok.",
+    "own": "Sizin şarkınız",
+    "audience": "Kime açık: {audience}",
+    "again": "Yeniden yap",
+    "againStarted": "“{title}” yeniden yapılıyor. Kitaplığınızda Şarkılarım bölümünde görünür."
   },
   "history": {
     "description": "Dinlediğiniz şarkılar.",
-    "played": "Dinlenenler",
-    "empty": "Henüz bir şey yok. Dinlediğiniz şarkılar burada görünür.",
-    "clear": "Geçmişi temizle"
+    "empty": {
+      "title": "Henüz bir şey yok",
+      "description": "Dinlediğiniz şarkılar burada görünür."
+    },
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "clear": "Geçmişi temizle",
+    "clearTitle": "Dinleme geçmişiniz temizlensin mi?",
+    "clearDescription": "Dinlediğiniz şarkıların listesi kalıcı olarak silinir.",
+    "cleared": "Dinleme geçmişiniz temizlendi.",
+    "off": "Dinleme geçmişi kapalı. Şimdi dinlediğiniz şarkılar burada görünmez.",
+    "openSettings": "Ayarlara git"
   },
   "notifications": {
-    "description": "Şarkılarınızdan ve takip ettiklerinizden haberler.",
+    "description": "Şarkılarınız, listeleriniz ve takipçileriniz hakkında haberler.",
     "recent": "Son bildirimler",
-    "empty": "Bildiriminiz yok."
+    "empty": "Bildiriminiz yok",
+    "emptyDescription": "Bir şarkınız hazır olduğunda veya biri sizi takip ettiğinde burada görürsünüz.",
+    "unread": "{count} okunmamış bildirim",
+    "new": "Yeni",
+    "someone": "Biri",
+    "news": {
+      "songReady": "{isNamed, select, yes {“{title}” hazır.} other {Yeni şarkınız hazır.}}",
+      "songFailed": "{isNamed, select, yes {“{title}” yapılamadı.} other {Bir şarkınız yapılamadı.}} Kitaplığınızdan yeniden deneyebilirsiniz.",
+      "newFollower": "{name} sizi takip etmeye başladı.",
+      "playlistCopied": "{name}, {isNamed, select, yes {“{title}” listenizi} other {bir listenizi}} kendi kitaplığına kopyaladı.",
+      "reportDecided": "{isNamed, select, yes {“{title}” hakkındaki bir şikâyeti sonuçlandırdık.} other {Gönderdiğiniz mesajı inceledik.}}"
+    }
   },
   "moodAxes": {
     "valence": {
@@ -236,7 +367,6 @@
       "focus": "Odaklanma"
     },
     "vibe": "Mood’u anlatın",
-    "optional": "İsteğe bağlı",
     "vibeExample": "Yağmurlu akşam, masalarda mumlar, sakin sohbetler",
     "length": "Şarkı süresi",
     "minutes": "{count} dk",
@@ -245,10 +375,55 @@
     "steps": {
       "start": "Bir başlangıç seçin",
       "tune": "İnce ayar yapın",
-      "length": "Süreyi belirleyin"
+      "sound": "Vokali ve süreyi seçin"
     },
     "reset": "Sıfırla",
-    "soon": "Şarkı planlama yakında açılacak."
+    "current": "Şu anki mood",
+    "vocals": {
+      "label": "Vokal",
+      "without": "Enstrümantal",
+      "with": "Vokalli"
+    },
+    "leftToday": "Bugün <left></left> şarkı daha yapabilirsiniz.",
+    "usedUp": "Bugünkü tüm şarkılarınızı yaptınız. Yarın yeni şarkılar yapabilirsiniz.",
+    "lineIsFull": "{count} şarkınız sırada. Biri hazır olunca yenisini ekleyebilirsiniz."
+  },
+  "plan": {
+    "waiting": "Şarkılarınızı planlıyoruz",
+    "waitingDescription": "Bu yaklaşık yarım dakika sürer. Sayfadan ayrılırsanız plan bu adreste kalır.",
+    "failed": "Plan hazır olmadı",
+    "title": "Şarkı planınız",
+    "description": "Bir metni değiştirin veya istemediğiniz şarkıyı çıkarın. Sonra şarkıları yapın.",
+    "goesOn": "Sayfadan ayrılsanız da şarkılarınız yapılır.",
+    "firstReady": "İlk şarkınız hazır. İyi dinlemeler.",
+    "ready": "{count} şarkıdan {ready} tanesi hazır",
+    "again": "Yeniden planla",
+    "tempo": "{tempo} BPM",
+    "describe": "“{title}” nasıl olsun?",
+    "remove": "Plandan çıkar",
+    "removed": "“{title}” plandan çıktı.",
+    "make": "Bu şarkıyı yap",
+    "makeAll": "{count} şarkıyı yap",
+    "someFirst": "Şimdi ilk {count} şarkı yapılır. Kalanlar planda bekler.",
+    "empty": "Planda şarkı kalmadı. Yeni bir plan yapın."
+  },
+  "songProgress": {
+    "next": "Sıradaki şarkı sizin",
+    "line": "Sizden önce {count} şarkı var",
+    "working": "Şarkınız yapılıyor",
+    "seconds": "Yaklaşık {count} saniye",
+    "minutes": "Yaklaşık {count} dakika",
+    "soon": "Neredeyse hazır",
+    "cancel": "Şarkıyı iptal et",
+    "news": "“{title}” hazır.",
+    "canceled": "Bu şarkıdan vazgeçtiniz",
+    "checked": "Bu şarkıyı ekibimiz inceliyor"
+  },
+  "songFailures": {
+    "artist_name": "Metinde bir sanatçının veya şarkının adı var. Onun yerine sesi anlatın.",
+    "harmful_text": "Bu metinden şarkı yapamayız. Metni değiştirin.",
+    "unavailable": "Şu anda şarkı yapamıyoruz. Biraz sonra yeniden deneyin.",
+    "other": "Bu kez olmadı. Yeniden deneyin."
   },
   "mood": {
     "description": "Mekânınızı gösterin, mood’unu görün ve müziğe dönüştürün.",
@@ -262,13 +437,9 @@
     },
     "photo": {
       "choose": "Fotoğrafı buraya bırakın veya seçmek için tıklayın",
-      "limits": "JPG, PNG veya WebP, en fazla {size} MB",
       "chosen": "Seçtiğiniz fotoğraf",
       "remove": "Fotoğrafı kaldır",
-      "again": "Yeniden çek",
-      "wrongType": "Bu dosya burada açılmıyor. JPG, PNG veya WebP bir fotoğraf seçin.",
-      "tooLarge": "Bu fotoğraf {size} MB’tan büyük. Daha küçük bir fotoğraf seçin.",
-      "unreadable": "Bu fotoğraf açılmıyor. Başka bir fotoğraf seçin."
+      "again": "Yeniden çek"
     },
     "camera": {
       "picture": "Kameranın canlı görüntüsü",
@@ -287,13 +458,12 @@
     "describeExample": "Yağmurlu akşam, masalarda mumlar, sessizce konuşan birkaç çift",
     "privacy": "Fotoğrafınızı saklamayız ve kişileri incelemeyiz.",
     "noMoodDescription": "Bir fotoğraf ekleyin veya ortamı anlatın.",
-    "failed": "Bir şeyler ters gitti. Yeniden deneyin.",
     "waiting": "Odanın mood’unu okuyoruz",
-    "waitingDescription": "Bu birkaç saniye sürer.",
     "result": {
       "title": "Odanın mood’u",
       "reset": "İlk sonuca dön",
-      "removed": "Fotoğrafı ekrandan kaldırdık. Kaydetmedik."
+      "removed": "Fotoğrafı ekrandan kaldırdık. Kaydetmedik.",
+      "plan": "Bu mood için 5 şarkı planla"
     },
     "automatic": {
       "interval": "Yeni fotoğraf aralığı",
@@ -304,7 +474,40 @@
       },
       "start": "Otomatik modu başlat",
       "stop": "Otomatik modu durdur",
-      "on": "Otomatik mod açık. Kamera şu aralıkla fotoğraf çekiyor: {interval}."
+      "on": "Otomatik mod açık. Kamera şu aralıkla fotoğraf çekiyor: {interval}.",
+      "watch": {
+        "title": "Otomatik mod açık",
+        "fine": "Kamera odaya bakıyor",
+        "noSongs": "Bu mood’a uyan şarkı yok",
+        "stop": "Kamerayı kapat",
+        "byHand": "Müziği siz değiştirdiniz. Bu yüzden otomatik modu kapattık."
+      }
+    },
+    "reading": {
+      "photo": "Işığa, renklere ve ortamın ne kadar hareketli olduğuna bakıyoruz. Bu birkaç saniye sürer.",
+      "words": "Sözlerinizden odanın mood’unu buluyoruz. Bu birkaç saniye sürer."
+    },
+    "consent": {
+      "title": "Fotoğrafınızı okuyabilir miyiz?",
+      "company": "Fotoğrafınız, odanın mood’unu okuması için şu şirkete gider: {company}. Bu şirket yurt dışında olabilir.",
+      "saved": "Fotoğrafı saklamayız. Yalnızca odanın mood’u kalır.",
+      "people": "Fotoğrafta lütfen kimse olmasın.",
+      "back": "Bu izni ayarlardan dilediğiniz zaman geri alabilirsiniz.",
+      "agree": "Kabul ediyorum",
+      "words": "Sözle anlat",
+      "missing": "Şu anda fotoğraf okuyamıyoruz. Ortamı kendi sözlerinizle anlatabilirsiniz."
+    },
+    "closest": {
+      "title": "Bu mood’a en yakın şarkılar",
+      "empty": "Bu mood’a uyan bir şarkı henüz yok. İlk şarkıları siz planlayın."
+    },
+    "earlier": {
+      "title": "Önceki mood’lar",
+      "empty": "Okuduğunuz mood’lar burada görünür.",
+      "use": "Yeniden kullan",
+      "delete": "Mood’u sil",
+      "question": "Bu mood silinsin mi?",
+      "warning": "Mood listenizden kalıcı olarak silinir. Şarkılarınız kalır."
     }
   },
   "profile": {
@@ -314,13 +517,22 @@
     "noFollowing": "Takip ettikleriniz burada görünür.",
     "find": "Kişi bul",
     "makeSong": "Şarkı yap",
-    "songs": "Şarkılar",
-    "noSongsDescription": "Şarkılarınız burada görünür."
+    "noSongsDescription": "Şarkılarınız burada görünür.",
+    "about": "{name}, Zonedio’da {count} şarkı paylaşıyor.",
+    "lists": "Profil listeleri",
+    "others": {
+      "songs": "Henüz herkese açık bir şarkısı yok.",
+      "playlists": "Henüz herkese açık bir çalma listesi yok.",
+      "followers": "Henüz takipçisi yok.",
+      "following": "Henüz kimseyi takip etmiyor."
+    },
+    "visitor": {
+      "title": "Bu liste üyelere açık",
+      "description": "Takipçileri ve takip edilenleri görmek için giriş yapın."
+    }
   },
   "player": {
     "name": "Müzik çalar",
-    "samples": "Örnek şarkılar",
-    "samplesNote": "Müzik çaları denemek için kısa örnekler.",
     "play": "Çal",
     "pause": "Duraklat",
     "previous": "Önceki şarkı",
@@ -332,12 +544,10 @@
     "unmute": "Sesi aç",
     "full": "Tam ekran",
     "close": "Kapat",
-    "panel": "Şimdi çalıyor paneli",
     "views": "Çalar görünümleri",
     "view": {
       "now": "Şimdi çalıyor",
-      "queue": "Sıra",
-      "lyrics": "Sözler"
+      "queue": "Sıra"
     },
     "repeat": {
       "off": "Tekrar kapalı",
@@ -347,78 +557,385 @@
     "sleepTimer": "Uyku zamanlayıcı",
     "sleep": {
       "off": "Kapalı",
-      "song": "Bu şarkıdan sonra",
       "15": "15 dakika",
       "30": "30 dakika",
-      "60": "1 saat"
+      "45": "45 dakika",
+      "60": "1 saat",
+      "song": "Bu şarkıdan sonra"
     },
-    "crossfade": "Şarkı geçişi",
-    "fade": {
-      "0": "Geçiş yok",
-      "3": "3 saniye",
-      "6": "6 saniye"
-    },
-    "queued": "Sıradakiler",
     "nextUp": "Ardından",
     "listEnds": "Liste bu şarkıdan sonra biter.",
     "addToQueue": "Sıraya ekle",
     "remove": "Sıradan çıkar",
-    "lyricsNote": "Örnek sözlerdir. Örnek seste vokal yoktur.",
-    "songs": {
-      "morning": "İlk ışık",
-      "noon": "Öğle arası",
-      "evening": "Akşam üstü",
-      "rain": "Yağmurlu cam",
-      "weekend": "Hafta sonu",
-      "closing": "Kapanış saati"
-    },
-    "lyrics": {
-      "morning": {
-        "first": "İlk fincan sıcacık",
-        "second": "Işık masaya düşer",
-        "third": "Ağır adımlar yerde",
-        "fourth": "Gün yavaşça başlar"
-      },
-      "noon": {
-        "first": "Tabaklar ve gülüşler",
-        "second": "Salon sohbetle dolu",
-        "third": "Güneş tam tepemizde",
-        "fourth": "Biraz daha kalalım"
-      },
-      "evening": {
-        "first": "Lambalar tek tek yanar",
-        "second": "Sokak maviye döner",
-        "third": "Sesler daha yumuşak",
-        "fourth": "Gece yanımızda kalır"
-      },
-      "rain": {
-        "first": "Damlalar cama yazar",
-        "second": "Şehir çok uzakta",
-        "third": "Pencere kenarında yer",
-        "fourth": "Yağmur ritmi tutsun"
-      },
-      "weekend": {
-        "first": "Camları sonuna kadar aç",
-        "second": "Zemin kıpırdamaya başlar",
-        "third": "Kimse oturmak istemez",
-        "fourth": "Bu bizim parlak saatimiz"
-      },
-      "closing": {
-        "first": "Son şarkı çalıyor",
-        "second": "Paltolar askıdan iner",
-        "third": "Bugün için teşekkürler",
-        "fourth": "Sabah yine görüşürüz"
-      }
-    },
     "like": "Beğen",
     "unlike": "Beğeniyi kaldır",
-    "genresLabel": "Müzik türü",
-    "genres": {
-      "all": "Tümü",
-      "acoustic": "Akustik pop",
-      "ambient": "Ortam müziği",
-      "electronic": "Elektronik pop",
-      "jazz": "Caz"
+    "clear": "Sırayı temizle",
+    "startsAgain": "Bu şarkıdan sonra liste baştan başlar.",
+    "blocked": "Müziği başlatmak için Çal düğmesine basın.",
+    "failed": "Şarkılar açılmıyor. Bağlantınızı kontrol edin ve Çal düğmesine basın.",
+    "keys": {
+      "title": "Klavye ile kontrol",
+      "names": {
+        "space": "Boşluk",
+        "left": "Sol ok",
+        "right": "Sağ ok",
+        "up": "Yukarı ok",
+        "down": "Aşağı ok"
+      },
+      "toggle": "Çal veya duraklat",
+      "back": "5 saniye geri",
+      "forward": "5 saniye ileri",
+      "louder": "Sesi yükselt",
+      "quieter": "Sesi azalt"
+    }
+  },
+  "move": {
+    "label": "Yerini değiştir",
+    "help": "Şarkıyı almak için boşluk tuşuna basın. Ok tuşlarıyla taşıyın. Bırakmak için yine boşluk tuşuna basın.",
+    "taken": "{title} alındı.",
+    "moved": "{title} şimdi {place}. sırada.",
+    "placed": "{title} bırakıldı. Yeni sırası {place}.",
+    "canceled": "{title} eski yerine döndü."
+  },
+  "problems": {
+    "noConnection": "Bağlantı yok. İnternetinizi kontrol edip yeniden deneyin.",
+    "unexpected": "Bir şeyler ters gitti. Yeniden deneyin.",
+    "pageTitle": "Sayfa açılmadı",
+    "pageDescription": "Sorun bizden kaynaklanıyor olabilir. Biraz bekleyip yeniden deneyin.",
+    "offline": "İnternet bağlantınız yok. Bağlantı gelince devam edebilirsiniz."
+  },
+  "genres": {
+    "acoustic": "Akustik müzik",
+    "ambient": "Ortam müziği",
+    "anatolian": "Anadolu ezgileri",
+    "bossa_nova": "Bossa nova",
+    "classical": "Klasik",
+    "electronic": "Elektronik müzik",
+    "folk": "Halk müziği",
+    "funk": "Funk",
+    "hip_hop": "Hip hop",
+    "house": "House",
+    "indie": "Indie",
+    "jazz": "Caz",
+    "lofi": "Lo-fi",
+    "pop": "Pop",
+    "rock": "Rock",
+    "soul": "Soul"
+  },
+  "venueTypes": {
+    "cafe": "Kafe",
+    "restaurant": "Restoran",
+    "bar": "Bar",
+    "shop": "Mağaza",
+    "gym": "Spor salonu",
+    "hotel": "Otel",
+    "office": "Ofis",
+    "home": "Ev"
+  },
+  "visibilities": {
+    "private": "Yalnızca ben",
+    "unlisted": "Bağlantısı olanlar",
+    "public": "Herkes"
+  },
+  "reportReasons": {
+    "copyright": "Telif hakkı ihlali",
+    "harmful": "Zararlı içerik",
+    "spam": "İstenmeyen içerik",
+    "other": "Başka bir sorun"
+  },
+  "songMenu": {
+    "label": "Seçenekler",
+    "playNext": "Sıradaki şarkı yap",
+    "queued": "“{title}” sıraya eklendi.",
+    "addToPlaylist": "Listeye ekle",
+    "openSong": "Şarkıya git",
+    "openMaker": "Yapan kişiye git",
+    "share": "Paylaş",
+    "report": "Şikâyet et",
+    "rename": "Adını değiştir",
+    "makePublic": "Herkese aç",
+    "makePrivate": "Yalnızca bana aç",
+    "isPublic": "“{title}” artık herkese açık.",
+    "isPrivate": "“{title}” artık yalnızca size açık.",
+    "download": "İndir",
+    "delete": "Sil"
+  },
+  "windows": {
+    "playlist": {
+      "newTitle": "Yeni liste",
+      "example": "Akşam için",
+      "create": "Oluştur ve ekle",
+      "empty": "Henüz bir listeniz yok. İlkini burada oluşturun.",
+      "added": "“{title}” listesine eklendi.",
+      "known": "{count, plural, one {Bu şarkı} other {Bu şarkılar}} “{title}” listesinde zaten var."
+    },
+    "share": {
+      "title": "“{name}” için paylaşım",
+      "send": "Uygulamayla gönder",
+      "private": "Bunu şu anda yalnızca siz görüyorsunuz. Paylaşmak için kime açık olacağını seçin.",
+      "audience": "Kime açık olsun?",
+      "about": {
+        "private": "Yalnızca siz dinleyebilirsiniz.",
+        "unlisted": "Bağlantıyı bilen herkes dinleyebilir. Aramada görünmez.",
+        "public": "Herkes bulabilir ve dinleyebilir."
+      },
+      "next": "Devam et",
+      "withSongs": "Şarkıları da aç"
+    },
+    "report": {
+      "title": "“{name}” hakkında şikâyet",
+      "description": "Şikâyetinizi ekibimiz inceler.",
+      "reason": "Sorun nedir?",
+      "words": "Sorunu anlatın",
+      "send": "Şikâyeti gönder",
+      "sent": "Şikâyetinizi aldık. Teşekkür ederiz."
+    },
+    "rename": {
+      "title": "Şarkının adını değiştir",
+      "field": "Şarkının adı"
+    },
+    "delete": {
+      "title": "“{title}” silinsin mi?",
+      "description": "Şarkı kitaplığınızdan ve bütün listelerden kalıcı olarak çıkar.",
+      "action": "Şarkıyı sil",
+      "done": "“{title}” silindi."
+    }
+  },
+  "auth": {
+    "problems": {
+      "email": "Geçerli bir e-posta adresi yazın.",
+      "password": "Şifrenizi yazın.",
+      "short": "Şifreniz en az {count} karakter olmalı.",
+      "adult": "Hesap açmak için 18 yaşında veya daha büyük olmalısınız.",
+      "terms": "Hesap açmak için koşulları kabul etmelisiniz."
+    },
+    "contact": "Sorularınız için: <email></email>",
+    "login": {
+      "description": "Müziğinize kaldığınız yerden devam edin.",
+      "newHere": "Henüz hesabınız yok mu?"
+    },
+    "signUp": {
+      "description": "E-posta adresinizi yazın. Size hesabınızı açacağınız bir bağlantı gönderelim.",
+      "known": "Zaten hesabınız var mı?",
+      "name": "Adınız veya mekânınızın adı",
+      "details": "Son bir adım kaldı.",
+      "adult": "18 yaşında veya daha büyüğüm.",
+      "terms": "<terms>Kullanım koşullarını</terms> kabul ediyorum ve <privacy>gizlilik metnini</privacy> okudum.",
+      "closedTitle": "Şimdilik yalnızca davetle",
+      "closed": "Şu anda yalnızca davet edilen kişiler hesap açabilir. Davetiniz varsa e-postanızdaki bağlantıyı açın."
+    },
+    "link": {
+      "send": "Bağlantı gönder",
+      "sentTitle": "E-postanızı kontrol edin",
+      "late": "E-posta birkaç dakika içinde gelmezse istenmeyen e-posta klasörüne bakın.",
+      "otherAddress": "Başka bir adres yaz",
+      "signUpSent": "{email} adresine bir e-posta gönderdik. Devam etmek için içindeki bağlantıyı açın.",
+      "resetSent": "{email} adresiyle bir hesap varsa oraya bir e-posta gönderdik. Yeni şifre için içindeki bağlantıyı açın.",
+      "oldTitle": "Bu bağlantı artık çalışmıyor",
+      "old": "Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış olabilir. Hesabınız varsa giriş yapabilirsiniz.",
+      "again": "Yeni bağlantı iste"
+    },
+    "forgot": {
+      "description": "E-posta adresinizi yazın. Size yeni şifre belirleyeceğiniz bir bağlantı gönderelim."
+    },
+    "reset": {
+      "description": "Şifre değişince bütün cihazlarda oturumunuz kapanır.",
+      "save": "Şifreyi kaydet",
+      "doneTitle": "Yeni şifreniz hazır",
+      "done": "Artık yeni şifrenizle giriş yapabilirsiniz."
+    }
+  },
+  "users": {
+    "username": {
+      "label": "Kullanıcı adı",
+      "hint": "{shortest} ile {longest} karakter arasında. Küçük harf, rakam ve alt çizgi.",
+      "wrong": "Bu ad kurala uymuyor. Türkçe harf ve boşluk da kullanılamaz.",
+      "taken": "Bu ad başka birinin. Başka bir ad deneyin.",
+      "checking": "Bakılıyor",
+      "free": "Uygun"
+    },
+    "venue": {
+      "label": "Mekân türü",
+      "about": {
+        "cafe": "Kahve, sohbet, çalışma",
+        "restaurant": "Öğle ve akşam yemekleri",
+        "bar": "İçecekler ve geceler",
+        "shop": "Alışveriş ve gezinti",
+        "gym": "Antrenman ve dersler",
+        "hotel": "Lobi, salon, kahvaltı",
+        "office": "Odaklanma ve toplantı",
+        "home": "Dinlenme ve misafirler"
+      }
+    },
+    "styles": {
+      "genres": "Sevdiğiniz türler",
+      "artists": "Sevdiğiniz sanatçılar",
+      "note": "Sanatçı seçimi yalnızca sevdiğiniz tarzı anlatır. Kimsenin sesini veya şarkılarını taklit etmeyiz."
+    }
+  },
+  "onboarding": {
+    "title": "Zonedio’ya hoş geldiniz",
+    "description": "Müzik size uysun diye üç kısa soru.",
+    "progress": "Sorular",
+    "count": "{step} / {total}",
+    "skip": "Atla",
+    "next": "Devam",
+    "finish": "Bitir",
+    "steps": {
+      "username": {
+        "label": "Adınız",
+        "title": "Kullanıcı adınızı seçin",
+        "hint": "Diğer kişiler sizi bu adla bulur. Daha sonra değiştirebilirsiniz."
+      },
+      "venue": {
+        "label": "Mekânınız",
+        "title": "Müzik nerede çalacak?",
+        "hint": "Size en yakın olanı seçin."
+      },
+      "music": {
+        "label": "Müziğiniz",
+        "title": "Neler dinlemeyi seversiniz?",
+        "hint": "İstediğiniz kadar seçin."
+      }
+    },
+    "done": {
+      "title": "Hazırsınız, {name}",
+      "description": "Şimdi ilk ortamınızı birlikte okuyalım.",
+      "action": "Ortamı okumaya başla"
+    }
+  },
+  "settings": {
+    "saveChanges": "Değişiklikleri kaydet",
+    "saved": "Değişiklikler kaydedildi.",
+    "account": {
+      "title": "Hesap",
+      "editDescription": "Fotoğraf, ad, tanıtım yazısı, mekân ve sevdiğiniz müzikler."
+    },
+    "profile": {
+      "name": "Ad veya mekân adı",
+      "bio": "Tanıtım yazısı",
+      "bioExample": "Mahallenin kahvecisi",
+      "about": "Profil bilgileri"
+    },
+    "picture": {
+      "title": "Profil fotoğrafı",
+      "choose": "Fotoğraf seç",
+      "remove": "Profil fotoğrafını kaldır",
+      "preview": "Yeni fotoğrafınız böyle görünecek",
+      "use": "Bu fotoğrafı kullan",
+      "saved": "Yeni profil fotoğrafınız kaydedildi.",
+      "removed": "Profil fotoğrafınız kaldırıldı."
+    },
+    "playback": {
+      "title": "Çalma",
+      "crossfade": "Şarkılar arası geçiş",
+      "noCrossfade": "Geçiş yok",
+      "seconds": "{count} saniye",
+      "similar": "Benzer şarkılarla devam et",
+      "similarDescription": "Liste bitince müzik susmaz."
+    },
+    "privacy": {
+      "title": "Gizlilik ve bildirimler",
+      "photos": "Oda fotoğraflarını okumaya izin ver",
+      "photosDescription": "Fotoğraf, mood’u okuyan şirkete gider ve sonra hiçbir yerde saklamayız.",
+      "history": "Dinleme geçmişini tut",
+      "historyDescription": "Kapalıyken çaldığınız şarkılar listeye eklenmez.",
+      "followers": "Yeni takipçileri bildir",
+      "followersDescription": "Biri sizi takip edince haber veririz."
+    },
+    "security": {
+      "title": "Şifre ve cihazlar",
+      "change": "Şifreyi değiştir",
+      "current": "Şu anki şifre",
+      "changed": "Şifreniz değişti. Diğer cihazlarda oturum kapandı.",
+      "devices": "Oturumun açık olduğu cihazlar",
+      "unknownDevice": "Bilinmeyen cihaz",
+      "thisDevice": "Bu cihaz",
+      "lastUsed": "Son kullanım: {time}",
+      "signOut": "Cihazdan çıkar",
+      "signOutOthers": "Diğer cihazlardan çıkar",
+      "confirmOne": "“{device}” oturumu kapansın mı?",
+      "confirmOthers": "Diğer bütün oturumlar kapansın mı?",
+      "confirmDescription": "Orada çalan müzik durur. Yeniden dinlemek için giriş yapmak gerekir.",
+      "signedOut": "Oturum kapandı."
+    },
+    "leave": {
+      "title": "Çıkış",
+      "deleteTitle": "Hesabınız silinsin mi?",
+      "deleteDescription": "Bunlar hemen ve kalıcı olarak silinir:",
+      "things": {
+        "profile": "Profiliniz, fotoğrafınız ve takipçileriniz",
+        "songs": "Yaptığınız bütün şarkılar ve kapakları",
+        "playlists": "Çalma listeleriniz ve beğenileriniz",
+        "history": "Dinleme geçmişiniz ve mood sonuçlarınız"
+      },
+      "confirm": "Onaylamak için şifrenizi yazın"
+    }
+  },
+  "help": {
+    "title": "Yardım ve iletişim",
+    "description": "Şarkı yapma, fotoğraflar, günlük sınır ve hesabınız hakkında kısa yanıtlar.",
+    "questions": "Sık sorulan sorular",
+    "items": {
+      "make": {
+        "question": "Şarkı nasıl yapılır?",
+        "answer": "Ortam analizi sayfasında bir fotoğraf ekleyin veya ortamı kendi sözlerinizle anlatın. Mood’u beğenince Müzik yap sayfasında beş şarkı planlayın ve istediklerinizi yaptırın."
+      },
+      "photo": {
+        "question": "Fotoğrafıma ne olur?",
+        "answer": "Fotoğraf, ortamın mood’unu okuyan şirkete gider. Zonedio fotoğrafı saklamaz, yalnızca mood sonucu kalır. Ayrıntılar <link>gizlilik sayfasında</link>."
+      },
+      "limit": {
+        "question": "Günde kaç şarkı yapabilirim?",
+        "answer": "Her gün için bir sınır var. Bugün kaç şarkı hakkınız kaldığını Müzik yap sayfasında görürsünüz. Ertesi gün yeniden şarkı yapabilirsiniz."
+      },
+      "failed": {
+        "question": "Şarkım neden yapılamadı?",
+        "answer": "Metinde bir sanatçının veya şarkının adı geçiyorsa ya da metin zararlıysa şarkı yapılmaz. Bazen de kısa süreli bir sorun olur. Metni değiştirin veya biraz sonra yeniden deneyin."
+      },
+      "public": {
+        "question": "Şarkılarımı kimler dinleyebilir?",
+        "answer": "Yeni bir şarkıyı önce yalnızca siz duyarsınız. Şarkının seçeneklerinden herkese açabilir veya bağlantısını paylaşabilirsiniz."
+      },
+      "venue": {
+        "question": "Şarkıları işletmemde çalabilir miyim?",
+        "answer": "Evet. Müzik yayını için gereken izinler işletmenin sorumluluğundadır. Kuralların tamamı <link>kullanım koşullarında</link>."
+      },
+      "report": {
+        "question": "Bir içeriği nasıl şikâyet ederim?",
+        "answer": "Şarkının seçeneklerinde, çalma listesinde veya kişinin profilinde Şikâyet et düğmesine basın. Sonucu bildirimlerinizde görürsünüz."
+      },
+      "account": {
+        "question": "Hesabımı nasıl silerim?",
+        "answer": "<link>Ayarlar sayfasında</link> hesabınızı silebilirsiniz. Profiliniz, şarkılarınız ve listeleriniz de silinir."
+      }
+    },
+    "contact": {
+      "title": "Bize yazın",
+      "description": "Mesajınızı ekibimiz okur. Yanıtı hesabınızdaki e-posta adresine göndeririz.",
+      "words": "Mesajınız",
+      "example": "Neyi merak ediyorsunuz veya ne çalışmıyor?",
+      "send": "Mesajı gönder",
+      "sent": "Mesajınızı aldık. Teşekkür ederiz.",
+      "visitor": "Yazmak için giriş yapın. Böylece yanıtı e-posta adresinize gönderebiliriz."
+    }
+  },
+  "noAccess": {
+    "title": "Bu sayfa size açık değil",
+    "description": "Bu sayfayı yalnızca izni olan kişiler görebilir."
+  },
+  "steps": {
+    "photo": {
+      "title": "Fotoğraf çekin",
+      "description": "Mekânınızın bir fotoğrafını çekin veya yükleyin."
+    },
+    "mood": {
+      "title": "Mood’u görün",
+      "description": "Zonedio ortamın mood’unu belirler. İsterseniz bunu değiştirebilirsiniz."
+    },
+    "music": {
+      "title": "Dinleyin",
+      "description": "Bu mood’a uygun şarkılar mekânınızda çalmaya başlar."
     }
   }
 }

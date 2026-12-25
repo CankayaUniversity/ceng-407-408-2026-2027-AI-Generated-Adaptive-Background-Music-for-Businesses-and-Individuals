@@ -1,51 +1,51 @@
-import { XMarkIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
-import { IconButton } from './icon-button'
-import { usePlayer } from './player-provider'
-import { findUpcoming } from './playlist'
-import styles from './queue-list.module.css'
-import { SongRow } from './song-row'
+import { Button } from '@/components/button'
+import { SortableList } from '@/components/sortable/sortable-list'
+import { usePlayer } from '@/lib/player/player'
+import type { Song } from '@/lib/player/song'
 
-export function QueueList() {
+import styles from './queue-list.module.css'
+import { QueueRow } from './queue-row'
+import { QueueSong } from './queue-song'
+
+export function QueueList({ current }: { current: Song }) {
   const text = useTranslations('player')
-  const { playlist, change, play } = usePlayer()
-  const upcoming = findUpcoming(playlist)
+  const upcoming = usePlayer(({ queue }) => queue.upcoming)
+  const startsAgain = usePlayer(({ queue }) => queue.nextRound.length > 0)
+  const moveInQueue = usePlayer((player) => player.moveInQueue)
+  const clearQueue = usePlayer((player) => player.clearQueue)
 
   return (
     <div className={styles.queue}>
-      {playlist.queued.length > 0 && (
-        <section>
-          <h3>{text('queued')}</h3>
+      <section>
+        <div className={styles.heading}>
+          <h3>{text('view.now')}</h3>
+        </div>
 
-          <ul>
-            {playlist.queued.map((item) => (
-              <SongRow
-                key={item.key}
-                song={item.song}
-                onPlay={() => change({ type: 'playQueued', item })}
-              >
-                <IconButton
-                  label={text('remove')}
-                  Icon={XMarkIcon}
-                  onClick={() => change({ type: 'remove', key: item.key })}
-                />
-              </SongRow>
-            ))}
-          </ul>
-        </section>
-      )}
+        <QueueSong song={current} />
+      </section>
 
       <section>
-        <h3>{text('nextUp')}</h3>
+        <div className={styles.heading}>
+          <h3>{text('nextUp')}</h3>
 
-        {upcoming.length === 0 && <p>{text('listEnds')}</p>}
+          {upcoming.length > 0 && (
+            <Button look="quiet" onClick={clearQueue}>
+              {text('clear')}
+            </Button>
+          )}
+        </div>
 
-        <ul>
-          {upcoming.map((song) => (
-            <SongRow key={song} song={song} onPlay={() => play(song)} />
+        {upcoming.length === 0 && (
+          <p className={styles.end}>{text(startsAgain ? 'startsAgain' : 'listEnds')}</p>
+        )}
+
+        <SortableList onMove={(key, place) => moveInQueue(Number(key), place)}>
+          {upcoming.map((entry, place) => (
+            <QueueRow key={entry.key} entry={entry} place={place} />
           ))}
-        </ul>
+        </SortableList>
       </section>
     </div>
   )

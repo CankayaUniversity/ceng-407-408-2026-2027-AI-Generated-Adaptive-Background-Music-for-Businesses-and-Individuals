@@ -20,7 +20,7 @@
   width: 40%;
   height: 40%;
   margin: auto;
-  color: #001a5e;
+  color: var(--color-night-strong);
 }
 
 .tiles {
@@ -104,8 +104,8 @@
   margin: auto;
   padding: 1rem;
   border-radius: 50%;
-  background: #ffffff;
-  color: #001a5e;
+  background: var(--color-night-text);
+  color: var(--color-night-strong);
 }
 
 .flow {
@@ -120,7 +120,7 @@
   aspect-ratio: 1;
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  box-shadow: 0 0.5rem 1.5rem #1352cc26;
+  box-shadow: var(--shadow-tile);
   color: var(--color-accent);
 }
 

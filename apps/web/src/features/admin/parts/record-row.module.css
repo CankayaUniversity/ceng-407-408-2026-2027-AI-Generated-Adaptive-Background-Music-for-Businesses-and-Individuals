@@ -1,0 +1,54 @@
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 0.875rem;
+}
+
+.head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.texts {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.titleLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  min-width: 0;
+  font-weight: 500;
+}
+
+.title a {
+  position: relative;
+  color: var(--color-accent);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+@media (pointer: coarse) {
+  .title a::after {
+    position: absolute;
+    inset: -0.8125rem 0;
+    min-width: 2.75rem;
+    content: '';
+  }
+}

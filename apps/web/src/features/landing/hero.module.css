@@ -17,7 +17,7 @@
 }
 
 .covers svg {
-  box-shadow: 0 0 1.25rem #7fc4ff55;
+  box-shadow: var(--shadow-glow);
 }
 
 .title {
@@ -30,7 +30,7 @@
 }
 
 .highlight {
-  background: linear-gradient(90deg, #a6f77b, #8fe8d0 35%, #7cc6ff);
+  background: var(--picture-highlight);
   background-clip: text;
   color: transparent;
 }
@@ -51,12 +51,54 @@
 }
 
 .actions > button {
-  background: #ffffff;
-  color: #001a5e;
+  background: var(--color-night-text);
+  color: var(--color-night-strong);
+}
+
+.covers,
+.title,
+.description,
+.actions {
+  animation: arrive var(--time-drawer) var(--ease-out) backwards;
+}
+
+.title {
+  animation-delay: 60ms;
+}
+
+.description {
+  animation-delay: 160ms;
+}
+
+.actions {
+  animation-delay: 230ms;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .covers,
+  .title,
+  .description,
+  .actions {
+    animation-name: appear;
+    animation-delay: 0ms;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .actions > button:hover {
-    background: #e8f2ff;
+    background: var(--color-night-hover);
   }
 }

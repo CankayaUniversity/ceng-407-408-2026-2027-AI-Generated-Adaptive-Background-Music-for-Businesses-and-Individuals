@@ -1,0 +1,17 @@
+.onboarding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.questions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-content: start;
+  width: min(100%, 41rem);
+  margin-inline: auto;
+}
+
+.slides {
+  position: relative;
+}

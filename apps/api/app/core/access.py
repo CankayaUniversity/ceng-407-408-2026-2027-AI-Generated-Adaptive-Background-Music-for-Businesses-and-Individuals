@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from ipaddress import IPv4Address, IPv6Network, ip_address
+from typing import override
 
 from fastapi import Request
 
@@ -8,7 +9,8 @@ from app.core.limits import Limit, count_attempt
 
 
 class AccessRule:
-    pass
+    def describe(self) -> str:
+        return type(self).__name__
 
 
 class MissingClientError(RuntimeError):
@@ -30,15 +32,23 @@ def find_network(host: str) -> str:
     return str(IPv6Network((int(address), 64), strict=False))
 
 
+def count_visit(limit: Limit, request: Request) -> None:
+    if request.client is None:
+        raise MissingClientError
+
+    count_attempt(limit, find_network(request.client.host))
+
+
 @dataclass(frozen=True)
 class PublicAccess(AccessRule):
     limit: Limit
 
     def __call__(self, request: Request) -> None:
-        if request.client is None:
-            raise MissingClientError
+        count_visit(self.limit, request)
 
-        count_attempt(self.limit, find_network(request.client.host))
+    @override
+    def describe(self) -> str:
+        return f"Everyone, {self.limit.describe()}"
 
 
 def public(limit: Limit) -> PublicAccess:

@@ -1,5 +1,9 @@
 from datetime import UTC, datetime
 
+from sqlalchemy.orm import Session
+
+from app.notifications.schemas import NotificationKind
+from app.notifications.service import notify
 from app.songs.models import FailureReason, Song, SongState
 
 NEXT_STATES = {
@@ -16,12 +20,24 @@ NEXT_STATES = {
     SongState.NEEDS_REVIEW: set[SongState](),
 }
 
+OPEN_STATES = {state for state, next_states in NEXT_STATES.items() if next_states}
+
 
 class WrongStateChange(Exception):
     pass
 
 
-def change_state(song: Song, state: SongState) -> None:
+def find_news(state: SongState) -> NotificationKind | None:
+    match state:
+        case SongState.READY:
+            return NotificationKind.SONG_READY
+        case SongState.FAILED | SongState.NEEDS_REVIEW:
+            return NotificationKind.SONG_FAILED
+        case SongState.WAITING | SongState.WORKING | SongState.CANCELED:
+            return None
+
+
+def change_state(session: Session, song: Song, state: SongState) -> None:
     if state not in NEXT_STATES[song.state]:
         raise WrongStateChange
 
@@ -32,8 +48,13 @@ def change_state(song: Song, state: SongState) -> None:
     else:
         song.ended_at = datetime.now(UTC)
 
+    news = find_news(state)
 
-def fail_song(song: Song, reason: FailureReason) -> None:
-    change_state(song, SongState.FAILED)
+    if news is not None:
+        notify(session, song.user_id, news, song_id=song.id, song_title=song.title)
+
+
+def fail_song(session: Session, song: Song, reason: FailureReason) -> None:
+    change_state(session, song, SongState.FAILED)
 
     song.failure_reason = reason

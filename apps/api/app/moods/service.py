@@ -1,49 +1,148 @@
-import base64
+from collections.abc import Sequence
+from datetime import timedelta
 from http import HTTPStatus
-from pathlib import Path
+from uuid import UUID
 
-from app.clients.language_model import PhotoReader, ask_for_answer, describe_answer
-from app.core.errors import AppError
-from app.core.language import Language
+import sqlalchemy as sa
+from sqlalchemy.orm import Session
+
+from app.clients.language_model import LanguageModel, PhotoReader
+from app.core.database import Connect
+from app.core.errors import AppError, NotFound
+from app.core.limits import Limit, count_attempt
+from app.core.pages import Page, read_page
 from app.moods.automatic import RoomActivity, add_result
-from app.moods.photo import clean_photo
-from app.moods.schemas import Mood, Reading
+from app.moods.models import RoomMood
+from app.moods.photo import write_jpeg
+from app.moods.questions import RecordedPhotoReader, RecordedWordsReader
+from app.moods.reading import find_mood_of_photo, find_mood_of_words
+from app.moods.schemas import Mood, MoodSource, MoodWords, Reading, SavedMood
+from app.users.models import User
 
-PROMPT_PATH = Path(__file__).parent / "prompt.md"
-
-
-class UnreadableMoodError(AppError):
-    status = HTTPStatus.BAD_GATEWAY
-    code = "unreadable_mood"
-
-
-def write_instructions(language: Language) -> str:
-    prompt = PROMPT_PATH.read_text(encoding="utf-8")
-
-    return (
-        f"{prompt}\nWrite the summary and the tags in {language.english_name}.\n"
-        f"{describe_answer(Mood.model_json_schema())}"
-    )
+PHOTOS_OF_A_PERSON = Limit(name="mood_photo", attempts=4, period=timedelta(minutes=1))
+WORDS_OF_A_PERSON = Limit(name="mood_words", attempts=10, period=timedelta(minutes=1))
 
 
-def analyze_photo(
-    language_model: PhotoReader, photo: bytes, media_type: str, language: Language
-) -> Mood:
-    photo_url = f"data:{media_type};base64,{base64.b64encode(photo).decode('ascii')}"
+class PhotoNotAllowed(AppError):
+    status = HTTPStatus.FORBIDDEN
+    code = "photo_not_allowed"
 
-    instructions = write_instructions(language)
 
-    return ask_for_answer(
-        lambda: language_model.ask_about_photo(instructions, photo_url),
-        Mood.model_validate_json,
-        UnreadableMoodError,
-    )
+def prepare_reader[Reader](
+    session: Session, user: User, limit: Limit, connect: Connect[Reader]
+) -> Reader:
+    reader = connect(session)
+
+    session.close()
+
+    count_attempt(limit, str(user.public_id))
+
+    return reader
+
+
+def prepare_photo_reader(
+    session: Session, user: User, connect: Connect[PhotoReader]
+) -> PhotoReader:
+    if not user.allows_photos:
+        raise PhotoNotAllowed
+
+    return prepare_reader(session, user, PHOTOS_OF_A_PERSON, connect)
+
+
+def save_mood(session: Session, user: User, source: MoodSource, mood: Mood) -> SavedMood:
+    saved = RoomMood(user_id=user.id, source=source, **mood.model_dump())
+
+    session.add(saved)
+    session.commit()
+
+    return show_mood(saved)
 
 
 def read_room(
-    language_model: PhotoReader, photo: bytes, language: Language, room: RoomActivity | None
+    session: Session,
+    user: User,
+    photo_reader: PhotoReader,
+    photo: bytes,
+    room: RoomActivity | None,
 ) -> Reading:
-    mood = analyze_photo(language_model, clean_photo(photo), "image/jpeg", language)
-    room = add_result(room, mood.activity) if room else RoomActivity(mood.activity)
+    mood = find_mood_of_photo(
+        RecordedPhotoReader(photo_reader, user), write_jpeg(photo), user.language
+    )
+    new_room = add_result(room, mood.activity) if room else RoomActivity(mood.activity)
 
-    return Reading(**mood.model_dump(), level=room.level, new_results=list(room.new_results))
+    has_new_level = room is None or new_room.level != room.level
+    saved_id = save_mood(session, user, MoodSource.PHOTO, mood).id if has_new_level else None
+
+    return Reading(
+        **mood.model_dump(),
+        saved_id=saved_id,
+        level=new_room.level,
+        new_results=list(new_room.new_results),
+    )
+
+
+def read_words(
+    session: Session, user: User, connect: Connect[LanguageModel], words: MoodWords
+) -> SavedMood:
+    language_model = prepare_reader(session, user, WORDS_OF_A_PERSON, connect)
+
+    mood = find_mood_of_words(RecordedWordsReader(language_model, user), words, user.language)
+
+    return save_mood(session, user, MoodSource.WORDS, mood)
+
+
+def show_mood(mood: RoomMood) -> SavedMood:
+    return SavedMood(
+        id=mood.public_id,
+        source=mood.source,
+        summary=mood.summary,
+        tags=mood.tags,
+        activity=mood.activity,
+        valence=mood.valence,
+        texture=mood.texture,
+        energy=mood.energy,
+        created_at=mood.created_at,
+    )
+
+
+def show_moods(moods: Sequence[RoomMood]) -> list[SavedMood]:
+    return [show_mood(mood) for mood in moods]
+
+
+def select_own_moods(user: User) -> sa.Select[RoomMood]:
+    return sa.select(RoomMood).where(RoomMood.user_id == user.id)
+
+
+def find_moods(session: Session, user: User, cursor: str | None) -> Page[SavedMood]:
+    newest_first = (RoomMood.created_at, RoomMood.id)
+
+    return read_page(session, select_own_moods(user), newest_first, cursor, show_moods)
+
+
+def find_mood(session: Session, user: User, public_id: UUID) -> SavedMood:
+    mood = session.scalar(select_own_moods(user).where(RoomMood.public_id == public_id))
+
+    if mood is None:
+        raise NotFound
+
+    return show_mood(mood)
+
+
+def find_last_mood(session: Session, user: User) -> SavedMood | None:
+    newest_first = (RoomMood.created_at.desc(), RoomMood.id.desc())
+    mood = session.scalar(select_own_moods(user).order_by(*newest_first).limit(1))
+
+    return None if mood is None else show_mood(mood)
+
+
+def remove_mood(session: Session, user: User, public_id: UUID) -> None:
+    removed_id = session.scalar(
+        sa.delete(RoomMood)
+        .where(RoomMood.user_id == user.id, RoomMood.public_id == public_id)
+        .returning(RoomMood.id)
+    )
+
+    if removed_id is None:
+        raise NotFound
+
+    session.commit()

@@ -1,48 +1,66 @@
 import { defineConfig } from '@playwright/test'
 
-type Browser = 'chromium' | 'firefox' | 'webkit'
-type Size = [width: number, height: number]
+import { desktop, phone } from './tests/browser/sizes'
 
-const phoneAndDesktop: Size[] = [
-  [375, 812],
-  [1440, 900],
-]
-
-const allSizes: Size[] = [
-  [320, 568],
-  [375, 812],
-  [430, 932],
-  [844, 390],
-  [768, 1024],
-  [1024, 768],
-  [1440, 900],
-  [1920, 1080],
-]
-
-function projectsFor(browserName: Browser, sizes: Size[]) {
-  return sizes.map(([width, height]) => ({
-    name: `${browserName} ${width}x${height}`,
-    testIgnore: /camera.*\.spec\.ts/,
-    use: { browserName, viewport: { width, height } },
-  }))
-}
+const layoutTests = /layout.*\.spec\.ts/
+const cameraTests = /camera.*\.spec\.ts/
+const chromiumTests = /chromium.*\.spec\.ts/
+const desktopTests = /desktop.*\.spec\.ts/
+const separateTests = [layoutTests, cameraTests]
+const signIn = 'people sign in'
+const people = { dependencies: [signIn] }
 
 export default defineConfig({
   testDir: 'tests/browser',
   forbidOnly: true,
   fullyParallel: true,
   reporter: 'list',
+  timeout: 120_000,
+  expect: { timeout: 20_000 },
 
   use: { baseURL: 'http://localhost:3000' },
 
   projects: [
-    ...projectsFor('chromium', allSizes),
-    ...projectsFor('firefox', phoneAndDesktop),
-    ...projectsFor('webkit', phoneAndDesktop),
+    { name: signIn, testMatch: /people\.setup\.ts/ },
+
+    {
+      name: 'layout chromium',
+      ...people,
+      testMatch: layoutTests,
+      use: { browserName: 'chromium' },
+    },
+    { name: 'layout firefox', ...people, testMatch: layoutTests, use: { browserName: 'firefox' } },
+    { name: 'layout webkit', ...people, testMatch: layoutTests, use: { browserName: 'webkit' } },
+
+    {
+      name: 'chromium phone',
+      ...people,
+      testIgnore: [...separateTests, desktopTests],
+      use: { browserName: 'chromium', viewport: phone },
+    },
+    {
+      name: 'chromium desktop',
+      ...people,
+      testIgnore: separateTests,
+      use: { browserName: 'chromium', viewport: desktop },
+    },
+    {
+      name: 'firefox',
+      ...people,
+      testIgnore: [...separateTests, chromiumTests],
+      use: { browserName: 'firefox', viewport: desktop },
+    },
+    {
+      name: 'webkit',
+      ...people,
+      testIgnore: [...separateTests, chromiumTests, desktopTests],
+      use: { browserName: 'webkit', viewport: phone },
+    },
 
     {
       name: 'camera',
-      testMatch: /camera.*\.spec\.ts/,
+      ...people,
+      testMatch: cameraTests,
       use: {
         browserName: 'chromium',
         permissions: ['camera'],

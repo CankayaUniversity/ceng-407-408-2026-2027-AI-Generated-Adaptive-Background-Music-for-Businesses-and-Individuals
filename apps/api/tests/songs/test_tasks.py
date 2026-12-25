@@ -15,6 +15,7 @@ from app.clients.music.service import PromptRefused, ServiceBusy
 from app.clients.storage import FileType, create_file_name, read_file, save_file
 from app.core.database import engine
 from app.core.logs import JsonFormatter
+from app.core.queue import MOST_SONGS_AT_ONCE
 from app.core.tasks import run_lost_tasks_again
 from app.songs import care, making, tasks
 from app.songs.lock import lock_song
@@ -22,6 +23,7 @@ from app.songs.models import FailureReason, Song, SongState, Work, WorkError, Wo
 from app.songs.schemas import NewSong
 from app.songs.service import create_song
 from app.songs.tasks import make_waiting_song, take_care_of_songs
+from app.users.models import User
 from tests.songs.samples import (
     GOOD_AUDIO,
     PRICE,
@@ -35,14 +37,14 @@ from tests.songs.samples import (
     find_work,
     wait_until,
 )
-from tests.songs.worker_that_waits import kill_worker_after_the_paid_request
+from tests.songs.slow_worker import start_slow_worker
 
 type UseServices = Callable[[SampleLanguageModel, SampleMusicService], None]
 type FindTaskStates = Callable[[str], list[str]]
 type RunTasks = Callable[[], None]
 type StartTask = Callable[[str], None]
 
-pytestmark = pytest.mark.usefixtures("empty_queue", "empty_songs", "music_settings", "large_budget")
+pytestmark = pytest.mark.usefixtures("empty_queue", "music_settings", "large_budget")
 
 
 @pytest.fixture
@@ -83,6 +85,7 @@ def add_music_work(song: Song, cost: Decimal) -> None:
             Work(
                 song_id=song.id,
                 kind=WorkKind.MUSIC,
+                asked_at=song.created_at,
                 service="sample",
                 model="music-1",
                 cost=cost,
@@ -112,17 +115,16 @@ def make_new_song() -> NewSong:
             "texture": 0,
             "energy": 0,
             "instrumental": True,
-            "title_language": "en",
         }
     )
 
 
-def test_the_same_request_adds_one_task(find_task_states: FindTaskStates) -> None:
+def test_the_same_request_adds_one_task(user: User, find_task_states: FindTaskStates) -> None:
     new_song = make_new_song()
 
     def create(_: int) -> int:
         with Session(engine) as session:
-            return create_song(session, new_song).id
+            return create_song(session, user, new_song).id
 
     with ThreadPoolExecutor(max_workers=4) as threads:
         ids = set(threads.map(create, range(8)))
@@ -132,7 +134,7 @@ def test_the_same_request_adds_one_task(find_task_states: FindTaskStates) -> Non
 
 
 def test_a_song_that_is_not_saved_has_no_task(
-    monkeypatch: pytest.MonkeyPatch, find_task_states: FindTaskStates
+    user: User, monkeypatch: pytest.MonkeyPatch, find_task_states: FindTaskStates
 ) -> None:
     def fail() -> None:
         raise ZeroDivisionError
@@ -141,7 +143,7 @@ def test_a_song_that_is_not_saved_has_no_task(
         monkeypatch.setattr(session, "commit", fail)
 
         with pytest.raises(ZeroDivisionError):
-            create_song(session, make_new_song())
+            create_song(session, user, make_new_song())
 
     assert find_task_states(make_waiting_song.name) == []
     assert care.find_songs_in_work() == []
@@ -218,7 +220,8 @@ def test_missing_settings_do_not_lose_a_paid_song(run_waiting_tasks: RunTasks) -
     add_music_work(paid, PRICE)
     change("UPDATE songs SET state = 'working', started_at = now()")
     change(
-        "UPDATE songs SET title = 'Rain', service_song_id = 's', real_length_ms = 30000,"
+        "UPDATE songs SET title = 'Rain', description = 'Soft', genre = 'folk', tempo = 72,"
+        " sound_tags = '{calm}', service_song_id = 's', real_length_ms = 30000,"
         " file_name = :name WHERE id = :id",
         name=file_name,
         id=saved.id,
@@ -248,6 +251,31 @@ def test_a_small_budget_ends_the_song_without_a_request(
     assert language_model.texts == music.prompts == []
 
 
+def test_the_most_songs_in_work_leave_room_for_other_tasks(
+    tmp_path: Path, find_task_states: FindTaskStates
+) -> None:
+    for _ in range(MOST_SONGS_AT_ONCE + 1):
+        add_song()
+
+    with start_slow_worker(tmp_path / "requests"):
+        wait_until(lambda: find_task_states(run_lost_tasks_again.name) == ["succeeded"])
+        wait_until(lambda: len(find_work(WorkKind.MUSIC)) == MOST_SONGS_AT_ONCE)
+
+        assert find_task_states(make_waiting_song.name) == ["doing"] * MOST_SONGS_AT_ONCE
+
+
+def test_a_worker_that_is_asked_to_stop_ends_its_song_first(tmp_path: Path) -> None:
+    song = add_song()
+
+    with start_slow_worker(tmp_path / "requests", seconds=2) as worker:
+        worker.terminate()
+        worker.join(30)
+
+        assert worker.exitcode == 0
+
+    assert find_song(song).state is SongState.READY
+
+
 def test_a_killed_worker_makes_no_second_paid_request(
     tmp_path: Path,
     use_services: UseServices,
@@ -257,8 +285,8 @@ def test_a_killed_worker_makes_no_second_paid_request(
     requests_file = tmp_path / "requests"
     song = add_song()
 
-    with kill_worker_after_the_paid_request(requests_file):
-        pass
+    with start_slow_worker(requests_file) as worker:
+        worker.kill()
 
     assert find_song(song).state is SongState.WORKING
 

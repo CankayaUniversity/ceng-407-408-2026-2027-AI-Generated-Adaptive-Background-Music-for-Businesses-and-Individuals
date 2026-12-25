@@ -10,7 +10,7 @@ test('the start page menu goes to a section', async ({ page }) => {
 })
 
 test('the logo goes to the start page', async ({ page }) => {
-  await page.goto('/home')
+  await page.goto('/help')
   await page.getByRole('link', { name: 'Zonedio' }).first().click()
 
   await expect(page).toHaveURL('/')
@@ -25,4 +25,23 @@ test('the guide goes step by step', async ({ page }) => {
   }
 
   await expect(page.getByRole('dialog').getByRole('link', { name: 'Start now' })).toBeVisible()
+})
+
+test('a visitor changes the language and it stays', async ({ page }) => {
+  await page.goto('/')
+
+  const languages = page.getByRole('form', { name: 'Language' })
+
+  await languages.getByRole('button', { name: 'Türkçe' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
+
+  await page.goto('/login')
+  await expect(page.getByRole('heading', { level: 1, name: 'Giriş yap' })).toBeVisible()
+
+  await page.goto('/')
+
+  await page.getByRole('form', { name: 'Dil' }).getByRole('button', { name: 'English' }).click()
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Music that fits')
 })

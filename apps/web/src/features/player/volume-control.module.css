@@ -1,10 +1,5 @@
 .volume {
   display: flex;
   align-items: center;
-}
-
-.volume input {
-  width: 6rem;
-  accent-color: var(--color-accent);
-  cursor: pointer;
+  width: 8.5rem;
 }

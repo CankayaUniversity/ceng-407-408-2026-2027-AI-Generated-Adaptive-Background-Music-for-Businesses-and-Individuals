@@ -1,0 +1,44 @@
+.text {
+  display: grid;
+  min-width: 0;
+  text-align: start;
+}
+
+.title,
+.details {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.current {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .title a:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (min-width: 48rem) {
+  .title a {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.details {
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}

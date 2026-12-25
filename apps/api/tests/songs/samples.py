@@ -15,6 +15,8 @@ from app.songs.making import make_song
 from app.songs.models import Song, Work, WorkKind
 from app.songs.schemas import NewSong
 from app.songs.service import cancel_song, create_song
+from app.users.models import User
+from tests.samples import add_user
 
 FRAME = b"\xff\xfb\x90\x64"
 PRICE = Decimal("0.0750")
@@ -29,8 +31,19 @@ GOOD_AUDIO = make_audio(30_000)
 type Step = Callable[[], object]
 
 
-def answer_with(title: str = "Quiet Rain", prompt: str = "Soft folk at 72 BPM.") -> str:
-    return json.dumps({"result": "plan", "title": title, "prompt": prompt})
+PLAN = {
+    "result": "plan",
+    "title": "Quiet Rain",
+    "description": "A soft guitar for a slow morning.",
+    "genre": "folk",
+    "tempo": 72,
+    "tags": ["calm", "guitar"],
+    "prompt": "Soft folk at 72 BPM.",
+}
+
+
+def answer_with(**changes: object) -> str:
+    return json.dumps(PLAN | changes)
 
 
 class SampleLanguageModel:
@@ -80,7 +93,7 @@ class SampleMusicService:
         return MadeSong(service_id="service-song", audio=answer)
 
 
-def add_song(wish: str = "piano") -> Song:
+def add_song(wish: str = "piano", user: User | None = None) -> Song:
     new_song = NewSong.model_validate(
         {
             "request_id": uuid4(),
@@ -91,13 +104,12 @@ def add_song(wish: str = "piano") -> Song:
             "tags": ["calm"],
             "wish": wish,
             "instrumental": True,
-            "title_language": "en",
             "length_ms": 30_000,
         }
     )
 
     with Session(engine, expire_on_commit=False) as session:
-        return create_song(session, new_song)
+        return create_song(session, user or add_user(), new_song)
 
 
 def find_song(song: Song) -> Song:
@@ -112,7 +124,7 @@ def find_work(kind: WorkKind) -> list[Work]:
 
 def cancel(song: Song) -> None:
     with Session(engine) as session:
-        cancel_song(session, song.public_id)
+        cancel_song(session, session.get_one(User, song.user_id), song.public_id)
 
 
 def run(

@@ -1,0 +1,35 @@
+.summary {
+  position: relative;
+  min-width: 0;
+}
+
+.song {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cover {
+  flex: none;
+  width: 2.75rem;
+}
+
+.swipeArea {
+  position: absolute;
+  inset: -0.5rem 0 -0.5rem -0.5rem;
+}
+
+@media (min-width: 48rem) {
+  .swipeArea {
+    display: none;
+  }
+}

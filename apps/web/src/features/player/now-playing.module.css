@@ -1,0 +1,17 @@
+.now {
+  display: grid;
+  gap: 1rem;
+}
+
+.song {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1rem;
+}
+
+.next {
+  font-size: 0.875rem;
+  line-height: 2rem;
+}

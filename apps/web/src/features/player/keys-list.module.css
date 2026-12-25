@@ -1,0 +1,23 @@
+.keys {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.keys div {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.keys dd {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.keys kbd {
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--color-fill);
+  font: inherit;
+  font-size: 0.75rem;
+}

@@ -1,19 +1,22 @@
-import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 
-import { ButtonLink } from '@/components/button-link'
 import { PageHeader } from '@/components/page-header'
-import { LibraryTabs } from '@/features/player/library-tabs'
+import { LibraryTabs } from '@/features/library/library-tabs'
+import { NewPlaylist } from '@/features/playlists/new-playlist'
 import { createPageTitle } from '@/lib/page-title'
+import { requireMe } from '@/lib/session/me'
 
 export const generateMetadata = () => createPageTitle('library')
 
-export default function LibraryPage() {
-  const text = useTranslations()
+export default async function LibraryPage() {
+  await requireMe()
+
+  const text = await getTranslations()
 
   return (
     <>
       <PageHeader title={text('pages.library')} description={text('library.description')}>
-        <ButtonLink href="/history">{text('pages.history')}</ButtonLink>
+        <NewPlaylist />
       </PageHeader>
 
       <LibraryTabs />

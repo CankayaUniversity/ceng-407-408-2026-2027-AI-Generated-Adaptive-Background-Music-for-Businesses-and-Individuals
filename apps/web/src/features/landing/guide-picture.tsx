@@ -71,7 +71,7 @@ export function GuidePicture({ step }: { step: GuideStep }) {
                 <VenueIcon venue={venue} />
               </span>
 
-              {text(`landing.venues.${venue}`)}
+              {text(`venueTypes.${venue}`)}
             </li>
           ))}
         </ul>

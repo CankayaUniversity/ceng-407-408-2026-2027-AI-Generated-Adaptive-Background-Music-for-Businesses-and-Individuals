@@ -1,13 +1,22 @@
+import { motion } from 'motion/react'
 import { useTranslations } from 'next-intl'
 
+import { fade } from '@/lib/motion'
 import type { Mood } from '@/lib/mood'
 
 import styles from './mood-map.module.css'
 
-export function MoodMap({ mood }: { mood: Mood }) {
+type MoodMapProps = {
+  mood: Mood
+  arrives?: boolean
+}
+
+const arrival = { ...fade, duration: 0.5, delay: 0.12 }
+
+export function MoodMap({ mood, arrives = false }: MoodMapProps) {
   const text = useTranslations('moodAxes')
-  const x = 110 + mood.valence * 78
-  const y = 110 - mood.energy * 78
+  const x = mood.valence * 78
+  const y = -mood.energy * 78
 
   return (
     <svg className={styles.map} viewBox="0 0 220 220" aria-hidden="true">
@@ -31,9 +40,17 @@ export function MoodMap({ mood }: { mood: Mood }) {
         {text('valence.veryHigh')}
       </text>
 
-      <circle className={styles.halo} cx={x} cy={y} r="12" />
+      <motion.g
+        initial={arrives ? { x: -x, y: -y } : false}
+        animate={{ x: 0, y: 0 }}
+        transition={arrival}
+      >
+        <motion.g initial={false} animate={{ x, y }} transition={fade}>
+          <circle className={styles.halo} cx="110" cy="110" r="12" />
 
-      <circle className={styles.dot} cx={x} cy={y} r="6" />
+          <circle className={styles.dot} cx="110" cy="110" r="6" />
+        </motion.g>
+      </motion.g>
     </svg>
   )
 }

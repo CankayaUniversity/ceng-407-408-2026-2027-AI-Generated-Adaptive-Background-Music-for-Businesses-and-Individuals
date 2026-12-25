@@ -2,62 +2,87 @@
 
 import { SparklesIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
-import { useCallback, useState } from 'react'
+import { useRef } from 'react'
 
+import { Card } from '@/components/card'
 import { EmptyState } from '@/components/empty-state'
+import { SoftChange } from '@/components/soft-change'
 import { TwoColumns } from '@/components/two-columns'
+import { bringIntoView } from '@/lib/bring-into-view'
+import { keepInPlace } from '@/lib/keep-in-place'
 
+import { isAutomatic, useCamera } from './camera-store'
+import { ClosestSongs } from './closest-songs'
+import { EarlierMoods } from './earlier-moods'
+import { Listening } from './listening'
+import styles from './mood-analysis.module.css'
 import { MoodResult } from './mood-result'
-import { PhotoCard } from './photo-card'
-import { useAnalysis } from './use-analysis'
-import { usePhotoPreview } from './use-photo-preview'
+import { RoomCard } from './room-card'
+import { useRoom } from './room-store'
+import { useRoomReading } from './use-room-reading'
 
 export function MoodAnalysis() {
   const text = useTranslations()
-  const chosen = usePhotoPreview()
-  const analysis = useAnalysis(chosen.photo, chosen.removePhoto)
-  const [isAutomatic, setIsAutomatic] = useState(false)
-  const stopAutomatic = useCallback(() => setIsAutomatic(false), [])
-  const { answer, clear } = analysis
+  const room = useRoom()
+  const reading = useRoomReading()
+  const camera = useCamera()
+  const result = useRef<HTMLDivElement>(null)
 
-  const startAutomatic = useCallback(() => {
-    clear()
-    setIsAutomatic(true)
-  }, [clear])
+  const source = reading.source ?? (isAutomatic(camera) && !room ? 'photo' : null)
+  const showResult = () => result.current && bringIntoView(result.current)
 
-  const isReading = analysis.isWaiting || (isAutomatic && !answer)
+  function removePhoto(remove: () => void) {
+    if (result.current) {
+      keepInPlace(result.current, remove)
+    } else {
+      remove()
+    }
+  }
 
-  const problem = answer?.name === 'failed' ? (answer.message ?? text('mood.failed')) : undefined
+  function showState() {
+    if (source) {
+      return (
+        <SoftChange name="reading">
+          <Card
+            title={text('mood.waiting')}
+            icon={<SparklesIcon aria-hidden="true" />}
+            description={text(`mood.reading.${source}`)}
+          >
+            <Listening />
+          </Card>
+        </SoftChange>
+      )
+    }
+
+    return room ? (
+      <SoftChange name="room">
+        <MoodResult room={room} />
+      </SoftChange>
+    ) : (
+      <SoftChange name="nothing">
+        <EmptyState
+          look="quiet"
+          title={text('shared.noMood')}
+          description={text('mood.noMoodDescription')}
+          icon={<SparklesIcon aria-hidden="true" />}
+        />
+      </SoftChange>
+    )
+  }
 
   return (
-    <TwoColumns>
-      <PhotoCard
-        chosen={chosen}
-        isWaiting={analysis.isWaiting}
-        problem={problem}
-        onAnalyze={analysis.analyze}
-        automatic={{
-          isOn: isAutomatic,
-          start: startAutomatic,
-          stop: stopAutomatic,
-          read: analysis.readAutomatically,
-        }}
-      />
+    <>
+      <TwoColumns>
+        <RoomCard reading={reading} onSent={showResult} onRead={removePhoto} />
 
-      <div aria-live="polite">
-        {answer?.name === 'done' ? (
-          <MoodResult key={answer.mood.level} mood={answer.mood} onChoose={stopAutomatic} />
-        ) : (
-          <EmptyState
-            look="quiet"
-            title={isReading ? text('mood.waiting') : text('shared.noMood')}
-            description={
-              isReading ? text('mood.waitingDescription') : text('mood.noMoodDescription')
-            }
-            icon={<SparklesIcon />}
-          />
-        )}
-      </div>
-    </TwoColumns>
+        <div ref={result} className={styles.result} aria-live="polite">
+          {showState()}
+        </div>
+      </TwoColumns>
+
+      {room && !source && <ClosestSongs mood={room.chosen} />}
+
+      <EarlierMoods onUse={showResult} />
+    </>
   )
 }

@@ -1,15 +1,16 @@
 .backdrop {
-  --start: light-dark(#ffffff, #101a26);
+  --start: var(--color-landing-top);
+
   position: fixed;
   inset: 0;
   z-index: -1;
   background: linear-gradient(
     var(--start),
-    light-dark(#eaf4ff, #15253c) 45%,
-    light-dark(#bfdcff, #1f4270)
+    var(--color-landing-middle) 45%,
+    var(--color-landing-bottom)
   );
 }
 
 .dimmed {
-  --start: light-dark(#eef3f9, #101a26);
+  --start: var(--color-account-top);
 }

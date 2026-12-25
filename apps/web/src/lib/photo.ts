@@ -10,22 +10,28 @@ export function drawSmallPhoto(
   source: CanvasImageSource,
   sourceWidth: number,
   sourceHeight: number,
-  onPhoto: (photo: Blob | null) => void,
-) {
-  const canvas = document.createElement('canvas')
+): Promise<Blob> {
   const { width, height } = fitPhotoSize(sourceWidth, sourceHeight)
+  const canvas = new OffscreenCanvas(width, height)
+  const context = canvas.getContext('2d')
 
-  canvas.width = width
-  canvas.height = height
-  canvas.getContext('2d')?.drawImage(source, 0, 0, width, height)
-  canvas.toBlob(onPhoto, 'image/jpeg', 0.85)
+  if (!context) {
+    throw new Error('The browser cannot draw a photo')
+  }
+
+  context.fillStyle = 'white'
+  context.fillRect(0, 0, width, height)
+  context.drawImage(source, 0, 0, width, height)
+
+  return canvas.convertToBlob({ type: 'image/jpeg', quality: 0.85 })
 }
 
-export async function shrinkPhoto(photo: Blob) {
+export async function shrinkPhoto(photo: Blob): Promise<Blob> {
   const picture = await createImageBitmap(photo)
 
-  return new Promise<Blob | null>((resolve) => {
-    drawSmallPhoto(picture, picture.width, picture.height, resolve)
+  try {
+    return await drawSmallPhoto(picture, picture.width, picture.height)
+  } finally {
     picture.close()
-  })
+  }
 }

@@ -1,15 +1,17 @@
-import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 
 import { ButtonLink } from '@/components/button-link'
 import { PageHeader } from '@/components/page-header'
+import { SearchView } from '@/features/search/search-view'
 import { createPageTitle } from '@/lib/page-title'
-
-import { SongSearch } from './song-search'
+import { requireMe } from '@/lib/session/me'
 
 export const generateMetadata = () => createPageTitle('search')
 
-export default function SearchPage() {
-  const text = useTranslations()
+export default async function SearchPage() {
+  await requireMe()
+
+  const text = await getTranslations()
 
   return (
     <>
@@ -17,7 +19,7 @@ export default function SearchPage() {
         <ButtonLink href="/explore">{text('pages.explore')}</ButtonLink>
       </PageHeader>
 
-      <SongSearch />
+      <SearchView />
     </>
   )
 }

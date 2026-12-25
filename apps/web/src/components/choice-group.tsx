@@ -2,6 +2,7 @@ import { clsx } from 'clsx'
 import { useId, type ReactNode } from 'react'
 
 import styles from './choice-group.module.css'
+import hidden from './hidden.module.css'
 
 type Choice<Value extends string> = {
   value: Value
@@ -28,7 +29,7 @@ export function ChoiceGroup<Value extends string>({
 
   return (
     <fieldset className={clsx(styles.group, styles[look])}>
-      <legend className={styles.label}>{label}</legend>
+      <legend className={look === 'tabs' ? hidden.text : styles.label}>{label}</legend>
 
       <div className={styles.choices}>
         {choices.map((choice) => (

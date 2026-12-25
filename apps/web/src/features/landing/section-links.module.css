@@ -1,0 +1,29 @@
+.links {
+  display: flex;
+  order: 1;
+  gap: 1.5rem;
+  justify-content: center;
+  width: 100%;
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover {
+    color: var(--color-accent);
+  }
+}
+
+@media (min-width: 48rem) {
+  .links {
+    order: 0;
+    width: auto;
+  }
+}

@@ -1,0 +1,38 @@
+.row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  padding-block: 0.75rem;
+}
+
+.summary {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.details {
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.actions {
+  display: flex;
+  grid-column: 2;
+  gap: 0.25rem;
+}
+
+@container (min-width: 40rem) {
+  .row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  }
+
+  .actions {
+    grid-column: auto;
+  }
+}

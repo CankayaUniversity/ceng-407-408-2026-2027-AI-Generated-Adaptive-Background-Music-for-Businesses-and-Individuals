@@ -1,0 +1,12 @@
+.state {
+  flex: none;
+  padding-right: 0.5rem;
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.state[data-state='free'] {
+  color: var(--color-mood-5);
+  font-weight: 500;
+}

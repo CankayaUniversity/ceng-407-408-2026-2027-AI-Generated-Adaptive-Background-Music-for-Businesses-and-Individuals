@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from datetime import timedelta
 
 import pytest
@@ -10,8 +11,9 @@ from app.core.models import Attempt
 
 TWO_ATTEMPTS = Limit(name="example", attempts=2, period=timedelta(minutes=10))
 VISITOR = "203.0.113.7"
+MOST_CONNECTIONS = 15
 
-pytestmark = pytest.mark.usefixtures("empty_attempts")
+pytestmark = pytest.mark.usefixtures("empty_database")
 
 
 def is_allowed(limit: Limit = TWO_ATTEMPTS, visitor: str = VISITOR) -> bool:
@@ -106,6 +108,19 @@ def test_attempts_at_the_same_time_do_not_pass_the_limit() -> None:
         allowed = list(threads.map(lambda _: is_allowed(ten_attempts), range(40)))
 
     assert allowed.count(True) == 10
+
+
+def test_an_attempt_needs_no_connection_of_the_requests() -> None:
+    pool = engine.pool
+
+    assert isinstance(pool, sa.QueuePool)
+
+    with ExitStack() as open_connections:
+        for _ in range(MOST_CONNECTIONS):
+            open_connections.enter_context(engine.connect())
+
+        assert pool.checkedout() == MOST_CONNECTIONS
+        assert is_allowed()
 
 
 def test_the_database_does_not_hold_the_address() -> None:

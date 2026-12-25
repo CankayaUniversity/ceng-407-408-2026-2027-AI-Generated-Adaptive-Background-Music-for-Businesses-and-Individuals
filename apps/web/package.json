@@ -7,19 +7,31 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "format": "prettier --write src tests package.json tsconfig.json *.config.*",
-    "lint": "prettier --check src tests package.json tsconfig.json *.config.* && eslint --max-warnings 0",
+    "format": "prettier --write src tests package.json tsconfig.json *.config.* generated-files.mjs",
+    "lint": "next typegen && prettier --check src tests package.json tsconfig.json *.config.* generated-files.mjs && eslint --max-warnings 0",
     "types": "next typegen && tsc",
     "test": "vitest run --dir tests/unit",
-    "check": "npm run lint && npm run types && npm run test"
+    "check": "npm run types && npm run lint && npm run test"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@dnd-kit/dom": "^0.5.4",
+    "@dnd-kit/react": "^0.5.4",
     "@heroicons/react": "^2.2.0",
+    "@number-flow/react": "^0.6.2",
+    "@tanstack/react-query": "^5.108.9",
     "clsx": "^2.1.1",
+    "motion": "^15.0.3",
     "next": "^16.5.3",
     "next-intl": "^4.17.5",
+    "openapi-fetch": "^0.17.0",
+    "openapi-react-query": "^0.5.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-virtuoso": "^4.18.27",
+    "recharts": "^3.11.3",
+    "sonner": "^2.0.8",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

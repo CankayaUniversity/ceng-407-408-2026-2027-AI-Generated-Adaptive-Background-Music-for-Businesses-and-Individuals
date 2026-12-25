@@ -1,0 +1,88 @@
+.watch {
+  composes: surface from '../../components/card.module.css';
+  position: fixed;
+  right: 0.5rem;
+  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  left: 0.5rem;
+  z-index: 1;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem;
+  box-shadow: var(--shadow-popup);
+}
+
+.picture {
+  position: relative;
+  flex: none;
+  width: 3.5rem;
+  height: 2.5rem;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.375rem;
+  background: var(--color-fill);
+  object-fit: cover;
+}
+
+.light {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-mood-1);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.texts {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  display: block;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.message {
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .title:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (min-width: 48rem) {
+  .watch {
+    right: auto;
+    bottom: 1rem;
+    left: calc(5rem + env(safe-area-inset-left));
+    width: 24rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .watch {
+    left: calc(17.25rem + env(safe-area-inset-left));
+  }
+}
+
+[data-player-bar] ~ .watch {
+  bottom: calc(8.75rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+  [data-player-bar] ~ .watch {
+    bottom: 7rem;
+  }
+}

@@ -15,6 +15,7 @@ def read_song() -> None:
 @api.get("/cover")
 def read_cover(response: Response) -> None:
     response.headers["Cache-Control"] = "private, no-cache"
+    response.headers["Content-Security-Policy"] = "default-src 'self'"
 
 
 @api.get("/broken")
@@ -40,5 +41,9 @@ def test_each_answer_has_the_security_headers(path: str, status: int) -> None:
     assert response.headers["Cache-Control"] == "no-store"
 
 
-def test_a_route_can_choose_its_own_cache_rule() -> None:
-    assert client.get("/cover").headers.get_list("Cache-Control") == ["private, no-cache"]
+def test_a_route_can_choose_its_own_rules() -> None:
+    headers = client.get("/cover").headers
+
+    assert headers.get_list("Cache-Control") == ["private, no-cache"]
+    assert headers.get_list("Content-Security-Policy") == ["default-src 'self'"]
+    assert headers["X-Content-Type-Options"] == "nosniff"

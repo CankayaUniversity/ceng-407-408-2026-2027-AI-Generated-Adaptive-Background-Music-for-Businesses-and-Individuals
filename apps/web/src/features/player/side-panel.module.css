@@ -1,25 +1,40 @@
 .panel {
+  composes: surface from '../../components/card.module.css';
   display: none;
+}
+
+.header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem 0 1rem;
+}
+
+.choice {
+  flex: 1;
+}
+
+.buttons {
+  display: flex;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 @media (min-width: 68.75rem) {
   .panel {
-    position: sticky;
-    top: 0;
-    display: grid;
-    grid-column: 3;
+    display: flex;
     grid-row: 1;
-    gap: 0.5rem;
-    align-content: start;
-    justify-items: end;
-    width: 21rem;
-    height: 100dvh;
-    padding: 0.75rem 0.75rem 8rem;
-    overflow-y: auto;
-    background: var(--color-surface);
-  }
-
-  .panel > div {
-    justify-self: stretch;
+    grid-column: 3;
+    flex-direction: column;
+    width: 20rem;
+    min-height: 0;
+    margin: 0.75rem 0.5rem calc(6.25rem + env(safe-area-inset-bottom)) 0;
   }
 }

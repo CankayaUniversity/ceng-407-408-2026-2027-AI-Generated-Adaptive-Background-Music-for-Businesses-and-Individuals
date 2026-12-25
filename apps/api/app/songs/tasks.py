@@ -4,10 +4,10 @@ from procrastinate import BaseRetryStrategy, RetryDecision
 from procrastinate.jobs import Job
 from sqlalchemy.orm import Session
 
-from app.admin.providers import connect_language_model, connect_music_service
+from app.admin.providers import connect_music_service, connect_song_planner
 from app.admin.service import lock_songs_at_once
 from app.core.database import engine
-from app.core.queue import Queue, add_task, has_open_task, queue
+from app.core.queue import CARE_CRON, Queue, add_task, has_open_task, queue
 from app.songs.care import (
     delete_leftover_audio,
     end_lost_song,
@@ -38,15 +38,15 @@ class LongerWaitForEachTry(BaseRetryStrategy):
 
 @queue.task(queue=Queue.MUSIC, retry=LongerWaitForEachTry())
 def make_waiting_song(*, song_id: int) -> None:
-    make_song(connect_language_model, connect_music_service, song_id)
+    make_song(connect_song_planner, connect_music_service, song_id)
 
     fill_free_places()
 
 
 def fail_waiting_songs(session: Session) -> None:
     for song in lock_waiting_songs(session):
-        change_state(song, SongState.WORKING)
-        fail_song(song, FailureReason.UNAVAILABLE)
+        change_state(session, song, SongState.WORKING)
+        fail_song(session, song, FailureReason.UNAVAILABLE)
 
 
 def start_next_songs(session: Session) -> None:
@@ -60,7 +60,7 @@ def start_next_songs(session: Session) -> None:
     free_places = max(songs_at_once - count_taken_places(session), 0)
 
     for song in lock_waiting_songs(session, free_places):
-        change_state(song, SongState.WORKING)
+        change_state(session, song, SongState.WORKING)
         add_task(session, make_waiting_song, song_id=song.id)
 
 
@@ -86,7 +86,7 @@ def rescue_song(song_id: int) -> None:
             end_lost_song(session, song)
 
 
-@queue.periodic(cron="*/5 * * * *")
+@queue.periodic(cron=CARE_CRON)
 @queue.task(queue=Queue.CARE, queueing_lock="take_care_of_songs")
 def take_care_of_songs(timestamp: int) -> None:
     del timestamp

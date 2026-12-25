@@ -7,10 +7,3 @@
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
-
-.bar input {
-  flex: 1;
-  min-width: 0;
-  accent-color: var(--color-accent);
-  cursor: pointer;
-}

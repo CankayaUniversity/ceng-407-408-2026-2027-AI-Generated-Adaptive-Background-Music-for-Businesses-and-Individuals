@@ -1,4 +1,7 @@
+import asyncio
 import json
+from collections.abc import AsyncIterator
+from time import monotonic
 
 import httpx2
 import pytest
@@ -8,7 +11,10 @@ from app.clients.language_model import (
     LanguageModelRefused,
     LanguageModelUnavailable,
     OpenAiLanguageModel,
+    OpenAiSongPlanner,
 )
+
+JSON = {"Content-Type": "application/json"}
 
 
 def connect(sent: list[httpx2.Request]) -> OpenAiLanguageModel:
@@ -26,7 +32,7 @@ def connect(sent: list[httpx2.Request]) -> OpenAiLanguageModel:
         "key",
         "m",
         extra_fields={"thinking": False},
-        http_client=httpx2.Client(transport=httpx2.MockTransport(answer)),
+        transport=httpx2.MockTransport(answer),
     )
 
 
@@ -82,9 +88,9 @@ def fail_with(failure: int | type[httpx2.TransportError]) -> tuple[OpenAiLanguag
 
         raise failure("key", request=request)
 
-    client = httpx2.Client(transport=httpx2.MockTransport(answer))
+    transport = httpx2.MockTransport(answer)
 
-    return OpenAiLanguageModel("http://model.test/v1", "key", "m", http_client=client), sent
+    return OpenAiLanguageModel("http://model.test/v1", "key", "m", transport=transport), sent
 
 
 @pytest.mark.parametrize("failure", [httpx2.ReadTimeout, httpx2.ConnectError, 429, 500, 503])
@@ -109,5 +115,55 @@ def test_a_refused_question_is_different(status: int) -> None:
     assert "key" not in repr(caught.value)
 
 
+@pytest.mark.parametrize(("kind", "seconds"), [(OpenAiLanguageModel, 12), (OpenAiSongPlanner, 60)])
+def test_a_plan_of_songs_gets_more_time_than_a_direct_answer(
+    kind: type[OpenAiLanguageModel], seconds: int
+) -> None:
+    assert kind("http://model.test/v1", "key", "m").timeout_seconds == seconds
+
+
+async def send_blank_lines() -> AsyncIterator[bytes]:
+    for _ in range(20):
+        yield b"\n"
+
+        await asyncio.sleep(0.1)
+
+    yield b"{}"
+
+
+def test_blank_lines_do_not_make_the_time_longer(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(OpenAiLanguageModel, "timeout_seconds", 0.3)
+
+    transport = httpx2.MockTransport(
+        lambda _: httpx2.Response(200, content=send_blank_lines(), headers=JSON)
+    )
+    language_model = OpenAiLanguageModel("http://model.test", "key", "m", transport=transport)
+    start = monotonic()
+
+    with pytest.raises(LanguageModelUnavailable):
+        language_model.ask_about_text("Plan a song", "soft piano")
+
+    assert monotonic() - start < 1
+
+
 def test_the_service_is_the_name_of_the_computer() -> None:
     assert connect([]).service == "model.test"
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx2.Response(200, html="<h1>Welcome</h1>"),
+        httpx2.Response(200, json={"error": "key"}),
+        httpx2.Response(200, json={"choices": []}),
+        httpx2.Response(200, content=b"{bad", headers=JSON),
+        httpx2.Response(200, content=b"\xff", headers=JSON),
+    ],
+    ids=["a web page", "an error", "no answer", "half an answer", "no text"],
+)
+def test_an_address_that_is_not_a_model_is_a_refusal(response: httpx2.Response) -> None:
+    transport = httpx2.MockTransport(lambda _: response)
+    language_model = OpenAiLanguageModel("http://model.test", "key", "m", transport=transport)
+
+    with pytest.raises(LanguageModelRefused):
+        language_model.ask_about_text("Plan a song", "soft piano")

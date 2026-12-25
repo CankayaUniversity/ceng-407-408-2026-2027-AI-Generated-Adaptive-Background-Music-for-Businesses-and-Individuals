@@ -1,18 +1,123 @@
 {
+  "emails": {
+    "account_deleted": {
+      "subject": "{app} hesabınız silindi",
+      "paragraphs": [
+        "Hesabınızı, şarkılarınızı ve çalma listelerinizi sildik. Bunlar geri getirilemez.",
+        "Bizimle müzik dinlediğiniz için teşekkür ederiz."
+      ]
+    },
+    "has_account": {
+      "subject": "Zaten bir hesabınız var",
+      "paragraphs": [
+        "Bu e-posta adresiyle yeni bir hesap açılmak istendi. Bu adresin zaten bir {app} hesabı var.",
+        "Şifrenizi unuttuysanız giriş sayfasından yeni bir şifre belirleyebilirsiniz.",
+        "Bunu siz istemediyseniz bir şey yapmanız gerekmez."
+      ],
+      "button": "Giriş yap"
+    },
+    "invitation": {
+      "subject": "{app} uygulamasına davet edildiniz",
+      "paragraphs": [
+        "Hesabınızı açmak için aşağıdaki bağlantıyı kullanın.",
+        "Bağlantı {invitation_days} gün geçerlidir ve bir kez kullanılabilir."
+      ],
+      "button": "Hesabımı aç"
+    },
+    "login_changed": {
+      "subject": "Şifreniz değişti",
+      "paragraphs": [
+        "{app} hesabınızın şifresi az önce değişti.",
+        "Bunu siz yapmadıysanız hemen yeni bir şifre belirleyin."
+      ],
+      "button": "Yeni şifre iste"
+    },
+    "reset_link": {
+      "subject": "Yeni şifrenizi belirleyin",
+      "paragraphs": [
+        "{app} hesabınıza yeni bir şifre belirlemek için aşağıdaki bağlantıyı kullanın.",
+        "Bağlantı {reset_minutes} dakika geçerlidir ve bir kez kullanılabilir.",
+        "Bunu siz istemediyseniz bu e-postayı silebilirsiniz. Şifreniz aynı kalır."
+      ],
+      "button": "Yeni şifre belirle"
+    },
+    "sign_up_link": {
+      "subject": "{app} hesabınızı açın",
+      "paragraphs": [
+        "E-posta adresinizi doğrulamak ve hesabınızı açmak için aşağıdaki bağlantıyı kullanın.",
+        "Bağlantı {sign_up_hours} saat geçerlidir ve bir kez kullanılabilir.",
+        "Bunu siz istemediyseniz bu e-postayı silebilirsiniz. Hesap açılmaz."
+      ],
+      "button": "Devam et"
+    },
+    "test": {
+      "subject": "{app} deneme e-postası",
+      "paragraphs": [
+        "Bu e-postayı aldıysanız e-posta ayarlarınız doğru çalışıyor."
+      ]
+    }
+  },
   "errors": {
+    "already_decided": "Bu bildirim için karar verildi. Sayfayı yenileyin.",
+    "already_reported": "Bunu daha önce bildirdiniz. En kısa sürede inceleyeceğiz.",
     "artist_name_refused": "Sanatçı, grup ya da şarkı adı kullanamıyoruz. İstediğiniz sesi kendi sözlerinizle anlatın.",
+    "blocked": "Hesabınız kapatıldı. Neden: {reason}",
+    "common_password": "Bu şifre çok kolay tahmin edilir. Başka bir şifre seçin.",
+    "email_has_account": "Bu e-posta adresinin zaten bir hesabı var.",
     "harmful_text_refused": "Bu metinle şarkı hazırlayamıyoruz. Başka bir şey yazıp yeniden deneyin.",
+    "last_admin": "Siz tek yöneticisiniz. Önce başka bir kişiyi yönetici yapın.",
+    "link_ended": "Bu bağlantı artık geçerli değil. Yeni bir bağlantı isteyin.",
+    "mail_not_sent": "E-posta gönderilemedi. E-posta ayarlarını kontrol edip yeniden deneyin.",
+    "no_site_address": "Önce sitenin adresini kaydedin. E-postalardaki bağlantılar bu adresi açar.",
     "no_such_part": "Dosya bu noktadan önce bitiyor.",
+    "not_allowed": "Bu sayfayı açma izniniz yok.",
     "not_available": "Bu özellik şu anda kullanılamıyor. Daha sonra yeniden deneyin.",
     "not_found": "Bunu bulamadık. Bağlantı eski ya da yanlış olabilir.",
-    "photo_too_large": "Bu fotoğraf çok büyük. Daha küçük bir fotoğraf seçin.",
+    "not_signed_in": "Oturumunuz açık değil. Giriş yapıp yeniden deneyin.",
+    "nothing_to_hide": "Bu bildirimde gizlenecek bir şey yok. Bir kişi için hesabı engelleyin.",
+    "other_origin": "Bu işlem yalnızca uygulamanın kendi sayfalarından yapılabilir. Sayfayı yeniden açıp deneyin.",
+    "own_account": "Bunu kendi hesabınızda yapamazsınız. Başka bir yöneticiden isteyin.",
+    "provider_refused": "Servis bu isteği kabul etmedi. Anahtarı, anahtarın izinlerini ve modeli kontrol edin.",
+    "provider_unreachable": "Servise ulaşamadık. Adresi kontrol edin ya da biraz sonra yeniden deneyin.",
+    "sign_up_closed": "Şu anda yalnızca davet edilen kişiler hesap açabilir.",
     "song_already_ended": "Bu şarkının hazırlanması bitti. Artık iptal edemezsiniz.",
-    "song_not_finished": "Bu şarkıyı tamamlayamadık. Yeni bir şarkı başlatabilirsiniz.",
+    "too_large": "Bu dosya çok büyük. Daha küçük bir dosya seçin.",
     "too_many_attempts": "Çok fazla deneme yaptınız. Birkaç dakika bekleyip yeniden deneyin.",
     "unexpected": "Bir şeyler ters gitti. Yeniden deneyin.",
-    "unreadable_mood": "Bu fotoğrafın havasını okuyamadık. Yeniden deneyin.",
+    "unreadable_mood": "Ortamın havasını bulamadık. Yeniden deneyin.",
     "unreadable_photo": "Bu fotoğraf açılmıyor. Başka bir fotoğraf seçin.",
     "unreadable_song_plan": "Şarkınızı hazırlayamadık. Yeniden deneyin.",
-    "wrong_input": "Girdiğiniz bilgilerde bir yanlışlık var. Kontrol edip yeniden deneyin."
+    "username_taken": "Bu kullanıcı adı başka birine ait. Başka bir ad seçin.",
+    "wrong_input": "Girdiğiniz bilgilerde bir yanlışlık var. Kontrol edip yeniden deneyin.",
+    "wrong_login": "E-posta adresi ya da şifre yanlış.",
+    "wrong_password": "Şifre yanlış. Yeniden deneyin.",
+    "photo_not_allowed": "Fotoğrafınıza bakabilmemiz için önce izin vermeniz gerekiyor. İzni ayarlardan verebilirsiniz.",
+    "line_is_full": "Sırada zaten {songs} şarkınız var. Biri bitince yeniden deneyin.",
+    "song_in_work": "Bu şarkı hâlâ hazırlanıyor. Bitince silebilirsiniz.",
+    "song_already_chosen": "Bu şarkı zaten hazır ya da hazırlanıyor.",
+    "songs_used_up": "Bugünkü şarkı hakkınız bitti. Yarın yeni şarkılar hazırlayabilirsiniz.",
+    "playlist_full": "Bir çalma listesinde en fazla {most} şarkı olabilir. Önce birkaç şarkı çıkarın ya da yeni bir liste açın.",
+    "playlist_has_private_songs": "Bu listede yalnızca sizin dinleyebildiğiniz şarkılar var. Listeyi paylaşmak için bu şarkıları da paylaşın."
+  },
+  "genres": {
+    "acoustic": "Akustik müzik",
+    "ambient": "Ortam müziği",
+    "anatolian": "Anadolu ezgileri",
+    "bossa_nova": "Bossa nova",
+    "classical": "Klasik",
+    "electronic": "Elektronik müzik",
+    "folk": "Halk müziği",
+    "funk": "Funk",
+    "hip_hop": "Hip hop",
+    "house": "House",
+    "indie": "Indie",
+    "jazz": "Caz",
+    "lofi": "Lo-fi",
+    "pop": "Pop",
+    "rock": "Rock",
+    "soul": "Soul"
+  },
+  "songs": {
+    "made_by_ai": "Bu şarkı yapay zekâ ile üretildi."
   }
 }

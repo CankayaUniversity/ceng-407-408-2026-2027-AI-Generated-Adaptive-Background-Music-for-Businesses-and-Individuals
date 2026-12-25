@@ -1,0 +1,28 @@
+.avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-fill);
+  color: var(--color-text);
+  font-weight: 600;
+  user-select: none;
+}
+
+.avatar img {
+  object-fit: cover;
+}
+
+.small {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 0.8125rem;
+}
+
+.large {
+  width: 8rem;
+  height: 8rem;
+  font-size: 2.5rem;
+}

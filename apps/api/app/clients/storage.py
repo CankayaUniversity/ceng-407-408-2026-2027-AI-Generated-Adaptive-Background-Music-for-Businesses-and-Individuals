@@ -30,8 +30,6 @@ KEPT_CONNECTIONS = 100
 
 class FileType(Enum):
     MP3 = "audio/mpeg"
-    FLAC = "audio/flac"
-    WAV = "audio/wav"
     WEBP = "image/webp"
 
 

@@ -1,0 +1,39 @@
+.parts {
+  composes: parts from './settings.module.css';
+}
+
+.entry {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  border-radius: var(--radius-control);
+  color: inherit;
+  text-decoration: none;
+}
+
+.entry svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-text-soft);
+}
+
+.name {
+  display: block;
+  font-weight: 500;
+}
+
+.description {
+  display: block;
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .entry:hover .name {
+    color: var(--color-accent);
+  }
+}

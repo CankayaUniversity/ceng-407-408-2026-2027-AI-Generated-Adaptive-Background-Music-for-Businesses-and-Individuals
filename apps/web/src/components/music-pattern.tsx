@@ -31,9 +31,9 @@ const decorations = [
   { Icon: QueueListIcon, size: 'small' },
 ] as const
 
-export function MusicPattern() {
+export function MusicPattern({ aroundText = false }: { aroundText?: boolean }) {
   return (
-    <div className={styles.pattern} aria-hidden="true">
+    <div className={clsx(styles.pattern, aroundText && styles.aroundText)} aria-hidden="true">
       {decorations.map(({ Icon, size }, position) => (
         <Icon key={position} className={clsx(styles.decoration, styles[size])} />
       ))}

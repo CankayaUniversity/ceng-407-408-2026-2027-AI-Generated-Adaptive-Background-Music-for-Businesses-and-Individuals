@@ -1,0 +1,19 @@
+.veryLow {
+  color: var(--color-mood-1);
+}
+
+.low {
+  color: var(--color-mood-2);
+}
+
+.middle {
+  color: var(--color-mood-3);
+}
+
+.high {
+  color: var(--color-mood-4);
+}
+
+.veryHigh {
+  color: var(--color-mood-5);
+}

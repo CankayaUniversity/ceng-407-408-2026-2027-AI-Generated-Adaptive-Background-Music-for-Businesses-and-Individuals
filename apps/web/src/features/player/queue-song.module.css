@@ -1,0 +1,14 @@
+.song {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.cover {
+  flex: none;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  content-visibility: auto;
+}

@@ -6,7 +6,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY package.json package-lock.json ./
 
-RUN npm ci --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
 
 FROM packages AS development
@@ -20,14 +20,23 @@ FROM mcr.microsoft.com/playwright:v1.66.1-noble AS browser-tests
 
 WORKDIR /web
 
-COPY --from=packages /web/node_modules ./node_modules
+COPY --from=packages /web/node_modules/@axe-core ./node_modules/@axe-core
+COPY --from=packages /web/node_modules/@playwright ./node_modules/@playwright
+COPY --from=packages /web/node_modules/axe-core ./node_modules/axe-core
+COPY --from=packages /web/node_modules/playwright ./node_modules/playwright
+COPY --from=packages /web/node_modules/playwright-core ./node_modules/playwright-core
 COPY playwright.config.ts ./
+COPY src/lib/message-style-hash.ts ./src/lib/
 COPY tests/browser ./tests/browser
 
-CMD ["npx", "playwright", "test"]
+CMD ["node", "node_modules/@playwright/test/cli.js", "test"]
 
 
-FROM development AS build
+FROM packages AS build
+
+COPY next.config.ts tsconfig.json ./
+COPY public ./public
+COPY src ./src
 
 RUN npm run build
 

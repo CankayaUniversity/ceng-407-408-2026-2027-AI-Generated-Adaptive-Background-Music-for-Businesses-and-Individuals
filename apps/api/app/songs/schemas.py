@@ -2,67 +2,99 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import Field
 
 from app.core.language import Language
-from app.moods.schemas import Score, Summary, Tags
+from app.core.schemas import Input, text
+from app.moods.schemas import Scores, Summary, Tags
 
 SHORTEST_SONG_MS = 30_000
 LONGEST_SONG_MS = 300_000
 USUAL_SONG_MS = 120_000
+SLOWEST_TEMPO = 40
+FASTEST_TEMPO = 220
 RECENT_TITLES = 20
 
-Wish = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
-Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
-MusicPrompt = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=800)]
+LONGEST_DESCRIPTION = 800
+
+Wish = Annotated[str, text(200, 0)]
+Title = Annotated[str, text(60)]
+Description = Annotated[str, text(LONGEST_DESCRIPTION)]
+LengthMs = Annotated[int, Field(ge=SHORTEST_SONG_MS, le=LONGEST_SONG_MS)]
+Tempo = Annotated[int, Field(ge=SLOWEST_TEMPO, le=FASTEST_TEMPO)]
+MusicPrompt = Annotated[str, text(800)]
 
 
-class UnsavableText(ValueError):
-    pass
+class Visibility(StrEnum):
+    PRIVATE = "private"
+    UNLISTED = "unlisted"
+    PUBLIC = "public"
 
 
-class SongWishes(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+class Genre(StrEnum):
+    ACOUSTIC = "acoustic"
+    AMBIENT = "ambient"
+    ANATOLIAN = "anatolian"
+    BOSSA_NOVA = "bossa_nova"
+    CLASSICAL = "classical"
+    ELECTRONIC = "electronic"
+    FOLK = "folk"
+    FUNK = "funk"
+    HIP_HOP = "hip_hop"
+    HOUSE = "house"
+    INDIE = "indie"
+    JAZZ = "jazz"
+    LOFI = "lofi"
+    POP = "pop"
+    ROCK = "rock"
+    SOUL = "soul"
 
-    valence: Score
-    texture: Score
-    energy: Score
 
+class SongWishes(Scores, Input):
     summary: Summary | None = None
     tags: Tags | None = None
 
     wish: Wish = ""
-    instrumental: bool
-
-    title_language: Language
-
-    @field_validator("summary", "tags", "wish")
-    @classmethod
-    def refuse_text_that_cannot_be_saved[Text: (str | None, list[str] | None)](
-        cls, text: Text
-    ) -> Text:
-        if "\0" in "".join(text or ""):
-            raise UnsavableText
-
-        return text
-
-
-class SongRequest(SongWishes):
-    recent_titles: Annotated[list[Title], Field(max_length=RECENT_TITLES)]
+    instrumental: bool = True
+    length_ms: LengthMs = USUAL_SONG_MS
 
 
 class NewSong(SongWishes):
     request_id: UUID
-    length_ms: Annotated[int, Field(ge=SHORTEST_SONG_MS, le=LONGEST_SONG_MS)] = USUAL_SONG_MS
 
 
-class SongPlan(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+class SongRequestId(Input):
+    request_id: UUID
 
-    result: Literal["plan"]
 
+class ChangedSong(Input):
+    title: Title | None = None
+    visibility: Visibility | None = None
+
+
+class SongRequest(Scores, Input):
+    summary: Summary | None
+    tags: Tags | None
+
+    wish: Annotated[str, text(LONGEST_DESCRIPTION, 0)]
+    instrumental: bool
+
+    title_language: Language
+    favourite_styles: list[str]
+    recent_titles: Annotated[list[Title], Field(max_length=RECENT_TITLES)]
+
+
+class SongIdea(Input):
     title: Title
+    description: Description
+    genre: Genre
+    tempo: Tempo
+    tags: Tags
     prompt: MusicPrompt
+
+
+class SongPlan(SongIdea):
+    result: Literal["plan"]
 
 
 class RefusalReason(StrEnum):
@@ -70,9 +102,7 @@ class RefusalReason(StrEnum):
     HARMFUL_TEXT = "harmful_text"
 
 
-class Refusal(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class Refusal(Input):
     result: Literal["refusal"]
 
     reason: RefusalReason

@@ -1,0 +1,32 @@
+.header {
+  display: grid;
+  grid-template-columns: clamp(6rem, 22%, 11rem) minmax(0, 1fr);
+  gap: 1rem 1.25rem;
+  align-items: center;
+}
+
+.texts {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.picture {
+  composes: shape from './loading.module.css';
+  aspect-ratio: 1;
+}
+
+.title {
+  composes: shape from './loading.module.css';
+  width: min(70%, 18rem);
+  height: 1.5rem;
+}
+
+.details {
+  composes: shape from './loading.module.css';
+  width: min(50%, 12rem);
+  height: 0.75rem;
+}
+
+.card {
+  composes: card from './card.module.css';
+}

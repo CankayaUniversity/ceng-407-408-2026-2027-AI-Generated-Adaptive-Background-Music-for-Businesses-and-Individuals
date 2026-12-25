@@ -1,0 +1,19 @@
+.page {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  max-width: 80rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom));
+}
+
+.content {
+  composes: entrance from './entrance.module.css';
+  display: grid;
+  grid-template-columns: minmax(0, 28rem);
+  gap: 1rem;
+  place-content: center;
+  padding-bottom: 3.75rem;
+}

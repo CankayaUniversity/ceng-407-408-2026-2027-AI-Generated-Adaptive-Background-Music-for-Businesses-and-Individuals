@@ -1,13 +1,16 @@
-import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 
 import { PageHeader } from '@/components/page-header'
 import { MoodAnalysis } from '@/features/moods/mood-analysis'
 import { createPageTitle } from '@/lib/page-title'
+import { requireMe } from '@/lib/session/me'
 
 export const generateMetadata = () => createPageTitle('mood')
 
-export default function MoodPage() {
-  const text = useTranslations()
+export default async function MoodPage() {
+  await requireMe()
+
+  const text = await getTranslations()
 
   return (
     <>

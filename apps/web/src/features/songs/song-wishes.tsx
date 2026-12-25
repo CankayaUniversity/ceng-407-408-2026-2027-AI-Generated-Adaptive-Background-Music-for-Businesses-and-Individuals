@@ -1,105 +1,67 @@
-'use client'
-
-import { AdjustmentsHorizontalIcon, ArrowPathIcon, SparklesIcon } from '@heroicons/react/24/outline'
+import { AdjustmentsHorizontalIcon, SparklesIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { Button } from '@/components/button'
 import { Card } from '@/components/card'
-import { ChoiceGroup } from '@/components/choice-group'
-import { MoodSlider } from '@/components/mood-slider'
-import { TextArea } from '@/components/text-area'
-import { findMoodLevel, moodAxes } from '@/lib/mood'
+import { ErrorState } from '@/components/error-state'
+import { useMoodWords } from '@/lib/use-mood-words'
 
+import { MoodChoice } from './mood-choice'
 import styles from './song-wishes.module.css'
-import { startingPoints } from './starting-points'
+import { SoundChoices } from './sound-choices'
+import { StartingMoods } from './starting-moods'
+import { useSongLimits } from './use-song-limits'
+import type { WishesForm } from './use-wishes'
 import { WishStep } from './wish-step'
 
-const lengths = ['1', '2', '3']
-const neutral = { valence: 0, energy: 0, texture: 0 }
+type SongWishesProps = {
+  form: WishesForm
+  isWaiting: boolean
+  onPlan: () => void
+}
 
-export function SongWishes() {
+export function SongWishes({ form, isWaiting, onPlan }: SongWishesProps) {
   const text = useTranslations('create')
-  const moodText = useTranslations('moodAxes')
-
-  const [mood, setMood] = useState(neutral)
-  const [vibe, setVibe] = useState('')
-  const [length, setLength] = useState('2')
-  const isNeutral = moodAxes.every((axis) => mood[axis] === 0)
-  const words = moodAxes.map((axis) => moodText(`${axis}.${findMoodLevel(mood[axis])}`))
+  const { moods, rooms, wishes, isUnknown, change } = form
+  const words = useMoodWords(wishes.mood).map(({ word }) => word)
+  const limits = useSongLimits()
 
   return (
-    <Card title={text('options')} icon={<AdjustmentsHorizontalIcon />}>
+    <Card title={text('options')} icon={<AdjustmentsHorizontalIcon aria-hidden="true" />}>
       <WishStep number={1} title={text('steps.start')}>
-        <div className={styles.startingPoints}>
-          {startingPoints.map(({ name, Icon, mood: point }) => {
-            const isChosen = moodAxes.every((axis) => mood[axis] === point[axis])
+        {moods.isError && <ErrorState problem={moods.error} onRetry={() => void moods.refetch()} />}
 
-            return (
-              <Button
-                key={name}
-                look={isChosen ? 'primary' : undefined}
-                aria-pressed={isChosen}
-                onClick={() => setMood(point)}
-              >
-                <Icon aria-hidden="true" />
-
-                {text(`startingPoints.${name}`)}
-              </Button>
-            )
-          })}
-        </div>
+        <StartingMoods mood={wishes.mood} rooms={rooms} onChoose={change} />
       </WishStep>
 
       <WishStep number={2} title={text('steps.tune')}>
-        <div className={styles.sliders}>
-          {moodAxes.map((axis) => (
-            <MoodSlider
-              key={axis}
-              axis={axis}
-              value={mood[axis]}
-              onChange={(value) => setMood({ ...mood, [axis]: value })}
-            />
-          ))}
-        </div>
-
-        <div className={styles.reset}>
-          <Button look="quiet" disabled={isNeutral} onClick={() => setMood(neutral)}>
-            <ArrowPathIcon />
-
-            {text('reset')}
-          </Button>
-        </div>
-
-        <TextArea
-          label={text('vibe')}
-          note={text('optional')}
-          example={text('vibeExample')}
-          longest={200}
-          value={vibe}
-          onChange={setVibe}
-        />
+        <MoodChoice form={form} />
       </WishStep>
 
-      <WishStep number={3} title={text('steps.length')}>
-        <ChoiceGroup
-          label={text('length')}
-          look="segments"
-          choices={lengths.map((value) => ({ value, label: text('minutes', { count: value }) }))}
-          value={length}
-          onChange={setLength}
-        />
+      <WishStep number={3} title={text('steps.sound')}>
+        <SoundChoices hasVocals={wishes.hasVocals} length={wishes.length} onChange={change} />
       </WishStep>
 
-      <p className={styles.summary}>{[...words, text('minutes', { count: length })].join(' · ')}</p>
+      <p className={styles.summary}>
+        {[...words, text('minutes', { count: wishes.length })].join(' · ')}
+      </p>
 
-      <Button look="primary" isWide disabled>
-        <SparklesIcon />
+      <Button
+        look="primary"
+        isWide
+        disabled={isWaiting || isUnknown || limits.isUsedUp}
+        onClick={onPlan}
+      >
+        <SparklesIcon aria-hidden="true" />
 
         {text('plan')}
       </Button>
 
-      <p className={styles.soon}>{text('soon')}</p>
+      {limits.query.isError ? (
+        <ErrorState problem={limits.query.error} onRetry={() => void limits.query.refetch()} />
+      ) : (
+        <p className={styles.limits}>{limits.message}</p>
+      )}
     </Card>
   )
 }

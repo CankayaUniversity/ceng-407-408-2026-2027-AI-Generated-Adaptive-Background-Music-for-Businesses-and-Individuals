@@ -1,0 +1,24 @@
+.slide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.leaving {
+  composes: slide;
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  outline: none;
+}
+
+.hint {
+  margin-top: 0.25rem;
+  color: var(--color-text-soft);
+}

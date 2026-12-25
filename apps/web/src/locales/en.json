@@ -12,47 +12,75 @@
     "notifications": "Notifications",
     "create": "Generate",
     "mood": "Mood analysis",
-    "profile": "Profile"
+    "profile": "Profile",
+    "terms": "Terms of use",
+    "privacy": "Privacy and personal data",
+    "login": "Log in",
+    "signUp": "Create an account",
+    "forgotPassword": "Forgot your password?",
+    "resetPassword": "Choose a new password",
+    "onboarding": "Welcome",
+    "settings": "Settings",
+    "editProfile": "Edit profile",
+    "help": "Help"
   },
   "shared": {
     "analyzeMood": "Analyze mood",
     "noMood": "No mood yet",
-    "noSongs": "No songs yet"
+    "noSongs": "No songs yet",
+    "language": "Language",
+    "length": "{hours, plural, =0 {} other {# hr }}{minutes} min",
+    "cancel": "Cancel",
+    "clearSearch": "Clear search",
+    "closeWindow": "Close window",
+    "done": "Done",
+    "hidePassword": "Hide password",
+    "loading": "Loading",
+    "more": "Show more",
+    "optional": "Optional",
+    "save": "Save",
+    "showPassword": "Show password",
+    "songCount": "{count, plural, one {# song} other {# songs}}",
+    "tryAgain": "Try again",
+    "undo": "Undo",
+    "photoProblems": {
+      "wrongType": "This file does not work here. Choose a JPG, PNG or WebP photo.",
+      "tooLarge": "This photo is larger than {size} MB. Choose a smaller one.",
+      "unreadable": "This photo does not open. Choose a different photo."
+    },
+    "email": "Email address",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordRule": "Use {count} characters or more. Do not choose one that is easy to guess.",
+    "nameMissing": "Enter a name.",
+    "photoLimits": "JPG, PNG or WebP, up to {size} MB",
+    "playAll": "Play all",
+    "all": "All",
+    "songs": "Songs",
+    "people": "People",
+    "follow": "Follow",
+    "followed": "Followed",
+    "copyLink": "Copy the link",
+    "link": "Link",
+    "linkCopied": "The link is copied.",
+    "linkNotCopied": "The link was not copied. Select it in the field and copy it yourself.",
+    "deleteAccount": "Delete the account",
+    "ownPlaylists": "Your playlists",
+    "nothingFound": "No results for “{words}”",
+    "back": "Back"
   },
   "landing": {
     "title": "<accent>Music</accent> that fits the mood of your place",
     "description": "Zonedio reads the mood of your place and makes songs for it.",
     "open": "Open Zonedio",
     "menu": "Page sections",
+    "howItWorks": "How it works",
     "start": "Start now",
-    "steps": {
-      "title": "How it works",
-      "photo": {
-        "title": "Take a photo",
-        "description": "Take or upload a photo of your place."
-      },
-      "mood": {
-        "title": "See the mood",
-        "description": "Zonedio reads the mood of the room. You can change it."
-      },
-      "music": {
-        "title": "Listen",
-        "description": "Songs that fit this mood play for your place."
-      }
-    },
     "venues": {
       "title": "A sound for each place",
-      "cafe": "Café",
-      "restaurant": "Restaurant",
-      "shop": "Shop",
-      "gym": "Gym",
-      "hotel": "Hotel",
-      "home": "Home",
       "link": "Places"
     },
     "guide": {
-      "progress": "Step {step} of {total}",
-      "back": "Go back",
       "forward": "Continue",
       "goal": {
         "label": "Goal",
@@ -69,8 +97,8 @@
         "title": "What the project covers",
         "what": "A free research project by Çankaya University students: the way from a photo to music.",
         "points": {
-          "first": "First stage: photo, mood reading, a new song and a player.",
-          "second": "Next: accounts, a song library and changes during the day on their own.",
+          "first": "Mood reading, new songs and a player work together.",
+          "second": "Your account has playlists, a song library and changes during the day on their own.",
           "third": "Not covered: taking payments and knowing who people are."
         }
       },
@@ -127,6 +155,26 @@
     },
     "closing": {
       "title": "Ready to hear music that suits your place?"
+    },
+    "footer": {
+      "menu": "Terms and privacy",
+      "project": "A free research project by students of Çankaya University"
+    }
+  },
+  "legal": {
+    "changed": "Last change: {date}",
+    "contents": "Sections of this page",
+    "operator": {
+      "name": "Data controller",
+      "contact": "Contact address",
+      "missing": "This information is not here yet"
+    },
+    "companies": {
+      "photo": "Reads the photo of the room",
+      "text": "Reads the description that you write",
+      "music": "Makes the songs",
+      "mail": "Sends the emails",
+      "none": "No information goes to a company at the moment."
     }
   },
   "notFound": {
@@ -138,65 +186,148 @@
     "label": "Main menu",
     "skip": "Go to the content",
     "createHeading": "Create",
-    "moodShort": "Mood"
+    "moodShort": "Mood",
+    "account": "Account menu",
+    "admin": "Administration",
+    "logOut": "Log out"
   },
   "home": {
-    "title": "Hello",
+    "title": "Hello, {name}",
     "description": "Music matched to your mood.",
     "noSongsDescription": "Choose a mood and make your first song.",
     "noMoodDescription": "Take or upload a photo, and your mood appears here.",
     "forYou": "Made for you",
     "following": "From people you follow",
-    "followingEmpty": "Follow profiles on Explore to fill this list.",
     "recent": "Recently played",
-    "recentEmpty": "Play a song and it shows up here.",
     "mine": "Your songs",
-    "currentMood": "Current mood",
+    "currentMood": "Last mood",
     "moodHistory": "Mood history",
-    "sampleChart": "A sample view of a café evening.",
-    "sampleDay": "A sample view of one day.",
-    "shownAxis": "Value shown"
+    "shownAxis": "Value shown",
+    "oneReading": "Read the room again during the day to see the change here.",
+    "start": {
+      "title": "Your music in three steps",
+      "description": "Show your place, and Zonedio does the rest."
+    }
   },
   "search": {
     "description": "Songs, playlists and people.",
     "field": "Search for songs, playlists and people",
     "example": "Try “jazz”, “coffee” or a name",
-    "songs": "Found songs",
-    "nothing": "No song has this name."
+    "filter": "Kind of result",
+    "recent": "Recent searches",
+    "forget": "Remove the search “{words}”",
+    "forgetAll": "Clear the searches",
+    "start": {
+      "title": "What do you want to hear?",
+      "description": "Write the name of a song, a playlist or a person."
+    },
+    "nothing": {
+      "description": "Check the spelling or try a different word."
+    },
+    "nothingOfKind": "No results here. Go back to All for the other results."
   },
   "explore": {
     "description": "Popular songs, playlists and profiles.",
     "popular": "Popular songs",
-    "empty": "There are no public songs yet."
+    "empty": "There are no public songs yet.",
+    "genre": "Music genre",
+    "genreEmpty": "There are no public songs of this genre yet. Choose a different genre."
   },
   "library": {
     "description": "Your playlists, likes and songs.",
     "playlists": "Playlists",
-    "empty": "Your playlists appear here.",
     "views": "Library views",
-    "likedEmpty": "Songs that you like appear here.",
-    "mineEmpty": "Songs that you make appear here.",
     "tabs": {
       "playlists": "Playlists ({count})",
       "liked": "Liked ({count})",
       "mine": "My songs ({count})"
     },
     "titles": {
-      "playlists": "Your playlists",
       "liked": "Liked songs",
       "mine": "My songs"
-    }
+    },
+    "noPlaylists": "No playlists yet",
+    "empty": "Your playlists appear here.",
+    "likedEmpty": "Songs that you like appear here.",
+    "mineEmpty": "Songs that you make appear here.",
+    "search": "Search your library",
+    "example": "Title or maker",
+    "sort": "Sort by",
+    "sorts": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "title": "By title"
+    },
+    "newSong": "New song",
+    "remove": "Remove"
+  },
+  "playlist": {
+    "firstMaker": "First made by <person>{name}</person>",
+    "save": "Add to library",
+    "unsave": "Remove from library",
+    "copy": "Make a copy",
+    "copied": "Your copy of “{title}” is in your library.",
+    "edit": "Edit",
+    "editTitle": "Edit the playlist",
+    "name": "Name of the playlist",
+    "description": "Description",
+    "create": "Create the playlist",
+    "delete": "Delete the playlist",
+    "songs": "Songs in this playlist",
+    "editSongs": "Edit songs",
+    "chooseSongs": "Select songs",
+    "chosen": "{count, plural, one {# song} other {# songs}} selected",
+    "chooseAll": "Select all",
+    "remove": "Remove from the playlist",
+    "removed": "{count, plural, one {# song} other {# songs}} removed from the playlist.",
+    "hiddenSong": "Unavailable song",
+    "hiddenDescription": "You cannot listen to this song now",
+    "emptyMine": "Start with “Add to a playlist” in the options of a song.",
+    "emptyOther": "This playlist has no songs at the moment."
+  },
+  "song": {
+    "described": "How it was described",
+    "plays": "{count, plural, one {# play} other {# plays}}",
+    "likes": "{count, plural, one {# like} other {# likes}}",
+    "tempo": "{count} beats per minute",
+    "madeWithAi": "Made with AI",
+    "similar": "More like this",
+    "noSimilar": "There is no similar song yet.",
+    "own": "Your song",
+    "audience": "Open to: {audience}",
+    "again": "Make it again",
+    "againStarted": "“{title}” is being made again. Find it in your library under My songs."
   },
   "history": {
     "description": "The songs that you played.",
-    "played": "Played",
-    "empty": "Nothing yet. Songs that you play appear here.",
-    "clear": "Clear history"
+    "empty": {
+      "title": "Nothing yet",
+      "description": "Songs that you play appear here."
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "clear": "Clear history",
+    "clearTitle": "Clear your listening history?",
+    "clearDescription": "The list of the songs that you played goes away for good.",
+    "cleared": "Your listening history is clear.",
+    "off": "Your listening history is off. Songs that you play now do not appear here.",
+    "openSettings": "Go to the settings"
   },
   "notifications": {
-    "description": "News about your songs and the people that you follow.",
+    "description": "News about your songs, your playlists and your followers.",
     "recent": "Recent",
-    "empty": "You have no notifications."
+    "empty": "You have no notifications",
+    "emptyDescription": "You see it here when a song is ready or when someone follows you.",
+    "unread": "{count, plural, one {# unread notification} other {# unread notifications}}",
+    "new": "New",
+    "someone": "Someone",
+    "news": {
+      "songReady": "{isNamed, select, yes {“{title}” is ready.} other {Your new song is ready.}}",
+      "songFailed": "{isNamed, select, yes {“{title}” was not made.} other {One of your songs was not made.}} You can try again in your library.",
+      "newFollower": "{name} started to follow you.",
+      "playlistCopied": "{name} copied {isNamed, select, yes {your playlist “{title}”} other {one of your playlists}}.",
+      "reportDecided": "{isNamed, select, yes {We decided about a report on “{title}”.} other {We looked at the message that you sent.}}"
+    }
   },
   "moodAxes": {
     "valence": {
@@ -236,7 +367,6 @@
       "focus": "Focus"
     },
     "vibe": "Describe the vibe",
-    "optional": "Optional",
     "vibeExample": "Rainy evening, candles on the tables, quiet conversations",
     "length": "Song length",
     "minutes": "{count} min",
@@ -245,10 +375,55 @@
     "steps": {
       "start": "Pick a starting point",
       "tune": "Fine tune the mood",
-      "length": "Set the length"
+      "sound": "Choose vocals and length"
     },
     "reset": "Reset",
-    "soon": "Song planning opens soon."
+    "current": "Current mood of the room",
+    "vocals": {
+      "label": "Vocals",
+      "without": "Instrumental",
+      "with": "With vocals"
+    },
+    "leftToday": "You can make <left></left> more {count, plural, one {song} other {songs}} today.",
+    "usedUp": "You made all your songs for today. New songs tomorrow.",
+    "lineIsFull": "{count, plural, one {# of your songs is} other {# of your songs are}} in line. Add more when one is ready."
+  },
+  "plan": {
+    "waiting": "We plan your songs",
+    "waitingDescription": "This takes about half a minute. If you leave the page, the plan stays at this address.",
+    "failed": "The plan did not work",
+    "title": "Your song plan",
+    "description": "Change a text or remove a song that you do not want. Then make the songs.",
+    "goesOn": "We make your songs also when you leave the page.",
+    "firstReady": "Your first song is ready. Enjoy it.",
+    "ready": "{ready} of {count} songs ready",
+    "again": "Plan again",
+    "tempo": "{tempo} BPM",
+    "describe": "How should “{title}” sound?",
+    "remove": "Remove from the plan",
+    "removed": "“{title}” left the plan.",
+    "make": "Make this song",
+    "makeAll": "Make {count} songs",
+    "someFirst": "We make the first {count} songs now. The others wait in the plan.",
+    "empty": "No song is left in the plan. Make a new plan."
+  },
+  "songProgress": {
+    "next": "Your song is next",
+    "line": "{count, plural, one {# song is} other {# songs are}} before yours",
+    "working": "Making your song",
+    "seconds": "About {count} seconds",
+    "minutes": "{count, plural, one {About # minute} other {About # minutes}}",
+    "soon": "Almost ready",
+    "cancel": "Cancel the song",
+    "news": "“{title}” is ready.",
+    "canceled": "You canceled this song",
+    "checked": "Our team checks this song"
+  },
+  "songFailures": {
+    "artist_name": "The text has the name of an artist or a song. Describe the sound instead.",
+    "harmful_text": "We cannot make a song from this text. Change the text.",
+    "unavailable": "We cannot make songs at the moment. Try again a little later.",
+    "other": "It did not work this time. Try again."
   },
   "mood": {
     "description": "Show your place, see its mood and turn it into music.",
@@ -262,13 +437,9 @@
     },
     "photo": {
       "choose": "Drop a photo here or click to choose",
-      "limits": "JPG, PNG or WebP, up to {size} MB",
       "chosen": "The photo that you chose",
       "remove": "Remove photo",
-      "again": "Take again",
-      "wrongType": "This file does not work here. Choose a JPG, PNG or WebP photo.",
-      "tooLarge": "This photo is larger than {size} MB. Choose a smaller one.",
-      "unreadable": "This photo does not open. Choose a different photo."
+      "again": "Take again"
     },
     "camera": {
       "picture": "Live picture of the camera",
@@ -287,13 +458,12 @@
     "describeExample": "Rainy evening, candles on the tables, a few couples talking quietly",
     "privacy": "We do not save your photo, and we do not look at people.",
     "noMoodDescription": "Add a photo or describe the room.",
-    "failed": "Something went wrong. Try again.",
     "waiting": "We read the mood of the room",
-    "waitingDescription": "This takes a few seconds.",
     "result": {
       "title": "Mood of the room",
       "reset": "Go back to the first reading",
-      "removed": "We removed the photo from the screen. We did not save it."
+      "removed": "We removed the photo from the screen. We did not save it.",
+      "plan": "Plan 5 songs for this mood"
     },
     "automatic": {
       "interval": "New photo every",
@@ -304,7 +474,40 @@
       },
       "start": "Start automatic mode",
       "stop": "Stop automatic mode",
-      "on": "Automatic mode is on. The camera takes a new photo every {interval}."
+      "on": "Automatic mode is on. The camera takes a new photo every {interval}.",
+      "watch": {
+        "title": "Automatic mode is on",
+        "fine": "The camera looks at the room",
+        "noSongs": "No song fits this mood",
+        "stop": "Stop the camera",
+        "byHand": "You changed the music, so we turned automatic mode off."
+      }
+    },
+    "reading": {
+      "photo": "We look at the light, the colours and how busy the room is. This takes a few seconds.",
+      "words": "We find the mood in your words. This takes a few seconds."
+    },
+    "consent": {
+      "title": "May we read your photo?",
+      "company": "Your photo goes to this company, which reads the mood of the room: {company}. It can be outside Türkiye.",
+      "saved": "We do not save the photo. Only the mood of the room stays.",
+      "people": "Please keep people out of the photo.",
+      "back": "You can take this permission back in the settings at any time.",
+      "agree": "I agree",
+      "words": "Describe in words",
+      "missing": "We cannot read photos at the moment. You can describe the room in your own words."
+    },
+    "closest": {
+      "title": "Songs closest to this mood",
+      "empty": "No song fits this mood yet. Plan the first ones."
+    },
+    "earlier": {
+      "title": "Earlier moods",
+      "empty": "The moods that you read appear here.",
+      "use": "Use again",
+      "delete": "Delete the mood",
+      "question": "Delete this mood?",
+      "warning": "The mood leaves your list for good. Your songs stay."
     }
   },
   "profile": {
@@ -314,13 +517,22 @@
     "noFollowing": "People that you follow appear here.",
     "find": "Find people",
     "makeSong": "Make a song",
-    "songs": "Songs",
-    "noSongsDescription": "Your songs appear here."
+    "noSongsDescription": "Your songs appear here.",
+    "about": "{name} shares {count, plural, one {# song} other {# songs}} on Zonedio.",
+    "lists": "Lists of the profile",
+    "others": {
+      "songs": "No public songs yet.",
+      "playlists": "No public playlists yet.",
+      "followers": "No followers yet.",
+      "following": "Does not follow anyone yet."
+    },
+    "visitor": {
+      "title": "This list is for members",
+      "description": "Log in to see the followers and the people that this person follows."
+    }
   },
   "player": {
     "name": "Player",
-    "samples": "Sample songs",
-    "samplesNote": "Short samples to try the player.",
     "play": "Play",
     "pause": "Pause",
     "previous": "Previous song",
@@ -332,12 +544,10 @@
     "unmute": "Sound on",
     "full": "Full screen",
     "close": "Close",
-    "panel": "Now playing panel",
     "views": "Player views",
     "view": {
       "now": "Now playing",
-      "queue": "Queue",
-      "lyrics": "Lyrics"
+      "queue": "Queue"
     },
     "repeat": {
       "off": "Repeat is off",
@@ -347,78 +557,385 @@
     "sleepTimer": "Sleep timer",
     "sleep": {
       "off": "Off",
-      "song": "After this song",
       "15": "15 minutes",
       "30": "30 minutes",
-      "60": "1 hour"
+      "45": "45 minutes",
+      "60": "1 hour",
+      "song": "After this song"
     },
-    "crossfade": "Song transition",
-    "fade": {
-      "0": "No transition",
-      "3": "3 seconds",
-      "6": "6 seconds"
-    },
-    "queued": "Next in queue",
     "nextUp": "Next up",
     "listEnds": "The list ends after this song.",
     "addToQueue": "Add to queue",
     "remove": "Remove from queue",
-    "lyricsNote": "Sample lyrics. The sample sound has no voice.",
-    "songs": {
-      "morning": "First light",
-      "noon": "Lunch hour",
-      "evening": "Late evening",
-      "rain": "Rainy window",
-      "weekend": "Weekend energy",
-      "closing": "Closing time"
-    },
-    "lyrics": {
-      "morning": {
-        "first": "The first cup is warm",
-        "second": "Light falls on the table",
-        "third": "Slow steps on the floor",
-        "fourth": "The day begins softly"
-      },
-      "noon": {
-        "first": "Plates and quiet laughter",
-        "second": "The room is full of talk",
-        "third": "Sun is high above us",
-        "fourth": "Stay a little longer"
-      },
-      "evening": {
-        "first": "Lamps come on one by one",
-        "second": "The street is turning blue",
-        "third": "Voices grow more gentle",
-        "fourth": "We keep the night close"
-      },
-      "rain": {
-        "first": "Drops draw lines on glass",
-        "second": "The city sounds far away",
-        "third": "A chair beside the window",
-        "fourth": "Let the rain keep time"
-      },
-      "weekend": {
-        "first": "Open every window wide",
-        "second": "Feel the floor begin to move",
-        "third": "No one wants to sit down",
-        "fourth": "This is our bright hour"
-      },
-      "closing": {
-        "first": "The last song is playing",
-        "second": "Coats come off the hooks",
-        "third": "Thank you for today",
-        "fourth": "See you in the morning"
-      }
-    },
     "like": "Like",
     "unlike": "Remove like",
-    "genresLabel": "Music style",
-    "genres": {
-      "all": "All",
-      "acoustic": "Acoustic pop",
-      "ambient": "Ambient",
-      "electronic": "Electronic pop",
-      "jazz": "Jazz"
+    "clear": "Clear queue",
+    "startsAgain": "The list starts again after this song.",
+    "blocked": "Press Play to start the music.",
+    "failed": "The songs do not open. Check your connection and press Play.",
+    "keys": {
+      "title": "Keyboard controls",
+      "names": {
+        "space": "Space",
+        "left": "Left arrow",
+        "right": "Right arrow",
+        "up": "Up arrow",
+        "down": "Down arrow"
+      },
+      "toggle": "Play or pause",
+      "back": "5 seconds back",
+      "forward": "5 seconds forward",
+      "louder": "Louder",
+      "quieter": "Quieter"
+    }
+  },
+  "move": {
+    "label": "Change the place",
+    "help": "Press space to take the song. Move it with the arrow keys. Press space again to put it down.",
+    "taken": "You took {title}.",
+    "moved": "{title} is now number {place}.",
+    "placed": "You put {title} down as number {place}.",
+    "canceled": "{title} is back in its old place."
+  },
+  "problems": {
+    "noConnection": "No connection. Check your internet and try again.",
+    "unexpected": "Something went wrong. Try again.",
+    "pageTitle": "The page did not open",
+    "pageDescription": "The problem is probably on our side. Wait a moment and try again.",
+    "offline": "You have no internet connection. You can continue when it is back."
+  },
+  "genres": {
+    "acoustic": "Acoustic music",
+    "ambient": "Ambient",
+    "anatolian": "Anatolian",
+    "bossa_nova": "Bossa nova",
+    "classical": "Classical",
+    "electronic": "Electronic music",
+    "folk": "Folk",
+    "funk": "Funk",
+    "hip_hop": "Hip hop",
+    "house": "House",
+    "indie": "Indie",
+    "jazz": "Jazz",
+    "lofi": "Lo-fi",
+    "pop": "Pop",
+    "rock": "Rock",
+    "soul": "Soul"
+  },
+  "venueTypes": {
+    "cafe": "Café",
+    "restaurant": "Restaurant",
+    "bar": "Bar",
+    "shop": "Shop",
+    "gym": "Gym",
+    "hotel": "Hotel",
+    "office": "Office",
+    "home": "Home"
+  },
+  "visibilities": {
+    "private": "Only me",
+    "unlisted": "People with the link",
+    "public": "Everyone"
+  },
+  "reportReasons": {
+    "copyright": "Copyright violation",
+    "harmful": "Harmful content",
+    "spam": "Spam",
+    "other": "Another problem"
+  },
+  "songMenu": {
+    "label": "Options",
+    "playNext": "Play next",
+    "queued": "“{title}” is in the queue.",
+    "addToPlaylist": "Add to a playlist",
+    "openSong": "Go to the song",
+    "openMaker": "Go to the maker",
+    "share": "Share",
+    "report": "Report",
+    "rename": "Rename",
+    "makePublic": "Make public",
+    "makePrivate": "Make private",
+    "isPublic": "Everyone can now hear “{title}”.",
+    "isPrivate": "Only you can now hear “{title}”.",
+    "download": "Download",
+    "delete": "Delete"
+  },
+  "windows": {
+    "playlist": {
+      "newTitle": "New playlist",
+      "example": "For the evening",
+      "create": "Create and add",
+      "empty": "You have no playlist yet. Create the first one here.",
+      "added": "Added to “{title}”.",
+      "known": "{count, plural, one {This song is} other {These songs are}} already in “{title}”."
+    },
+    "share": {
+      "title": "Share “{name}”",
+      "send": "Send with an app",
+      "private": "Only you can see this now. Choose who can open it before you share it.",
+      "audience": "Who can open it?",
+      "about": {
+        "private": "Only you can listen.",
+        "unlisted": "Everyone who has the link can listen. It does not appear in the search.",
+        "public": "Everyone can find it and listen."
+      },
+      "next": "Continue",
+      "withSongs": "Share the songs too"
+    },
+    "report": {
+      "title": "Report “{name}”",
+      "description": "Our team looks at your report.",
+      "reason": "What is the problem?",
+      "words": "Describe the problem",
+      "send": "Send the report",
+      "sent": "We have your report. Thank you."
+    },
+    "rename": {
+      "title": "Rename the song",
+      "field": "Name of the song"
+    },
+    "delete": {
+      "title": "Delete “{title}”?",
+      "description": "The song leaves your library and all playlists for good.",
+      "action": "Delete the song",
+      "done": "“{title}” is deleted."
+    }
+  },
+  "auth": {
+    "problems": {
+      "email": "Enter a correct email address.",
+      "password": "Enter your password.",
+      "short": "Your password needs {count} characters or more.",
+      "adult": "You must be 18 or older to have an account.",
+      "terms": "You must accept the terms to have an account."
+    },
+    "contact": "Questions? Write to <email></email>",
+    "login": {
+      "description": "Continue with your music where you stopped.",
+      "newHere": "No account yet?"
+    },
+    "signUp": {
+      "description": "Enter your email address. We send you a link to create your account.",
+      "known": "Do you have an account?",
+      "name": "Your name or the name of your place",
+      "details": "One last step.",
+      "adult": "I am 18 or older.",
+      "terms": "I accept the <terms>terms of use</terms> and I have read the <privacy>privacy notice</privacy>.",
+      "closedTitle": "By invitation only for now",
+      "closed": "Only invited people can create an account now. If you have an invitation, open the link in your email."
+    },
+    "link": {
+      "send": "Send the link",
+      "sentTitle": "Check your email",
+      "late": "If no email arrives in a few minutes, look in your spam folder.",
+      "otherAddress": "Use a different address",
+      "signUpSent": "We sent an email to {email}. Open the link in it to continue.",
+      "resetSent": "If {email} has an account, we sent an email there. Open the link in it to choose a new password.",
+      "oldTitle": "This link does not work any more",
+      "old": "The link is too old, or somebody used it before. If you have an account, you can log in.",
+      "again": "Ask for a new link"
+    },
+    "forgot": {
+      "description": "Enter your email address. We send you a link to choose a new password."
+    },
+    "reset": {
+      "description": "After the change, you are logged out on all devices.",
+      "save": "Save the password",
+      "doneTitle": "Your new password is ready",
+      "done": "You can log in with it now."
+    }
+  },
+  "users": {
+    "username": {
+      "label": "Username",
+      "hint": "{shortest} to {longest} characters. Small letters, numbers and underscore.",
+      "wrong": "This name does not follow the rule. Spaces and accents do not work.",
+      "taken": "Somebody else has this name. Try a different one.",
+      "checking": "Checking",
+      "free": "Available"
+    },
+    "venue": {
+      "label": "Type of place",
+      "about": {
+        "cafe": "Coffee, conversation, laptops",
+        "restaurant": "Lunch and dinner",
+        "bar": "Drinks and nights",
+        "shop": "Shopping and browsing",
+        "gym": "Workouts and classes",
+        "hotel": "Lobby, lounge, breakfast",
+        "office": "Focus and meetings",
+        "home": "Rest and guests"
+      }
+    },
+    "styles": {
+      "genres": "Styles that you like",
+      "artists": "Artists that you like",
+      "note": "An artist only tells us which style you like. We never copy a voice or a song."
+    }
+  },
+  "onboarding": {
+    "title": "Welcome to Zonedio",
+    "description": "Three short questions, so that the music fits you.",
+    "progress": "Questions",
+    "count": "{step} of {total}",
+    "skip": "Skip",
+    "next": "Next",
+    "finish": "Finish",
+    "steps": {
+      "username": {
+        "label": "Your name",
+        "title": "Choose your username",
+        "hint": "Other people find you with this name. You can change it later."
+      },
+      "venue": {
+        "label": "Your place",
+        "title": "Where will the music play?",
+        "hint": "Choose the closest one."
+      },
+      "music": {
+        "label": "Your music",
+        "title": "What do you like to hear?",
+        "hint": "Choose as many as you like."
+      }
+    },
+    "done": {
+      "title": "You are ready, {name}",
+      "description": "Now we read your first room together.",
+      "action": "Read the room"
+    }
+  },
+  "settings": {
+    "saveChanges": "Save changes",
+    "saved": "Your changes are saved.",
+    "account": {
+      "title": "Account",
+      "editDescription": "Picture, name, bio, place and the music that you like."
+    },
+    "profile": {
+      "name": "Name or name of the place",
+      "bio": "Bio",
+      "bioExample": "Neighbourhood coffee house",
+      "about": "About you"
+    },
+    "picture": {
+      "title": "Profile picture",
+      "choose": "Choose a picture",
+      "remove": "Remove the picture",
+      "preview": "This is your new picture",
+      "use": "Use this picture",
+      "saved": "Your new picture is saved.",
+      "removed": "Your picture is removed."
+    },
+    "playback": {
+      "title": "Playback",
+      "crossfade": "Fade between songs",
+      "noCrossfade": "No fade",
+      "seconds": "{count, plural, one {# second} other {# seconds}}",
+      "similar": "Continue with similar songs",
+      "similarDescription": "The music does not stop at the end of a list."
+    },
+    "privacy": {
+      "title": "Privacy and notifications",
+      "photos": "Allow reading photos of my room",
+      "photosDescription": "The photo goes to the company that reads the mood, and we do not keep it.",
+      "history": "Keep my listening history",
+      "historyDescription": "When this is off, the songs that you play are not saved.",
+      "followers": "Tell me about new followers",
+      "followersDescription": "We tell you when somebody follows you."
+    },
+    "security": {
+      "title": "Password and devices",
+      "change": "Change the password",
+      "current": "Current password",
+      "changed": "Your password is changed. Your other devices are logged out.",
+      "devices": "Devices where you are logged in",
+      "unknownDevice": "Unknown device",
+      "thisDevice": "This device",
+      "lastUsed": "Last used {time}",
+      "signOut": "Log out this device",
+      "signOutOthers": "Log out all other devices",
+      "confirmOne": "Log out “{device}”?",
+      "confirmOthers": "Log out everywhere else?",
+      "confirmDescription": "Music that plays there stops. You need to log in again to listen.",
+      "signedOut": "Logged out."
+    },
+    "leave": {
+      "title": "Leave",
+      "deleteTitle": "Delete your account?",
+      "deleteDescription": "These things go away now and for good:",
+      "things": {
+        "profile": "Your profile, your picture and your followers",
+        "songs": "All songs that you made and their covers",
+        "playlists": "Your playlists and likes",
+        "history": "Your listening history and mood results"
+      },
+      "confirm": "Enter your password to confirm"
+    }
+  },
+  "help": {
+    "title": "Help and contact",
+    "description": "Short answers about new songs, photos, the daily limit and your account.",
+    "questions": "Common questions",
+    "items": {
+      "make": {
+        "question": "How is a song made?",
+        "answer": "Add a photo on the Mood analysis page, or describe the room in your own words. When the mood is right, plan five songs on the Generate page and make the ones that you want."
+      },
+      "photo": {
+        "question": "What happens to my photo?",
+        "answer": "The photo goes to the company that reads the mood of the room. Zonedio does not save it, only the mood stays. You find the details on the <link>privacy page</link>."
+      },
+      "limit": {
+        "question": "How many songs can I make in a day?",
+        "answer": "There is a limit for each day. The Generate page shows how many songs are left today. You can make new songs the next day."
+      },
+      "failed": {
+        "question": "Why was my song not made?",
+        "answer": "A song is not made when the text has the name of an artist or a song, or when the text is harmful. Sometimes there is a short problem. Change the text or try again later."
+      },
+      "public": {
+        "question": "Who can hear my songs?",
+        "answer": "At first, only you can hear a new song. In the options of the song you can make it public or share its link."
+      },
+      "venue": {
+        "question": "Can I play the songs in my venue?",
+        "answer": "Yes. The venue is responsible for the permits that music in public needs. All rules are in the <link>terms of use</link>."
+      },
+      "report": {
+        "question": "How do I report something?",
+        "answer": "Press Report in the options of a song, on a playlist or on the profile of a person. You see the result in your notifications."
+      },
+      "account": {
+        "question": "How do I delete my account?",
+        "answer": "You can delete your account on the <link>Settings page</link>. Your profile, songs and playlists are deleted too."
+      }
+    },
+    "contact": {
+      "title": "Write to us",
+      "description": "Our team reads your message. We send the answer to the email address of your account.",
+      "words": "Your message",
+      "example": "What do you want to know, or what does not work?",
+      "send": "Send the message",
+      "sent": "We have your message. Thank you.",
+      "visitor": "Log in to write to us. We can then send the answer to your email address."
+    }
+  },
+  "noAccess": {
+    "title": "This page is not open to you",
+    "description": "Only people with permission can see this page."
+  },
+  "steps": {
+    "photo": {
+      "title": "Take a photo",
+      "description": "Take or upload a photo of your place."
+    },
+    "mood": {
+      "title": "See the mood",
+      "description": "Zonedio reads the mood of the room. You can change it."
+    },
+    "music": {
+      "title": "Listen",
+      "description": "Songs that fit this mood play for your place."
     }
   }
 }

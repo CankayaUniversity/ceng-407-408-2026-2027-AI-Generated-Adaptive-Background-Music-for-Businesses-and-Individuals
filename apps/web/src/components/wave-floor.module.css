@@ -7,11 +7,11 @@
 }
 
 .blue {
-  stop-color: #2f8fff;
+  stop-color: var(--color-floor-blue);
 }
 
 .teal {
-  stop-color: #3fc9b8;
+  stop-color: var(--color-floor-teal);
 }
 
 .back {

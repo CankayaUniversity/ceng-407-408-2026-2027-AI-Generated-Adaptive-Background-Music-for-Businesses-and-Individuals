@@ -1,9 +1,10 @@
 .env
 .env.*
+/secrets/
 
 node_modules/
 .next/
-out/
+test-results/
 *.tsbuildinfo
 next-env.d.ts
 
@@ -13,19 +14,13 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
-.coverage
-htmlcov/
 
 *.mp3
 *.wav
-/data/
+!/apps/api/tests/browser/music.mp3
 
 .DS_Store
+.claude/
 .idea/
 .vscode/
 *.swp
-
-.claude/launch.json
-.claude/settings.local.json
-
-/secrets/

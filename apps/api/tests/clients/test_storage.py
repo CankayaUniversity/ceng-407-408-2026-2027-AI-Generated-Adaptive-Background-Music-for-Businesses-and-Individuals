@@ -257,7 +257,7 @@ def test_a_large_file_is_sent_in_parts() -> None:
         if message["type"] == "http.response.body":
             parts.append(message["body"])
 
-    name = add_file(LARGE_CONTENT, FileType.FLAC)
+    name = add_file(LARGE_CONTENT, FileType.MP3)
 
     asyncio.run(listen(name, send, asyncio.Event()))
 
@@ -276,7 +276,7 @@ def test_the_storage_is_released_when_a_listener_stops(closed_bodies: list[Strea
             leaves.set()
             await asyncio.Event().wait()
 
-    name = add_file(LARGE_CONTENT, FileType.FLAC)
+    name = add_file(LARGE_CONTENT, FileType.MP3)
 
     asyncio.run(listen(name, send, leaves))
 
@@ -289,7 +289,7 @@ def test_the_storage_is_released_when_sending_fails(closed_bodies: list[Streamin
         if message["type"] == "http.response.body":
             raise ConnectionResetError
 
-    name = add_file(LARGE_CONTENT, FileType.FLAC)
+    name = add_file(LARGE_CONTENT, FileType.MP3)
 
     with pytest.raises(ConnectionResetError):
         asyncio.run(listen(name, send, asyncio.Event()))
@@ -320,7 +320,7 @@ async def listen_all_at_once(name: str) -> None:
 
 
 def test_many_listeners_at_once_give_no_warning(caplog: pytest.LogCaptureFixture) -> None:
-    name = add_file(LARGE_CONTENT, FileType.FLAC)
+    name = add_file(LARGE_CONTENT, FileType.MP3)
 
     with caplog.at_level(logging.WARNING):
         asyncio.run(listen_all_at_once(name))

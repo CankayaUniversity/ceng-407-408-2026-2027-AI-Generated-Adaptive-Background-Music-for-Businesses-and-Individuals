@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light dark;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+body {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+nav a {
+  display: inline-block;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+}
+
+h2 {
+  margin-top: 2.5rem;
+  text-transform: capitalize;
+}
+
+h4 {
+  margin: 1rem 0 0.25rem;
+}
+
+details {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid light-dark(#ddd, #444);
+}
+
+summary {
+  cursor: pointer;
+}
+
+summary b {
+  display: inline-block;
+  min-width: 4rem;
+}
+
+summary code {
+  overflow-wrap: anywhere;
+}
+
+summary span,
+summary small {
+  margin-left: 0.5rem;
+}
+
+summary small {
+  color: light-dark(#555, #bbb);
+}
+
+table {
+  display: block;
+  overflow-x: auto;
+}
+
+th,
+td {
+  padding: 0.125rem 1rem 0.125rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+:target {
+  outline: 2px solid;
+  outline-offset: 0.25rem;
+}

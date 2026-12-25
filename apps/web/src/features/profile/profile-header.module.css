@@ -1,41 +1,79 @@
 .header {
-  composes: night from '../../components/night.module.css';
-  border-radius: 1.5rem;
+  composes: surface from '../../components/card.module.css';
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.banner {
+  position: relative;
+  height: 6rem;
+  background: var(--picture-banner);
+  color: var(--color-night-text);
 }
 
 .body {
   display: grid;
-  gap: 1.25rem;
-  padding: 3.5rem 1.5rem 4.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0 1.25rem 1.25rem;
 }
 
 .identity {
   display: flex;
-  gap: 1rem;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: start;
 }
 
 .avatar {
   position: relative;
-  display: grid;
   flex: none;
-  place-items: center;
-  width: 8rem;
-  height: 8rem;
-  border: 0.25rem solid #ffffff;
+  margin-top: -1.5rem;
+  border: 0.25rem solid var(--color-surface);
   border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-accent);
-  box-shadow: 0 0 1.25rem #7fc4ff55;
 }
 
-.avatar svg {
-  width: 45%;
-  height: 45%;
+.names {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding-top: 0.75rem;
 }
 
 .name {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  line-height: 2rem;
+  line-height: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  color: var(--color-text-soft);
+  overflow-wrap: anywhere;
+}
+
+.venue {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.venue svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.bio {
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+@media (max-width: 47.9375rem) {
+  .names {
+    flex-basis: 100%;
+    padding-top: 0;
+  }
 }

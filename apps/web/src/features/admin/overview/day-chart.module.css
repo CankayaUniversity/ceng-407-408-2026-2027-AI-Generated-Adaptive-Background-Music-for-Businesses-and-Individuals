@@ -1,0 +1,21 @@
+.chart {
+  width: 100%;
+  height: 13rem;
+}
+
+.chart svg:focus-visible {
+  outline-offset: -2px;
+}
+
+.tip {
+  composes: surface from '@/components/card.module.css';
+  display: grid;
+  padding: 0.5rem 0.75rem;
+  box-shadow: var(--shadow-popup);
+}
+
+.tip span {
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}

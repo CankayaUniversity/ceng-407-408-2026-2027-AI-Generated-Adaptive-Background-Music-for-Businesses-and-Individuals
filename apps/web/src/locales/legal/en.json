@@ -1,0 +1,188 @@
+{
+  "terms": {
+    "description": "The rules for using Zonedio.",
+    "sections": [
+      {
+        "id": "about",
+        "title": "What is Zonedio?",
+        "content": [
+          "Zonedio is a free research project by students of Çankaya University. It reads the mood of your place and uses AI to make songs that fit this mood. There are no payments and no advertisements.",
+          "Because this is a student project, the site can be offline for a while, change or end completely. Download and keep the songs that matter to you."
+        ]
+      },
+      {
+        "id": "account",
+        "title": "Your account",
+        "content": [
+          [
+            "Only people who are 18 or older can use Zonedio.",
+            "Do not share your password. You are responsible for what happens with your account.",
+            "You can delete your account in Settings at any time."
+          ]
+        ]
+      },
+      {
+        "id": "songs",
+        "title": "The songs",
+        "content": [
+          "AI makes the songs. The song of another person can therefore sound similar to yours.",
+          [
+            "You can listen to the songs in Zonedio, play them in your place and download them for yourself.",
+            "Do not sell the songs, do not upload them to music platforms and do not use them in film, television, radio or games.",
+            "Do not build a music library for other people with the songs, and do not use them to train AI.",
+            "Do not hide that a song was made with AI when you share it.",
+            "The venue is responsible for its own permits, for example the permit to play music in public."
+          ]
+        ]
+      },
+      {
+        "id": "requests",
+        "title": "When you ask for music",
+        "content": [
+          "Your texts and pictures must not contain:",
+          [
+            "Names of artists, songwriters, songs, albums, publishers or record labels",
+            "Lyrics or melodies of an existing song",
+            "An imitation of the voice or the identity of a real person",
+            "Hate, harassment, calls for violence, sexual content or anything that is against the law",
+            "Photos or personal details of other people without their permission",
+            "Election campaigns, fraud or misleading content"
+          ],
+          "It is also forbidden to use the site with automatic tools, to get around the limits and to attack its security."
+        ]
+      },
+      {
+        "id": "public",
+        "title": "Public content",
+        "content": [
+          "At first, only you see your songs and playlists. Other people can listen to, like and add what you make public, and it can appear in their suggestions. You can make it private again at any time.",
+          "We can hide content that breaks these rules, and we can block the account. If your account is blocked, we show you the reason."
+        ]
+      },
+      {
+        "id": "copyright",
+        "title": "Copyright",
+        "content": [
+          "If you think that a song, a picture or a text violates your rights, use the report option in the menu of the content or write to us. Say which content you mean, which right is yours and how we can reach you.",
+          "We look at each report. When a report is right, we hide the content and tell both sides about the result."
+        ]
+      },
+      {
+        "id": "responsibility",
+        "title": "Responsibility",
+        "content": [
+          "We build Zonedio with care, but we cannot promise that it always works without interruptions and mistakes. Listen to a song yourself before you play it in your place.",
+          "These terms do not limit the rights that the law gives you."
+        ]
+      },
+      {
+        "id": "law",
+        "title": "Changes and law",
+        "content": [
+          "When the terms change, the date at the top of the page changes too. The law of the Republic of Türkiye applies to these terms."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "description": "Which information we use, why we use it, and your rights.",
+    "sections": [
+      {
+        "id": "operator",
+        "title": "Who is responsible?",
+        "content": [
+          "Zonedio is a free research project by students of Çankaya University. This page is the information notice under article 10 of the Personal Data Protection Law of Türkiye, number 6698."
+        ]
+      },
+      {
+        "id": "photo",
+        "title": "Your photos",
+        "content": [
+          "We use a photo only to read the mood of the room. After the reading, only the mood stays. Zonedio does not save the photo.",
+          [
+            "We read a photo only after you agree. You can take this permission back in Settings at any time.",
+            "For the reading, the photo goes to the company that is named below. This company handles the photo under its own rules.",
+            "Please keep people out of the photo. Zonedio does not recognise people and does not collect information about them.",
+            "If you use the automatic mode in a venue, you are responsible for telling your guests about the camera."
+          ],
+          "If you do not want to agree, you can describe the room in your own words."
+        ]
+      },
+      {
+        "id": "information",
+        "title": "Which information do we use, and why?",
+        "content": [
+          [
+            "Account: name, username, email address, password, language, profile picture, bio, type of place and the music styles that you like. We use it to open your account and to suggest music that suits you. We keep your password in a form that nobody can read.",
+            "Music: mood results, what you write about music, your songs, playlists and likes, the people you follow and your listening history. We use it to make and play songs and to suggest similar songs.",
+            "Security: the type of browser and device that you sign in with, the time of the last use and a summary of your connection address that cannot be turned back. We use it to protect your account and the site from misuse.",
+            "Reports: the content that you report and the text that you write. We use it to look at the content and to answer you."
+          ]
+        ]
+      },
+      {
+        "id": "basis",
+        "title": "Legal grounds",
+        "content": [
+          "We collect the information electronically through this site. We rely on these grounds in article 5 of the law:",
+          [
+            "Account and music: needed to fulfil the agreement between us (second paragraph, letter c).",
+            "Security and reports: needed for our legitimate interest in protecting the site and its users (second paragraph, letter f).",
+            "Photos: only with your explicit consent (first paragraph)."
+          ]
+        ]
+      },
+      {
+        "id": "companies",
+        "title": "Who receives the information?",
+        "content": [
+          "We do not sell your information and do not use it for advertising. Other companies do some of the work for us, and we send them only what this work needs. These companies can be outside Türkiye. In this case the information goes abroad.",
+          "Everyone who opens the site can see the songs, playlists and profile that you make public."
+        ]
+      },
+      {
+        "id": "time",
+        "title": "How long do we keep the information?",
+        "content": [
+          [
+            "When you delete your account, your profile, songs, playlists, likes and history are deleted too. Only numbers about use and cost stay, without a link to you.",
+            "You can delete each mood result, clear your listening history or turn it off.",
+            "If you do not use a device for 30 days, it is signed out and its information is deleted.",
+            "We delete ended invitation and password links and the summaries of connection addresses after a few days at the latest."
+          ]
+        ]
+      },
+      {
+        "id": "cookies",
+        "title": "Cookies",
+        "content": [
+          "We use only two cookies, and the site needs both to work. There are no cookies for advertising or tracking.",
+          [
+            "session: keeps you signed in. It ends 30 days after the last use.",
+            "language: remembers your language. It ends after one year."
+          ],
+          "The queue, the volume, your recent searches and your changes to a song plan stay only in the browser of this device."
+        ]
+      },
+      {
+        "id": "rights",
+        "title": "Your rights",
+        "content": [
+          "Under article 11 of the law, you can ask us to:",
+          [
+            "Tell you if we process your personal data, and give you information about it",
+            "Tell you the purpose, and if the data is used for this purpose",
+            "Tell you who receives the data in Türkiye or abroad",
+            "Correct data that is incomplete or wrong",
+            "Delete or destroy your data",
+            "Tell those who received the data about a correction or deletion",
+            "Look again at a result against you that comes only from automatic analysis",
+            "Make good the damage if data was processed against the law"
+          ],
+          "Send your request to the contact address on this page or with the form on the Help page. We answer within 30 days at the latest. The answer is normally free.",
+          "If we refuse your request, if the answer is not sufficient or if you get no answer in time, you can complain to the Personal Data Protection Board. You have 30 days from the day you learn our answer, and 60 days from your request in any case."
+        ]
+      }
+    ]
+  }
+}

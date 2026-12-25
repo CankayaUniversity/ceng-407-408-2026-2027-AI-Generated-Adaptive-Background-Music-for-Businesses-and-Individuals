@@ -1,0 +1,34 @@
+.header {
+  display: grid;
+  grid-template-columns: clamp(6rem, 22%, 11rem) minmax(0, 1fr);
+  gap: 1rem 1.25rem;
+  align-items: start;
+}
+
+.texts {
+  align-self: center;
+  display: grid;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  composes: title from '../../components/page-header.module.css';
+}
+
+.details {
+  color: var(--color-text-soft);
+}
+
+.person {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+}

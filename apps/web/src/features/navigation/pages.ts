@@ -6,8 +6,8 @@ import {
   HomeIcon,
   MagnifyingGlassIcon,
   MusicalNoteIcon,
+  QuestionMarkCircleIcon,
   SparklesIcon,
-  UserCircleIcon,
 } from '@heroicons/react/24/outline'
 import {
   BellIcon as BellSolidIcon,
@@ -17,18 +17,11 @@ import {
   HomeIcon as HomeSolidIcon,
   MagnifyingGlassIcon as MagnifyingGlassSolidIcon,
   MusicalNoteIcon as MusicalNoteSolidIcon,
+  QuestionMarkCircleIcon as QuestionMarkCircleSolidIcon,
   SparklesIcon as SparklesSolidIcon,
-  UserCircleIcon as UserCircleSolidIcon,
 } from '@heroicons/react/24/solid'
-import type { Route } from 'next'
-
+import type { MenuPage } from '@/components/page-link'
 import type { PageName } from '@/lib/page-title'
-
-type MenuPage = {
-  href: Route
-  Icon: typeof HomeIcon
-  OpenIcon: typeof HomeIcon
-}
 
 export const menuPages = {
   home: { href: '/home', Icon: HomeIcon, OpenIcon: HomeSolidIcon },
@@ -39,7 +32,7 @@ export const menuPages = {
   notifications: { href: '/notifications', Icon: BellIcon, OpenIcon: BellSolidIcon },
   create: { href: '/create', Icon: MusicalNoteIcon, OpenIcon: MusicalNoteSolidIcon },
   mood: { href: '/mood', Icon: SparklesIcon, OpenIcon: SparklesSolidIcon },
-  profile: { href: '/profile', Icon: UserCircleIcon, OpenIcon: UserCircleSolidIcon },
+  help: { href: '/help', Icon: QuestionMarkCircleIcon, OpenIcon: QuestionMarkCircleSolidIcon },
 } satisfies Partial<Record<PageName, MenuPage>>
 
 export type MenuPageName = keyof typeof menuPages

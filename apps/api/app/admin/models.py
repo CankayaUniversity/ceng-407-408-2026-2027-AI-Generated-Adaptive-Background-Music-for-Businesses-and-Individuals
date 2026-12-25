@@ -2,18 +2,22 @@ from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any
+from uuid import UUID
 
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.clients.mail import MailSecurity
 from app.core.database import Base
-from app.core.queue import TASKS_AT_THE_SAME_TIME
+from app.core.queue import MOST_SONGS_AT_ONCE
 
 SHOWN_CHARACTERS = 4
 BUDGET_DIGITS = 10
 BUDGET_DECIMALS = 2
-MOST_SONGS_AT_ONCE = TASKS_AT_THE_SAME_TIME - 1
+MOST_SONGS_EACH_DAY = 100
+LONGEST_AUDIT_TARGET = 36
+LARGEST_PORT = 65_535
 
 
 class ProviderKind(StrEnum):
@@ -25,6 +29,28 @@ class ProviderKind(StrEnum):
 class ProviderService(StrEnum):
     OPENAI_FORMAT = "openai_format"
     ELEVENLABS = "elevenlabs"
+
+
+class AuditAction(StrEnum):
+    CHANGE_PROVIDER = "change_provider"
+    TEST_PROVIDER = "test_provider"
+    CHANGE_BUDGET = "change_budget"
+    CHANGE_SITE_CHOICES = "change_site_choices"
+    CHANGE_MAIL_ACCOUNT = "change_mail_account"
+    SEND_TEST_MAIL = "send_test_mail"
+    INVITE_PERSON = "invite_person"
+    DELETE_INVITATION = "delete_invitation"
+    CHANGE_ROLE = "change_role"
+    BLOCK_ACCOUNT = "block_account"
+    UNBLOCK_ACCOUNT = "unblock_account"
+    DELETE_ACCOUNT = "delete_account"
+    DECIDE_REPORT = "decide_report"
+
+
+class SettingsGroup(StrEnum):
+    BUDGET = "budget"
+    SITE_CHOICES = "site_choices"
+    MAIL_ACCOUNT = "mail_account"
 
 
 class SavedKey(Base):
@@ -72,6 +98,9 @@ class SiteSettings(Base):
     __table_args__ = (
         sa.CheckConstraint("is_only_row", name="only_one_row"),
         sa.CheckConstraint("monthly_budget >= 0", name="monthly_budget"),
+        sa.CheckConstraint(
+            f"songs_each_day BETWEEN 0 AND {MOST_SONGS_EACH_DAY}", name="songs_each_day"
+        ),
     )
 
     is_only_row: Mapped[bool] = mapped_column(primary_key=True, default=True)
@@ -79,3 +108,43 @@ class SiteSettings(Base):
     monthly_budget: Mapped[Decimal | None] = mapped_column(
         sa.Numeric(BUDGET_DIGITS, BUDGET_DECIMALS)
     )
+
+    sign_up_is_open: Mapped[bool]
+    web_address: Mapped[str | None]
+    songs_each_day: Mapped[int]
+    operator: Mapped[str]
+    contact_email: Mapped[str | None]
+
+
+class MailServer(Base):
+    __tablename__ = "mail_server"
+
+    __table_args__ = (
+        sa.CheckConstraint("is_only_row", name="only_one_row"),
+        sa.CheckConstraint(f"port BETWEEN 1 AND {LARGEST_PORT}", name="port"),
+    )
+
+    is_only_row: Mapped[bool] = mapped_column(primary_key=True, default=True)
+
+    server: Mapped[str]
+    port: Mapped[int]
+    security: Mapped[MailSecurity]
+    sender: Mapped[str]
+    username: Mapped[str | None]
+    changed_at: Mapped[datetime] = mapped_column(server_default=sa.func.now())
+
+
+class AuditEntry(Base):
+    __tablename__ = "audit_log"
+
+    __table_args__ = (
+        sa.CheckConstraint(f"target ~ '^[a-z0-9_-]{{1,{LONGEST_AUDIT_TARGET}}}$'", name="target"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    made_at: Mapped[datetime] = mapped_column(server_default=sa.func.now())
+
+    admin_public_id: Mapped[UUID]
+    admin: Mapped[str]
+    action: Mapped[AuditAction]
+    target: Mapped[str]

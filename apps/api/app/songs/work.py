@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.songs.models import Song, Work, WorkError, WorkKind, WorkResult
 
 MOST_TRIES = 3
+IS_PAID_MUSIC = sa.and_(Work.kind == WorkKind.MUSIC, Work.cost > 0)
 ERRORS_TO_TRY_AGAIN = (WorkError.BUSY, WorkError.UNREACHABLE, WorkError.INTERRUPTED)
 ERRORS_WITHOUT_COST = {
     WorkError.BUSY,
@@ -57,8 +58,6 @@ def has_no_tries_left(session: Session, song: Song) -> bool:
 
 
 def has_paid_work(session: Session, song: Song) -> bool:
-    paid = sa.select(Work.id).where(
-        Work.song_id == song.id, Work.kind == WorkKind.MUSIC, Work.cost > 0
-    )
+    paid = sa.select(Work.id).where(Work.song_id == song.id, IS_PAID_MUSIC)
 
     return session.scalar(sa.select(paid.exists())) is True

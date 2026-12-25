@@ -1,0 +1,5 @@
+.more {
+  display: grid;
+  justify-items: center;
+  padding-top: 1rem;
+}

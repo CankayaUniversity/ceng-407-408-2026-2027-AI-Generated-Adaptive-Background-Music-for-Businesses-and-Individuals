@@ -1,52 +1,39 @@
-'use client'
-
-import { ArrowTrendingUpIcon, SparklesIcon } from '@heroicons/react/24/outline'
+import { SparklesIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { Card } from '@/components/card'
-import { ChoiceGroup } from '@/components/choice-group'
-import { moodAxes, type MoodAxis } from '@/lib/mood'
+import { Tags } from '@/components/tags'
+import type { Schema } from '@/lib/api/schema-type'
 
 import { MoodBars } from './mood-bars'
-import { MoodChart } from './mood-chart'
+import { MoodDay } from './mood-day'
 import { MoodMap } from './mood-map'
 import styles from './mood-overview.module.css'
-import { latestMood } from './sample-moods'
 
-export function MoodOverview() {
-  const text = useTranslations()
-  const [axis, setAxis] = useState<MoodAxis>('energy')
+export function MoodOverview({ latest }: { latest: Schema<'SavedMood'> }) {
+  const text = useTranslations('home')
 
   return (
     <div className={styles.overview}>
       <Card
-        title={text('home.currentMood')}
+        title={text('currentMood')}
         icon={<SparklesIcon aria-hidden="true" />}
-        description={text('home.sampleChart')}
+        description={latest.summary}
       >
         <div className={styles.current}>
-          <MoodBars mood={latestMood} />
+          <MoodBars mood={latest} />
 
-          <MoodMap mood={latestMood} />
+          <MoodMap mood={latest} />
+
+          {latest.tags.length > 0 && (
+            <div className={styles.tags}>
+              <Tags tags={latest.tags} />
+            </div>
+          )}
         </div>
       </Card>
 
-      <Card
-        title={text('home.moodHistory')}
-        icon={<ArrowTrendingUpIcon aria-hidden="true" />}
-        description={text('home.sampleDay')}
-      >
-        <ChoiceGroup
-          label={text('home.shownAxis')}
-          look="segments"
-          choices={moodAxes.map((value) => ({ value, label: text(`moodAxes.${value}.label`) }))}
-          value={axis}
-          onChange={setAxis}
-        />
-
-        <MoodChart axis={axis} />
-      </Card>
+      <MoodDay latest={latest} />
     </div>
   )
 }

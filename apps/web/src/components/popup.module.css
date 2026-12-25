@@ -1,0 +1,39 @@
+.layer {
+  z-index: 3;
+  max-width: var(--available-width);
+  outline: none;
+}
+
+.panel {
+  composes: surface from './card.module.css';
+  max-height: var(--available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  box-shadow: var(--shadow-popup);
+  transform-origin: var(--transform-origin);
+  transition:
+    transform var(--time-menu) var(--ease-out),
+    opacity var(--time-menu) var(--ease-out);
+}
+
+.panel[data-starting-style],
+.panel[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.panel[data-ending-style] {
+  transition-duration: var(--time-leave-menu);
+}
+
+.panel[data-instant] {
+  transition-duration: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel[data-starting-style],
+  .panel[data-ending-style] {
+    transform: none;
+  }
+}

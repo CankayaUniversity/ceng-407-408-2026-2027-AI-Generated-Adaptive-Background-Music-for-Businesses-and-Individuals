@@ -6,6 +6,7 @@ from procrastinate.jobs import Status
 from app.core.config import TIME_ZONE
 from app.core.limits import delete_old_attempts
 from app.core.queue import (
+    CARE_CRON,
     NIGHTLY_CRON,
     SECONDS_WITHOUT_A_SIGN_OF_LIFE,
     Queue,
@@ -31,7 +32,7 @@ async def clean_up(timestamp: int) -> None:
     await asyncio.to_thread(delete_old_attempts)
 
 
-@queue.periodic(cron="*/5 * * * *")
+@queue.periodic(cron=CARE_CRON)
 @queue.task(queue=Queue.CARE, queueing_lock="run_lost_tasks_again")
 async def run_lost_tasks_again(timestamp: int) -> None:
     del timestamp

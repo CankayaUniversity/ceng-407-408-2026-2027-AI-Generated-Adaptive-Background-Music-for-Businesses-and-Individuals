@@ -1,0 +1,154 @@
+{
+  "room": {
+    "tr": {
+      "summary": "Ahşap masaları ve sıcak ışığıyla sakin bir kafe.",
+      "tags": ["sıcak", "sakin", "ahşap", "sabah"]
+    },
+    "en": {
+      "summary": "A calm café with wooden tables and warm light.",
+      "tags": ["warm", "calm", "wooden", "morning"]
+    }
+  },
+  "ideas": [
+    {
+      "genre": "folk",
+      "tempo": 74,
+      "tr": {
+        "title": "Yavaş Sabah",
+        "description": "Yumuşak bir gitar güne acele etmeden başlar.",
+        "tags": ["sakin", "gitar", "sabah"]
+      },
+      "en": {
+        "title": "Slow Morning",
+        "description": "A soft guitar starts the day without a hurry.",
+        "tags": ["calm", "guitar", "morning"]
+      }
+    },
+    {
+      "genre": "jazz",
+      "tempo": 86,
+      "tr": {
+        "title": "İkinci Fincan",
+        "description": "Sıcak bir kontrbas ile sessiz bir trompet yan yana yürür.",
+        "tags": ["sıcak", "trompet", "kahve"]
+      },
+      "en": {
+        "title": "Second Cup",
+        "description": "A warm bass and a quiet trumpet walk side by side.",
+        "tags": ["warm", "trumpet", "coffee"]
+      }
+    },
+    {
+      "genre": "bossa_nova",
+      "tempo": 110,
+      "tr": {
+        "title": "Açık Panjur",
+        "description": "Hafif bir flüt odaya biraz güneş getirir.",
+        "tags": ["güneşli", "flüt", "rahat"]
+      },
+      "en": {
+        "title": "Open Shutters",
+        "description": "A light flute brings some sun into the room.",
+        "tags": ["sunny", "flute", "relaxed"]
+      }
+    },
+    {
+      "genre": "classical",
+      "tempo": 64,
+      "tr": {
+        "title": "Su Kenarı",
+        "description": "Arp ve küçük çanlar su gibi akar.",
+        "tags": ["nazik", "arp", "okuma"]
+      },
+      "en": {
+        "title": "By the Water",
+        "description": "A harp and tiny bells flow like water.",
+        "tags": ["gentle", "harp", "reading"]
+      }
+    },
+    {
+      "genre": "lofi",
+      "tempo": 78,
+      "tr": {
+        "title": "Tozlu Işık",
+        "description": "Yuvarlak bir ritim ve parlayan bir ezgi odayı uyanık tutar.",
+        "tags": ["rahat", "vibrafon", "öğleden sonra"]
+      },
+      "en": {
+        "title": "Dusty Sunlight",
+        "description": "A round beat and a glowing tune keep the room awake.",
+        "tags": ["easy", "vibraphone", "afternoon"]
+      }
+    },
+    {
+      "genre": "acoustic",
+      "tempo": 92,
+      "tr": {
+        "title": "Tahta Masa",
+        "description": "Parmakla çalınan bir gitar ve hafif el vuruşları.",
+        "tags": ["doğal", "akustik", "sıcak"]
+      },
+      "en": {
+        "title": "Wooden Table",
+        "description": "A fingerpicked guitar and light hand drums.",
+        "tags": ["natural", "acoustic", "warm"]
+      }
+    },
+    {
+      "genre": "soul",
+      "tempo": 82,
+      "tr": {
+        "title": "Eski Lamba",
+        "description": "Eski bir org akşamı yavaşça açar.",
+        "tags": ["org", "akşam", "yumuşak"]
+      },
+      "en": {
+        "title": "Old Lamp",
+        "description": "An old organ opens the evening slowly.",
+        "tags": ["organ", "evening", "soft"]
+      }
+    },
+    {
+      "genre": "ambient",
+      "tempo": 62,
+      "tr": {
+        "title": "Buğulu Cam",
+        "description": "Uzun ve sıcak sesler. Sohbetin arkasında kalır.",
+        "tags": ["yavaş", "sessiz", "ışık"]
+      },
+      "en": {
+        "title": "Misty Glass",
+        "description": "Long, warm sounds that stay behind the talking.",
+        "tags": ["slow", "quiet", "light"]
+      }
+    },
+    {
+      "genre": "indie",
+      "tempo": 104,
+      "tr": {
+        "title": "Köşedeki Sokak",
+        "description": "Çınlayan bir gitar ve canlı bir davul.",
+        "tags": ["ferah", "gitar", "canlı"]
+      },
+      "en": {
+        "title": "Around the Corner",
+        "description": "A chiming guitar and lively drums.",
+        "tags": ["fresh", "guitar", "lively"]
+      }
+    },
+    {
+      "genre": "anatolian",
+      "tempo": 96,
+      "tr": {
+        "title": "Eski Rıhtım",
+        "description": "Bağlama önde, darbuka arkada, deniz yanda.",
+        "tags": ["bağlama", "deniz", "akşam"]
+      },
+      "en": {
+        "title": "Old Quay",
+        "description": "A saz in front, a drum behind and the sea next to them.",
+        "tags": ["saz", "sea", "evening"]
+      }
+    }
+  ]
+}

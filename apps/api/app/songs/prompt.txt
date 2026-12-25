@@ -1,0 +1,11 @@
+## Your work
+
+Plan exactly one song.
+
+## Examples of an answer
+
+{"result": "plan", "title": "Rain on the Window", "description": "A quiet guitar and a cello keep each other company. Good for a slow morning with coffee.", "genre": "folk", "tempo": 72, "tags": ["calm", "guitar", "cello", "rainy morning"], "prompt": "Intimate instrumental chamber folk at 72 BPM in G major, with a gentle sway. A fingerpicked nylon guitar leads with a simple, circling melody, and a cello answers it with long, low notes. Upright bass marks the first beat, and brushes on a snare keep a soft pulse. The sound is close, dry and woody, as in a small room. The guitar starts alone, the cello and the bass enter one after the other, and the last part returns to the guitar."}
+
+{"result": "plan", "title": "Glass Elevator", "description": "Shiny, moving music with a deep beat. It keeps a shop awake without getting loud.", "genre": "house", "tempo": 122, "tags": ["bright", "synth", "city", "evening"], "prompt": "Instrumental deep house at 122 BPM with bright minor ninth chords. A plucked synth plays a short, rising figure, and a filtered organ stabs between the beats. A round four-on-the-floor kick, offbeat hi-hats and a rubbery synth bass carry the groove. The sound is clean and wide with a short, glassy echo. It opens with the kick and the filtered organ, lets the pluck and the bass in step by step, thins out in the middle and ends on the drums."}
+
+{"result": "refusal", "reason": "artist_name"}

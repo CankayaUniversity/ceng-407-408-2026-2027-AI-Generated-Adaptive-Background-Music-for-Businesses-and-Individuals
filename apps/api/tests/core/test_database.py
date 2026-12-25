@@ -1,11 +1,15 @@
+from collections.abc import Iterator
 from datetime import datetime
 from enum import Enum
 
 import sqlalchemy as sa
+from fastapi.responses import StreamingResponse
+from fastapi.testclient import TestClient
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.schema import CreateTable
 
-from app.core.database import Base, engine
+from app.core.api import Api
+from app.core.database import Base, DatabaseSession, engine
 
 
 class State(Enum):
@@ -57,3 +61,27 @@ def test_a_connection_that_the_database_closed_is_replaced() -> None:
 
         with engine.connect() as connection:
             assert connection.scalar(sa.text("SELECT pg_backend_pid()")) != closed
+
+
+def count_used_connections() -> int:
+    assert isinstance(engine.pool, sa.QueuePool)
+
+    return engine.pool.checkedout()
+
+
+def test_a_file_that_is_sent_holds_no_connection() -> None:
+    api = Api()
+    before = count_used_connections()
+
+    def send_parts() -> Iterator[str]:
+        yield str(count_used_connections() - before)
+
+    @api.get("/file")
+    def read_file(session: DatabaseSession) -> StreamingResponse:
+        session.execute(sa.text("SELECT 1"))
+
+        assert count_used_connections() == before + 1
+
+        return StreamingResponse(send_parts())
+
+    assert TestClient(api).get("/file").text == "0"

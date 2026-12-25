@@ -1,18 +1,123 @@
 {
+  "emails": {
+    "account_deleted": {
+      "subject": "Your {app} account is deleted",
+      "paragraphs": [
+        "We deleted your account, your songs and your playlists. Nobody can bring them back.",
+        "Thank you for listening to music with us."
+      ]
+    },
+    "has_account": {
+      "subject": "You have an account already",
+      "paragraphs": [
+        "Someone asked for a new account with this email address. This address has a {app} account already.",
+        "If you forgot your password, you can choose a new one on the login page.",
+        "If this was not you, you do not have to do anything."
+      ],
+      "button": "Log in"
+    },
+    "invitation": {
+      "subject": "You are invited to {app}",
+      "paragraphs": [
+        "Use the link below to create your account.",
+        "The link works one time and ends after {invitation_days} days."
+      ],
+      "button": "Create my account"
+    },
+    "login_changed": {
+      "subject": "Your password was changed",
+      "paragraphs": [
+        "The password of your {app} account was changed a moment ago.",
+        "If this was not you, choose a new password now."
+      ],
+      "button": "Ask for a new password"
+    },
+    "reset_link": {
+      "subject": "Choose your new password",
+      "paragraphs": [
+        "Use the link below to choose a new password for your {app} account.",
+        "The link works one time and ends after {reset_minutes} minutes.",
+        "If you did not ask for this, you can delete this email. Your password stays the same."
+      ],
+      "button": "Choose a new password"
+    },
+    "sign_up_link": {
+      "subject": "Create your {app} account",
+      "paragraphs": [
+        "Use the link below to confirm your email address and create your account.",
+        "The link works one time and ends after {sign_up_hours} hours.",
+        "If you did not ask for this, you can delete this email. No account is made."
+      ],
+      "button": "Continue"
+    },
+    "test": {
+      "subject": "Test email from {app}",
+      "paragraphs": [
+        "If you can read this email, your email settings work."
+      ]
+    }
+  },
   "errors": {
+    "already_decided": "Someone already decided on this report. Load the page again.",
+    "already_reported": "You reported this before. We will look at it as soon as we can.",
     "artist_name_refused": "We cannot use the name of an artist, a band or a song. Describe the sound in your own words.",
+    "blocked": "Your account is closed. Reason: {reason}",
+    "common_password": "This password is too easy to guess. Choose another one.",
+    "email_has_account": "This email address has an account already.",
     "harmful_text_refused": "We cannot make a song from this text. Write something else and try again.",
+    "last_admin": "You are the only admin. Make another person an admin first.",
+    "link_ended": "This link does not work anymore. Ask for a new one.",
+    "mail_not_sent": "The email could not be sent. Check the email settings and try again.",
+    "no_site_address": "Save the address of the site first. The links in the emails open this address.",
     "no_such_part": "The file ends before this point.",
+    "not_allowed": "You do not have permission to open this page.",
     "not_available": "This is not available at the moment. Try again later.",
     "not_found": "We could not find this. The link is old or not correct.",
-    "photo_too_large": "This photo is too large. Choose a smaller photo.",
+    "not_signed_in": "You are not signed in. Sign in and try again.",
+    "nothing_to_hide": "There is nothing to hide in this report. For a person, block the account.",
+    "other_origin": "You can do this only on the pages of the app. Open the page again and try once more.",
+    "own_account": "You cannot do this to your own account. Ask another admin.",
+    "provider_refused": "The service did not accept this request. Check the key, the permissions of the key and the model.",
+    "provider_unreachable": "We could not reach the service. Check the address or try again in a moment.",
+    "sign_up_closed": "Only invited people can create an account at the moment.",
     "song_already_ended": "This song is already finished. You cannot cancel it.",
-    "song_not_finished": "We could not finish this song. You can start a new one.",
+    "too_large": "This file is too large. Choose a smaller file.",
     "too_many_attempts": "You tried too many times. Wait a few minutes and try again.",
     "unexpected": "Something went wrong. Try again.",
-    "unreadable_mood": "We could not read the mood of this photo. Try again.",
+    "unreadable_mood": "We could not find the mood. Try again.",
     "unreadable_photo": "This photo does not open. Choose another photo.",
     "unreadable_song_plan": "We could not prepare your song. Try again.",
-    "wrong_input": "Something in your entry is not correct. Check it and try again."
+    "username_taken": "Another person has this username. Choose another one.",
+    "wrong_input": "Something in your entry is not correct. Check it and try again.",
+    "wrong_login": "The email address or the password is not correct.",
+    "wrong_password": "The password is not correct. Try again.",
+    "photo_not_allowed": "We can look at your photo only after you allow it. You can do this in the settings.",
+    "line_is_full": "You already have {songs} songs in line. Try again when one is ready.",
+    "song_in_work": "We are still making this song. You can delete it when it is finished.",
+    "song_already_chosen": "This song is ready, or we are already making it.",
+    "songs_used_up": "You have used all your songs for today. You can make new songs tomorrow.",
+    "playlist_full": "A playlist can have {most} songs at most. Remove a few songs first or start a new playlist.",
+    "playlist_has_private_songs": "This playlist has songs that only you can hear. Share these songs too to share the playlist."
+  },
+  "genres": {
+    "acoustic": "Acoustic music",
+    "ambient": "Ambient",
+    "anatolian": "Anatolian",
+    "bossa_nova": "Bossa nova",
+    "classical": "Classical",
+    "electronic": "Electronic music",
+    "folk": "Folk",
+    "funk": "Funk",
+    "hip_hop": "Hip-hop",
+    "house": "House",
+    "indie": "Indie",
+    "jazz": "Jazz",
+    "lofi": "Lo-fi",
+    "pop": "Pop",
+    "rock": "Rock",
+    "soul": "Soul"
+  },
+  "songs": {
+    "made_by_ai": "This song was generated by AI."
   }
 }

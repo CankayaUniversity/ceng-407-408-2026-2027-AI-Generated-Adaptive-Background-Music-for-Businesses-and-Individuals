@@ -1,55 +1,37 @@
 import { expect, test } from 'vitest'
 
-import { languages, texts } from '../../src/locales/languages'
+import { adminTexts } from '../../src/locales/admin-texts'
+import { languages, texts, type Language } from '../../src/locales/languages'
+import { legalTexts } from '../../src/locales/legal-texts'
+import { forbiddenWords } from '../browser/forbidden-words'
 
-type Texts = { [name: string]: string | Texts }
+type Texts = string | Texts[] | { [name: string]: Texts }
 
-const englishWords = [
-  'API',
-  'cache',
-  'database',
-  'DeepSeek',
-  'ElevenLabs',
-  'FLUX',
-  'GPU',
-  'inference',
-  'job',
-  'LLM',
-  'Lyria',
-  'model',
-  'OpenAI',
-  'prompt',
-  'Qwen',
-  'seed',
-  'server',
-  'storage',
-  'timeout',
-  'token',
-  'vision',
-  'worker',
-]
-
-const turkishWords = ['komut', 'sunucu', 'veritabanı', 'önbellek']
-
-const forbidden = [
+const forbiddenSigns = [
   /[\u2013\u2014\u2212]/,
   /[\u2190-\u21ff\u27f5-\u27ff]|->|=>/,
   /[+-]?\d+[.,]\d+/,
-  new RegExp(`(?<!\\p{L})(${englishWords.join('|')})s?(?!\\p{L})`, 'iu'),
-  new RegExp(`(?<!\\p{L})(${turkishWords.join('|')})`, 'iu'),
 ]
 
-function listTexts(group: Texts, path = ''): [string, string][] {
-  return Object.entries(group).flatMap(([name, value]) =>
-    typeof value === 'string' ? [[path + name, value]] : listTexts(value, `${path + name}.`),
-  )
+function listTexts(group: Texts, path: string[] = []): [string, string][] {
+  return typeof group === 'string'
+    ? [[path.join('.'), group]]
+    : Object.entries(group).flatMap(([name, value]) => listTexts(value, [...path, name]))
 }
 
-const allTexts = languages.flatMap((language) => listTexts(texts[language]))
-const names = listTexts(texts.tr).map(([name]) => name)
+function listTextsOf(language: Language): [string, string][] {
+  return listTexts([texts[language], legalTexts[language], { admin: adminTexts[language] }])
+}
+
+function hasAny(patterns: RegExp[], text: string) {
+  return patterns.some((pattern) => pattern.test(text))
+}
+
+const allTexts = languages.flatMap(listTextsOf)
+const names = listTextsOf('tr').map(([name]) => name)
 
 test.each(languages)('the language "%s" has each text', (language) => {
-  expect(listTexts(texts[language]).map(([name]) => name)).toEqual(names)
+  expect(listTextsOf(language).map(([name]) => name)).toEqual(names)
 })
 
 test('no text has two names', () => {
@@ -66,8 +48,14 @@ test('no text is blank', () => {
   expect(allTexts.filter(([, value]) => value.trim() === '')).toEqual([])
 })
 
-test('no text has a dash, an arrow, a decimal number or a technical word', () => {
-  const badTexts = allTexts.filter(([, value]) => forbidden.some((pattern) => pattern.test(value)))
+test('no text has a dash, an arrow or a decimal number', () => {
+  expect(allTexts.filter(([, value]) => hasAny(forbiddenSigns, value))).toEqual([])
+})
+
+test('only the admin area has technical words', () => {
+  const badTexts = allTexts.filter(
+    ([name, value]) => !name.startsWith('2.admin.') && hasAny(forbiddenWords, value),
+  )
 
   expect(badTexts).toEqual([])
 })
@@ -79,7 +67,15 @@ test.each([
   'The photo is sent to the vision AI',
   'Review the prompts',
   'Music generation needs an ElevenLabs key',
+  'Planned with Qwen4-35B',
   'Müzik sunucusu kapalı',
 ])('the check finds the problem in "%s"', (example) => {
-  expect(forbidden.some((pattern) => pattern.test(example))).toBe(true)
+  expect(hasAny([...forbiddenSigns, ...forbiddenWords], example)).toBe(true)
 })
+
+test.each(['4eZ7H7xefxF2joB6y-pH3m', 'XaXp2HSl0qwiHxddpN7Llm'])(
+  'the check finds no word inside the random id "%s"',
+  (id) => {
+    expect(hasAny(forbiddenWords, id)).toBe(false)
+  },
+)
