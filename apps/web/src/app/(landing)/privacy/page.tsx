@@ -12,11 +12,11 @@ import { legalTexts } from '@/locales/legal-texts'
 const changedOn = new Date('2026-12-25')
 
 export async function generateMetadata(): Promise<Metadata> {
-  const pages = await getTranslations('pages')
+  const titles = await getTranslations('tabTitles')
   const { privacy } = legalTexts[await getLocale()]
 
   return createPublicPage({
-    title: pages('privacy'),
+    title: titles('privacy'),
     description: privacy.description,
     address: privacyAddress,
   })

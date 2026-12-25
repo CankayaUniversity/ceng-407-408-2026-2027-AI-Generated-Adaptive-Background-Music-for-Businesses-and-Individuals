@@ -2,7 +2,6 @@ import { getTranslations } from 'next-intl/server'
 
 import { drawLogoBars } from '@/components/draw-logo-bars'
 import { createSharePicture, sharePictureSize } from '@/components/share-picture'
-import { readLandingTexts } from '@/features/landing/read-landing-texts'
 
 export const size = sharePictureSize
 
@@ -20,12 +19,11 @@ const tile = {
 } as const
 
 export default async function LandingPicture() {
-  const text = await getTranslations('app')
-  const { title } = await readLandingTexts()
+  const text = await getTranslations()
 
   return createSharePicture({
-    title,
-    details: text('name'),
+    title: text.markup('landing.title', { accent: (words) => words }),
+    details: text('app.name'),
     picture: (
       <div style={tile}>
         <svg width="320" height="320" viewBox="207 167 360 360">

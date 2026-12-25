@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const text = await getTranslations()
 
   return createPublicPage({
-    title: text('pages.resetPassword'),
+    title: text('shared.newPassword'),
     description: text('auth.reset.description'),
     address: resetPasswordAddress,
   })

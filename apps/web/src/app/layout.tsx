@@ -7,6 +7,7 @@ import { ConnectionHint } from '@/components/connection-hint'
 import { Messages } from '@/components/messages'
 import { NonceProvider } from '@/components/nonce'
 import { createBarColor } from '@/lib/bar-colors'
+import { formatPageTitle } from '@/lib/page-title'
 import { nonceHeader } from '@/lib/request-headers'
 import { readSiteAddress } from '@/lib/site-address'
 
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: readSiteAddress(await headers()),
-    title: { default: text('name'), template: `%s · ${text('name')}` },
+    title: { default: text('name'), template: formatPageTitle('%s', text('name')) },
     description: text('description'),
     robots: { index: false },
     openGraph: { type: 'website', siteName: text('name') },
