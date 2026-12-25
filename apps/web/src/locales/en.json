@@ -716,7 +716,8 @@
     "contact": "Questions? Write to <email></email>",
     "login": {
       "description": "Continue with your music where you stopped.",
-      "newHere": "No account yet?"
+      "newHere": "No account yet?",
+      "signUp": "Sign up"
     },
     "signUp": {
       "description": "Enter your email address. We send you a link to create your account.",

@@ -716,7 +716,8 @@
     "contact": "Sorularınız için: <email></email>",
     "login": {
       "description": "Müziğinize kaldığınız yerden devam edin.",
-      "newHere": "Henüz hesabınız yok mu?"
+      "newHere": "Henüz hesabınız yok mu?",
+      "signUp": "Hesap aç"
     },
     "signUp": {
       "description": "E-posta adresinizi yazın. Size hesabınızı açacağınız bir bağlantı gönderelim.",

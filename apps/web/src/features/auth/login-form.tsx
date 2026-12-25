@@ -18,6 +18,7 @@ import { BlockedNotice } from './blocked-notice'
 import { isEmail } from './check-fields'
 import { EmailField } from './email-field'
 import { FormProblem } from './form-problem'
+import { OtherPage } from './other-page'
 
 type LoginFormProps = {
   returnAddress: Route
@@ -70,9 +71,17 @@ export function LoginForm({ returnAddress, blockedMessage, contactEmail }: Login
         {text('pages.login')}
       </Button>
 
-      <Link className={styles.link} href="/forgot-password">
-        {text('pages.forgotPassword')}
-      </Link>
+      <div className={styles.loginLinks}>
+        <Link className={styles.link} href="/forgot-password">
+          {text('pages.forgotPassword')}
+        </Link>
+
+        <OtherPage
+          question={text('auth.login.newHere')}
+          href="/sign-up"
+          label={text('auth.login.signUp')}
+        />
+      </div>
     </AuthForm>
   )
 }

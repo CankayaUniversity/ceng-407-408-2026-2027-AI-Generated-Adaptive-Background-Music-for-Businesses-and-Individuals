@@ -4,7 +4,6 @@ import { getTranslations } from 'next-intl/server'
 
 import { AuthCard } from '@/features/auth/auth-card'
 import { LoginForm } from '@/features/auth/login-form'
-import { OtherPage } from '@/features/auth/other-page'
 import { loginAddress, readReturnAddress } from '@/lib/addresses'
 import { readSiteInformation } from '@/lib/api/site-information'
 import { createPublicPage } from '@/lib/public-page'
@@ -37,12 +36,6 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
         returnAddress={returnAddress}
         blockedMessage={visitor.name === 'blocked' ? visitor.message : null}
         contactEmail={contactEmail}
-      />
-
-      <OtherPage
-        question={text('auth.login.newHere')}
-        href="/sign-up"
-        label={text('pages.signUp')}
       />
     </AuthCard>
   )

@@ -4,6 +4,14 @@
   gap: 1rem;
 }
 
+.loginLinks {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .line {
   display: flex;
   flex-wrap: wrap;
@@ -19,6 +27,12 @@
   min-height: 2rem;
   color: var(--color-accent);
   font-weight: 500;
+}
+
+@container (width < 22.5rem) {
+  .loginLinks .question {
+    display: none;
+  }
 }
 
 @media (pointer: coarse) {
