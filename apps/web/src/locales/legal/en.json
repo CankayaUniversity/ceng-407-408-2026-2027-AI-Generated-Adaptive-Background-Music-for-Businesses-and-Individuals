@@ -91,7 +91,8 @@
         "id": "operator",
         "title": "Who is responsible?",
         "content": [
-          "Zonedio is a free research project by students of Çankaya University. This page is the information notice under article 10 of the Personal Data Protection Law of Türkiye, number 6698."
+          "Zonedio is a free research project by students of Çankaya University. This notice explains how we use your data under Article 10 of Türkiye’s Personal Data Protection Law No. 6698 (KVKK). It also explains your rights where the EU General Data Protection Regulation (GDPR) applies.",
+          "Reading this notice or accepting the terms of use does not give us permission to save optional information in your browser or to process a room photo. We ask separately for each purpose."
         ]
       },
       {
@@ -124,11 +125,11 @@
         "id": "basis",
         "title": "Legal grounds",
         "content": [
-          "We collect the information electronically through this site. We rely on these grounds in article 5 of the law:",
+          "We collect information electronically when you use the site. The reasons below refer to Article 5 of the KVKK and, where applicable, Article 6 of the GDPR.",
           [
-            "Account and music: needed to fulfil the agreement between us (second paragraph, letter c).",
-            "Security and reports: needed for our legitimate interest in protecting the site and its users (second paragraph, letter f).",
-            "Photos: only with your explicit consent (first paragraph)."
+            "We use account and music information and a session cookie to provide the features you request under our agreement with you (KVKK 5(2)(c), GDPR 6(1)(b)).",
+            "We process security information and reports to protect the site and its users. We remember your language and cookie choices to respect your preferences. We rely on these legitimate interests only where your rights and freedoms are protected (KVKK 5(2)(f), GDPR 6(1)(f)).",
+            "We rely on your explicit consent for room photos and for each optional use of your browser described below (KVKK 5(1), GDPR 6(1)(a)). You can withdraw consent at any time. This does not affect the lawfulness of what we did with your consent before you withdrew it."
           ]
         ]
       },
@@ -154,33 +155,51 @@
       },
       {
         "id": "cookies",
-        "title": "Cookies",
+        "title": "Cookies and browser preferences",
         "content": [
-          "We use only two cookies, and the site needs both to work. There are no cookies for advertising or tracking.",
+          "Zonedio uses no advertising or tracking cookies. We set and read our own cookies to keep you signed in and apply your choices, even if you reject all optional uses.",
           [
-            "session: keeps you signed in. It ends 30 days after the last use.",
-            "language: remembers your language. It ends after one year."
+            "The “session” cookie keeps you signed in until you log out or 30 days pass without activity.",
+            "The “language” cookie remembers your choice of Turkish or English for one year.",
+            "The “preferences” cookie records your choices, the time you made them and which version of the form you saw. It expires after 180 days. The same period applies if you reject all optional uses."
           ],
-          "The queue, the volume, your recent searches and your changes to a song plan stay only in the browser of this device."
+          "You can use the site without saving any of the following between visits. The options are off by default. Only with your permission do we save and read these copies in your browser.",
+          [
+            "The player can remember your queue, where you stopped, the volume and your playback settings.",
+            "Recent searches can show your last eight searches when you return.",
+            "Song plans can keep edited descriptions and remember which songs you removed from your latest plan."
+          ],
+          "To change or withdraw consent, open Cookie preferences at the bottom of this page or in Settings. Turn off individual options and save, or reject all optional uses. Make your choices separately in each browser.",
+          "We remove the corresponding saved copies when you turn an option off or log out. When your choice expires, we clear these copies the next time you use the site. You can also clear site data in your browser. Your account and listening history have separate settings."
         ]
       },
       {
         "id": "rights",
         "title": "Your rights",
         "content": [
-          "Under article 11 of the law, you can ask us to:",
+          "Under Article 11 of the KVKK, you can ask us to do the following.",
           [
             "Tell you if we process your personal data, and give you information about it",
             "Tell you the purpose, and if the data is used for this purpose",
             "Tell you who receives the data in Türkiye or abroad",
             "Correct data that is incomplete or wrong",
-            "Delete or destroy your data",
+            "Delete or destroy your data when the legal conditions are met",
             "Tell those who received the data about a correction or deletion",
-            "Look again at a result against you that comes only from automatic analysis",
+            "Review your objection to an adverse result based solely on automated analysis of your data",
             "Make good the damage if data was processed against the law"
           ],
-          "Send your request to the contact address on this page or with the form on the Help page. We answer within 30 days at the latest. The answer is normally free.",
+          "For questions, use the contact address above or the Help form when signed in. For a formal KVKK request, write in Turkish using one of the methods allowed under Article 13. If you use email, send it from the address you already registered with us. We respond as soon as possible and within 30 days, normally free of charge.",
           "If we refuse your request, if the answer is not sufficient or if you get no answer in time, you can complain to the Personal Data Protection Board. You have 30 days from the day you learn our answer, and 60 days from your request in any case."
+        ]
+      },
+      {
+        "id": "gdpr",
+        "title": "Your rights under the GDPR",
+        "content": [
+          "Where the GDPR applies, you can ask for a copy of your personal data and request corrections. Where the conditions in Articles 15 to 22 are met, you can also ask us to erase your data or limit how we use it. You can request a copy in a reusable format or ask us to transfer it to another provider.",
+          "You can object at any time to processing based on our legitimate interests for reasons related to your particular situation. Use the contact address above to exercise your rights.",
+          "We normally respond within one month. If we need more time because of the number or complexity of requests, we will explain why within that month. The extension can be up to two further months.",
+          "You can complain directly to a data protection authority, including in the EU country where you live, work or believe a violation occurred."
         ]
       }
     ]

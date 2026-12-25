@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
 import styles from './section-links.module.css'
@@ -7,9 +8,9 @@ export function SectionLinks() {
 
   return (
     <nav className={styles.links} aria-label={text('menu')}>
-      <a href="#how">{text('howItWorks')}</a>
+      <Link href="/#how">{text('howItWorks')}</Link>
 
-      <a href="#venues">{text('venues.link')}</a>
+      <Link href="/#venues">{text('venues.link')}</Link>
     </nav>
   )
 }

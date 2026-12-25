@@ -4,7 +4,6 @@ import { createStore } from 'zustand/vanilla'
 import { forgetOwn, readOwn, saveOwn, type Owner } from './own-storage'
 import { parseJson } from './parse-json'
 
-const storageName = 'recent searches'
 const mostSearches = 8
 
 type RecentSearches = {
@@ -31,12 +30,13 @@ export function addSearch(searches: readonly string[], words: string): string[] 
 }
 
 export function openSearches(owner: Owner) {
-  recent.setState({ owner, searches: readSearches(readOwn(storageName, owner)) })
+  recent.setState({ owner, searches: readSearches(readOwn('searches', owner)) })
 }
 
 function save(searches: readonly string[]) {
-  recent.setState({ searches })
-  saveOwn(storageName, recent.getState().owner, JSON.stringify(searches))
+  if (saveOwn('searches', recent.getState().owner, JSON.stringify(searches))) {
+    recent.setState({ searches })
+  }
 }
 
 export function rememberSearch(words: string) {
@@ -47,9 +47,13 @@ export function forgetSearch(words: string) {
   save(recent.getState().searches.filter((other) => other !== words))
 }
 
-export function forgetSearches() {
+export function clearSearchMemory() {
   recent.setState({ searches: [] })
-  forgetOwn(storageName, recent.getState().owner)
+}
+
+export function forgetSearches() {
+  clearSearchMemory()
+  forgetOwn('searches', recent.getState().owner)
 }
 
 export function useRecentSearches(): readonly string[] {

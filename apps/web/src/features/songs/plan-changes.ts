@@ -5,8 +5,6 @@ import { createStore } from 'zustand/vanilla'
 import { readOwn, saveOwn, type Owner } from '@/lib/own-storage'
 import { parseJson } from '@/lib/parse-json'
 
-const storageName = 'plan changes'
-
 export type PlanChanges = {
   plan: string
   descriptions: Readonly<Partial<Record<number, string>>>
@@ -32,7 +30,7 @@ function isPlanChanges(value: unknown): value is PlanChanges {
 }
 
 export function readPlanChanges(owner: Owner, plan: string): PlanChanges {
-  const saved = parseJson(readOwn(storageName, owner) ?? '')
+  const saved = parseJson(readOwn('plans', owner) ?? '')
 
   return isPlanChanges(saved) && saved.plan === plan
     ? saved
@@ -53,7 +51,7 @@ export function changePlan(
   const changes = change(findPlanChanges(owner, plan))
 
   latest.setState(changes)
-  saveOwn(storageName, owner, JSON.stringify(changes))
+  saveOwn('plans', owner, JSON.stringify(changes))
 }
 
 export function useChangesOfPlan(owner: Owner, plan: string): PlanChanges {

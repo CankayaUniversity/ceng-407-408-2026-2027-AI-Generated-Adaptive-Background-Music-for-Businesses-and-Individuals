@@ -2,7 +2,7 @@
   composes: surface from '../../components/card.module.css';
   position: fixed;
   right: 0.5rem;
-  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  bottom: var(--space-above-tabs);
   left: 0.5rem;
   z-index: 1;
   display: flex;

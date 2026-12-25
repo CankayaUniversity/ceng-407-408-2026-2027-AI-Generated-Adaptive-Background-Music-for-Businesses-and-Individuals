@@ -5,13 +5,12 @@ import { readOwn, saveOwn, type Owner } from '../own-storage'
 import type { Player } from './player-state'
 import { readSavedPlayer, writeSavedPlayer } from './saved-player'
 
-const storageName = 'player'
 const secondsBetweenSaves = 5
 
 const savedChanges = ['queue', 'volume', 'isMuted', 'isShuffled', 'repeat', 'status'] as const
 
 export function keepPlayer(store: StoreApi<Player>, owner: Owner): () => void {
-  const text = readOwn(storageName, owner)
+  const text = readOwn('player', owner)
   const saved = text === null ? null : readSavedPlayer(text)
   let savedPosition = saved?.position ?? 0
 
@@ -21,7 +20,7 @@ export function keepPlayer(store: StoreApi<Player>, owner: Owner): () => void {
 
   function save(player: Player) {
     savedPosition = player.position
-    saveOwn(storageName, owner, writeSavedPlayer(player))
+    saveOwn('player', owner, writeSavedPlayer(player))
   }
 
   const saveBeforeLeaving = () => {

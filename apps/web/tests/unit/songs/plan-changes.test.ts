@@ -2,12 +2,15 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { changePlan, readPlanChanges } from '../../../src/features/songs/plan-changes'
 
+import { allowSaving } from '../allow-saving'
+
 const saved = new Map<string, string>()
 const changes = { plan: 'morning', descriptions: { 2: 'Soft piano' }, removed: [4] }
 const nothing = { plan: 'morning', descriptions: {}, removed: [] }
 
 beforeEach(() => {
   saved.clear()
+  allowSaving()
 
   vi.stubGlobal('window', {
     localStorage: {

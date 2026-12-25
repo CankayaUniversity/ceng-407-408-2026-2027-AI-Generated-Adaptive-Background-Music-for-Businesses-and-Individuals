@@ -26,7 +26,7 @@ COPY --from=packages /web/node_modules/axe-core ./node_modules/axe-core
 COPY --from=packages /web/node_modules/playwright ./node_modules/playwright
 COPY --from=packages /web/node_modules/playwright-core ./node_modules/playwright-core
 COPY playwright.config.ts ./
-COPY src/lib/message-style-hash.ts ./src/lib/
+COPY src/lib/cookie-record.ts src/lib/message-style-hash.ts ./src/lib/
 COPY tests/browser ./tests/browser
 
 CMD ["node", "node_modules/@playwright/test/cli.js", "test"]

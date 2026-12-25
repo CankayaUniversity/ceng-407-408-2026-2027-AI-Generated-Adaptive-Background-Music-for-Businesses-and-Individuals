@@ -43,7 +43,7 @@ test.describe('a guest', () => {
   test('the page of a song says that AI made it', async ({ page }) => {
     await page.goto(songs.public)
 
-    await expect(page.getByText('Made with AI')).toBeVisible()
+    await expect(page.getByRole('main').getByText('Made with AI')).toBeVisible()
   })
 
   test('a private song is no page', async ({ page }) => {

@@ -2,6 +2,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { createSongs } from './player/songs'
 
+import { allowSaving } from './allow-saving'
+
 const saved = new Map<string, string>()
 const goTo = vi.fn<(address: string) => void>()
 const answer = vi.fn<() => Response>()
@@ -49,6 +51,7 @@ async function openUsedTab(owner: string) {
 
 beforeEach(() => {
   saved.clear()
+  allowSaving()
   goTo.mockReset()
   answer.mockReset()
 

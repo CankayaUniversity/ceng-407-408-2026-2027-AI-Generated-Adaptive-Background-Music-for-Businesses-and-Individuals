@@ -4,6 +4,8 @@ import { keepPlayer } from '../../../src/lib/player/keep-player'
 import { createListener } from './listener'
 import { createSongs } from './songs'
 
+import { allowSaving } from '../allow-saving'
+
 const saved = new Map<string, string>()
 
 function openTab() {
@@ -16,6 +18,7 @@ function openTab() {
 
 beforeEach(() => {
   saved.clear()
+  allowSaving()
 
   vi.stubGlobal('window', {
     addEventListener: () => undefined,

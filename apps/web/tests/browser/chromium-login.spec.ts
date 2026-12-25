@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 
 import { password } from './people'
+import { test } from './returning'
 
 test('a wrong password shows a message and the right one opens the app', async ({ page }) => {
   await page.goto('/login?next=/library')

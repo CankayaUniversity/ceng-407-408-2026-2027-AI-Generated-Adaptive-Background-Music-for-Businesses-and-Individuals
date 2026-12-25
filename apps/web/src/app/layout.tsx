@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import { ConnectionHint } from '@/components/connection-hint'
+import { CookieProvider } from '@/components/cookies/cookie-provider'
 import { Messages } from '@/components/messages'
 import { NonceProvider } from '@/components/nonce'
 import { createBarColor } from '@/lib/bar-colors'
@@ -43,7 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
       <body>
         <NextIntlClientProvider>
           <NonceProvider nonce={nonce}>
-            {children}
+            <CookieProvider>{children}</CookieProvider>
 
             <Messages />
 

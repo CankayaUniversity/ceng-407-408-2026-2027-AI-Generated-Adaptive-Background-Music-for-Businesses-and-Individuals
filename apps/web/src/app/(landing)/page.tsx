@@ -8,8 +8,6 @@ import { Hero } from '@/features/landing/hero'
 import { HowItWorks } from '@/features/landing/how-it-works'
 import { readLandingTexts } from '@/features/landing/read-landing-texts'
 import { Reveal } from '@/features/landing/reveal'
-import { SectionLinks } from '@/features/landing/section-links'
-import { TopBar } from '@/features/landing/top-bar'
 import { VenueCovers } from '@/features/landing/venue-covers'
 import { homeAddress, landingAddress } from '@/lib/addresses'
 import { createPublicPage } from '@/lib/public-page'
@@ -30,10 +28,6 @@ export default async function LandingPage() {
 
   return (
     <>
-      <TopBar>
-        <SectionLinks />
-      </TopBar>
-
       <main>
         <Hero />
 

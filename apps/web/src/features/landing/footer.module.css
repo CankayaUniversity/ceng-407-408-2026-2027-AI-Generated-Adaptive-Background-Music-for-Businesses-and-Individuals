@@ -16,7 +16,16 @@
   gap: 0 1.5rem;
 }
 
-.links a {
+.preferences {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.links a,
+.preferences {
   display: flex;
   align-items: center;
   min-height: 2.75rem;
@@ -25,7 +34,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .links a:hover {
+  .links a:hover,
+  .preferences:hover {
     color: var(--color-accent);
   }
 }

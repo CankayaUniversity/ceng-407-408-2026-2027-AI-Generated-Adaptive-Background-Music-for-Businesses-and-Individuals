@@ -67,6 +67,9 @@
   --shadow-card: 0 0.125rem 0.5rem #0000001a;
   --shadow-raised: 0 0.25rem 1.5rem #00000026;
 
+  --space-above-tabs: calc(4.75rem + env(safe-area-inset-bottom));
+  --space-above-player: calc(9.25rem + env(safe-area-inset-bottom));
+
   --radius-card: 0.75rem;
   --radius-control: 0.625rem;
 
@@ -86,6 +89,12 @@
   --time-leave-drawer: 260ms;
 
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --space-above-player: calc(6.5rem + env(safe-area-inset-bottom));
+  }
 }
 
 * {

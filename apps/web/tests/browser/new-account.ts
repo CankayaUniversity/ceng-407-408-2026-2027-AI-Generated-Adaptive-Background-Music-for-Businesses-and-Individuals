@@ -1,6 +1,7 @@
 import { expect, type Browser, type Page } from '@playwright/test'
 
 import { guest, password, stateOf } from './people'
+import { rememberChoices } from './returning'
 
 export type NewPerson = { email: string; name: string; username: string }
 
@@ -8,6 +9,8 @@ export async function openPageAs(browser: Browser, person: 'ada' | 'guest' | 'ku
   const context = await browser.newContext({
     storageState: person === 'guest' ? guest : stateOf(person),
   })
+
+  await rememberChoices(context)
 
   return context.newPage()
 }
