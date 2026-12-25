@@ -1,17 +1,46 @@
 .onboarding {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  container: onboarding / inline-size;
 }
 
 .questions {
+  composes: surface from '../../components/card.module.css';
+  --inset: clamp(1rem, 5cqi, 2rem);
+
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-  align-content: start;
-  width: min(100%, 41rem);
+  align-self: start;
+  width: min(100%, 44rem);
+  margin-top: clamp(0rem, 20dvh - 7rem, 6rem);
   margin-inline: auto;
+  box-shadow: var(--shadow-card);
+}
+
+.intro {
+  display: grid;
+  gap: 1.5rem;
+  padding: var(--inset) var(--inset) 1.25rem;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .slides {
   position: relative;
+  margin: 1.5rem var(--inset);
+}
+
+.slides input {
+  scroll-margin-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+@container (width < 36rem) {
+  .questions {
+    margin-top: 0;
+  }
+}
+
+@container (width < 21rem) {
+  .questions {
+    --inset: 0.75rem;
+  }
 }

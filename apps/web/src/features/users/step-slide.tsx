@@ -27,10 +27,10 @@ export function StepSlide({ direction, title, hint, children }: StepSlideProps) 
   const isPresent = useIsPresent()
 
   useEffect(() => {
-    if (direction !== 0) {
+    if (isPresent && direction !== 0) {
       heading.current?.focus()
     }
-  }, [direction])
+  }, [direction, isPresent])
 
   return (
     <motion.section

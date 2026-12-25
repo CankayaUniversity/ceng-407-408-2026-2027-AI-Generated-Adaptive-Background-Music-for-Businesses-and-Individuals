@@ -776,7 +776,6 @@
     "title": "Welcome to Zonedio",
     "description": "Three short questions, so that the music fits you.",
     "progress": "Questions",
-    "count": "{step} of {total}",
     "skip": "Skip",
     "next": "Next",
     "finish": "Finish",

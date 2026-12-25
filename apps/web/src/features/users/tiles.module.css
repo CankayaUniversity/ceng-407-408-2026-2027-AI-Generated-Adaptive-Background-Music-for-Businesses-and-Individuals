@@ -98,6 +98,18 @@
   line-height: 1rem;
 }
 
+@container onboarding (width < 21rem) {
+  .tiles,
+  .tiles:has(svg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tile:has(svg) {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .tile:hover:not(:has(:checked)) {
     box-shadow: inset 0 0 0 1px var(--color-control);
