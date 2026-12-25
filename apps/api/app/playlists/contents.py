@@ -54,23 +54,32 @@ def keep_and_number(session: Session, query: sa.Select[Song]) -> dict[UUID, int]
     return dict(songs.all())
 
 
+def keep_in_order_of_playlist(session: Session, query: sa.Select[Song]) -> dict[UUID, int]:
+    songs = session.execute(
+        query.with_only_columns(
+            PlaylistSong.position, Song.public_id, Song.id, maintain_column_froms=True
+        )
+        .order_by(Song.id)
+        .with_for_update(read=True, key_share=True, of=Song)
+    )
+
+    return {public_id: song_id for _, public_id, song_id in sorted(songs)}
+
+
 def find_songs_in_playlist(session: Session, playlist: Playlist) -> dict[UUID, int]:
     query = (
         sa.select(Song)
         .join(PlaylistSong, PlaylistSong.song_id == Song.id)
         .where(PlaylistSong.playlist_id == playlist.id)
-        .order_by(PlaylistSong.position)
     )
 
-    return keep_and_number(session, query)
+    return keep_in_order_of_playlist(session, query)
 
 
 def find_visible_songs_in_playlist(
     session: Session, playlist: Playlist, viewer: User
 ) -> dict[UUID, int]:
-    query = select_songs_of_playlists([playlist.id], viewer).order_by(PlaylistSong.position)
-
-    return keep_and_number(session, query)
+    return keep_in_order_of_playlist(session, select_songs_of_playlists([playlist.id], viewer))
 
 
 def find_songs_to_add(session: Session, user: User, song_ids: Collection[UUID]) -> dict[UUID, int]:
@@ -113,8 +122,8 @@ def has_private_songs(session: Session, playlist: Playlist) -> bool:
 
 
 def share_private_songs(session: Session, playlist: Playlist, visibility: Visibility) -> None:
-    session.execute(
-        sa.update(Song)
-        .where(Song.id.in_(select_private_songs(playlist)))
-        .values(visibility=visibility)
-    )
+    private_songs = session.scalars(
+        select_private_songs(playlist).order_by(Song.id).with_for_update(of=Song)
+    ).all()
+
+    session.execute(sa.update(Song).where(Song.id.in_(private_songs)).values(visibility=visibility))

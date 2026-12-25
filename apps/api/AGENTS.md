@@ -92,7 +92,7 @@ docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations
 | `work` | each AI request: user, kind, provider, model, start, end, cost, result, error. A row stays when its song is deleted, because its cost counts |
 | `notifications` | messages for a person, with the title of the song or the playlist at that time |
 | `reports` | reporter, kind, target with its title at that time, reason, words, decision. A person has one open report for each target |
-| `providers`, `site_settings` | choices of the admin: services, budget, sign-up, address of the app, songs for each day, operator and contact |
+| `providers`, `site_settings` | choices of the admin: services, songs at the same time, budget, sign-up, address of the app, songs for each day, operator and contact |
 | `mail_server` | the mail account of the admin, without its password |
 | `unused_files` | files that nobody needs, until the storage has deleted them |
 | `saved_keys` | keys and passwords of other services, encrypted, with the last four characters |
@@ -100,7 +100,8 @@ docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations
 | `audit_log` | each admin action. New rows only |
 
 - `users/styles.py` has the genres and the artists with their style words. Only `find_style_words` and `find_genres` go to a model, never a slug or a name.
-- All code takes its locks in one order, so that two requests never wait for each other: admins, person, plan or playlist, song, report, link. `delete_person` locks these rows before it deletes the account. No lock and no connection stays open during a request to another service, also not for a mail.
+- All code takes its locks in one order, so that two requests never wait for each other: admins, person, plan or playlist, settings of the music service, song, monthly budget, report, link. Lock several rows of one table in the order of their ids. `delete_person` locks the plans, playlists, songs and reports that the deletion of an account changes, and then deletes the account.
+- No locked row and no connection of the pool stays open during a request to another service, also not for a mail. Only `lock_song` keeps a lock on its own connection, because this lock holds the place of the song.
 - The base class in `core/database.py` names each constraint, keeps the time zone and saves an `Enum` as text. Thus a model needs only `Mapped[datetime]` or `Mapped[State]`.
 - One account is one venue.
 - `work` feeds the dashboard, the job monitor, the budget and the comparison of local and external AI.
@@ -138,16 +139,18 @@ Automatic mode:
 ElevenLabs makes the songs. `app/clients/music/service.py` has the interface that each music client follows.
 
 - `POST /v1/music/detailed` with `store_for_inpainting` makes a song. The price is $0.15 for each minute.
-- ElevenLabs makes two songs at the same time on the plans up to Pro and refuses a third one. `SONGS_AT_THE_SAME_TIME` in `core/queue.py` is this number.
+- The admin chooses with the music service how many songs the app makes at the same time, from 1 to 3. The ElevenLabs plans Starter, Creator and Pro allow two, and Scale and Business allow five. `MOST_SONGS_AT_ONCE` in `core/queue.py` is the largest number.
+- A song without a free place waits in line. Only `start_next_songs` in `songs/tasks.py` starts a waiting song, the oldest first. It locks the settings of the music service, so that nobody gives a place away two times. It runs after each new, ended, canceled and deleted song and every five minutes.
+- A request that still runs keeps its place, also when its song was canceled or deleted. A smaller number stops no song. Without a music service, all waiting songs fail.
 - ElevenLabs gives no progress, so the page shows the usual time of the last songs.
 - To cancel a song in work, the app drops its result. The song still costs money.
 - The player and the download get the same MP3. A lossless WAV needs the ElevenLabs Pro plan or a larger plan.
-- A user can have three songs in line and make 10 songs each day. The admin can change the second number, and the day starts at midnight in Istanbul. A song that failed or was canceled counts only when it cost money. A deleted song still counts for the day of its request.
+- A user can have three songs that wait or are in work, and make 10 songs each day. The admin can change the second number, and the day starts at midnight in Istanbul. A song that failed or was canceled counts only when it cost money. A deleted song still counts for the day of its request.
 - `add_song` in `songs/service.py` is the only way to a new song. It locks the row of the user with `lock_person`, so that two requests at the same time cannot pass a limit. The deletion of an account takes the same lock before it deletes the songs.
 - A plan asks the language model one time for five songs. A planned song uses its saved music prompt. Only a new description needs a new question, and it is then the wish of the song.
 - `songs/rules.txt` has the rules for all songs. `songs/prompt.txt` and `plans/prompt.txt` say how many songs to plan.
 - The language model refuses a wish with the name of an artist or with harmful text before the work starts.
-- `needs review` means that the result of a paid request is not known. ElevenLabs cannot give a result again.
+- `needs review` means that the result of a paid request is not known. ElevenLabs cannot give a result again. The app never repeats such a request by itself, but the person can make the song again.
 
 ## Suggestions
 
@@ -179,7 +182,7 @@ ElevenLabs makes the songs. `app/clients/music/service.py` has the interface tha
 ## Background work
 
 - A photo gets a direct answer, because it must not be saved. A text for a mood gets one too, because the person waits for it. Both routes free their database connection first. They ask at most two times, 12 seconds each. All other AI work goes through the queue.
-- Procrastinate has four queues: `text`, `music`, `mail` and `care`. One worker process does all of them: two places for songs and four for all other tasks, so a long song never stops a mail. Never start two workers, because ElevenLabs counts the songs of both.
+- Procrastinate has four queues: `text`, `music`, `mail` and `care`. One worker process does all of them: three places for songs and four for all other tasks, so a long song never stops a mail.
 - Save the data and add the task in the same transaction, with `add_task`. The tables of the app hold the state. The queue only starts the work. Thus a task gets only ids.
 - `notify` in `notifications/service.py` also adds its row in the running transaction. Thus a notification exists only when its event is saved. `notify_once_a_day` is for an action that a person can repeat.
 - A task can run two times without harm. It reads the state first. After a crash, the queue starts a lost task again. A lost song starts again three times at most.
@@ -200,7 +203,7 @@ ElevenLabs makes the songs. `app/clients/music/service.py` has the interface tha
 | Music | ElevenLabs |
 
 - Each kind of work has one interface and one sample client in `tests/browser/services.py`.
-- The admin enters the address, the key and the model of each service. The code has no default for them. ElevenLabs needs only a key and a model. Its own default model stops on 31 January 2027, so the model is not optional.
+- The admin enters the address, the key and the model of each service. The code has no default for them. ElevenLabs needs a key, a model and the number of songs at the same time, but no address. Its own default model stops on 31 January 2027, so the model is not optional.
 - Tests use only the sample clients. A test never uses a GPU or a paid service. Ask the operator before you make a real song, because it costs money.
 - Without a monthly budget the app makes no song. It stops at the budget.
 - Read the documentation before you write a client: [ElevenLabs](https://elevenlabs.io/docs/api-reference/music/compose-detailed-stream).

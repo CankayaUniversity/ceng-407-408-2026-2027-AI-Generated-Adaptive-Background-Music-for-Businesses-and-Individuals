@@ -1,6 +1,5 @@
 import inspect
 import multiprocessing
-import time
 from collections.abc import Callable, Iterator
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -20,6 +19,7 @@ from app.plans.tasks import take_care_of_plans
 from app.playlists.tasks import delete_old_playlists
 from app.songs.tasks import take_care_of_songs
 from app.worker import main
+from tests.samples import wait_until
 
 SECONDS_TO_WAIT = 30
 TURKEY = ZoneInfo("Europe/Istanbul")
@@ -38,15 +38,6 @@ def find_own_tasks() -> list[Task[..., object, ...]]:
     import_modules("tasks.py")
 
     return [task for task in set(queue.tasks.values()) if task.func.__module__.startswith("app.")]
-
-
-def wait_until(is_done: Callable[[], bool]) -> None:
-    deadline = time.monotonic() + SECONDS_TO_WAIT
-
-    while not is_done():
-        assert time.monotonic() < deadline
-
-        time.sleep(0.1)
 
 
 def has_live_worker() -> bool:

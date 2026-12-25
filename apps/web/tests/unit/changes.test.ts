@@ -52,6 +52,14 @@ test('a finished song loads the own songs and the notifications again', () => {
   )
 })
 
+test.each([
+  'post /api/songs',
+  'post /api/songs/{song_id}/again',
+  'post /api/plans/{plan_id}/songs/{number}',
+] as const)('%s loads the notifications again, because a song can fail at once', (change) => {
+  expect(placesToReload[change]).toContain('/api/notifications/count')
+})
+
 test('nobody hears a change after the end', () => {
   stop()
   announceChange('song ready')

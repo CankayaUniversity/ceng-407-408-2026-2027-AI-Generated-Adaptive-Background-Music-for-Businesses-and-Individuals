@@ -19,7 +19,7 @@ from app.users.service import lock_person
 
 PLANS_OF_A_PERSON = Limit(name="plans", attempts=20, period=timedelta(hours=1))
 
-STATES_TO_MAKE_AGAIN = {SongState.FAILED, SongState.CANCELED}
+STATES_TO_MAKE_AGAIN = {SongState.FAILED, SongState.CANCELED, SongState.NEEDS_REVIEW}
 
 
 class SongAlreadyChosen(AppError):

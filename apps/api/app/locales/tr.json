@@ -92,7 +92,7 @@
     "wrong_login": "E-posta adresi ya da şifre yanlış.",
     "wrong_password": "Şifre yanlış. Yeniden deneyin.",
     "photo_not_allowed": "Fotoğrafınıza bakabilmemiz için önce izin vermeniz gerekiyor. İzni ayarlardan verebilirsiniz.",
-    "line_is_full": "Sırada zaten {songs} şarkınız var. Biri bitince yeniden deneyin.",
+    "line_is_full": "{songs} şarkınız hâlâ hazırlanıyor. Biri hazır olunca yeniden deneyin.",
     "song_in_work": "Bu şarkı hâlâ hazırlanıyor. Bitince silebilirsiniz.",
     "song_already_chosen": "Bu şarkı zaten hazır ya da hazırlanıyor.",
     "songs_used_up": "Bugünkü şarkı hakkınız bitti. Yarın yeni şarkılar hazırlayabilirsiniz.",

@@ -18,8 +18,15 @@ from app.users.models import User
 from app.users.schemas import Role
 from tests.admin.samples import find_actions
 from tests.auth.samples import EMAIL, NEW_WORDS, add_token
-from tests.samples import WORDS_TO_LOG_IN, SampleMailSender, add_user, sign_in, visit
-from tests.songs.samples import count_waiting_connections
+from tests.samples import (
+    WORDS_TO_LOG_IN,
+    SampleMailSender,
+    add_user,
+    count_waiting_connections,
+    sign_in,
+    visit,
+    wait_until,
+)
 
 SITE = {
     "sign_up_is_open": True,
@@ -261,8 +268,7 @@ def test_an_invitation_that_waits_for_the_block_of_its_admin_is_refused(admin: U
             )
             answer = threads.submit(client.post, "/api/admin/invitations", json=body)
 
-            while count_waiting_connections() < 1 and not answer.done():
-                pass
+            wait_until(lambda: count_waiting_connections() == 1 or answer.done())
 
         assert answer.result(10).status_code == 403
 

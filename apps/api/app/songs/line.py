@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from datetime import datetime
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
@@ -9,13 +10,27 @@ from app.songs.models import Song, SongState
 SONGS_FOR_THE_USUAL_TIME = 20
 
 
-def count_taken_places(session: Session) -> int:
+def select_taken_places() -> sa.Subquery:
     songs_in_work = sa.select(Song.id).where(Song.state == SongState.WORKING)
     locked_songs = sa.select(LOCKED_SONGS.subquery().c.song_id)
 
-    taken = sa.union(songs_in_work, locked_songs).subquery()
+    return sa.union(songs_in_work, locked_songs).subquery()
 
-    return session.scalars(sa.select(sa.func.count()).select_from(taken)).one()
+
+def count_taken_places(session: Session) -> int:
+    return session.scalars(sa.select(sa.func.count()).select_from(select_taken_places())).one()
+
+
+def find_starts_of_taken_places(session: Session) -> Sequence[datetime | None]:
+    taken = select_taken_places()
+
+    starts = (
+        sa.select(Song.started_at)
+        .select_from(taken.outerjoin(Song, Song.id == taken.c.id))
+        .order_by(Song.started_at.asc().nulls_last())
+    )
+
+    return session.scalars(starts).all()
 
 
 def lock_waiting_songs(session: Session, most: int | None = None) -> Sequence[Song]:
@@ -35,15 +50,11 @@ def find_place_in_line(session: Session, song: Song) -> int | None:
     if song.state is not SongState.WAITING:
         return None
 
-    waiting = sa.select(sa.func.count()).where(Song.state == SongState.WAITING, Song.id <= song.id)
+    songs_before = sa.select(sa.func.count()).where(
+        Song.state == SongState.WAITING, Song.id < song.id
+    )
 
-    return session.scalars(waiting).one()
-
-
-def find_songs_with_a_place(session: Session) -> Sequence[Song]:
-    in_work = sa.select(Song).where(Song.state == SongState.WORKING).order_by(Song.started_at)
-
-    return session.scalars(in_work).all()
+    return session.scalars(songs_before).one() + 1
 
 
 def find_usual_seconds(session: Session, length_ms: int) -> int | None:

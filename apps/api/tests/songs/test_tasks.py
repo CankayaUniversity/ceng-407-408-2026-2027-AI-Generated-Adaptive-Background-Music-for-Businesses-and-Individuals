@@ -24,6 +24,7 @@ from app.songs.schemas import NewSong
 from app.songs.service import create_song
 from app.songs.tasks import make_waiting_song, take_care_of_songs
 from app.users.models import User
+from tests.samples import count_waiting_connections, wait_until
 from tests.songs.samples import (
     GOOD_AUDIO,
     PRICE,
@@ -32,10 +33,9 @@ from tests.songs.samples import (
     add_song,
     answer_with,
     cancel,
-    count_waiting_connections,
     find_song,
     find_work,
-    wait_until,
+    is_unavailable,
 )
 from tests.songs.slow_worker import start_slow_worker
 
@@ -183,12 +183,6 @@ def test_a_service_that_stays_busy_ends_the_song_after_three_tries(
     assert find_song(song).state is SongState.FAILED
     assert len(music.prompts) == 3
     assert find_task_states(make_waiting_song.name) == ["succeeded"]
-
-
-def is_unavailable(song: Song) -> bool:
-    found = find_song(song)
-
-    return found.state is SongState.FAILED and found.failure_reason is FailureReason.UNAVAILABLE
 
 
 def test_missing_settings_end_the_song_without_a_request(run_waiting_tasks: RunTasks) -> None:

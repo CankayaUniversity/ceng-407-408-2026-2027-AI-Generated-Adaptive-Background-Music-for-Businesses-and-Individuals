@@ -63,7 +63,7 @@ export function SiteForm({ saved }: { saved: Schema<'SiteChoices'> }) {
 
       <TextField
         label={text('songsEachDay')}
-        hint={text('songsEachDayHint')}
+        hint={text('songsEachDayHint', { most: mostSongsEachDay })}
         type="number"
         inputMode="numeric"
         required

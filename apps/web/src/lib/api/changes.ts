@@ -53,15 +53,17 @@ const people = [
 
 const notifications = ['/api/notifications', '/api/notifications/count'] as const
 
-export const placesToReload: Places<Exclude<Change, AdminChange>> = {
-  'song ready': [...songs, ...songsInWork, ...notifications],
-  'song failed': [...songsInWork, ...notifications],
+const songsInWorkAndNews = [...songsInWork, ...notifications] as const
 
-  'post /api/songs': songsInWork,
-  'post /api/songs/{song_id}/again': songsInWork,
+export const placesToReload: Places<Exclude<Change, AdminChange>> = {
+  'song ready': [...songs, ...songsInWorkAndNews],
+  'song failed': songsInWorkAndNews,
+
+  'post /api/songs': songsInWorkAndNews,
+  'post /api/songs/{song_id}/again': songsInWorkAndNews,
   'post /api/songs/{song_id}/cancel': songsInWork,
   'post /api/plans': [],
-  'post /api/plans/{plan_id}/songs/{number}': songsInWork,
+  'post /api/plans/{plan_id}/songs/{number}': songsInWorkAndNews,
   'patch /api/songs/{song_id}': [
     ...songs,
     '/api/songs/{song_id}',

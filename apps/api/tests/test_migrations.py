@@ -12,7 +12,7 @@ from app.core import database
 
 PROJECT_FILE = Path(__file__).parents[1] / "pyproject.toml"
 EMPTY_DATABASE = "empty_for_migrations"
-LAST_MIGRATION_WITHOUT_USERS = "961c59b76db1"
+LAST_MIGRATION_WITHOUT_USERS = "da21d32aff25"
 
 ADD_SONG_WITH_WORK = """
     WITH song AS (

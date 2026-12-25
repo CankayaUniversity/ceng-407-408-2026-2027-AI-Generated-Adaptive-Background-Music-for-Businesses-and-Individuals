@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.clients.language_model import LanguageModelRefused, LanguageModelUnavailable
+from app.clients.music.service import ResultUnknown
 from app.core.database import engine
 from app.core.language import Language
 from app.core.tasks import run_lost_tasks_again
@@ -25,13 +26,20 @@ from app.users.deletion import delete_person
 from app.users.models import User, UserStyle
 from app.users.service import lock_person
 from app.users.styles import find_style_words
-from tests.samples import add_ready_song, add_user, save, sign_in, write_site_choices
+from tests.samples import (
+    add_ready_song,
+    add_user,
+    count_waiting_connections,
+    save,
+    sign_in,
+    wait_until,
+    write_site_choices,
+)
 from tests.songs.samples import (
     PLAN,
     SampleLanguageModel,
     SampleMusicService,
     answer_with,
-    count_waiting_connections,
     find_work,
     run,
 )
@@ -404,6 +412,20 @@ def test_a_planned_song_is_made_one_time(maker: TestClient, plan_address: str) -
     assert maker.get(plan_address).json()["songs"][0]["status"]["id"] == status["id"]
 
 
+def test_a_planned_song_with_an_unknown_end_can_be_made_again(
+    maker: TestClient, plan_address: str
+) -> None:
+    address = f"{plan_address}/songs/1"
+    unknown = find_song(choose(maker, address))
+
+    assert run(unknown, SampleMusicService(ResultUnknown())).state == "needs_review"
+
+    again = choose(maker, address)
+
+    assert again["state"] == "working"
+    assert again["id"] != str(unknown.public_id)
+
+
 def test_a_planned_song_and_the_deletion_of_the_account_do_not_stop_each_other(
     maker: TestClient, user: User, plan_address: str
 ) -> None:
@@ -414,8 +436,7 @@ def test_a_planned_song_and_the_deletion_of_the_account_do_not_stop_each_other(
             leaving = lock_person(session, user.id)
             answer = threads.submit(maker.post, f"{plan_address}/songs/1", json=body)
 
-            while count_waiting_connections() < 1:
-                pass
+            wait_until(lambda: count_waiting_connections() == 1)
 
             delete_person(session, leaving)
 

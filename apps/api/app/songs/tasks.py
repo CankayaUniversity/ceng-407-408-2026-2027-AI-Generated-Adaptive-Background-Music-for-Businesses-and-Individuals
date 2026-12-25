@@ -69,6 +69,11 @@ def fill_free_places() -> None:
         start_next_songs(session)
 
 
+@queue.task(queue=Queue.CARE)
+def fill_places_of_deleted_songs() -> None:
+    fill_free_places()
+
+
 def rescue_song(song_id: int) -> None:
     with open_song(song_id) as (session, song):
         if (

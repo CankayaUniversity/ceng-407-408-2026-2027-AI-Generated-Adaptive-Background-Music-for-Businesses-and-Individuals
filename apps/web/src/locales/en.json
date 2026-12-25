@@ -386,7 +386,7 @@
     },
     "leftToday": "You can make <left></left> more {count, plural, one {song} other {songs}} today.",
     "usedUp": "You made all your songs for today. New songs tomorrow.",
-    "lineIsFull": "{count, plural, one {# of your songs is} other {# of your songs are}} in line. Add more when one is ready."
+    "lineIsFull": "We are still making {count, plural, one {# song} other {# songs}} for you. Add more when one is ready."
   },
   "plan": {
     "waiting": "We plan your songs",
@@ -416,8 +416,7 @@
     "soon": "Almost ready",
     "cancel": "Cancel the song",
     "news": "“{title}” is ready.",
-    "canceled": "You canceled this song",
-    "checked": "Our team checks this song"
+    "canceled": "You canceled this song"
   },
   "songFailures": {
     "artist_name": "The text has the name of an artist or a song. Describe the sound instead.",

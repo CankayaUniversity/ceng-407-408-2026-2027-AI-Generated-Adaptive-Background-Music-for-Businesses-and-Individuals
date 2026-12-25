@@ -1,7 +1,7 @@
 import json
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from time import monotonic, sleep
 from uuid import uuid4
 
 import sqlalchemy as sa
@@ -12,11 +12,11 @@ from app.admin.service import save_provider
 from app.clients.music.service import MadeSong
 from app.core.database import engine
 from app.songs.making import make_song
-from app.songs.models import Song, Work, WorkKind
+from app.songs.models import FailureReason, Song, SongState, Work, WorkKind
 from app.songs.schemas import NewSong
 from app.songs.service import cancel_song, create_song
 from app.users.models import User
-from tests.samples import add_user
+from tests.samples import add_ready_song, add_user
 
 FRAME = b"\xff\xfb\x90\x64"
 PRICE = Decimal("0.0750")
@@ -112,9 +112,23 @@ def add_song(wish: str = "piano", user: User | None = None) -> Song:
         return create_song(session, user or add_user(), new_song)
 
 
+def add_finished_song(seconds: int, hours_ago: int = 0, **values: object) -> None:
+    ended_at = datetime.now(UTC) - timedelta(hours=hours_ago)
+    started_at = ended_at - timedelta(seconds=seconds)
+    song = {"length_ms": 30_000, "started_at": started_at, "ended_at": ended_at}
+
+    add_ready_song(add_user(), **(song | values))
+
+
 def find_song(song: Song) -> Song:
     with Session(engine) as session:
         return session.get_one(Song, song.id)
+
+
+def is_unavailable(song: Song) -> bool:
+    found = find_song(song)
+
+    return found.state is SongState.FAILED and found.failure_reason is FailureReason.UNAVAILABLE
 
 
 def find_work(kind: WorkKind) -> list[Work]:
@@ -133,25 +147,6 @@ def run(
     make_song(lambda _: language_model or SampleLanguageModel(), lambda _: music, song.id)
 
     return find_song(song)
-
-
-def count_waiting_connections() -> int:
-    query = sa.text(
-        "SELECT pid FROM pg_stat_activity"
-        " WHERE datname = current_database() AND wait_event_type = 'Lock'"
-    )
-
-    with engine.connect() as connection:
-        return len(connection.execute(query).all())
-
-
-def wait_until(is_done: Callable[[], bool]) -> None:
-    last_time = monotonic() + 30
-
-    while not is_done():
-        assert monotonic() < last_time
-
-        sleep(0.05)
 
 
 def save_music_settings(songs_at_once: int) -> None:

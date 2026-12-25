@@ -6,7 +6,8 @@ from time import sleep
 
 from app.songs import tasks
 from app.worker import main
-from tests.songs.samples import SampleLanguageModel, SampleMusicService, wait_until
+from tests.samples import wait_until
+from tests.songs.samples import SampleLanguageModel, SampleMusicService
 
 
 def work_slowly(requests_file: Path, seconds: int) -> None:

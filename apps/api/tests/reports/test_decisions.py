@@ -23,8 +23,7 @@ from tests.reports.samples import (
     find_report,
     report_song,
 )
-from tests.samples import add_ready_song, add_user, sign_in
-from tests.songs.samples import count_waiting_connections
+from tests.samples import add_ready_song, add_user, count_waiting_connections, sign_in, wait_until
 
 
 def decide(client: TestClient, report: Report, decision: str) -> Response:
@@ -92,8 +91,7 @@ def test_a_decision_and_the_deletion_of_the_song_do_not_stop_each_other(
             own_song = lock_own_song(session, user, song.public_id)
             answer = threads.submit(decide, client, report, decision)
 
-            while count_waiting_connections() < 1:
-                pass
+            wait_until(lambda: count_waiting_connections() == 1)
 
             session.delete(own_song)
 

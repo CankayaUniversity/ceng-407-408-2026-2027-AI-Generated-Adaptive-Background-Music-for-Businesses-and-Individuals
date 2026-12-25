@@ -43,10 +43,10 @@ test('a song that did not work out has a reason', () => {
   })
 })
 
-test('nobody can make a song again while the team checks it', () => {
+test('a song with an unknown end can be made again', () => {
   const inReview = { ...status, state: 'needs_review' } as const
 
-  expect(findStage({ ...planned, status: inReview }).name).toBe('checked')
+  expect(findStage({ ...planned, status: inReview })).toEqual({ name: 'failed', reason: 'other' })
 })
 
 test('only a waiting song and a working song are in work', () => {

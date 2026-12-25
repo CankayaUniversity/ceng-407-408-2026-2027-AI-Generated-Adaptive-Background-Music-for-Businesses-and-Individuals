@@ -37,7 +37,7 @@ The first admin enters all settings in the admin area. Nothing goes into a file.
 1. **Site settings, site:** the web address, who runs the site and the contact address. The links in the emails use the web address, and the privacy page shows the other two.
 2. **Site settings, mail:** the mail account that sends the invitations. The app accepts it only after you saved the web address. Send a test mail. In development, use the server `mail`, the port `1025` and no encryption. All emails then arrive in the mailbox on <http://localhost:8025>.
 3. **Services, photo and text:** the address, the key and the model of a language model in OpenAI format. The model for photos must read pictures. Both can be the same model.
-4. **Services, music:** the key of ElevenLabs and the name of its music model.
+4. **Services, music:** the key of ElevenLabs, the name of its music model and how many songs the app makes at the same time. The ElevenLabs plans Starter, Creator and Pro allow two.
 5. **Budget:** the most money for one month in dollars. Without a budget, the app makes no songs.
 
 Save each service and then test it. The test of a language model asks one small question. The test of the music service only reads the subscription, so it makes no song.
@@ -70,8 +70,22 @@ In development, <http://localhost:3000/api/docs> shows all routes of the API. Th
 
 ## Limits
 
+An admin changes these limits in the admin area:
+
+| Limit | Page | Range | At the start |
+| --- | --- | --- | --- |
+| Songs that the app makes at the same time | Services | 1 to 3 | The admin chooses it |
+| Songs for each person and day | Site settings | 0 to 100 | 10 |
+| Money for one month | Budget | An amount in dollars | None |
+
+A smaller number of songs at the same time stops no song. With a larger number, waiting songs start when the next song ends, at the latest after five minutes.
+
+A day starts at midnight in Istanbul. A person can have three songs that wait or are in work. This number and all other limits are in the code.
+
+## Before the app opens
+
 - Only invited people can sign up. The terms of ElevenLabs forbid an open app without a written permission, so keep the sign-up closed.
-- Each song costs money, about $0.15 for each minute. The questions to the language models can cost money too. A person can make 10 songs each day, and an admin can change this number.
+- Each song costs money, about $0.15 for each minute. The questions to the language models can cost money too.
 - A photo goes to the company of the photo model. The app asks each person for permission first.
 - A person with legal knowledge must read the terms and the privacy page before the app opens.
 - There is no automatic backup yet.

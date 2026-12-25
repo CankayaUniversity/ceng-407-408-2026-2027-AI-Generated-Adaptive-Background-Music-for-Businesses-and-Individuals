@@ -92,7 +92,7 @@
     "wrong_login": "The email address or the password is not correct.",
     "wrong_password": "The password is not correct. Try again.",
     "photo_not_allowed": "We can look at your photo only after you allow it. You can do this in the settings.",
-    "line_is_full": "You already have {songs} songs in line. Try again when one is ready.",
+    "line_is_full": "We are still making {songs} songs for you. Try again when one is ready.",
     "song_in_work": "We are still making this song. You can delete it when it is finished.",
     "song_already_chosen": "This song is ready, or we are already making it.",
     "songs_used_up": "You have used all your songs for today. You can make new songs tomorrow.",

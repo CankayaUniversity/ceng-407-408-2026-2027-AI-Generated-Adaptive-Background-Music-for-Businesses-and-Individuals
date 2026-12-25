@@ -7,7 +7,6 @@ type FailureReason = Schema<'FailureReason'>
 export type SongStage =
   | { name: 'planned' }
   | { name: 'failed'; reason: FailureReason }
-  | { name: 'checked'; status: SongStatus }
   | { name: 'waiting'; status: SongStatus }
   | { name: 'working'; status: SongStatus }
   | { name: 'ready'; song: Schema<'SongCard'> }
@@ -22,7 +21,6 @@ export function findStage({ status }: PlannedSong): SongStage {
     case 'working':
       return { name: 'working', status }
     case 'needs_review':
-      return { name: 'checked', status }
     case 'failed':
       return { name: 'failed', reason: status.failure ?? 'other' }
     case 'ready':

@@ -16,8 +16,15 @@ from app.core.database import engine
 from app.users.models import User
 from app.users.service import lock_person
 from tests.auth.samples import EMAIL, NEW_WORDS, add_token
-from tests.samples import WORDS_TO_LOG_IN, SampleMailSender, change_user, sign_in, visit
-from tests.songs.samples import count_waiting_connections
+from tests.samples import (
+    WORDS_TO_LOG_IN,
+    SampleMailSender,
+    change_user,
+    count_waiting_connections,
+    sign_in,
+    visit,
+    wait_until,
+)
 
 WORDS_OF_A_THIEF = "words of somebody else"
 
@@ -178,8 +185,7 @@ def test_a_reset_and_a_change_do_not_stop_each_other(user: User) -> None:
             lock_person(session, user.id)
             answer = threads.submit(reset, visit(), token)
 
-            while count_waiting_connections() < 1:
-                pass
+            wait_until(lambda: count_waiting_connections() == 1)
 
             end_links(session, LinkKind.RESET, user.email)
 

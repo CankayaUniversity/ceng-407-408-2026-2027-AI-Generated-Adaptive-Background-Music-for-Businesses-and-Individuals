@@ -1,3 +1,4 @@
+import { replaceEqualDeep } from '@tanstack/react-query'
 import { useState } from 'react'
 
 type Values = Record<string, boolean | string>
@@ -16,7 +17,8 @@ export function useDraft<Saved, Fields extends Values>(
   })
 
   const savedFields = readFields(saved)
-  const changes = draft.saved === saved ? draft.changes : {}
+  const isSameData = replaceEqualDeep(draft.saved, saved) === draft.saved
+  const changes = isSameData ? draft.changes : {}
 
   return {
     fields: { ...savedFields, ...changes },

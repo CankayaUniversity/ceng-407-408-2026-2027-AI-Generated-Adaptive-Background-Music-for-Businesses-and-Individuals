@@ -386,7 +386,7 @@
     },
     "leftToday": "Bugün <left></left> şarkı daha yapabilirsiniz.",
     "usedUp": "Bugünkü tüm şarkılarınızı yaptınız. Yarın yeni şarkılar yapabilirsiniz.",
-    "lineIsFull": "{count} şarkınız sırada. Biri hazır olunca yenisini ekleyebilirsiniz."
+    "lineIsFull": "{count} şarkınız hâlâ hazırlanıyor. Biri hazır olunca yenisini ekleyebilirsiniz."
   },
   "plan": {
     "waiting": "Şarkılarınızı planlıyoruz",
@@ -416,8 +416,7 @@
     "soon": "Neredeyse hazır",
     "cancel": "Şarkıyı iptal et",
     "news": "“{title}” hazır.",
-    "canceled": "Bu şarkıdan vazgeçtiniz",
-    "checked": "Bu şarkıyı ekibimiz inceliyor"
+    "canceled": "Bu şarkıdan vazgeçtiniz"
   },
   "songFailures": {
     "artist_name": "Metinde bir sanatçının veya şarkının adı var. Onun yerine sesi anlatın.",

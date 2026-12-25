@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -7,14 +7,17 @@ from sqlalchemy.orm import Session
 
 from app.core.database import engine
 from app.notifications.models import Notification
-from app.songs.models import Song
+from app.songs.lock import lock_song
+from app.songs.models import FailureReason, Song, SongState
+from app.songs.removal import delete_songs_of_person
 from app.songs.service import find_song_status
 from app.songs.statuses import SongStatus
 from app.users.models import User
-from tests.samples import add_ready_song, add_user, sign_in
+from tests.samples import add_ready_song, sign_in
 from tests.songs.samples import (
     SampleLanguageModel,
     SampleMusicService,
+    add_finished_song,
     add_song,
     cancel,
     run,
@@ -27,14 +30,6 @@ pytestmark = pytest.mark.usefixtures("music_settings", "large_budget")
 def read_status(song: Song) -> SongStatus:
     with Session(engine) as session:
         return find_song_status(session, session.get_one(User, song.user_id), song.public_id)
-
-
-def add_finished_song(seconds: int) -> None:
-    now = datetime.now(UTC)
-
-    add_ready_song(
-        add_user(), length_ms=30_000, started_at=now - timedelta(seconds=seconds), ended_at=now
-    )
 
 
 def start_earlier(song: Song, seconds: int) -> None:
@@ -81,6 +76,25 @@ def test_a_song_in_line_without_a_song_in_work_starts_soon() -> None:
     assert read_status(waiting).seconds_left == 60
 
 
+def delete_with_its_maker(song: Song) -> None:
+    with Session(engine) as session, session.begin():
+        delete_songs_of_person(session, session.get_one(User, song.user_id))
+
+
+@pytest.mark.parametrize("drop", [cancel, delete_with_its_maker])
+def test_a_song_in_line_waits_for_the_request_of_a_dropped_song(
+    drop: Callable[[Song], None],
+) -> None:
+    save_music_settings(songs_at_once=1)
+    add_finished_song(60)
+    first, second = add_song(), add_song()
+
+    with lock_song(first.id):
+        drop(first)
+
+        assert read_status(second).seconds_left == pytest.approx(120, abs=2)
+
+
 @pytest.mark.parametrize(("seconds_in_work", "left"), [(20, 40), (500, 0)])
 def test_the_time_of_a_song_in_work_gets_shorter(seconds_in_work: int, left: int) -> None:
     add_finished_song(60)
@@ -119,6 +133,23 @@ def test_a_song_that_did_not_work_tells_its_maker_one_time(
 
     assert song.state == state
     assert list_news(user) == [("song_failed", song.id)]
+
+
+@pytest.mark.parametrize(
+    ("state", "reason"),
+    [
+        *((SongState.FAILED, reason) for reason in FailureReason),
+        (SongState.NEEDS_REVIEW, None),
+    ],
+)
+def test_a_status_has_the_reason_of_a_failure(
+    user: User, state: SongState, reason: FailureReason | None
+) -> None:
+    song = add_ready_song(user, state=state, failure_reason=reason)
+
+    status = sign_in(user).get(f"/api/songs/{song.public_id}/status").json()
+
+    assert (status["state"], status["failure"], status["song"]) == (state, reason, None)
 
 
 def test_a_canceled_song_sends_no_message(user: User) -> None:

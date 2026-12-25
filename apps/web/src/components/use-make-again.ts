@@ -2,18 +2,20 @@ import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
 
 import { api } from '@/lib/api/browser'
+import { useFailureText } from '@/lib/use-failure-text'
 
 import { useMessages } from './use-messages'
 
 export function useMakeAgain(songId: string, title: string) {
   const text = useTranslations('song')
+  const describeFailure = useFailureText()
   const { showMessage, showProblem } = useMessages()
   const requestId = useRef<string>(null)
 
   const repetition = api.useMutation('post', '/api/songs/{song_id}/again', {
-    onSuccess: () => {
+    onSuccess: ({ failure }) => {
       requestId.current = null
-      showMessage(text('againStarted', { title }))
+      showMessage(failure ? describeFailure(failure) : text('againStarted', { title }))
     },
     onError: showProblem,
   })

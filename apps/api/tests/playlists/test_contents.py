@@ -1,7 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
+import pytest
 import sqlalchemy as sa
+from sqlalchemy.orm import Session
 
 from app.core.database import engine
 from app.playlists.models import PlaylistSong
@@ -9,7 +11,7 @@ from app.playlists.schemas import MOST_SONGS
 from app.songs.models import Song
 from app.users.models import User
 from tests.playlists.samples import add_playlist, find_address, list_songs, write_ids
-from tests.samples import add_ready_song, sign_in
+from tests.samples import add_ready_song, count_waiting_connections, sign_in, wait_until
 
 
 def add_songs(user: User, *titles: str) -> list[Song]:
@@ -136,3 +138,27 @@ def test_requests_at_the_same_time_lose_no_song(user: User) -> None:
     assert answers == [200] * 4
     assert set(list_songs(playlist)) == {"First", "Second", "Third", "Fourth"}
     assert sorted(places) == [0, 1, 2, 3]
+
+
+@pytest.mark.parametrize(("method", "path"), [("PUT", "/songs"), ("POST", "/copy"), ("PATCH", "")])
+def test_the_songs_of_a_playlist_are_locked_in_the_order_of_their_ids(
+    user: User, method: str, path: str
+) -> None:
+    first, second = add_songs(user, "First", "Second")
+    playlist = add_playlist(user, second, first)
+    address = f"{find_address(playlist)}{path}"
+    share = {"visibility": "public", "shares_private_songs": True}
+    body = share if method == "PATCH" else write_ids(second, first)
+    client = sign_in(user)
+
+    with ThreadPoolExecutor(max_workers=1) as threads:
+        with Session(engine) as session, session.begin():
+            session.get_one(Song, first.id, with_for_update=True)
+            answer = threads.submit(client.request, method, address, json=body)
+            wait_until(lambda: count_waiting_connections() == 1)
+
+            session.get_one(Song, second.id, with_for_update={"nowait": True})
+
+        entries = answer.result(10).json()["entries"]
+
+    assert [entry["song"]["title"] for entry in entries] == ["Second", "First"]

@@ -117,6 +117,19 @@ test('a second try after a lost connection sends the same request id', async ({ 
   expect(requests[1]).toBe(requests[0])
 })
 
+for (const { state, place, words } of [
+  { state: 'waiting', place: 3, words: '2 songs are before yours' },
+  { state: 'working', place: null, words: 'Making your song' },
+]) {
+  test(`a person reads "${words}"`, async ({ page }) => {
+    await answerForPlans(page, async () => ({ ...waiting, state, place_in_line: place }))
+    await page.goto(`/create?plan=${planId}`)
+    await page.getByRole('button', { name: 'Make this song: Song 1' }).click()
+
+    await expect(page.getByText(words)).toBeVisible()
+  })
+}
+
 test('a song that did not work out shows the reason and another button', async ({ page }) => {
   await answerForPlans(page, async () => ({
     ...waiting,

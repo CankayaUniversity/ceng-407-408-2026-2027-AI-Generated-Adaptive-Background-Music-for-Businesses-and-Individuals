@@ -57,7 +57,7 @@ export function MusicForm({ saved }: { saved: Schema<'SavedProvider'> | undefine
 
       <TextField
         label={text('songsAtOnce')}
-        hint={text('songsAtOnceHint')}
+        hint={text('songsAtOnceHint', { most: mostSongsAtOnce })}
         type="number"
         inputMode="numeric"
         required

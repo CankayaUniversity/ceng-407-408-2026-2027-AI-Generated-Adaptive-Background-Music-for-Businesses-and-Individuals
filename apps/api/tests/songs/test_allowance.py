@@ -13,16 +13,15 @@ from app.core.database import engine
 from app.songs.allowance import LineIsFull, SongsUsedUp, find_song_allowance
 from app.songs.models import Song, Work, WorkKind, WorkResult
 from app.users.models import User
-from tests.samples import add_ready_song, save, sign_in, write_site_choices
-from tests.songs.samples import (
-    PRICE,
-    SampleMusicService,
-    add_song,
-    cancel,
+from tests.samples import (
+    add_ready_song,
     count_waiting_connections,
-    find_song,
-    run,
+    save,
+    sign_in,
+    wait_until,
+    write_site_choices,
 )
+from tests.songs.samples import PRICE, SampleMusicService, add_song, cancel, find_song, run
 
 pytestmark = pytest.mark.usefixtures("music_settings")
 
@@ -176,8 +175,7 @@ def test_two_requests_at_the_same_time_with_one_song_left_make_one_song(user: Us
 
             answers = threads.map(ask, range(2))
 
-            while count_waiting_connections() < 2:
-                pass
+            wait_until(lambda: count_waiting_connections() == 2)
 
         assert sorted(answers) == [202, 409]
 

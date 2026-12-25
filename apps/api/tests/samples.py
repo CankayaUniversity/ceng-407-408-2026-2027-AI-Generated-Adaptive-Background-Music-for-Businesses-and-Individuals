@@ -1,6 +1,7 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
+from time import monotonic, sleep
 from uuid import uuid4
 
 import sqlalchemy as sa
@@ -148,3 +149,22 @@ def count_queries() -> Iterator[list[str]]:
         yield queries
     finally:
         sa.event.remove(engine, "before_cursor_execute", add_query)
+
+
+def count_waiting_connections() -> int:
+    query = sa.text(
+        "SELECT pid FROM pg_stat_activity"
+        " WHERE datname = current_database() AND wait_event_type = 'Lock'"
+    )
+
+    with engine.connect() as connection:
+        return len(connection.execute(query).all())
+
+
+def wait_until(is_done: Callable[[], bool]) -> None:
+    last_time = monotonic() + 30
+
+    while not is_done():
+        assert monotonic() < last_time
+
+        sleep(0.05)

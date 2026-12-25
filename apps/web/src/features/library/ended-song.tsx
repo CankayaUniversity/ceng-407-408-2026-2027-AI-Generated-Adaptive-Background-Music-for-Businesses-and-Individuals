@@ -14,7 +14,12 @@ type EndedSongProps = {
 }
 
 function canWorkNextTime({ state, failure }: Schema<'SongStatus'>): boolean {
-  return state === 'canceled' || failure === 'unavailable' || failure === 'other'
+  return (
+    state === 'canceled' ||
+    state === 'needs_review' ||
+    failure === 'unavailable' ||
+    failure === 'other'
+  )
 }
 
 export function EndedSong({ title, status, onRemove }: EndedSongProps) {
@@ -26,12 +31,11 @@ export function EndedSong({ title, status, onRemove }: EndedSongProps) {
     switch (status.state) {
       case 'canceled':
         return text('songProgress.canceled')
-      case 'needs_review':
-        return text('songProgress.checked')
       case 'waiting':
       case 'working':
       case 'ready':
       case 'failed':
+      case 'needs_review':
         return describeFailure(status.failure ?? 'other')
     }
   }

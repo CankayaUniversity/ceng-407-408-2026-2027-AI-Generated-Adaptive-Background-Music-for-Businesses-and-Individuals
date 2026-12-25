@@ -6,7 +6,7 @@ import sys
 import threading
 import warnings
 from collections.abc import AsyncIterator, Iterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 
 import httpx2
@@ -100,37 +100,43 @@ def listener() -> Iterator[socket.socket]:
         yield server_socket
 
 
-def start_server(listener: socket.socket, *target: str) -> subprocess.Popen[str]:
+@contextmanager
+def run_server(listener: socket.socket, *target: str) -> Iterator[subprocess.Popen[str]]:
     command = [sys.executable, "-m", "uvicorn", *target]
 
-    return subprocess.Popen(
+    with subprocess.Popen(
         [*command, "--fd", str(listener.fileno()), "--no-server-header"],
         cwd=API_FOLDER,
         pass_fds=[listener.fileno()],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
-    )
+    ) as server:
+        try:
+            yield server
+        finally:
+            server.kill()
 
 
 def test_a_server_writes_no_personal_data(listener: socket.socket) -> None:
-    server = start_server(listener, "tests.core.test_logs:make_example_api", "--factory")
     address = f"http://127.0.0.1:{listener.getsockname()[1]}"
 
-    with httpx2.Client(
-        base_url=address, timeout=30, cookies={"session": "secret-cookie"}
-    ) as client:
-        answers = [
-            client.post(
-                "/api/people/secret-path?token=secret-query",
-                json={"email": EMAIL},
-                headers={"X-Forwarded-For": "203.0.113.7"},
-            )
-            for _ in range(2)
-        ]
+    with run_server(listener, "tests.core.test_logs:make_example_api", "--factory") as server:
+        with httpx2.Client(
+            base_url=address, timeout=30, cookies={"session": "secret-cookie"}
+        ) as client:
+            answers = [
+                client.post(
+                    "/api/people/secret-path?token=secret-query",
+                    json={"email": EMAIL},
+                    headers={"X-Forwarded-For": "203.0.113.7"},
+                )
+                for _ in range(2)
+            ]
 
-    server.terminate()
-    output, errors = server.communicate(timeout=30)
+        server.terminate()
+        output, errors = server.communicate(timeout=30)
+
     lines = [json.loads(line) for line in output.splitlines()]
     requests = [line for line in lines if line["message"] == "request"]
     failures = [line for line in lines if line["message"] == "Exception in ASGI application"]
@@ -161,9 +167,10 @@ def test_a_server_writes_no_personal_data(listener: socket.socket) -> None:
 
 
 def test_a_failed_start_writes_no_text_of_the_error(listener: socket.socket) -> None:
-    server = start_server(listener, "tests.core.test_logs:make_api_that_cannot_start", "--factory")
+    target = "tests.core.test_logs:make_api_that_cannot_start"
 
-    output, errors = server.communicate(timeout=30)
+    with run_server(listener, target, "--factory") as server:
+        output, errors = server.communicate(timeout=30)
 
     assert EMAIL not in output + errors
     assert errors == ""
@@ -173,14 +180,15 @@ def test_a_failed_start_writes_no_text_of_the_error(listener: socket.socket) -> 
 
 
 def test_the_real_app_writes_only_safe_json_lines(listener: socket.socket) -> None:
-    server = start_server(listener, "app.main:app")
     address = f"http://127.0.0.1:{listener.getsockname()[1]}"
 
-    with httpx2.Client(base_url=address, timeout=30) as client:
-        answer = client.get("/api/health?token=secret-query")
+    with run_server(listener, "app.main:app") as server:
+        with httpx2.Client(base_url=address, timeout=30) as client:
+            answer = client.get("/api/health?token=secret-query")
 
-    server.terminate()
-    output, errors = server.communicate(timeout=30)
+        server.terminate()
+        output, errors = server.communicate(timeout=30)
+
     messages = [json.loads(line).get("message") for line in output.splitlines()]
 
     assert answer.status_code == 200

@@ -26,23 +26,20 @@ from app.users.models import User
 from app.users.schemas import Role
 from tests.auth.samples import add_token
 from tests.playlists.samples import add_playlist
-from tests.reports.samples import add_report
+from tests.reports.samples import add_report, add_song_report
 from tests.samples import (
     WORDS_TO_LOG_IN,
     SampleMailSender,
     add_ready_song,
     add_user,
     change_user,
+    count_waiting_connections,
     save,
     sign_in,
     visit,
+    wait_until,
 )
-from tests.songs.samples import (
-    SampleLanguageModel,
-    SampleMusicService,
-    add_song,
-    count_waiting_connections,
-)
+from tests.songs.samples import SampleLanguageModel, SampleMusicService, add_song
 
 type RunTasks = Callable[[], None]
 
@@ -153,8 +150,7 @@ def test_a_new_song_waits_for_the_deletion_of_the_account(user: User) -> None:
             delete_person(session, session.get_one(User, user.id))
             answer = threads.submit(client.post, "/api/songs", json=body)
 
-            while count_waiting_connections() < 1:
-                pass
+            wait_until(lambda: count_waiting_connections() == 1)
 
         assert answer.result(10).status_code == 404
 
@@ -172,8 +168,7 @@ def test_the_deletion_of_the_account_waits_for_a_new_song(user: User) -> None:
             add_song_of(session, session.get_one(User, user.id), song)
             answer = threads.submit(delete, client)
 
-            while count_waiting_connections() < 1:
-                pass
+            wait_until(lambda: count_waiting_connections() == 1)
 
         assert answer.result(10).status_code == 204
 
@@ -196,14 +191,32 @@ def add_plan(user: User) -> SavedPlan:
     )
 
 
+def add_copy_of_another_person(first_maker: User) -> Playlist:
+    return add_playlist(add_user(), first_maker_id=first_maker.id)
+
+
+def add_reported_song(reporter: User) -> Song:
+    song = add_ready_song(add_user())
+    add_song_report(reporter, song)
+
+    return song
+
+
 @pytest.mark.usefixtures("empty_queue")
 @pytest.mark.parametrize(
     "add_row",
-    [add_plan, add_playlist, lambda user: add_report(user, kind="question", words="Hello")],
-    ids=["plan", "playlist", "report"],
+    [
+        add_plan,
+        add_playlist,
+        add_copy_of_another_person,
+        add_ready_song,
+        add_reported_song,
+        lambda user: add_report(user, kind="question", words="Hello"),
+    ],
+    ids=["plan", "playlist", "copy", "song", "reported song", "report"],
 )
 def test_the_deletion_of_the_account_waits_for_work_on_its_rows(
-    user: User, add_row: Callable[[User], SavedPlan | Playlist | Report]
+    user: User, add_row: Callable[[User], SavedPlan | Playlist | Song | Report]
 ) -> None:
     row = add_row(user)
     client = sign_in(user)
@@ -213,15 +226,14 @@ def test_the_deletion_of_the_account_waits_for_work_on_its_rows(
             session.get_one(type(row), row.id, with_for_update=True)
             answer = threads.submit(delete, client)
 
-            while count_waiting_connections() < 1:
-                pass
+            wait_until(lambda: count_waiting_connections() == 1)
 
             notify(session, user.id, NotificationKind.REPORT_DECIDED)
             session.flush()
 
         assert answer.result(10).status_code == 204
 
-    assert find_all(User) == []
+    assert user.id not in [found.id for found in find_all(User)]
 
 
 def test_the_password_is_needed(user: User) -> None:

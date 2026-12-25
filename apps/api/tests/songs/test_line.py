@@ -1,7 +1,6 @@
 import json
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from threading import Lock
 from time import sleep
@@ -18,23 +17,24 @@ from app.core.queue import MOST_SONGS_AT_ONCE, Queue, queue
 from app.core.tasks import run_lost_tasks_again
 from app.songs import tasks
 from app.songs.line import SONGS_FOR_THE_USUAL_TIME, find_place_in_line, find_usual_seconds
-from app.songs.models import FailureReason, Song, SongState, WorkKind
+from app.songs.models import Song, SongState, WorkKind
 from app.songs.removal import delete_songs_of_person
-from app.songs.service import SongAlreadyEnded
+from app.songs.service import SongAlreadyEnded, lock_own_song
+from app.songs.states import change_state
 from app.songs.tasks import make_waiting_song, take_care_of_songs
 from app.users.models import User
-from tests.samples import add_ready_song, add_user
+from tests.samples import count_waiting_connections, wait_until
 from tests.songs.samples import (
     SampleLanguageModel,
     SampleMusicService,
+    add_finished_song,
     add_song,
     answer_with,
     cancel,
-    count_waiting_connections,
     find_song,
     find_work,
+    is_unavailable,
     save_music_settings,
-    wait_until,
 )
 from tests.songs.slow_worker import start_slow_worker
 
@@ -85,6 +85,11 @@ def find_states(songs: list[Song]) -> list[SongState]:
 def find_place(song: Song) -> int | None:
     with Session(engine) as session:
         return find_place_in_line(session, session.get_one(Song, song.id))
+
+
+def delete_songs(user: User) -> None:
+    with Session(engine) as session, session.begin():
+        delete_songs_of_person(session, user)
 
 
 def test_five_songs_with_two_places_are_made_in_order(
@@ -194,9 +199,7 @@ def test_the_request_of_a_deleted_song_keeps_its_place_until_it_ends(
 
     def delete_first() -> None:
         if not states:
-            with Session(engine) as session, session.begin():
-                delete_songs_of_person(session, user)
-
+            delete_songs(user)
             tasks.fill_free_places()
             states.append(find_song(second).state)
 
@@ -215,6 +218,23 @@ def test_a_canceled_song_without_a_request_gives_its_place_away() -> None:
     cancel(first)
 
     assert find_song(second).state is SongState.WORKING
+
+
+def test_a_deleted_song_without_a_request_gives_its_place_away(
+    user: User, use_services: UseServices, run_waiting_tasks: RunTasks
+) -> None:
+    save_music_settings(songs_at_once=1)
+    use_services(SampleLanguageModel(), SampleMusicService(ServiceBusy()))
+    add_song(user=user)
+    second = add_song()
+    run_waiting_tasks()
+
+    assert find_song(second).state is SongState.WAITING
+
+    delete_songs(user)
+    run_waiting_tasks()
+
+    assert find_song(second).state is SongState.READY
 
 
 @pytest.mark.parametrize("is_canceled", [False, True])
@@ -271,12 +291,6 @@ def test_the_care_starts_a_line_that_stopped(
 
     assert find_song(second).state is SongState.READY
     assert find_song(second).restarts == 0
-
-
-def is_unavailable(song: Song) -> bool:
-    found = find_song(song)
-
-    return found.state is SongState.FAILED and found.failure_reason is FailureReason.UNAVAILABLE
 
 
 def test_without_music_settings_a_song_fails_at_once(find_task_states: FindTaskStates) -> None:
@@ -348,19 +362,38 @@ def cancel_if_open(song: Song) -> None:
 def test_an_end_and_a_cancel_at_the_same_time_do_not_block_each_other(
     use_services: UseServices,
 ) -> None:
+    save_music_settings(songs_at_once=1)
     use_services(EchoLanguageModel(), SampleMusicService())
 
-    with ThreadPoolExecutor(max_workers=4) as threads:
+    with ThreadPoolExecutor(max_workers=8) as threads:
         for number in range(10):
-            songs = [add_song(wish=f"Song {number} {part}") for part in range(2)]
-            actions = [
-                threads.submit(action, song) for song in songs for action in (end, cancel_if_open)
-            ]
+            songs = [add_song(wish=f"Song {number} {part}") for part in range(5)]
+            cancels = [threads.submit(cancel_if_open, song) for song in reversed(songs)]
+            actions = cancels + [threads.submit(end, song) for song in songs[:2]]
 
             for action in actions:
                 action.result(20)
 
             assert set(find_states(songs)) <= {SongState.READY, SongState.CANCELED}
+
+
+def test_a_song_that_is_canceled_while_the_line_moves_never_starts(user: User) -> None:
+    save_music_settings(songs_at_once=1)
+    add_song()
+    waiting = add_song(user=user)
+    save_music_settings(songs_at_once=2)
+
+    with ThreadPoolExecutor(max_workers=1) as threads:
+        with Session(engine) as session, session.begin():
+            song = lock_own_song(session, user, waiting.public_id)
+            fill = threads.submit(tasks.fill_free_places)
+            wait_until(lambda: count_waiting_connections() == 1)
+
+            change_state(session, song, SongState.CANCELED)
+
+        fill.result(10)
+
+    assert find_song(waiting).state is SongState.CANCELED
 
 
 def test_the_place_counts_only_songs_that_wait() -> None:
@@ -374,34 +407,43 @@ def test_the_place_counts_only_songs_that_wait() -> None:
     assert [find_place(song) for song in (first, second, third)] == [None, 1, 2]
 
 
-def add_finished_song(seconds: int, hours_ago: int, length_ms: int = 30_000) -> None:
-    ended_at = datetime.now(UTC) - timedelta(hours=hours_ago)
+def test_a_song_that_starts_after_it_was_read_is_still_next() -> None:
+    save_music_settings(songs_at_once=1)
+    first, second = add_song(), add_song()
 
-    add_ready_song(
-        add_user(),
-        length_ms=length_ms,
-        started_at=ended_at - timedelta(seconds=seconds),
-        ended_at=ended_at,
-    )
+    with Session(engine) as session:
+        read_before_the_start = session.get_one(Song, second.id)
+
+        cancel(first)
+
+        assert find_song(second).state is SongState.WORKING
+        assert find_place_in_line(session, read_before_the_start) == 1
 
 
-def test_the_usual_time_is_the_middle_of_the_last_ready_songs_of_a_similar_length() -> None:
-    def find() -> int | None:
-        with Session(engine) as session:
-            return find_usual_seconds(session, length_ms=30_000)
+def find_usual_time() -> int | None:
+    with Session(engine) as session:
+        return find_usual_seconds(session, length_ms=30_000)
 
+
+def test_the_usual_time_is_the_middle_of_the_ready_songs_of_a_similar_length() -> None:
     add_song()
 
-    assert find() is None
+    assert find_usual_time() is None
 
     for seconds in (40, 50, 600):
-        add_finished_song(seconds, hours_ago=2)
+        add_finished_song(seconds)
 
-    add_finished_song(300, hours_ago=1, length_ms=300_000)
+    add_finished_song(300, length_ms=300_000)
 
-    assert find() == 50
+    for state in (SongState.CANCELED, SongState.NEEDS_REVIEW):
+        add_finished_song(300, state=state)
 
-    for _ in range(SONGS_FOR_THE_USUAL_TIME):
-        add_finished_song(30, hours_ago=1)
+    assert find_usual_time() == 50
 
-    assert find() == 30
+
+def test_only_the_last_songs_set_the_usual_time() -> None:
+    for seconds, hours_ago in ((500, 2), (60, 1)):
+        for _ in range(SONGS_FOR_THE_USUAL_TIME):
+            add_finished_song(seconds, hours_ago)
+
+    assert find_usual_time() == 60

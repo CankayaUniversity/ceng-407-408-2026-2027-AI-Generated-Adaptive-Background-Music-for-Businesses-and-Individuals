@@ -12,6 +12,7 @@ from app.core.errors import AppError
 from app.plans.models import SavedPlan
 from app.playlists.models import Playlist
 from app.reports.models import Report
+from app.songs.models import Song
 from app.songs.removal import delete_songs_of_person
 from app.users.models import User
 from app.users.schemas import Role
@@ -39,7 +40,9 @@ def check_not_last_admin(session: Session, user: User) -> None:
 
 
 def lock_rows(
-    session: Session, row: type[SavedPlan | Playlist | Report], *conditions: sa.ColumnElement[bool]
+    session: Session,
+    row: type[SavedPlan | Playlist | Song | Report],
+    *conditions: sa.ColumnElement[bool],
 ) -> None:
     session.scalars(
         sa.select(row.id).where(sa.or_(*conditions)).order_by(row.id).with_for_update()
@@ -47,9 +50,12 @@ def lock_rows(
 
 
 def delete_person(session: Session, user: User) -> None:
+    reported_songs = sa.select(Report.song_id).where(Report.reporter_id == user.id)
+
     lock_person(session, user.id)
     lock_rows(session, SavedPlan, SavedPlan.user_id == user.id)
-    lock_rows(session, Playlist, Playlist.user_id == user.id)
+    lock_rows(session, Playlist, Playlist.user_id == user.id, Playlist.first_maker_id == user.id)
+    lock_rows(session, Song, Song.user_id == user.id, Song.id.in_(reported_songs))
 
     file_names = delete_songs_of_person(session, user)
 

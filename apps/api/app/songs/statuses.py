@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.moods.schemas import Scores
 from app.songs.cards import SongCard, make_song_cards
-from app.songs.line import find_place_in_line, find_songs_with_a_place, find_usual_seconds
+from app.songs.line import find_place_in_line, find_starts_of_taken_places, find_usual_seconds
 from app.songs.models import FailureReason, Song, SongState
 from app.songs.states import OPEN_STATES
 from app.users.models import User
@@ -23,18 +23,18 @@ class SongStatus(Scores):
     song: SongCard | None
 
 
-def find_seconds_to_end(song: Song, usual_seconds: int) -> float:
-    if song.started_at is None:
+def find_seconds_to_end(started_at: datetime | None, usual_seconds: int) -> float:
+    if started_at is None:
         return usual_seconds
 
-    seconds_in_work = (datetime.now(UTC) - song.started_at).total_seconds()
+    seconds_in_work = (datetime.now(UTC) - started_at).total_seconds()
 
     return max(usual_seconds - seconds_in_work, 0)
 
 
 def find_seconds_to_start(session: Session, place_in_line: int, usual_seconds: int) -> float:
-    songs = find_songs_with_a_place(session)
-    seconds_to_free_places = [find_seconds_to_end(song, usual_seconds) for song in songs] or [0]
+    starts = find_starts_of_taken_places(session)
+    seconds_to_free_places = [find_seconds_to_end(start, usual_seconds) for start in starts] or [0]
 
     rounds, place = divmod(place_in_line - 1, len(seconds_to_free_places))
 
@@ -51,7 +51,7 @@ def find_progress(session: Session, song: Song) -> tuple[int | None, int | None]
     if usual_seconds is None:
         return place_in_line, None
 
-    seconds_left = find_seconds_to_end(song, usual_seconds)
+    seconds_left = find_seconds_to_end(song.started_at, usual_seconds)
 
     if place_in_line is not None:
         seconds_left += find_seconds_to_start(session, place_in_line, usual_seconds)

@@ -2,7 +2,6 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from time import monotonic, sleep
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -21,13 +20,13 @@ from app.core.database import engine
 from app.songs.budget import round_cost
 from app.songs.making import TryAgainLater
 from app.songs.models import FailureReason, Song, SongState, Work, WorkKind
+from tests.samples import count_waiting_connections, wait_until
 from tests.songs.samples import (
     SampleLanguageModel,
     SampleMusicService,
     add_song,
     answer_with,
     cancel,
-    count_waiting_connections,
     find_song,
     find_work,
     run,
@@ -109,15 +108,6 @@ def test_a_stopped_song_stays_stopped_when_the_budget_grows(set_budget: SetBudge
     assert make(add_song(), music).state is SongState.READY
 
 
-def wait_for_waiting_connections(count: int) -> None:
-    last_time = monotonic() + 10
-
-    while count_waiting_connections() < count:
-        assert monotonic() < last_time
-
-        sleep(0.01)
-
-
 def test_two_songs_at_the_same_time_cannot_pass_the_budget_together(
     set_budget: SetBudget,
 ) -> None:
@@ -130,7 +120,7 @@ def test_two_songs_at_the_same_time_cannot_pass_the_budget_together(
             session.execute(sa.select(SiteSettings).with_for_update())
 
             runs = [threads.submit(make, song, music) for song in songs]
-            wait_for_waiting_connections(2)
+            wait_until(lambda: count_waiting_connections() == 2)
 
         states = {made.result(10).state for made in runs}
 
