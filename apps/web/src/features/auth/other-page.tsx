@@ -12,7 +12,7 @@ type OtherPageProps = {
 export function OtherPage({ question, href, label }: OtherPageProps) {
   return (
     <p className={styles.line}>
-      {question}
+      <span className={styles.question}>{question}</span>
 
       <Link className={styles.link} href={href}>
         {label}

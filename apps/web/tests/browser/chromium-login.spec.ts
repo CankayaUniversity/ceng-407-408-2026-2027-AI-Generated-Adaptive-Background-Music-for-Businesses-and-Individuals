@@ -2,6 +2,25 @@ import { expect, test } from '@playwright/test'
 
 import { password } from './people'
 
+test('the password and sign-up links share a row', async ({ page }) => {
+  await page.goto('/login')
+  await page.evaluate(() => document.fonts.ready)
+
+  const main = page.getByRole('main')
+  const forgot = main.getByRole('link', { name: 'Şifremi unuttum' })
+  const signUp = main.getByRole('link', { name: 'Hesap aç' })
+
+  await expect(forgot).toHaveAttribute('href', '/forgot-password')
+  await expect(signUp).toHaveAttribute('href', '/sign-up')
+
+  const positions = await forgot
+    .or(signUp)
+    .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top))
+
+  expect(positions).toHaveLength(2)
+  expect(positions[0]).toBe(positions[1])
+})
+
 test('a wrong password shows a message and the right one opens the app', async ({ page }) => {
   await page.goto('/login?next=/library')
 
