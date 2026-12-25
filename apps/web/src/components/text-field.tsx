@@ -18,6 +18,7 @@ export type TextFieldProps = FieldTexts &
 
 export function TextField({
   label,
+  hideLabel,
   isOptional,
   hint,
   problem,
@@ -27,7 +28,13 @@ export function TextField({
   ...input
 }: TextFieldProps) {
   return (
-    <Field label={label} isOptional={isOptional} hint={hint} problem={problem}>
+    <Field
+      label={label}
+      hideLabel={hideLabel}
+      isOptional={isOptional}
+      hint={hint}
+      problem={problem}
+    >
       {(field) => (
         <div className={styles.line}>
           <input

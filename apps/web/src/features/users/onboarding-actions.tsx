@@ -1,12 +1,11 @@
+import { ArrowRightIcon, CheckIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/components/button'
 
 import styles from './onboarding-actions.module.css'
-import { onboardingSteps, type OnboardingStep } from './onboarding-steps'
 
 type OnboardingActionsProps = {
-  step: OnboardingStep
   isLast: boolean
   isWaiting: boolean
   canContinue: boolean
@@ -15,7 +14,6 @@ type OnboardingActionsProps = {
 }
 
 export function OnboardingActions({
-  step,
   isLast,
   isWaiting,
   canContinue,
@@ -23,19 +21,13 @@ export function OnboardingActions({
   onSkip,
 }: OnboardingActionsProps) {
   const text = useTranslations()
+  const Icon = isLast ? CheckIcon : ArrowRightIcon
 
   return (
     <footer className={styles.actions}>
       <Button look="quiet" disabled={isWaiting} onClick={onSkip}>
         {text('onboarding.skip')}
       </Button>
-
-      <span className={styles.count} aria-hidden="true">
-        {text('onboarding.count', {
-          step: onboardingSteps.indexOf(step) + 1,
-          total: onboardingSteps.length,
-        })}
-      </span>
 
       {onBack && (
         <Button disabled={isWaiting} onClick={onBack}>
@@ -45,6 +37,8 @@ export function OnboardingActions({
 
       <Button type="submit" look="primary" disabled={!canContinue || isWaiting}>
         {text(isLast ? 'onboarding.finish' : 'onboarding.next')}
+
+        <Icon aria-hidden="true" />
       </Button>
     </footer>
   )

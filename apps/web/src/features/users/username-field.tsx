@@ -8,12 +8,13 @@ import type { UsernameCheck } from './use-username'
 import styles from './username-field.module.css'
 
 type UsernameFieldProps = {
+  hideLabel?: boolean
   value: string
   onChange: (value: string) => void
   check: UsernameCheck
 }
 
-export function UsernameField({ value, onChange, check }: UsernameFieldProps) {
+export function UsernameField({ hideLabel = false, value, onChange, check }: UsernameFieldProps) {
   const text = useTranslations('users.username')
   const describe = useProblemText()
 
@@ -35,6 +36,7 @@ export function UsernameField({ value, onChange, check }: UsernameFieldProps) {
 
   return (
     <TextField
+      hideLabel={hideLabel}
       label={text('label')}
       hint={text('hint', { shortest: shortestUsername, longest: longestUsername })}
       autoComplete="off"

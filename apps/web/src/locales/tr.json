@@ -776,7 +776,6 @@
     "title": "Zonedio’ya hoş geldiniz",
     "description": "Müzik size uysun diye üç kısa soru.",
     "progress": "Sorular",
-    "count": "{step} / {total}",
     "skip": "Atla",
     "next": "Devam",
     "finish": "Bitir",

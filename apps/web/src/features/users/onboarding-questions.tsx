@@ -33,6 +33,7 @@ export function OnboardingQuestions(onboarding: OnboardingQuestionsProps) {
   const questions = {
     username: (
       <UsernameField
+        hideLabel
         value={answers.username}
         check={username}
         onChange={(name) => answer({ username: name })}
@@ -60,9 +61,11 @@ export function OnboardingQuestions(onboarding: OnboardingQuestionsProps) {
         }
       }}
     >
-      <PageHeader title={text('title')} description={text('description')} />
+      <div className={styles.intro}>
+        <PageHeader title={text('title')} description={text('description')} />
 
-      <OnboardingProgress step={step} />
+        <OnboardingProgress step={step} />
+      </div>
 
       <div className={styles.slides}>
         <AnimatePresence initial={false} custom={direction}>
@@ -78,7 +81,6 @@ export function OnboardingQuestions(onboarding: OnboardingQuestionsProps) {
       </div>
 
       <OnboardingActions
-        step={step}
         isLast={onboarding.isLast}
         isWaiting={isWaiting}
         canContinue={canContinue}

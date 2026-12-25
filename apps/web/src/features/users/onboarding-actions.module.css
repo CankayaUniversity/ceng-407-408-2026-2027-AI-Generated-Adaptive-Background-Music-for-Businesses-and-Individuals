@@ -1,19 +1,29 @@
 .actions {
-  composes: surface from '../../components/card.module.css';
   position: sticky;
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  bottom: 0;
   z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
-  padding: 0.5rem;
+  padding: 1rem var(--inset) calc(1rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--color-surface);
 }
 
-.count {
-  margin-left: auto;
-  padding-inline: 0.25rem;
+.actions button {
+  min-height: 2.75rem;
+}
+
+.actions button:first-child {
+  margin-right: auto;
+  margin-left: -0.75rem;
   color: var(--color-text-soft);
-  white-space: nowrap;
+}
+
+.actions button[type='submit'] {
+  min-width: clamp(6rem, 20cqi, 8rem);
 }
 
 @media (height < 32rem) {

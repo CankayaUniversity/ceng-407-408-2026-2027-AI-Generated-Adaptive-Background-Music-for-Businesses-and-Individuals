@@ -1,3 +1,4 @@
+import { CheckIcon } from '@heroicons/react/24/outline'
 import { clsx } from 'clsx'
 import { useTranslations } from 'next-intl'
 
@@ -16,7 +17,9 @@ export function OnboardingProgress({ step }: { step: OnboardingStep }) {
           className={clsx(styles.step, place <= current && styles.reached)}
           aria-current={place === current ? 'step' : undefined}
         >
-          <span className={styles.number}>{place + 1}</span>
+          <span className={styles.number} aria-hidden="true">
+            {place < current ? <CheckIcon /> : place + 1}
+          </span>
 
           <span>{text(`steps.${name}.label`)}</span>
         </li>
