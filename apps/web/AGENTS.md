@@ -26,6 +26,7 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 - `openWindow` from `src/components/windows/window-store.ts` opens the windows that all pages share: add to a playlist, share, report, rename a song and delete a song. `SongList` has the menu of a song in each row.
 - A request that the person did not start uses `backgroundApi`. It never opens the login, so that the music does not stop.
 - Add `'use client'` only to the component that needs it.
+- A text field can get text before the scripts of the page arrive. `TextField`, `TextArea` and `SearchField` take this text with `useEarlyText`. A new kind of text field uses it too.
 - All text is in `src/locales/tr.json` and `src/locales/en.json`. Turkish is the default, and the cookie `language` holds the choice of the user. Names of pages are in `pages`, and texts that two parts use are in `shared`. A test fails when a language has no such text or when a text has two names.
 - The source of each page contains all texts of these files. Thus the texts of the admin area go to `src/locales/admin`, and only the admin layout loads them.
 - The terms and the privacy notice are in `src/locales/legal`. If the app starts to use other personal data, another cookie or another service, change the notice in the same pull request, together with its date.
