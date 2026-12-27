@@ -99,7 +99,7 @@
         "id": "photo",
         "title": "Fotoğraflarınız",
         "content": [
-          "Fotoğrafı yalnızca ortamın mood’unu okumak için kullanırız. Okuma bittiğinde geriye yalnızca mood sonucu kalır. Zonedio fotoğrafı saklamaz.",
+          "Fotoğrafı yalnızca ortamın mood’unu okumak için kullanırız. Okuma bittiğinde fotoğraf yalnızca açık olan sayfanızda görünmeye devam eder. Şarkıları planladığınızda, başka bir ortam seçtiğinizde veya sayfadan ayrıldığınızda oradan da silinir. Geriye yalnızca mood sonucu kalır. Zonedio fotoğrafı saklamaz.",
           [
             "Fotoğrafı yalnızca siz izin verdikten sonra okuruz. İzninizi Ayarlar sayfasından istediğiniz zaman geri alabilirsiniz.",
             "Okuma için fotoğraf, aşağıda adı yazan şirkete gider. Bu şirket fotoğrafı kendi kurallarına göre işler.",

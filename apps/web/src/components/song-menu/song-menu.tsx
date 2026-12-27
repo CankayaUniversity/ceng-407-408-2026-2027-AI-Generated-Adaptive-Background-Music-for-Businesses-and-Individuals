@@ -18,7 +18,7 @@ type SongMenuProps = {
 }
 
 export function SongMenu({ song, moreEntries = [], onDeleted }: SongMenuProps) {
-  const text = useTranslations('songMenu')
+  const text = useTranslations('shared')
   const common = useCommonEntries(song)
   const own = useOwnEntries(song, onDeleted)
 
@@ -26,7 +26,7 @@ export function SongMenu({ song, moreEntries = [], onDeleted }: SongMenuProps) {
     <Menu
       label={song.title}
       trigger={
-        <IconButton label={`${text('label')}: ${song.title}`} Icon={EllipsisHorizontalIcon} />
+        <IconButton label={`${text('options')}: ${song.title}`} Icon={EllipsisHorizontalIcon} />
       }
       entries={[...common, ...moreEntries, ...own]}
     />

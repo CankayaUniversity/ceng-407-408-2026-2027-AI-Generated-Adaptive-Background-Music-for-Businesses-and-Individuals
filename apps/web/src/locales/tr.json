@@ -43,6 +43,7 @@
     "loading": "Yükleniyor",
     "more": "Daha fazla göster",
     "optional": "İsteğe bağlı",
+    "options": "Seçenekler",
     "save": "Kaydet",
     "showPassword": "Şifreyi göster",
     "songCount": "{count, number} şarkı",
@@ -390,7 +391,7 @@
   "create": {
     "title": "Müzik yap",
     "description": "Bir mood’u yeni şarkılardan oluşan bir listeye dönüştürün.",
-    "options": "Mood ve seçenekler",
+    "question": "Nasıl bir müzik olsun?",
     "startingPoints": {
       "morningCoffee": "İlk ışık",
       "lunchRush": "Öğle yoğunluğu",
@@ -400,37 +401,32 @@
     },
     "vibe": "Mood’u anlatın",
     "vibeExample": "Yağmurlu akşam, masalarda mumlar, sakin sohbetler",
-    "length": "Şarkı süresi",
-    "minutes": "{count} dk",
     "plan": "5 şarkı planla",
-    "noSongsDescription": "Bir mood seçin ve şarkılarınızı planlayın. Şarkılar yapılmadan önce planı görürsünüz.",
-    "steps": {
-      "start": "Bir başlangıç seçin",
-      "tune": "İnce ayar yapın",
-      "sound": "Vokali ve süreyi seçin"
-    },
     "reset": "Sıfırla",
     "current": "Şu anki mood",
+    "leftToday": "Bugün <left></left> şarkı daha yapabilirsiniz.",
+    "usedUp": "Bugünkü tüm şarkılarınızı yaptınız. Yarın yeni şarkılar yapabilirsiniz.",
+    "lineIsFull": "{count} şarkınız hâlâ hazırlanıyor. Biri hazır olunca yenisini ekleyebilirsiniz."
+  },
+  "songSound": {
     "vocals": {
       "label": "Vokal",
       "without": "Enstrümantal",
       "with": "Vokalli"
     },
-    "leftToday": "Bugün <left></left> şarkı daha yapabilirsiniz.",
-    "usedUp": "Bugünkü tüm şarkılarınızı yaptınız. Yarın yeni şarkılar yapabilirsiniz.",
-    "lineIsFull": "{count} şarkınız hâlâ hazırlanıyor. Biri hazır olunca yenisini ekleyebilirsiniz."
+    "length": "Şarkı süresi",
+    "minutes": "{count} dk"
   },
   "plan": {
     "waiting": "Şarkılarınızı planlıyoruz",
-    "waitingDescription": "Bu yaklaşık yarım dakika sürer. Sayfadan ayrılırsanız plan bu adreste kalır.",
+    "waitingDescription": "Bu yaklaşık yarım dakika sürer.",
     "failed": "Plan hazır olmadı",
     "title": "Şarkı planınız",
-    "description": "Bir metni değiştirin veya istemediğiniz şarkıyı çıkarın. Sonra şarkıları yapın.",
+    "ownMood": "Kendi mood’unuz",
+    "details": "{count} şarkı, {minutes} dk",
+    "change": "Değiştir",
     "goesOn": "Sayfadan ayrılsanız da şarkılarınız yapılır.",
     "firstReady": "İlk şarkınız hazır. İyi dinlemeler.",
-    "ready": "{count} şarkıdan {ready} tanesi hazır",
-    "again": "Yeniden planla",
-    "tempo": "{tempo} BPM",
     "describe": "“{title}” nasıl olsun?",
     "remove": "Plandan çıkar",
     "removed": "“{title}” plandan çıktı.",
@@ -488,13 +484,12 @@
     "describe": "Ortamı anlatın",
     "describeExample": "Yağmurlu akşam, masalarda mumlar, sessizce konuşan birkaç çift",
     "privacy": "Fotoğrafınızı saklamayız ve kişileri incelemeyiz.",
-    "noMoodDescription": "Bir fotoğraf ekleyin veya ortamı anlatın.",
     "waiting": "Odanın mood’unu okuyoruz",
     "result": {
-      "title": "Odanın mood’u",
+      "plan": "Bu mood için 5 şarkı planla",
       "reset": "İlk sonuca dön",
-      "removed": "Fotoğrafı ekrandan kaldırdık. Kaydetmedik.",
-      "plan": "Bu mood için 5 şarkı planla"
+      "privacy": "Devam edince fotoğraf silinir. Hiçbir yere kaydetmeyiz.",
+      "other": "Başka bir ortam göster"
     },
     "automatic": {
       "interval": "Yeni fotoğraf aralığı",
@@ -675,7 +670,6 @@
     "other": "Başka bir sorun"
   },
   "songMenu": {
-    "label": "Seçenekler",
     "playNext": "Sıradaki şarkı yap",
     "queued": "“{title}” sıraya eklendi.",
     "addToPlaylist": "Listeye ekle",

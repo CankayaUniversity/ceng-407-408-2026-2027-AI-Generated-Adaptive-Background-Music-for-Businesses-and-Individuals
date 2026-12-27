@@ -6,14 +6,7 @@ import type { Mood } from '@/lib/mood'
 
 import styles from './mood-map.module.css'
 
-type MoodMapProps = {
-  mood: Mood
-  arrives?: boolean
-}
-
-const arrival = { ...fade, duration: 0.5, delay: 0.12 }
-
-export function MoodMap({ mood, arrives = false }: MoodMapProps) {
+export function MoodMap({ mood }: { mood: Mood }) {
   const text = useTranslations('moodAxes')
   const x = mood.valence * 78
   const y = -mood.energy * 78
@@ -40,16 +33,10 @@ export function MoodMap({ mood, arrives = false }: MoodMapProps) {
         {text('valence.veryHigh')}
       </text>
 
-      <motion.g
-        initial={arrives ? { x: -x, y: -y } : false}
-        animate={{ x: 0, y: 0 }}
-        transition={arrival}
-      >
-        <motion.g initial={false} animate={{ x, y }} transition={fade}>
-          <circle className={styles.halo} cx="110" cy="110" r="12" />
+      <motion.g initial={false} animate={{ x, y }} transition={fade}>
+        <circle className={styles.halo} cx="110" cy="110" r="12" />
 
-          <circle className={styles.dot} cx="110" cy="110" r="6" />
-        </motion.g>
+        <circle className={styles.dot} cx="110" cy="110" r="6" />
       </motion.g>
     </svg>
   )

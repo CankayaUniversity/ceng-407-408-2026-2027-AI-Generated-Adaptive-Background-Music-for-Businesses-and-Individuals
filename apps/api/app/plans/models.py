@@ -55,6 +55,8 @@ class SavedPlan(Wishes, Base):
     public_id: Mapped[UUID] = mapped_column(unique=True, default=uuid4)
     user_id: Mapped[int] = mapped_column(sa.ForeignKey(User.id, ondelete="CASCADE"))
 
+    mood_name: Mapped[str | None]
+
     state: Mapped[PlanState] = mapped_column(default=PlanState.WORKING)
     failure_reason: Mapped[FailureReason | None]
     last_work_id: Mapped[int | None] = mapped_column(

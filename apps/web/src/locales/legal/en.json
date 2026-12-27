@@ -99,7 +99,7 @@
         "id": "photo",
         "title": "Your photos",
         "content": [
-          "We use a photo only to read the mood of the room. After the reading, only the mood stays. Zonedio does not save the photo.",
+          "We use a photo only to read the mood of the room. After the reading, the photo is visible only on your open page. It disappears from there when you plan songs, choose another room or leave the page. Only the mood stays. Zonedio does not save the photo.",
           [
             "We read a photo only after you agree. You can take this permission back in Settings at any time.",
             "For the reading, the photo goes to the company that is named below. This company handles the photo under its own rules.",

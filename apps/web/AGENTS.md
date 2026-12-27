@@ -65,6 +65,8 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 - The look of the pages on `main` is final. Build new pages with the same parts, spacing, corners, icons and background.
 - The look comes from the design of Karya. Use the colours in `src/app/globals.css` and the parts in `src/components`. Write normal CSS in CSS modules.
 - A mood bar has a label and one word, for example "Valence" and "Cheerful". The colour of the word goes from red to green. The bar fills from the middle.
+- The mood page and the page for new songs show one step at a time in a `StepCard`. A finished step leaves the page, and each step has one blue button. `StepPlace` brings the next step into view and tells a screen reader about it. All other settings are in `OptionsPanel`, which is a drawer on a phone.
+- The photo of a room stays visible in the open page until the person plans songs, shows another room or leaves the page. Only the memory of the browser holds it.
 - On a phone, bottom tabs replace the menu.
 - A song without a picture shows the wave cover. Its colour comes from the mood.
 
