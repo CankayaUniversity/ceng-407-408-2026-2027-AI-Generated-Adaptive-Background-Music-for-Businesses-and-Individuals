@@ -5,10 +5,16 @@ import { useMe } from '@/lib/session/session-provider'
 export function usePhotoConsent() {
   const preferences = useMe()?.preferences
   const { showProblem } = useMessages()
-  const change = api.useMutation('patch', '/api/users/me', { onError: showProblem })
+
+  const change = api.useMutation('patch', '/api/users/me', {
+    onMutate: () => preferences,
+    onError: showProblem,
+  })
+
+  const answer = change.context === preferences ? change.data?.preferences : undefined
 
   return {
-    isGiven: (change.data?.preferences ?? preferences)?.allows_photos === true,
+    isGiven: (answer ?? preferences)?.allows_photos === true,
     isWaiting: change.isPending,
 
     give: (onGiven: () => void) => {

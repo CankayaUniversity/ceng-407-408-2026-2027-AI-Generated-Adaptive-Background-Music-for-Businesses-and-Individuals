@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 export const quietRoom = {
   valence: 0.4,
@@ -12,17 +12,7 @@ export const quietRoom = {
   new_results: [],
 }
 
-const company = { purpose: 'photo', name: 'example.com' }
-
 export async function answerForRooms(page: Page) {
-  await page.route('**/api/site', (route) =>
-    route.fulfill({ json: { operator: 'Team', contact_email: null, companies: [company] } }),
-  )
-
-  await page.route('**/api/users/me', (route) =>
-    route.fulfill({ json: { preferences: { allows_photos: true } } }),
-  )
-
   await page.route(/\/api\/moods(\?|$)/, (route) =>
     route.fulfill({ json: { items: [], next: null } }),
   )
@@ -30,12 +20,19 @@ export async function answerForRooms(page: Page) {
   await page.route('**/api/songs/closest?*', (route) => route.fulfill({ json: [] }))
 }
 
+export async function savePhotoConsent(page: Page, isGiven: boolean) {
+  const answer = await page.request.patch('/api/users/me', {
+    data: { preferences: { allows_photos: isGiven } },
+  })
+
+  expect(answer.ok()).toBe(true)
+}
+
 export async function openMoodPage(page: Page) {
   await answerForRooms(page)
+  await savePhotoConsent(page, true)
   await page.goto('/mood')
 
-  const savedConsent = page.waitForResponse('**/api/users/me')
-
-  await page.getByRole('button', { name: 'I agree' }).click()
-  await savedConsent
+  await expect(page.getByText('The moods that you read appear here.')).toBeVisible()
+  await expect(page.getByRole('main').getByRole('status')).toHaveCount(0)
 }
