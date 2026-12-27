@@ -38,6 +38,23 @@ test('a swipe to the side changes the song', async ({ page }) => {
   await expect(player.getByText('First light')).toBeVisible()
 })
 
+test('a swipe changes the song before the last scripts of the page arrive', async ({ page }) => {
+  const player = page.getByRole('region', { name: 'Player' })
+  const source = await (await page.request.get('/help')).text()
+
+  await page.route('**/*.js', async (route) => {
+    if (source.includes(new URL(route.request().url()).pathname)) {
+      await route.fallback()
+    }
+  })
+
+  await page.reload({ waitUntil: 'commit' })
+  await expect(player).toBeVisible()
+  await swipe(page, -100, 0)
+
+  await expect(player.getByText('Lunch hour')).toBeVisible()
+})
+
 test('a short swipe changes nothing', async ({ page }) => {
   const player = page.getByRole('region', { name: 'Player' })
 

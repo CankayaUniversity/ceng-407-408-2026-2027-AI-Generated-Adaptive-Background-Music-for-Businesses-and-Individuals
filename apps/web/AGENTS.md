@@ -72,6 +72,7 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 - Zustand holds the state of the player.
 - The player loads the next song early.
 - Two audio elements and the Web Audio clock make the fade, so that a hidden tab does not break it.
+- A part that a person can drag imports from `motion/react-sync`. `motion/react` loads the code of a drag later and loses an early swipe.
 
 ## Words on the page
 
