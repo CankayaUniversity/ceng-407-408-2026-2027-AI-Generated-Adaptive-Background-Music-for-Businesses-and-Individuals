@@ -26,6 +26,7 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 - `openWindow` from `src/components/windows/window-store.ts` opens the windows that all pages share: add to a playlist, share, report, rename a song and delete a song. `SongList` has the menu of a song in each row.
 - A request that the person did not start uses `backgroundApi`. It never opens the login, so that the music does not stop.
 - Add `'use client'` only to the component that needs it.
+- A text field can get text before the scripts of the page arrive. `TextField`, `TextArea` and `SearchField` take this text with `useEarlyText`. A new kind of text field uses it too.
 - All text is in `src/locales/tr.json` and `src/locales/en.json`. Turkish is the default, and the cookie `language` holds the choice of the user. Names of pages are in `pages`, and texts that two parts use are in `shared`. A test fails when a language has no such text or when a text has two names.
 - The source of each page contains all texts of these files. Thus the texts of the admin area go to `src/locales/admin`, and only the admin layout loads them.
 - The terms and the privacy notice are in `src/locales/legal`. If the app starts to use other personal data, another cookie or another service, change the notice in the same pull request, together with its date.
@@ -74,6 +75,7 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 - Zustand holds the state of the player.
 - The player loads the next song early.
 - Two audio elements and the Web Audio clock make the fade, so that a hidden tab does not break it.
+- A part that a person can drag imports from `motion/react-sync`. `motion/react` loads the code of a drag later and loses an early swipe.
 
 ## Words on the page
 
@@ -146,6 +148,7 @@ The name of a test file decides where it runs:
 - `layout-pages.spec.ts` opens each address one time in each browser. At each size it looks for a scroll to the side. In Chromium it also runs axe at 375×812 and 1440×900, in light and dark. The colours change no size, so do not open a page again for them.
 - `scripts/check.sh browser` starts the real API and the real worker with the sample services and the sample data of `apps/api/tests/browser`. A login counts for the limit of 10 in 15 minutes, so take the saved state of a person with `stateOf`.
 - Think of the worst case: long Turkish titles, one-letter names and large numbers. The sample data has them.
+- Before a check of the colours, wait for the end of the fade with `expectAccessWhenStill` from `tests/browser/access.ts`.
 - Run the tests with `scripts/check.sh browser`, so that each computer uses the same browsers.
 - Open each new or changed page and look at it. A green test does not show that a page looks good.
 - Safari on an iPhone and Chrome on an Android phone need a check by a person. Ask for it. Do not say that you did it.
