@@ -113,6 +113,7 @@ export const placesToReload: Places<Exclude<Change, AdminChange>> = {
   'delete /api/moods/{mood_id}': ['/api/moods', '/api/home'],
 
   'post /api/notifications/read': ['/api/notifications/count'],
+  'delete /api/notifications': notifications,
   'post /api/reports': [],
 
   'post /api/auth/sign-up-links': [],

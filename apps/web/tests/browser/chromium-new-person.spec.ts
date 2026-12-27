@@ -104,6 +104,14 @@ test('a new person makes a song, shares it and leaves', async ({ browser, page }
     await expect(page.getByText(`“${title}” hazır.`)).toBeVisible()
   })
 
+  await test.step('clears the news for good', async () => {
+    await page.getByRole('main').getByRole('button', { name: 'Temizle' }).click()
+    await expect(page.getByText('Bildiriminiz yok')).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByText('Bildiriminiz yok')).toBeVisible()
+  })
+
   await test.step('a visitor plays the public playlist', async () => {
     await guest.goto(playlistAddress)
     await guest.getByRole('button', { name: 'Tümünü çal' }).click()

@@ -60,6 +60,13 @@ test.each([
   expect(placesToReload[change]).toContain('/api/notifications/count')
 })
 
+test('cleared notifications leave the list and the number of unread ones', () => {
+  expect(placesToReload['delete /api/notifications']).toEqual([
+    '/api/notifications',
+    '/api/notifications/count',
+  ])
+})
+
 test('nobody hears a change after the end', () => {
   stop()
   announceChange('song ready')

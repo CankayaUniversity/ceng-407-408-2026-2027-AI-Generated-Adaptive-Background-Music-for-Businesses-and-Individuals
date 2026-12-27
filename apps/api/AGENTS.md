@@ -194,6 +194,7 @@ ElevenLabs makes the songs. `app/clients/music/service.py` has the interface tha
 - Procrastinate has four queues: `text`, `music`, `mail` and `care`. One worker process does all of them: three places for songs and four for all other tasks, so a long song never stops a mail.
 - Save the data and add the task in the same transaction, with `add_task`. The tables of the app hold the state. The queue only starts the work. Thus a task gets only ids.
 - `notify` in `notifications/service.py` also adds its row in the running transaction. Thus a notification exists only when its event is saved. `notify_once_a_day` is for an action that a person can repeat.
+- A person clears the notifications up to the newest one on the open page. A notification that comes in later stays. After a person clears them, the same action of another person is news again on the same day.
 - A task can run two times without harm. It reads the state first. After a crash, the queue starts a lost task again. A lost song starts again three times at most.
 - The browser sends a request id. The same id returns the same song and uses no new song from the limit.
 - Try again only when the provider did not start the work. If the result of a paid request is not known, set the state to `needs_review`. A second request can be a second charge.

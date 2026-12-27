@@ -585,7 +585,8 @@ export interface paths {
     get: operations['list_notifications']
     put?: never
     post?: never
-    delete?: never
+    /** Clear Notifications */
+    delete: operations['clear_notifications']
     options?: never
     head?: never
     patch?: never
@@ -4002,6 +4003,35 @@ export interface operations {
         content: {
           'application/json': components['schemas']['Page_Notification_']
         }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  clear_notifications: {
+    parameters: {
+      query: {
+        until: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
       /** @description Default Response */
       default: {

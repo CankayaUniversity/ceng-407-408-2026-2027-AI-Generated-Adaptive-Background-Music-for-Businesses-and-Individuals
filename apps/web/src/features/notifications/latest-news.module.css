@@ -5,10 +5,17 @@
 
 .header {
   display: flex;
-  gap: 1rem;
-  align-items: baseline;
+  gap: 0.5rem;
+  align-items: center;
   justify-content: space-between;
   padding: 0.25rem 0.5rem 0;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+  align-items: center;
 }
 
 .title {

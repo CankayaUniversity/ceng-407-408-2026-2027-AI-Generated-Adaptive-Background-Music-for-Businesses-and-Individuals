@@ -94,6 +94,25 @@ def test_a_new_follower_is_news_one_time_on_a_day(user: User, other_user: User) 
     assert find_news(other_user) == []
 
 
+def test_a_follower_is_news_again_after_a_person_clears_the_news(
+    user: User, other_user: User
+) -> None:
+    reader, follower = sign_in(user), sign_in(other_user)
+
+    follower.put(f"{KULE}/follow")
+
+    [shown] = reader.get("/api/notifications").json()["items"]
+
+    reader.delete("/api/notifications", params={"until": shown["created_at"]})
+    follower.delete(f"{KULE}/follow")
+
+    assert find_news(user) == []
+
+    follower.put(f"{KULE}/follow")
+
+    assert find_news(user) == [(NotificationKind.NEW_FOLLOWER, other_user.id)]
+
+
 def test_each_new_follower_is_news(user: User, other_user: User) -> None:
     third = add_user(name="Third Person")
 

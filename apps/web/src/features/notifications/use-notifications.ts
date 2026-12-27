@@ -2,29 +2,24 @@ import { useEffect } from 'react'
 
 import { useMessages } from '@/components/use-messages'
 import { api } from '@/lib/api/browser'
-import { pageByPage } from '@/lib/api/pages'
+import { joinPages, pageByPage } from '@/lib/api/pages'
 import { useUnreadCount } from '@/lib/use-unread-count'
 
 export function useNotifications() {
   const { showProblem } = useMessages()
   const unread = useUnreadCount()
 
-  const notifications = api.useInfiniteQuery(
-    'get',
-    '/api/notifications',
-    {},
-    { ...pageByPage, gcTime: 0 },
-  )
+  const query = api.useInfiniteQuery('get', '/api/notifications', {}, { ...pageByPage, gcTime: 0 })
 
-  const { refetch } = notifications
+  const { refetch } = query
+
+  const notifications = query.data ? joinPages(query.data) : []
 
   const { mutate: markAsRead } = api.useMutation('post', '/api/notifications/read', {
     onError: showProblem,
   })
 
-  const newestUnread = notifications.data?.pages
-    .flatMap(({ items }) => items)
-    .find((notification) => !notification.is_read)?.id
+  const newestUnread = notifications.find((notification) => !notification.is_read)?.id
 
   useEffect(() => {
     if (unread > 0) {
@@ -38,5 +33,5 @@ export function useNotifications() {
     }
   }, [newestUnread, markAsRead])
 
-  return notifications
+  return { query, notifications }
 }

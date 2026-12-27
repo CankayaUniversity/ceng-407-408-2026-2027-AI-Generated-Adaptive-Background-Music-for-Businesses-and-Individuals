@@ -394,6 +394,8 @@
   "notifications": {
     "description": "Şarkılarınız, listeleriniz ve takipçileriniz hakkında haberler.",
     "recent": "Son bildirimler",
+    "clear": "Temizle",
+    "cleared": "Bildirimleriniz temizlendi.",
     "empty": "Bildiriminiz yok",
     "emptyDescription": "Bir şarkınız hazır olduğunda veya biri sizi takip ettiğinde burada görürsünüz.",
     "unread": "{count} okunmamış bildirim",

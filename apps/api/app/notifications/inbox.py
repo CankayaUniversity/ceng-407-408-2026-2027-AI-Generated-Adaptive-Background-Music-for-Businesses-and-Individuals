@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from datetime import datetime
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
@@ -65,5 +66,14 @@ def mark_as_read(session: Session, user: User) -> None:
         sa.update(Notification)
         .where(Notification.user_id == user.id, Notification.is_read.is_(False))
         .values(is_read=True)
+    )
+    session.commit()
+
+
+def delete_notifications(session: Session, user: User, until: datetime) -> None:
+    session.execute(
+        sa.delete(Notification).where(
+            Notification.user_id == user.id, Notification.created_at <= until
+        )
     )
     session.commit()
