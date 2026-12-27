@@ -205,27 +205,31 @@ ElevenLabs makes the songs. `app/clients/music/service.py` has the interface tha
 
 | Work | Service |
 | --- | --- |
-| Photo to mood | A service in OpenAI format |
-| Mood words, titles, music prompts | A service in OpenAI format |
+| Photo to mood | Claude or a service in OpenAI format |
+| Mood words, titles, music prompts | Claude or a service in OpenAI format |
 | Music | ElevenLabs |
 
 - Each kind of work has one interface and one sample client in `tests/browser/services.py`.
-- The admin enters the address, the key and the model of each service. The code has no default for them. ElevenLabs needs a key, a model and the number of songs at the same time, but no address. Its own default model stops on 31 January 2027, so the model is not optional.
+- The admin chooses the service for photos and for text and enters the key and the model of each service. The code has no default for them. Only the OpenAI format needs an address. ElevenLabs also needs the number of songs at the same time. Its own default model stops on 31 January 2027, so the model is not optional.
 - Tests use only the sample clients. A test never uses a GPU or a paid service. Ask the operator before you make a real song, because it costs money.
 - Without a monthly budget the app makes no song. It stops at the budget.
 - Read the documentation before you write a client: [ElevenLabs](https://elevenlabs.io/docs/api-reference/music/compose-detailed-stream).
 
 Language models:
 
-- One client with the `openai` package talks to all language models in OpenAI format, for example DeepSeek.
+- `clients/language_model/service.py` has one interface for all language models. `openai_format.py` talks with the `openai` package to each service in OpenAI format, for example DeepSeek. `claude.py` talks to Claude with the `anthropic` package.
+- A `Question` keeps the instructions and the schema of the answer apart, because each client sends the schema in its own way.
+- A person agrees to one company by its name. When photos go to another company, `replace_provider` ends the consent of each person. A change to an own computer keeps it, because the photo then goes to no company.
 - A question has one time limit for the whole answer, 12 seconds for a photo or words and 60 seconds for a plan. A service that sends blank lines while it works does not make it longer.
 - Photos and text can have different models. For example, `deepseek-flash` reads pictures, but `deepseek-v4-pro` does not.
-- Turn off the thinking mode for photos. The target is an answer in less than 10 seconds.
-- Each service turns off thinking in its own way. Thus the admin can add extra request fields, for example `{"thinking": {"type": "disabled"}}` for DeepSeek.
-- Ask for JSON with `json_object` and show the form of the JSON in the request, because DeepSeek does not accept `json_schema`.
+- The target for a photo is an answer in less than 10 seconds. Turn off the thinking mode for photos where the service allows it. Each service does this in its own way, so the admin can add extra request fields, for example `{"thinking": {"type": "disabled"}}` for DeepSeek.
+- Claude Opus 5.6 and Sonnet 5.6 always think and refuse this field. Claude Haiku 5.5 accepts it. `Pace` in `service.py` asks for low effort while a person waits and for medium effort for a plan. A Claude model must accept `effort` and structured outputs, so `claude-haiku-4-5` does not work.
+- In OpenAI format, ask for JSON with `json_object` and show the form of the JSON in the request, because DeepSeek does not accept `json_schema`.
+- Claude gets the schema in `output_config`. `transform_schema` moves each limit that Claude does not accept into a description. The answer is always in an object, because the documentation does not say if a choice of two forms can be at the top. An answer that did not end with `end_turn` counts as blank.
+- Claude writes the fields in the order of the schema. Thus the form in the instructions has the same order, `result` is the first field, and an item of a list ends with a short field. If not, Claude can refuse a good text or stop a list after its first item.
 - Check each answer with Pydantic. If it is blank or wrong, ask one more time. The second question to plan songs has the reason in its data, never in the instructions.
 - The test button sends a small calculation or a picture with one colour. For music it only reads the plan of the account, because a song costs money. Permit a model for photos only after it reads the picture correctly.
-- DeepSeek describes its format in its [API documentation](https://api-docs.deepseek.com).
+- DeepSeek describes its format in its [API documentation](https://api-docs.deepseek.com), and Claude in its [documentation of structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
 
 Licence rules:
 

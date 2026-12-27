@@ -2,10 +2,11 @@ from collections.abc import Callable
 
 from sqlalchemy.orm import Session
 
-from app.clients.language_model import (
+from app.clients.language_model.service import (
     LanguageModel,
     LanguageModelRefused,
     LanguageModelUnavailable,
+    Question,
 )
 from app.core.database import engine
 from app.songs.models import Work, WorkError, WorkKind
@@ -37,13 +38,13 @@ class RecordedLanguageModel:
         self.language_model = language_model
         self.start_work = start_work
 
-    def ask_about_text(self, instructions: str, text: str) -> str:
+    def ask_about_text(self, question: Question, text: str) -> str:
         work_id = self.start_work(
             Work(kind=WorkKind.PLAN, service=self.service, model=self.model),
         )
 
         try:
-            answer = self.language_model.ask_about_text(instructions, text)
+            answer = self.language_model.ask_about_text(question, text)
         except (LanguageModelUnavailable, LanguageModelRefused) as error:
             end_question(work_id, find_question_error(error))
             raise

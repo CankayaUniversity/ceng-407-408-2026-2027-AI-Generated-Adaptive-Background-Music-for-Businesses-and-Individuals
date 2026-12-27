@@ -81,7 +81,7 @@ The signs < and > show what to write in this place. They are not a part of the a
 
 A song:
 
-{"result": "plan", "arrangement": {"genre": <genre>, "recipe": <name of the recipe or null>, "style": <text>, "tempo": <number>, "mood": <text>, "rhythm": <text>, "harmony": <text>, "lead": {"instrument": <text>, "playing": <text>}, "support": [{"instrument": <text>, "playing": <text>}, <the others>], "voice": <text or null>, "sound": <text>, "course": [<one text for each step>], "avoid": [<three to five texts>]}, "listener": {"title": <text>, "description": <text>, "tags": [<three to six texts>]}}
+{"result": "plan", "arrangement": {"genre": <genre>, "recipe": <name of the recipe or null>, "style": <text>, "tempo": <number>, "mood": <text>, "rhythm": <text>, "harmony": <text>, "lead": {"playing": <text>, "instrument": <text>}, "support": [{"playing": <text>, "instrument": <text>}, <the others>], "voice": <text or null>, "sound": <text>, "course": [<one text for each step>], "avoid": [<three to five texts>]}, "listener": {"title": <text>, "description": <text>, "tags": [<three to six texts>]}}
 
 A refusal:
 

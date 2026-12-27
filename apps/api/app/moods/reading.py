@@ -1,4 +1,3 @@
-import base64
 from collections.abc import Callable
 from http import HTTPStatus
 from pathlib import Path
@@ -7,12 +6,12 @@ from typing import Any
 from pydantic import TypeAdapter
 
 from app.admin.service import ServiceNotReady
-from app.clients.language_model import (
+from app.clients.language_model.service import (
     LanguageModel,
     LanguageModelUnavailable,
     PhotoReader,
+    Question,
     ask_for_answer,
-    describe_answer,
 )
 from app.core.errors import AppError
 from app.core.language import Language
@@ -30,12 +29,13 @@ class UnreadableMood(AppError):
     code = "unreadable_mood"
 
 
-def write_instructions(prompt: Path, language: Language, answer: dict[str, Any]) -> str:
-    return (
+def write_question(prompt: Path, language: Language, answer_schema: dict[str, Any]) -> Question:
+    instructions = (
         f"{prompt.read_text(encoding='utf-8')}\n"
-        f"Write the name, the summary and the tags in {language.english_name}.\n"
-        f"{describe_answer(answer)}"
+        f"Write the name, the summary and the tags in {language.english_name}."
     )
+
+    return Question(instructions, answer_schema)
 
 
 def ask_while_the_person_waits[Answer](
@@ -48,19 +48,18 @@ def ask_while_the_person_waits[Answer](
 
 
 def find_mood_of_photo(photo_reader: PhotoReader, photo: bytes, language: Language) -> Mood:
-    photo_url = f"data:image/jpeg;base64,{base64.b64encode(photo).decode('ascii')}"
-    instructions = write_instructions(PHOTO_PROMPT, language, Mood.model_json_schema())
+    question = write_question(PHOTO_PROMPT, language, Mood.model_json_schema())
 
     return ask_while_the_person_waits(
-        lambda: photo_reader.ask_about_photo(instructions, photo_url), Mood.model_validate_json
+        lambda: photo_reader.ask_about_photo(question, photo), Mood.model_validate_json
     )
 
 
 def find_mood_of_words(language_model: LanguageModel, words: MoodWords, language: Language) -> Mood:
-    instructions = write_instructions(WORDS_PROMPT, language, WORDS_ANSWER.json_schema())
+    question = write_question(WORDS_PROMPT, language, WORDS_ANSWER.json_schema())
 
     answer = ask_while_the_person_waits(
-        lambda: language_model.ask_about_text(instructions, words.model_dump_json()),
+        lambda: language_model.ask_about_text(question, words.model_dump_json()),
         WORDS_ANSWER.validate_json,
     )
 

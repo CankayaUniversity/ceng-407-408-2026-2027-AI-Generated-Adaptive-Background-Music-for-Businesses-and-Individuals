@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import logging
 import os
 import sys
 from collections.abc import Callable, Iterator
@@ -8,20 +9,25 @@ from pathlib import Path
 import pytest
 import sqlalchemy as sa
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 from starlette.requests import ClientDisconnect
 from starlette.types import Message, Scope
 
 from app.auth.sessions import SESSION_COOKIE
-from app.clients.language_model import LanguageModelRefused, LanguageModelUnavailable
+from app.clients.language_model.service import LanguageModelRefused, LanguageModelUnavailable
 from app.clients.storage import store
 from app.core.database import Base, engine
 from app.core.logs import JsonFormatter
 from app.main import app
 from app.moods.models import RoomMood
+from app.moods.photo import write_jpeg
+from app.moods.service import PhotoNotAllowed, prepare_photo_reader
 from app.users.models import User
 from tests.moods.samples import (
     MOOD,
     OWNER_OF_THE_CAMERA,
+    SampleModel,
     answer_with,
     count_open_connections,
     find_activities,
@@ -122,18 +128,43 @@ def read_other_tables() -> dict[str, list[str]]:
         }
 
 
+def write_as_text(photo: bytes) -> list[str]:
+    return [repr(photo)[2:-1].replace("\\", ""), base64.b64encode(photo).decode()]
+
+
 def find_traces(log: pytest.LogCaptureFixture) -> list[str]:
     photo = make_photo()
-    traces = [
-        OWNER_OF_THE_CAMERA,
-        "base64,",
-        str(photo[:20]),
-        base64.b64encode(photo[:30]).decode(),
-    ]
+    starts = [photo[:30], write_jpeg(photo)[:30]]
+    traces = [OWNER_OF_THE_CAMERA, *(trace for start in starts for trace in write_as_text(start))]
+
     formatter = JsonFormatter()
-    lines = [f"{record.__dict__} {formatter.format(record)}" for record in log.records]
+    lines = [
+        f"{record.__dict__} {formatter.format(record)}".replace("\\", "") for record in log.records
+    ]
 
     return [trace for trace in traces if any(trace in line for line in lines)]
+
+
+@pytest.mark.parametrize("clean", [bytes, write_jpeg], ids=["as it came", "as it is sent"])
+@pytest.mark.parametrize(
+    "write",
+    [repr, lambda photo: base64.b64encode(photo).decode()],
+    ids=["bytes", "base64"],
+)
+def test_the_search_finds_a_photo_in_the_logs(
+    caplog: pytest.LogCaptureFixture,
+    clean: Callable[[bytes], bytes],
+    write: Callable[[bytes], str],
+) -> None:
+    logger = logging.getLogger("app.moods.questions")
+
+    logger.warning("asked", extra={"details": {"photo": "none"}})
+
+    assert find_traces(caplog) == []
+
+    logger.warning("asked", extra={"details": {"photo": write(clean(make_photo()))}})
+
+    assert find_traces(caplog) != []
 
 
 @pytest.fixture
@@ -260,6 +291,27 @@ def test_a_person_can_take_the_consent_back(photographer: User) -> None:
     assert second.json()["code"] == "photo_not_allowed"
     assert second.json()["message"]
     assert len(model.requests) == 1
+
+
+def test_a_consent_that_ends_during_the_request_counts(photographer: User) -> None:
+    with Session(engine) as session:
+        person = session.get_one(User, photographer.id)
+
+        change_user(photographer, allows_photos=False)
+
+        with pytest.raises(PhotoNotAllowed):
+            prepare_photo_reader(session, person, lambda _: SampleModel())
+
+
+def test_no_consent_ends_while_the_service_is_chosen(photographer: User) -> None:
+    def choose(_: Session) -> SampleModel:
+        with Session(engine) as other, pytest.raises(OperationalError):
+            other.get_one(User, photographer.id, with_for_update={"nowait": True})
+
+        return SampleModel()
+
+    with Session(engine) as session:
+        prepare_photo_reader(session, session.get_one(User, photographer.id), choose)
 
 
 def test_a_missing_consent_comes_before_a_missing_service(user: User) -> None:

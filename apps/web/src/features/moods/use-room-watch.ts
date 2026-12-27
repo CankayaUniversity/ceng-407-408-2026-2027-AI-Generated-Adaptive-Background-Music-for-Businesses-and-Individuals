@@ -1,3 +1,4 @@
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useEffectEvent, useState } from 'react'
 
@@ -9,6 +10,7 @@ import { player } from '@/lib/player/player'
 import { failCamera, stopAutomaticMode, stopCamera } from './camera-store'
 import { createRoomFollower, type RoomNews } from './follow-room'
 import { takePhotos } from './take-photos'
+import { isPhotoRefused } from './use-room-reading'
 
 type WatchState = { name: RoomNews } | { name: 'problem'; problem: unknown }
 
@@ -17,6 +19,7 @@ const statusesForThePerson = [401, 403]
 export function useRoomWatch(video: HTMLVideoElement | undefined, seconds: number): string {
   const text = useTranslations('mood.automatic.watch')
   const describe = useProblemText()
+  const router = useRouter()
   const { showMessage, showProblem } = useMessages()
   const [follow] = useState(createRoomFollower)
   const [state, setState] = useState<WatchState>({ name: 'fine' })
@@ -30,6 +33,10 @@ export function useRoomWatch(video: HTMLVideoElement | undefined, seconds: numbe
     if (problem instanceof ApiProblem && statusesForThePerson.includes(problem.status)) {
       stopCamera()
       showProblem(problem)
+
+      if (isPhotoRefused(problem)) {
+        router.refresh()
+      }
     } else if (problem instanceof ApiProblem || problem instanceof ConnectionProblem) {
       setState({ name: 'problem', problem })
     } else {

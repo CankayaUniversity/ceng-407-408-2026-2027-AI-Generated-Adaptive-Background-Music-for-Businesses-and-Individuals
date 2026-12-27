@@ -78,7 +78,7 @@
     "other_origin": "Bu işlem yalnızca uygulamanın kendi sayfalarından yapılabilir. Sayfayı yeniden açıp deneyin.",
     "own_account": "Bunu kendi hesabınızda yapamazsınız. Başka bir yöneticiden isteyin.",
     "provider_refused": "Servis bu isteği kabul etmedi. Anahtarı, anahtarın izinlerini ve modeli kontrol edin.",
-    "provider_unreachable": "Servise ulaşamadık. Adresi kontrol edin ya da biraz sonra yeniden deneyin.",
+    "provider_unreachable": "Servise ulaşamadık. Biraz sonra yeniden deneyin. Adresini siz girdiyseniz onu da kontrol edin.",
     "sign_up_closed": "Şu anda yalnızca davet edilen kişiler hesap açabilir.",
     "song_already_ended": "Bu şarkının hazırlanması bitti. Artık iptal edemezsiniz.",
     "too_large": "Bu dosya çok büyük. Daha küçük bir dosya seçin.",

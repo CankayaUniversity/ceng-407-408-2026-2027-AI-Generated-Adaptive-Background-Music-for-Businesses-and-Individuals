@@ -11,6 +11,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.admin.models import Provider
+from app.clients.language_model.service import Question
 from app.clients.music.service import MadeSong, ServiceBusy
 from app.core.database import engine
 from app.core.queue import MOST_SONGS_AT_ONCE, Queue, queue
@@ -48,8 +49,8 @@ pytestmark = pytest.mark.usefixtures("empty_queue", "music_settings", "large_bud
 
 class EchoLanguageModel(SampleLanguageModel):
     @override
-    def ask_about_text(self, instructions: str, text: str) -> str:
-        super().ask_about_text(instructions, text)
+    def ask_about_text(self, question: Question, text: str) -> str:
+        super().ask_about_text(question, text)
         wish = json.loads(text)["wish"]
 
         return answer_with(title=wish, mood=wish)

@@ -143,8 +143,8 @@ class SongRequest(Scores, Input):
 
 
 class Part(Input):
-    instrument: Instrument
     playing: Detail
+    instrument: Instrument
 
 
 class Arrangement(Input):
@@ -177,8 +177,12 @@ class SongIdea(Input):
     listener: ListenerWords
 
 
-class SongPlan(SongIdea):
+class PlanResult(Input):
     result: Literal["plan"]
+
+
+class SongPlan(SongIdea, PlanResult):
+    pass
 
 
 class RefusalReason(StrEnum):

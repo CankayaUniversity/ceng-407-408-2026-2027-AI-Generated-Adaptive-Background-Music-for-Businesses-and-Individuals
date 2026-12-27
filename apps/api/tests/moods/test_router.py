@@ -1,13 +1,15 @@
 import json
 from datetime import UTC, datetime, timedelta
+from io import BytesIO
 
 import pytest
 import sqlalchemy as sa
 from httpx2 import Response
+from PIL import Image
 from sqlalchemy.orm import Session
 
 from app.auth.models import LoginSession
-from app.clients.language_model import LanguageModelUnavailable
+from app.clients.language_model.service import LanguageModelUnavailable
 from app.core.database import engine
 from app.core.language import Language
 from app.core.photo import MAX_PHOTO_BYTES
@@ -45,7 +47,13 @@ def test_a_photo_becomes_a_saved_mood(photographer: User) -> None:
         "source": "photo",
         "created_at": saved["created_at"],
     }
-    assert model.requests[0][1].startswith("data:image/jpeg;base64,")
+
+    [(_, photo)] = model.requests
+
+    assert isinstance(photo, bytes)
+
+    with Image.open(BytesIO(photo)) as sent:
+        assert sent.format == "JPEG"
 
 
 def test_words_become_a_saved_mood(user: User) -> None:

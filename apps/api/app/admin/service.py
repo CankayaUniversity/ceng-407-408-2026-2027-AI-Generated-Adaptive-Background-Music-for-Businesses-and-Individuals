@@ -19,8 +19,7 @@ from app.admin.models import (
 )
 from app.admin.schemas import (
     ChangedBudget,
-    NewLanguageModelSettings,
-    NewMusicSettings,
+    NewProviderSettings,
     SavedProvider,
     SiteChoices,
 )
@@ -36,6 +35,10 @@ FIRST_SITE_CHOICES = SiteChoices(
     songs_each_day=10,
     operator="",
 )
+
+UNUSED_COLUMNS = {
+    column.key: None for column in (Provider.address, Provider.extra_fields, Provider.songs_at_once)
+}
 
 FIND_PROVIDERS = (
     sa.select(Provider, SavedKey)
@@ -116,11 +119,11 @@ def needs_a_new_key(session: Session, values: dict[str, Any]) -> bool:
 
     provider, _ = row
 
-    return (provider.service, provider.address) != (values["service"], values.get("address"))
+    return (provider.service, provider.address) != (values["service"], values["address"])
 
 
-def save_provider(session: Session, settings: NewLanguageModelSettings | NewMusicSettings) -> None:
-    values = settings.model_dump(exclude={"key"})
+def write_provider(session: Session, settings: NewProviderSettings) -> None:
+    values = UNUSED_COLUMNS | settings.model_dump(exclude={"key"})
 
     if settings.key is None and needs_a_new_key(session, values):
         raise WrongInput
@@ -136,8 +139,6 @@ def save_provider(session: Session, settings: NewLanguageModelSettings | NewMusi
 
     if settings.key is not None:
         write_key(session, settings.kind, settings.key)
-
-    session.commit()
 
 
 def find_providers(session: Session) -> list[SavedProvider]:

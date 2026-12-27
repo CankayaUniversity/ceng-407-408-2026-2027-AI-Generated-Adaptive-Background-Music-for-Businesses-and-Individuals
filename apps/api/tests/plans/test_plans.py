@@ -12,7 +12,11 @@ import sqlalchemy as sa
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.clients.language_model import LanguageModelRefused, LanguageModelUnavailable
+from app.clients.language_model.service import (
+    LanguageModelRefused,
+    LanguageModelUnavailable,
+    Question,
+)
 from app.clients.music.service import ResultUnknown
 from app.core.database import engine
 from app.core.language import Language
@@ -173,7 +177,7 @@ class MeetingLanguageModel(SampleLanguageModel):
         self.numbers = count(1)
 
     @override
-    def ask_about_text(self, instructions: str, text: str) -> str:
+    def ask_about_text(self, question: Question, text: str) -> str:
         self.meeting.wait()
 
         return write_song(next(self.numbers))
@@ -210,11 +214,11 @@ class WatchingLanguageModel(SampleLanguageModel):
         self.seen: list[tuple[str, int]] = []
 
     @override
-    def ask_about_text(self, instructions: str, text: str) -> str:
+    def ask_about_text(self, question: Question, text: str) -> str:
         plan = self.client.get(self.address).json()
         self.seen.append((plan["state"], len(plan["songs"])))
 
-        return super().ask_about_text(instructions, text)
+        return super().ask_about_text(question, text)
 
 
 def test_each_song_shows_as_soon_as_it_is_planned(maker: TestClient) -> None:

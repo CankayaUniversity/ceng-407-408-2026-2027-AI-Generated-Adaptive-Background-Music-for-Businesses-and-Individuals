@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test'
 import { test } from './english'
 import { openOptions } from './options'
 import { stateOf } from './people'
-import { openMoodPage, quietRoom } from './rooms'
+import { openMoodPage, quietRoom, savePhotoConsent } from './rooms'
 
 test.use({ storageState: stateOf('ece') })
 
@@ -95,4 +95,30 @@ test('the camera stays visible on other pages and stops there', async ({ page })
 
   await watch.getByRole('button', { name: 'Stop the camera' }).click()
   await expect(watch).toBeHidden()
+})
+
+test.describe('a person whose photo consent ends', () => {
+  test.use({ storageState: stateOf('kule') })
+
+  test('is asked again after the next automatic photo', async ({ page }) => {
+    const agree = page.getByRole('button', { name: 'I agree' })
+
+    await savePhotoConsent(page, false)
+    await page.goto('/mood')
+
+    await expect(agree).toBeVisible()
+
+    await page.getByRole('radio', { name: 'Camera' }).check()
+
+    const reloaded = page.waitForResponse('**/mood?_rsc=*')
+
+    await agree.click()
+    await (await reloaded).finished()
+
+    await page.getByRole('button', { name: 'Start camera' }).click()
+    await savePhotoConsent(page, false)
+    await page.getByRole('button', { name: 'Start automatic mode' }).click()
+
+    await expect(agree).toBeVisible()
+  })
 })

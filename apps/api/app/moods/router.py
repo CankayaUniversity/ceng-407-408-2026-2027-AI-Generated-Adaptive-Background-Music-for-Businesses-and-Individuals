@@ -7,7 +7,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from app.admin.providers import connect_language_model, connect_photo_reader
 from app.auth.access import SignedIn
-from app.clients.language_model import LanguageModel, PhotoReader
+from app.clients.language_model.service import LanguageModel, PhotoReader
 from app.core.database import Connect, DatabaseSession
 from app.core.pages import Cursor, Page
 from app.core.photo import MAX_PHOTO_BYTES, read_photo

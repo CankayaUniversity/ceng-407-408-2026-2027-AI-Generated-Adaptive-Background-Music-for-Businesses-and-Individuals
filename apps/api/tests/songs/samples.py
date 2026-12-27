@@ -9,7 +9,8 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.admin.schemas import NewMusicSettings
-from app.admin.service import save_provider
+from app.admin.service import write_provider
+from app.clients.language_model.service import Question
 from app.clients.music.service import MadeSong
 from app.core.database import engine
 from app.songs.checks import FEWEST_SUPPORTING_PLAYERS
@@ -111,8 +112,8 @@ class SampleLanguageModel:
         self.answers = list(answers)
         self.texts: list[str] = []
 
-    def ask_about_text(self, instructions: str, text: str) -> str:
-        assert instructions
+    def ask_about_text(self, question: Question, text: str) -> str:
+        assert question.instructions
 
         self.texts.append(text)
         answer = self.answers.pop(0) if self.answers else answer_with()
@@ -125,15 +126,15 @@ class SampleLanguageModel:
 
 class FirstRecipeLanguageModel(SampleLanguageModel):
     @override
-    def ask_about_text(self, instructions: str, text: str) -> str:
-        question = json.loads(text)
+    def ask_about_text(self, question: Question, text: str) -> str:
+        request = json.loads(text)
         title = f"Song {len(self.texts) + 1}"
 
         self.answers = [
-            json.dumps(follow_recipe(question["recipes"][0], question["sections"], title=title))
+            json.dumps(follow_recipe(request["recipes"][0], request["sections"], title=title))
         ]
 
-        return super().ask_about_text(instructions, text)
+        return super().ask_about_text(question, text)
 
 
 class SampleMusicService:
@@ -230,5 +231,5 @@ def save_music_settings(songs_at_once: int) -> None:
         }
     )
 
-    with Session(engine) as session:
-        save_provider(session, settings)
+    with Session(engine) as session, session.begin():
+        write_provider(session, settings)

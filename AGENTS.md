@@ -43,7 +43,7 @@ Use these versions or newer. The lockfiles pin the exact versions.
 | Web | Node.js 26, Next.js 16.5, React 19.3, TypeScript 5.9, CSS Modules |
 | Web packages | Heroicons 2.2, Base UI 1.10, Motion 15, Sonner 2, `@dnd-kit/dom` and `@dnd-kit/react` 0.5, Virtuoso 4.18, Zustand 5.1, TanStack Query 5.108, openapi-fetch 0.17, openapi-react-query 0.5, next-intl 4.17, NumberFlow 0.6, Recharts 3.11, clsx 2.1 |
 | Web tools | ESLint 9.39, ESLint Stylistic 6.1, Prettier 3.10, Vitest 5.1, Playwright 1.66, axe 4.14, openapi-typescript 7.13 |
-| API | Python 3.14, FastAPI 0.168, Pydantic 2.14, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3, Procrastinate 3.12, argon2-cffi 25.1, cryptography 51, Pillow 13, httpx2 2.18, openai 3.76, boto3 1.45, Uvicorn 0.58 |
+| API | Python 3.14, FastAPI 0.168, Pydantic 2.14, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3, Procrastinate 3.12, argon2-cffi 25.1, cryptography 51, Pillow 13, httpx2 2.18, openai 3.76, anthropic 2.25, boto3 1.45, Uvicorn 0.58 |
 | API tools | uv 0.13, Ruff 0.17, mypy 2.5, pytest 9.2 |
 | Data | PostgreSQL 18.7, SeaweedFS 4.59 |
 | Operation | Docker Compose, Mailpit 1.35, Caddy 2.11 |

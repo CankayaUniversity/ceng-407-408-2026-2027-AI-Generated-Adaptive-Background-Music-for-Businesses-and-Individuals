@@ -16,6 +16,7 @@ LAST_MIGRATION_WITHOUT_USERS = "da21d32aff25"
 LAST_MIGRATION_WITHOUT_NAMES_OF_MOODS = "b5b3314e64c8"
 LAST_MIGRATION_WITHOUT_RECIPES = "8c41e7b05a92"
 MIGRATION_WITH_RECIPES = "3d9b5f7a1c46"
+MIGRATION_WITH_CLAUDE = "6a2e9c4d7b18"
 
 ADD_SONG_WITH_WORK = """
     WITH song AS (
@@ -83,6 +84,23 @@ ADD_CHANGED_SONGS = """
     SELECT gen_random_uuid(), gen_random_uuid(), id, 'private', 'waiting', 0, 0, 0, 'piano',
         120000, true, 'tr', 'Song', 'A piano.', 'jazz', 72, ARRAY['calm'], 'jazz, 72 BPM', change
     FROM person, (VALUES ('A slow ney.'), (NULL)) AS changes (change)
+"""
+
+
+ADD_SERVICES = """
+    INSERT INTO providers (kind, service, address, model, extra_fields, songs_at_once)
+    VALUES ('photo', 'openai_format', 'https://models.example/v1', 'pictures-1', '{}', NULL),
+        ('music', 'elevenlabs', NULL, 'music-1', NULL, 2)
+"""
+
+ADD_CLAUDE = """
+    INSERT INTO providers (kind, service, model, extra_fields)
+    VALUES ('text', 'anthropic', 'claude-1', '{}')
+"""
+
+ADD_KEYS = """
+    INSERT INTO saved_keys (name, encrypted_key, last_four)
+    VALUES ('photo', '', '1234'), ('text', '', '1234'), ('music', '', '1234')
 """
 
 
@@ -205,3 +223,26 @@ def test_a_changed_song_stays_changed_without_the_recipes(empty_database: sa.Eng
             ("A slow ney.", None, None),
             ("piano", "jazz, 72 BPM", 72),
         ]
+
+
+def test_only_claude_goes_when_the_app_goes_back_to_one_format(empty_database: sa.Engine) -> None:
+    settings = Config(toml_file=PROJECT_FILE)
+
+    command.upgrade(settings, MIGRATION_WITH_RECIPES)
+
+    with empty_database.begin() as connection:
+        connection.execute(sa.text(ADD_SERVICES))
+
+    command.upgrade(settings, MIGRATION_WITH_CLAUDE)
+
+    with empty_database.begin() as connection:
+        connection.execute(sa.text(ADD_CLAUDE))
+        connection.execute(sa.text(ADD_KEYS))
+
+    command.downgrade(settings, MIGRATION_WITH_RECIPES)
+
+    with empty_database.connect() as connection:
+        kinds = connection.scalars(sa.text("SELECT kind FROM providers ORDER BY kind")).all()
+        keys = connection.scalars(sa.text("SELECT name FROM saved_keys ORDER BY name")).all()
+
+    assert kinds == keys == ["music", "photo"]

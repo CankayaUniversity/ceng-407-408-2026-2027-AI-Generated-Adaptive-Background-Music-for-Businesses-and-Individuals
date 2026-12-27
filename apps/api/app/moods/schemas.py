@@ -55,8 +55,12 @@ class MoodWords(Input):
     words: Annotated[str, text(300)]
 
 
-class MoodOfWords(Mood):
+class MoodResult(Input):
     result: Literal["mood"]
+
+
+class MoodOfWords(Mood, MoodResult):
+    pass
 
 
 class HarmfulText(Input):

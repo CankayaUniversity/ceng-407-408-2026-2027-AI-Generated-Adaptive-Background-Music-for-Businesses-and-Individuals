@@ -101,16 +101,3 @@ test('a photo shows a preview, and a wrong file shows a message', async ({ page 
   await page.getByRole('button', { name: 'Remove photo' }).click()
   await expect(field).toBeVisible()
 })
-
-test('the page asks before the first photo and offers words', async ({ page }) => {
-  await expect(page.getByLabel(/drop a photo here/i)).toBeVisible()
-
-  await page.unroute('**/api/users/me')
-  await page.reload()
-
-  await expect(page.getByText('example.com')).toBeVisible()
-  await expect(page.getByLabel(/drop a photo here/i)).toBeHidden()
-
-  await page.getByRole('button', { name: 'Describe in words' }).click()
-  await expect(page.getByRole('textbox', { name: 'Describe the room' })).toBeVisible()
-})

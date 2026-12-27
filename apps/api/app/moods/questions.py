@@ -3,11 +3,12 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
-from app.clients.language_model import (
+from app.clients.language_model.service import (
     LanguageModel,
     LanguageModelRefused,
     LanguageModelUnavailable,
     PhotoReader,
+    Question,
 )
 from app.core.database import engine
 from app.songs.models import Work, WorkError, WorkKind
@@ -44,10 +45,10 @@ class RecordedPhotoReader:
         self.photo_reader = photo_reader
         self.user_id = user.id
 
-    def ask_about_photo(self, instructions: str, photo_url: str) -> str:
+    def ask_about_photo(self, question: Question, photo: bytes) -> str:
         return ask_and_save_work(
             Work(kind=WorkKind.PHOTO, service=self.service, model=self.model, user_id=self.user_id),
-            lambda: self.photo_reader.ask_about_photo(instructions, photo_url),
+            lambda: self.photo_reader.ask_about_photo(question, photo),
         )
 
 
@@ -58,8 +59,8 @@ class RecordedWordsReader:
         self.language_model = language_model
         self.user_id = user.id
 
-    def ask_about_text(self, instructions: str, text: str) -> str:
+    def ask_about_text(self, question: Question, text: str) -> str:
         return ask_and_save_work(
             Work(kind=WorkKind.WORDS, service=self.service, model=self.model, user_id=self.user_id),
-            lambda: self.language_model.ask_about_text(instructions, text),
+            lambda: self.language_model.ask_about_text(question, text),
         )

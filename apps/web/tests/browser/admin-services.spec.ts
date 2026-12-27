@@ -88,3 +88,60 @@ test('the first music service leaves the words in the other forms alone', async 
   await expect(music.getByText('Last change')).toBeVisible()
   await expect(model).toHaveValue('typed-but-not-saved')
 })
+
+test('an admin changes the service for texts to Claude and back', async ({ page }) => {
+  const savedServices: unknown[] = []
+
+  await page.route('**/api/admin/providers', async (route) => {
+    if (route.request().method() === 'PUT') {
+      savedServices.push(route.request().postDataJSON())
+
+      return route.fulfill({ status: 204 })
+    }
+
+    return route.fulfill({ json: [textService] })
+  })
+
+  await page.goto('/admin/services')
+
+  const form = page.locator('#text')
+  const address = form.getByRole('textbox', { name: 'Address of the service' })
+  const model = form.getByRole('textbox', { name: 'Name of the model' })
+  const key = form.getByLabel('API key')
+
+  await expect(address).toHaveValue('https://text.example.com/v1')
+
+  await form.getByText('Claude', { exact: true }).click()
+
+  await expect(address).toBeHidden()
+  await expect(model).toHaveValue('')
+
+  await model.fill('claude-1')
+  await form.getByRole('button', { name: 'Save' }).click()
+
+  expect(await key.evaluate((input: HTMLInputElement) => input.validity.valid)).toBe(false)
+
+  await form.getByText('OpenAI format', { exact: true }).click()
+
+  await expect(address).toHaveValue('https://text.example.com/v1')
+  await expect(model).toHaveValue('text-1')
+
+  await form.getByText('Claude', { exact: true }).click()
+
+  await expect(model).toHaveValue('claude-1')
+
+  await key.fill('example-key-1234')
+  await form.getByRole('button', { name: 'Save' }).click()
+
+  await expect(page.getByText('The service is saved. Test it now.')).toBeVisible()
+
+  expect(savedServices).toEqual([
+    {
+      kind: 'text',
+      service: 'anthropic',
+      model: 'claude-1',
+      extra_fields: {},
+      key: 'example-key-1234',
+    },
+  ])
+})
