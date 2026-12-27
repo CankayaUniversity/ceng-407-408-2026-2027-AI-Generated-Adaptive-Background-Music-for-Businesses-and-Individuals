@@ -1,7 +1,20 @@
-.listening {
+.waiting {
   display: grid;
-  place-items: center;
-  min-height: 15rem;
+  gap: 1.5rem;
+  place-content: center;
+  justify-items: center;
+  min-height: 20rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.title {
+  composes: name from './card.module.css';
+}
+
+.description {
+  margin-top: 0.25rem;
+  color: var(--color-text-soft);
 }
 
 .bars {

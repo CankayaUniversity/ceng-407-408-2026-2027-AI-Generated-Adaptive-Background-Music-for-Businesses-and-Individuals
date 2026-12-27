@@ -6,16 +6,21 @@
   padding-block: 0.75rem;
 }
 
+.name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
 .summary {
   display: -webkit-box;
   overflow: hidden;
-  font-weight: 500;
+  color: var(--color-text-soft);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-.details {
+.time {
   color: var(--color-text-soft);
   font-size: 0.75rem;
   line-height: 1rem;

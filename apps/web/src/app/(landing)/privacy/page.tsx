@@ -9,7 +9,7 @@ import { privacyAddress } from '@/lib/addresses'
 import { createPublicPage } from '@/lib/public-page'
 import { legalTexts } from '@/locales/legal-texts'
 
-const changedOn = new Date('2026-12-25')
+const changedOn = new Date('2026-12-27')
 
 export async function generateMetadata(): Promise<Metadata> {
   const titles = await getTranslations('tabTitles')

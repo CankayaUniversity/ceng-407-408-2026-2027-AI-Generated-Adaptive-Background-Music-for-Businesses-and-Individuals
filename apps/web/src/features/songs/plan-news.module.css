@@ -1,0 +1,7 @@
+.news {
+  color: var(--color-text-soft);
+}
+
+.news:not(:has(p)) {
+  display: none;
+}

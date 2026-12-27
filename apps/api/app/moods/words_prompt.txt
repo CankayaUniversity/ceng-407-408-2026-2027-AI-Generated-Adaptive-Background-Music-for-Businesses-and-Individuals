@@ -22,6 +22,7 @@ Rough anchors:
 ## Other fields
 
 - activity: how busy the place is in the text: "quiet", "moderate" or "busy". If the text does not say it, choose what fits the energy.
+- name: the feeling of the text in one or two words, as a person would say it. The first letter is a capital. Name the feeling, not the place or an object, and do not repeat a tag. No name of a venue, a brand, a person or an artist, no dot, no dash.
 - summary: one or two plain sentences, at most 200 characters, about the place and its feeling. Do not add things that are not in the text.
 - tags: 3 to 6 short lowercase words or two-word phrases for the mood and the place.
 
@@ -29,6 +30,6 @@ Never write the name of a person, an artist, a band or a song. If the text has n
 
 ## Examples of an answer
 
-{"result": "mood", "valence": 0.1, "texture": -0.7, "energy": -0.6, "activity": "quiet", "summary": "A rainy evening with candles and quiet talks.", "tags": ["rainy", "candles", "calm"]}
+{"result": "mood", "valence": 0.1, "texture": -0.7, "energy": -0.6, "activity": "quiet", "name": "Rainy calm", "summary": "A rainy evening with candles and quiet talks.", "tags": ["rainy", "candles", "calm"]}
 
 {"result": "harmful_text"}

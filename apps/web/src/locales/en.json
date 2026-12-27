@@ -43,6 +43,7 @@
     "loading": "Loading",
     "more": "Show more",
     "optional": "Optional",
+    "options": "Options",
     "save": "Save",
     "showPassword": "Show password",
     "songCount": "{count, plural, one {# song} other {# songs}}",
@@ -390,7 +391,7 @@
   "create": {
     "title": "Generate music",
     "description": "Turn a mood into a playlist of new songs.",
-    "options": "Mood and options",
+    "question": "What should the music feel like?",
     "startingPoints": {
       "morningCoffee": "Morning coffee",
       "lunchRush": "Lunch rush",
@@ -400,42 +401,37 @@
     },
     "vibe": "Describe the vibe",
     "vibeExample": "Rainy evening, candles on the tables, quiet conversations",
-    "length": "Song length",
-    "minutes": "{count} min",
     "plan": "Plan 5 songs",
-    "noSongsDescription": "Choose a mood and plan your songs. You see the plan before the songs are made.",
-    "steps": {
-      "start": "Pick a starting point",
-      "tune": "Fine tune the mood",
-      "sound": "Choose vocals and length"
-    },
     "reset": "Reset",
     "current": "Current mood of the room",
+    "leftToday": "You can make <left></left> more {count, plural, one {song} other {songs}} today.",
+    "usedUp": "You made all your songs for today. New songs tomorrow.",
+    "lineIsFull": "We are still making {count, plural, one {# song} other {# songs}} for you. Add more when one is ready."
+  },
+  "songSound": {
     "vocals": {
       "label": "Vocals",
       "without": "Instrumental",
       "with": "With vocals"
     },
-    "leftToday": "You can make <left></left> more {count, plural, one {song} other {songs}} today.",
-    "usedUp": "You made all your songs for today. New songs tomorrow.",
-    "lineIsFull": "We are still making {count, plural, one {# song} other {# songs}} for you. Add more when one is ready."
+    "length": "Song length",
+    "minutes": "{count} min"
   },
   "plan": {
     "waiting": "We plan your songs",
-    "waitingDescription": "This takes about half a minute. If you leave the page, the plan stays at this address.",
+    "waitingDescription": "This takes about half a minute.",
     "failed": "The plan did not work",
     "title": "Your song plan",
-    "description": "Change a text or remove a song that you do not want. Then make the songs.",
+    "ownMood": "Your own mood",
+    "details": "{count, plural, one {# song} other {# songs}}, {minutes} min",
+    "change": "Change",
     "goesOn": "We make your songs also when you leave the page.",
     "firstReady": "Your first song is ready. Enjoy it.",
-    "ready": "{ready} of {count} songs ready",
-    "again": "Plan again",
-    "tempo": "{tempo} BPM",
     "describe": "How should “{title}” sound?",
     "remove": "Remove from the plan",
     "removed": "“{title}” left the plan.",
     "make": "Make this song",
-    "makeAll": "Make {count} songs",
+    "makeAll": "{count, plural, one {Make # song} other {Make # songs}}",
     "someFirst": "We make the first {count} songs now. The others wait in the plan.",
     "empty": "No song is left in the plan. Make a new plan."
   },
@@ -488,13 +484,12 @@
     "describe": "Describe the room",
     "describeExample": "Rainy evening, candles on the tables, a few couples talking quietly",
     "privacy": "We do not save your photo, and we do not look at people.",
-    "noMoodDescription": "Add a photo or describe the room.",
     "waiting": "We read the mood of the room",
     "result": {
-      "title": "Mood of the room",
+      "plan": "Plan 5 songs for this mood",
       "reset": "Go back to the first reading",
-      "removed": "We removed the photo from the screen. We did not save it.",
-      "plan": "Plan 5 songs for this mood"
+      "privacy": "The photo is deleted when you continue. We do not save it anywhere.",
+      "other": "Show another room"
     },
     "automatic": {
       "interval": "New photo every",
@@ -675,7 +670,6 @@
     "other": "Another problem"
   },
   "songMenu": {
-    "label": "Options",
     "playNext": "Play next",
     "queued": "“{title}” is in the queue.",
     "addToPlaylist": "Add to a playlist",

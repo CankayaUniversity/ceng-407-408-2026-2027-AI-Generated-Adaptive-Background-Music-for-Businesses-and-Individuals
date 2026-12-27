@@ -1,16 +1,3 @@
-.content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  align-content: start;
-}
-
-.limits {
-  color: var(--color-text-soft);
-  text-align: center;
-  text-wrap: balance;
-}
-
 .songs {
   position: relative;
   display: grid;

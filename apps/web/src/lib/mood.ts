@@ -5,6 +5,7 @@ export type MoodAxis = (typeof moodAxes)[number]
 export type Mood = Record<MoodAxis, number>
 
 export type RoomMood = Mood & {
+  name: string
   summary: string
   tags: string[]
 }

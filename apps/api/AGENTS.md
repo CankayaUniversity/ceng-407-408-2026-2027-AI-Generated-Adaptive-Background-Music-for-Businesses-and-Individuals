@@ -83,11 +83,11 @@ docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations
 | `sessions`, `email_links` | sign-in data. The token of a session is saved only as a hash, and the token of a link is not saved |
 | `waiting_mails` | mails that are not sent yet, with the address and the language. A row goes away when its mail is sent |
 | `user_styles` | the chosen styles of each user |
-| `moods` | public id, user, source (photo or words), summary, tags, activity, valence, texture, energy, time |
+| `moods` | public id, user, source (photo or words), name, summary, tags, activity, valence, texture, energy, time |
 | `songs` | public id, user, wishes, state, visibility, title, description, genre, tempo, tags of the sound, file, length, number of plays, time of the hiding |
 | `playlists` | public id, user, title, description, visibility, first maker, time of the hiding, time of the deletion |
 | `playlist_songs` | order of the songs |
-| `plans`, `planned_songs` | wishes and state of a plan. Each planned song has a title, a description, genre, tempo, tags, the music prompt and its last song |
+| `plans`, `planned_songs` | wishes, name of the mood and state of a plan. Each planned song has a title, a description, genre, tempo, tags, the music prompt and its last song |
 | `likes`, `plays`, `follows`, `playlist_saves` | actions of the users |
 | `work` | each AI request: user, kind, provider, model, start, end, cost, result, error. A row stays when its song is deleted, because its cost counts |
 | `notifications` | messages for a person, with the title of the song or the playlist at that time |
@@ -112,7 +112,7 @@ docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations
 
 ## Mood
 
-The language model returns a summary, an activity level (`quiet`, `moderate`, `busy`), tags and three scores. The page shows words, not numbers. The instructions for the model are in `photo_prompt.txt` and `words_prompt.txt`.
+The language model returns a name of one or two words, a summary, an activity level (`quiet`, `moderate`, `busy`), tags and three scores. The page shows words, not numbers. The instructions for the model are in `photo_prompt.txt` and `words_prompt.txt`.
 
 | Score | Valence | Texture | Energy |
 | --- | --- | --- | --- |

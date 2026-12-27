@@ -41,7 +41,7 @@ export function SongProgress({ title, status }: SongProgressProps) {
     <SongStatusRow
       title={title}
       mood={status}
-      details={details.join(' · ')}
+      details={details.join('. ')}
       actions={
         <IconButton
           label={`${text('cancel')}: ${title}`}

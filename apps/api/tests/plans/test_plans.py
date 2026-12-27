@@ -107,16 +107,16 @@ def test_a_mood_becomes_five_songs(
     language_model = SampleLanguageModel(answer_with_ideas())
     monkeypatch.setattr(tasks, "connect_song_planner", lambda _: language_model)
 
-    first = maker.post("/api/plans", json=MOOD | {"wish": "soft guitar", "tags": ["calm"]})
+    wishes = {"wish": "soft guitar", "mood_name": "Warm calm", "tags": ["calm"]}
+    first = maker.post("/api/plans", json=MOOD | wishes)
 
     assert first.status_code == 202
     assert first.json() == MOOD | {
         "id": first.json()["id"],
         "state": "working",
         "failure": None,
-        "wish": "soft guitar",
+        **wishes,
         "summary": None,
-        "tags": ["calm"],
         "instrumental": True,
         "length_ms": 120_000,
         "created_at": first.json()["created_at"],

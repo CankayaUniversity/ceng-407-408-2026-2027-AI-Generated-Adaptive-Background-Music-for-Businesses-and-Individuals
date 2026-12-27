@@ -5,23 +5,24 @@ import { isSameMood, pickMood, type Mood, type RoomMood } from '@/lib/mood'
 
 import { stopAutomaticMode } from './camera-store'
 
-type Origin = 'new photo' | 'other'
-
 export type Room = {
   found: RoomMood
   chosen: Mood
-  origin: Origin
 }
 
 const rooms = createStore<{ room: Room | null }>()(() => ({ room: null }))
 
-export function showRoom(found: RoomMood, origin: Origin) {
-  rooms.setState({ room: { found, chosen: pickMood(found), origin } })
+export function showRoom(found: RoomMood) {
+  rooms.setState({ room: { found, chosen: pickMood(found) } })
 }
 
-export function chooseRoom(found: RoomMood, origin: Origin = 'other') {
+export function chooseRoom(found: RoomMood) {
   stopAutomaticMode()
-  showRoom(found, origin)
+  showRoom(found)
+}
+
+export function forgetRoom() {
+  rooms.setState({ room: null })
 }
 
 export function changeRoom(chosen: Mood) {

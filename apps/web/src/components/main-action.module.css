@@ -1,0 +1,13 @@
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.action > * {
+  flex: 1 0 auto;
+}
+
+.action > :first-child {
+  flex: 999 1 14rem;
+}
