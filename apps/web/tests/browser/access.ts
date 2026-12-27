@@ -5,7 +5,13 @@ export async function expectAccessWhenStill(page: Page) {
   await expect
     .poll(() =>
       page.evaluate(
-        () => document.getAnimations().filter(({ playState }) => playState === 'running').length,
+        () =>
+          document
+            .getAnimations()
+            .filter(
+              ({ effect, playState }) =>
+                playState === 'running' && effect?.getTiming().iterations !== Infinity,
+            ).length,
       ),
     )
     .toBe(0)

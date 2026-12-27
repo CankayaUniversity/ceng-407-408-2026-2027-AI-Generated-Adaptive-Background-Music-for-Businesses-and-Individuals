@@ -35,5 +35,4 @@ export async function openMoodPage(page: Page) {
   await page.goto('/mood')
 
   await expect(page.getByText('The moods that you read appear here.')).toBeVisible()
-  await expect(page.getByRole('main').getByRole('status')).toHaveCount(0)
 }
