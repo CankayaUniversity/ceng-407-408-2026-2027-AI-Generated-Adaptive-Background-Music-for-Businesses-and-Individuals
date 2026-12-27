@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -28,9 +29,9 @@ from app.songs.questions import RecordedLanguageModel
 from app.songs.schemas import RECENT_SONGS, RecentSong, SongPlan, SongRequest
 from app.songs.work import end_interrupted_work
 
-QUESTIONS_AT_THE_SAME_TIME = SONGS_OF_A_PLAN
+logger = logging.getLogger(__name__)
 
-TITLE_OF_ANOTHER_SONG = "another song of this plan has the same title"
+QUESTIONS_AT_THE_SAME_TIME = SONGS_OF_A_PLAN
 
 REFUSALS = {FailureReason.ARTIST_NAME, FailureReason.HARMFUL_TEXT}
 
@@ -75,19 +76,19 @@ def save_song(plan_id: int, number: int, song_plan: SongPlan) -> None:
             return
 
         if is_used_title(title, [song.title for song in plan.songs]):
-            raise WrongAnswer(TITLE_OF_ANOTHER_SONG)
+            problem = f"another song of this plan already has the title {title}"
+
+            raise WrongAnswer(problem)
 
         plan.songs.append(SavedPlannedSong(number=number, title=title, **read_music(song_plan)))
 
 
 def close_plan(plan: SavedPlan, reasons: Sequence[FailureReason]) -> None:
-    refusal = next((reason for reason in reasons if reason in REFUSALS), None)
-
-    if plan.songs and refusal is None:
+    if plan.songs and REFUSALS.isdisjoint(reasons):
         plan.state = PlanState.READY
     else:
         plan.state = PlanState.FAILED
-        plan.failure_reason = refusal or reasons[0]
+        plan.failure_reason = reasons[0]
         plan.songs = []
 
     plan.ended_at = datetime.now(UTC)
@@ -138,13 +139,26 @@ def make_requests(plan: SavedPlan) -> dict[int, SongRequest]:
     return dict(zip(numbers, requests, strict=True))
 
 
+def report_missing_song(plan_id: int, number: int, reason: FailureReason) -> None:
+    details = {"plan_id": plan_id, "number": number, "reason": reason}
+
+    logger.warning("a song of a plan is missing", extra={"details": details})
+
+
 def plan_one_song(
     language_model: LanguageModel, plan_id: int, number: int, request: SongRequest
 ) -> FailureReason | None:
     try:
         plan_song(language_model, request, partial(save_song, plan_id, number))
     except (LanguageModelUnavailable, *ERRORS_WITHOUT_A_PLAN) as error:
-        return find_failure_reason(error)
+        reason = find_failure_reason(error)
+
+        report_missing_song(plan_id, number, reason)
+
+        if reason in REFUSALS:
+            end_plan(plan_id, [reason])
+
+        return reason
 
     return None
 

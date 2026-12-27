@@ -1,3 +1,4 @@
+import re
 from collections.abc import Sequence
 from itertools import product
 
@@ -146,9 +147,9 @@ def test_four_plans_in_a_row_visit_many_genres(mood: Scores) -> None:
 def test_a_genre_with_many_recent_songs_waits() -> None:
     jazz = RecentSong(title="Old", genre=Genre.JAZZ, recipe=None, lead=None)
 
-    assert Genre.JAZZ in {one.genre for _ in range(9) for one in draw_plan(CAFE)}
+    assert Genre.JAZZ in {one.genre for _ in range(60) for one in draw_plan(CAFE)}
     assert Genre.JAZZ not in {
-        one.genre for _ in range(9) for one in draw_plan(CAFE, [jazz] * RECENT_SONGS)
+        one.genre for _ in range(60) for one in draw_plan(CAFE, [jazz] * RECENT_SONGS)
     }
 
 
@@ -185,6 +186,21 @@ def test_a_wish_gives_each_song_all_genres_and_another_first_genre() -> None:
     assert [len({recipe.genre for recipe in hand}) for hand in hands] == [len(Genre)] * 5
     assert [len(hand) for hand in hands] == [len(Genre)] * 5
     assert len({hand[0].genre for hand in hands}) == SONGS_OF_A_PLAN
+
+
+@each_room
+def test_the_first_recipe_with_a_wish_fits_the_room(mood: Scores) -> None:
+    hands = draw_recipes(mood, "ud", [], [], SONGS_OF_A_PLAN)
+
+    assert max(measure_distance(RECIPE_OF_NAME[hand[0].name], mood) for hand in hands) < 0.3
+
+
+@each_recipe
+def test_a_player_in_the_rhythm_does_not_only_lead(recipe: Recipe) -> None:
+    others = " ".join((*recipe.core, *recipe.support))
+    in_rhythm = [lead for lead in recipe.leads if re.search(rf"\b{lead}\b", recipe.rhythm)]
+
+    assert [lead for lead in in_rhythm if lead not in others] == []
 
 
 @pytest.mark.parametrize("genre", Genre)

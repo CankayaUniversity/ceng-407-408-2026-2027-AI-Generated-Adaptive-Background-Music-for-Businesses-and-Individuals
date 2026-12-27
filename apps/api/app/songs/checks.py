@@ -21,8 +21,8 @@ TECHNICAL_WORDS = (
     "riff",
 )
 
-VOICE = re.compile(r"\b(voice|vocals?|choir|singer|humming)\b", re.IGNORECASE)
-TECHNICAL_WORD = re.compile(rf"\b({'|'.join(TECHNICAL_WORDS)})\b", re.IGNORECASE)
+VOICE = re.compile(r"\b(voices?|vocals?|vocalists?|choirs?|singers?|humming)\b", re.IGNORECASE)
+TECHNICAL_WORD = re.compile(rf"\b(?:{'|'.join(TECHNICAL_WORDS)})\w*", re.IGNORECASE)
 
 
 def simplify(text: str) -> str:
@@ -98,7 +98,7 @@ def find_faults_of_title(title: str, request: SongRequest) -> Iterator[str]:
     yield from find_faults_of_words([title])
 
     if is_used_title(title, [song.title for song in request.recent_songs]):
-        yield "title is already the title of an earlier song"
+        yield f"the title {title} is already the title of an earlier song"
 
 
 def find_faults(idea: SongIdea, request: SongRequest) -> Iterator[str]:

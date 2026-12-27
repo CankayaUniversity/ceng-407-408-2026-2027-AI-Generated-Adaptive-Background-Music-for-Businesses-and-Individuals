@@ -21,6 +21,7 @@ LONGEST_LISTENER_DESCRIPTION = 240
 MS_FOR_A_SECTION = 30_000
 FEWEST_SECTIONS = 3
 MOST_SECTIONS = 8
+MOST_SUPPORTING_PLAYERS = 4
 
 Wish = Annotated[str, text(200, 0)]
 Title = Annotated[str, text(60)]
@@ -157,7 +158,7 @@ class Arrangement(Input):
     harmony: Detail
 
     lead: Part
-    support: Annotated[list[Part], Field(max_length=4)]
+    support: Annotated[list[Part], Field(max_length=MOST_SUPPORTING_PLAYERS)]
     voice: Detail | None
 
     sound: Detail

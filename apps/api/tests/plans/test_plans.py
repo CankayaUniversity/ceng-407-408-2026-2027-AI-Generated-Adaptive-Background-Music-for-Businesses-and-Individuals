@@ -276,7 +276,7 @@ def test_the_title_of_an_earlier_song_is_asked_again(maker: TestClient, user: Us
     assert find_numbers() == [*NUMBERS]
     assert find_problems(language_model)[:3] == [
         None,
-        "title is already the title of an earlier song",
+        "the title old 0 is already the title of an earlier song",
         None,
     ]
     assert "Old 0" not in "".join(language_model.texts)
@@ -317,7 +317,7 @@ def test_two_songs_of_a_plan_never_have_the_same_title(maker: TestClient) -> Non
     assert find_problems(language_model) == [
         None,
         None,
-        "another song of this plan has the same title",
+        "another song of this plan already has the title song 1",
         None,
         None,
         None,
@@ -345,6 +345,34 @@ def test_one_refusal_ends_the_plan_without_songs(maker: TestClient) -> None:
 
     assert (find_plan().state, find_plan().failure_reason) == ("failed", "harmful_text")
     assert find_numbers() == []
+
+
+def test_a_refusal_ends_the_plan_before_the_other_questions(maker: TestClient) -> None:
+    ask_for_plan(maker)
+    language_model = SampleLanguageModel(write_song(1), refuse("artist_name"), *write_songs())
+
+    make(language_model)
+
+    assert len(language_model.texts) == 2
+    assert (find_plan().state, find_plan().failure_reason) == ("failed", "artist_name")
+    assert find_numbers() == []
+
+
+def test_the_log_names_a_song_that_is_missing(
+    maker: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    ask_for_plan(maker)
+
+    make(SampleLanguageModel(write_song(1), "", "", *write_songs(NUMBERS[2:])))
+
+    [record] = [one for one in caplog.records if one.name == making.__name__]
+
+    assert find_numbers() == [1, 3, 4, 5]
+    assert record.__dict__["details"] == {
+        "plan_id": find_plan().id,
+        "number": 2,
+        "reason": "other",
+    }
 
 
 @pytest.mark.parametrize(
@@ -438,6 +466,28 @@ def test_a_plan_that_lost_its_task_ends(
     run_waiting_tasks()
 
     assert (find_plan().state, find_plan().failure_reason) == ("failed", "other")
+
+
+def test_a_plan_that_lost_its_task_keeps_its_saved_songs(
+    maker: TestClient,
+    start_periodic_task: Callable[[str], None],
+    run_waiting_tasks: RunTasks,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def stop_at_the_third_song(*_: object) -> None:
+        make(SampleLanguageModel(*write_songs([1, 2]), ZeroDivisionError(), *write_songs([4, 5])))
+
+    monkeypatch.setattr(tasks, "make_plan", stop_at_the_third_song)
+    ask_for_plan(maker)
+    run_waiting_tasks()
+
+    assert find_plan().state == "working"
+
+    start_periodic_task(take_care_of_plans.name)
+    run_waiting_tasks()
+
+    assert (find_plan().state, find_plan().failure_reason) == ("ready", None)
+    assert find_numbers() == [1, 2, 4, 5]
 
 
 def test_a_plan_of_a_stopped_worker_is_started_again(
@@ -568,6 +618,24 @@ def test_a_name_in_a_changed_description_is_refused(maker: TestClient, plan_addr
 
     assert (song.state, song.failure_reason) == ("failed", "artist_name")
     assert music.prompts == []
+
+
+def test_a_change_that_failed_is_tried_again_with_its_new_description(
+    maker: TestClient, plan_address: str
+) -> None:
+    status = choose(maker, f"{plan_address}/songs/1", description="A slow ney.")
+    failed = run(find_song(status), SampleMusicService(), SampleLanguageModel("", ""))
+
+    again = maker.post(f"/api/songs/{status['id']}/again", json={"request_id": str(uuid4())})
+
+    language_model = SampleLanguageModel(answer_with(style="a slow ney"))
+    music = SampleMusicService()
+    made = run(find_song(again.json()), music, language_model)
+
+    assert (failed.state, failed.new_description) == ("failed", "A slow ney.")
+    assert json.loads(language_model.texts[0])["change"]["new_description"] == "A slow ney."
+    assert "a slow ney" in music.prompts[0]
+    assert (made.state, made.new_description) == ("ready", None)
 
 
 def test_the_same_request_gives_the_same_planned_song(maker: TestClient, plan_address: str) -> None:

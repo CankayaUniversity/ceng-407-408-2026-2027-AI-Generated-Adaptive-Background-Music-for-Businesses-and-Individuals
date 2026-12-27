@@ -45,6 +45,23 @@ ADD_PLAN_WITH_WORK = """
     FROM person, question
 """
 
+ADD_CHANGED_SONGS = """
+    WITH person AS (
+        INSERT INTO users (public_id, email, password_hash, role, name, username, bio, language,
+            keeps_history, plays_similar_songs, tells_about_followers, crossfade_seconds,
+            allows_photos)
+        VALUES (gen_random_uuid(), 'person@example.com', 'unknown', 'user', 'Person', 'person',
+            '', 'tr', true, true, true, 0, false)
+        RETURNING id
+    )
+    INSERT INTO songs (public_id, request_id, user_id, visibility, state, valence, texture,
+        energy, wish, length_ms, instrumental, title_language, title, description, genre, tempo,
+        sound_tags, prompt, new_description)
+    SELECT gen_random_uuid(), gen_random_uuid(), id, 'private', 'waiting', 0, 0, 0, 'piano',
+        120000, true, 'tr', 'Song', 'A piano.', 'jazz', 72, ARRAY['calm'], 'jazz, 72 BPM', change
+    FROM person, (VALUES ('A slow ney.'), (NULL)) AS changes (change)
+"""
+
 
 @pytest.fixture
 def empty_database(monkeypatch: pytest.MonkeyPatch) -> Iterator[sa.Engine]:
@@ -125,3 +142,22 @@ def test_our_migrations_are_one_line_beside_the_line_of_the_queue() -> None:
     lines = [sorted(head.branch_labels) for head in scripts.get_revisions("heads")]
 
     assert sorted(lines) == [["app"], ["procrastinate"]]
+
+
+def test_a_changed_song_stays_changed_without_the_recipes(empty_database: sa.Engine) -> None:
+    settings = Config(toml_file=PROJECT_FILE)
+
+    command.upgrade(settings, MIGRATION_WITH_RECIPES)
+
+    with empty_database.begin() as connection:
+        connection.execute(sa.text(ADD_CHANGED_SONGS))
+
+    command.downgrade(settings, LAST_MIGRATION_WITHOUT_RECIPES)
+
+    with empty_database.connect() as connection:
+        songs = connection.execute(sa.text("SELECT wish, prompt, tempo FROM songs ORDER BY id"))
+
+        assert [tuple(song) for song in songs] == [
+            ("A slow ney.", None, None),
+            ("piano", "jazz, 72 BPM", 72),
+        ]

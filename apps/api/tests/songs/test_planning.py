@@ -251,7 +251,10 @@ def test_a_recent_title_is_asked_again(recent_title: str, title: str) -> None:
     plan = ask(language_model, make_request(recent_songs=[make_recent_song(recent_title)]))
 
     assert plan.listener.title == LISTENER["title"]
-    assert language_model.read_problems() == [None, "title is already the title of an earlier song"]
+    assert language_model.read_problems() == [
+        None,
+        f"the title {title.strip()} is already the title of an earlier song",
+    ]
 
 
 NO_WISH = {"wish": ""}
@@ -266,6 +269,7 @@ UNKNOWN_RECIPE = "recipe is not the exact name of a recipe in the list"
     [
         ({"voice": "a low voice"}, {}, NO_VOICE_HERE),
         ({"lead": {"instrument": "soft choir", "playing": "long notes"}}, {}, NO_VOICE_HERE),
+        ({"lead": {"instrument": "wordless voices", "playing": "chords"}}, {}, NO_VOICE_HERE),
         (
             {"voice": None},
             WITH_A_VOICE,
@@ -274,6 +278,7 @@ UNKNOWN_RECIPE = "recipe is not the exact name of a recipe in the list"
         ({"course": ["one", "two", "three", "four"]}, {}, "course must have exactly 3 steps"),
         ({"description": "72 bpm"}, {}, "the listener part has the technical word bpm"),
         ({"title": "Majör"}, {}, "the listener part has the technical word majör"),
+        ({"description": "Ud la minörde."}, {}, "the listener part has the technical word minörde"),
         ({"tags": ["calm", "Reverb"]}, {}, "the listener part has the technical word reverb"),
         ({"recipe": "evening folk"}, {}, UNKNOWN_RECIPE),
         ({"recipe": None}, NO_WISH, UNKNOWN_RECIPE),
@@ -396,6 +401,7 @@ def test_the_instructions_name_all_that_the_checks_refuse() -> None:
     instructions = write_instructions(Language.TURKISH)
 
     assert "more than 6 BPM away" in instructions
+    assert "At least 2 and at most 4 in all" in instructions
     assert ", ".join(TECHNICAL_WORDS) in instructions
 
 

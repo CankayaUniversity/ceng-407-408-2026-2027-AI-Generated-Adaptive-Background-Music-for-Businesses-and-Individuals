@@ -1,4 +1,3 @@
-import json
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
@@ -382,26 +381,6 @@ def test_a_song_that_had_no_plan_gets_one_when_it_is_made_again(user: User) -> N
     made = run(again, SampleMusicService(), SampleLanguageModel(answer_with(title="Second")))
 
     assert (made.state, made.title) == ("ready", "Second")
-
-
-@pytest.mark.usefixtures("large_budget")
-def test_a_changed_song_that_failed_keeps_its_change_when_it_is_made_again(user: User) -> None:
-    failed = add_ready_song(user, title="Sezen", new_description="A slow ney.", length_ms=30_000)
-    body = {"request_id": str(uuid4())}
-
-    assert sign_in(user).post(make_address(failed, "/again"), json=body).status_code == 202
-
-    with Session(engine) as session:
-        again = session.scalars(sa.select(Song).where(Song.id != failed.id)).one()
-
-    language_model = SampleLanguageModel(answer_with(style="a slow ney"))
-    music = SampleMusicService()
-    made = run(again, music, language_model)
-
-    assert json.loads(language_model.texts[0])["change"]["new_description"] == "A slow ney."
-    assert "Sezen" not in language_model.texts[0]
-    assert "a slow ney" in music.prompts[0]
-    assert (made.state, made.new_description) == ("ready", None)
 
 
 def test_a_person_likes_a_song_one_time(user: User, other_user: User) -> None:

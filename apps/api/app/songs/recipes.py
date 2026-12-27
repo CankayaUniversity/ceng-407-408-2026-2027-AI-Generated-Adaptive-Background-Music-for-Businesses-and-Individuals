@@ -148,10 +148,13 @@ def group_by_genre(ranked: Sequence[Recipe]) -> list[list[Recipe]]:
 
 def deal_all_genres(measure: Measure, songs: int) -> list[list[Recipe]]:
     mixed = DICE.sample(RECIPES, len(RECIPES))
-    groups = group_by_genre(sorted(mixed, key=measure))
+    places = list(enumerate(group_by_genre(sorted(mixed, key=measure))))
 
     return [
-        [group[number % len(group)] for group in (*groups[number:], *groups[:number])]
+        [
+            group[(place - number) % songs % len(group)]
+            for place, group in (*places[number:songs], *places[:number], *places[songs:])
+        ]
         for number in range(songs)
     ]
 

@@ -19,13 +19,19 @@ from app.clients.language_model import (
 from app.core.errors import AppError
 from app.core.language import Language
 from app.moods.schemas import Scores
-from app.songs.checks import TECHNICAL_WORDS, WIDEST_TEMPO_STEP, find_faults
+from app.songs.checks import (
+    FEWEST_SUPPORTING_PLAYERS,
+    TECHNICAL_WORDS,
+    WIDEST_TEMPO_STEP,
+    find_faults,
+)
 from app.songs.directions import draw_directions
 from app.songs.models import FailureReason, Wishes, copy_wishes
 from app.songs.recipes import draw_recipes
 from app.songs.schemas import (
     FEWEST_SECTIONS,
     MOST_SECTIONS,
+    MOST_SUPPORTING_PLAYERS,
     MS_FOR_A_SECTION,
     PlanAnswer,
     RecentSong,
@@ -128,6 +134,8 @@ def write_instructions(title_language: Language) -> str:
         language=title_language.english_name,
         technical_words=", ".join(TECHNICAL_WORDS),
         tempo_step=WIDEST_TEMPO_STEP,
+        fewest_players=FEWEST_SUPPORTING_PLAYERS,
+        most_players=MOST_SUPPORTING_PLAYERS,
     )
 
     return f"{instructions}\n{describe_answer(PLAN_ANSWER.json_schema())}"

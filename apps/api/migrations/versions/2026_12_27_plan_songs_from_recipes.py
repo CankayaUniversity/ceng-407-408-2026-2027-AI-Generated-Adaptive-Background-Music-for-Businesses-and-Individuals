@@ -58,6 +58,12 @@ def upgrade() -> None:
 def downgrade() -> None:
     move_questions_to_plans()
 
+    op.execute(
+        "UPDATE songs SET wish = new_description, new_description = NULL, prompt = NULL, "
+        "description = NULL, genre = NULL, tempo = NULL, sound_tags = NULL "
+        "WHERE new_description IS NOT NULL"
+    )
+
     op.drop_column("songs", "new_description")
 
     for table in ("planned_songs", "songs"):
