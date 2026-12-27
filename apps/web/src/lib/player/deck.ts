@@ -1,6 +1,8 @@
 import { drawFade, type SongTime } from './crossfade'
 
-export type DeckEvent = 'time' | 'playing' | 'waiting' | 'paused' | 'ended' | 'failed'
+type DeckProblem = 'failed' | 'interrupted'
+
+export type DeckEvent = 'time' | 'playing' | 'waiting' | 'paused' | 'ended' | DeckProblem
 
 export type Deck = {
   findAddress: () => string | null
@@ -17,10 +19,8 @@ export type Deck = {
 
 const eventNames: [string, DeckEvent][] = [
   ['timeupdate', 'time'],
-  ['playing', 'playing'],
   ['waiting', 'waiting'],
   ['ended', 'ended'],
-  ['error', 'failed'],
 ]
 
 export function setGain(gain: GainNode, level: number) {
@@ -30,6 +30,12 @@ export function setGain(gain: GainNode, level: number) {
 
 function report(audio: HTMLAudioElement, onEvent: (event: DeckEvent) => void) {
   eventNames.forEach(([name, event]) => audio.addEventListener(name, () => onEvent(event)))
+
+  audio.addEventListener('playing', () => {
+    if (!audio.paused) {
+      onEvent('playing')
+    }
+  })
 
   audio.addEventListener('pause', () => {
     if (audio.paused && !audio.ended) {
@@ -47,10 +53,17 @@ export function createDeck(
   const gain = new GainNode(context)
   let address: string | null = null
   let startsAt = 0
+  let problem: DeckProblem = 'failed'
 
   audio.preload = 'auto'
   new MediaElementAudioSourceNode(context, { mediaElement: audio }).connect(gain).connect(output)
   report(audio, onEvent)
+
+  audio.addEventListener('error', () => onEvent(problem))
+
+  window.addEventListener('beforeunload', () => {
+    problem = 'interrupted'
+  })
 
   audio.addEventListener('loadedmetadata', () => {
     if (startsAt > 0) {
@@ -69,6 +82,7 @@ export function createDeck(
     open: (nextAddress, position) => {
       address = nextAddress
       startsAt = position
+      problem = 'failed'
       audio.src = nextAddress
       audio.load()
     },

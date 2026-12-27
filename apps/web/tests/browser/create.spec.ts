@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect } from '@playwright/test'
 
+import { expectAccessWhenStill } from './access'
 import { test } from './english'
 import { stateOf } from './people'
 import { answerForPlans, openSong, planId } from './plans'
@@ -27,21 +27,7 @@ test('the plan has five songs that stay after a reload', async ({ page }) => {
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByRole('heading', { name: 'Song 2' })).toBeVisible()
 
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          document
-            .getAnimations()
-            .filter(
-              ({ effect, playState }) =>
-                playState === 'running' && effect?.getTiming().iterations !== Infinity,
-            ).length,
-      ),
-    )
-    .toBe(0)
-
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await expectAccessWhenStill(page)
 })
 
 test('a second try after a lost connection sends the same request id', async ({ page }) => {
