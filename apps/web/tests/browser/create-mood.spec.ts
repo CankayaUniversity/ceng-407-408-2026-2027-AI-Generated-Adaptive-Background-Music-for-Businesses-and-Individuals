@@ -57,3 +57,22 @@ test('a starting point moves the three bars', async ({ page }) => {
     'Mixed',
   )
 })
+
+for (const { tile, place } of [
+  { tile: 'Late-night bar', place: 'Late-night bar' },
+  { tile: 'Lunch rush', place: null },
+]) {
+  test(`a plan from "${tile}" is for the right place`, async ({ page }) => {
+    await answerForRooms(page)
+
+    await page.route('**/api/plans', (route) => route.abort())
+    await page.goto('/create')
+    await page.getByRole('button', { name: tile }).click()
+
+    const plan = page.waitForRequest('**/api/plans')
+
+    await page.getByRole('button', { name: 'Plan 5 songs' }).click()
+
+    expect((await plan).postDataJSON()).toMatchObject({ place, mood_name: null, summary: null })
+  })
+}

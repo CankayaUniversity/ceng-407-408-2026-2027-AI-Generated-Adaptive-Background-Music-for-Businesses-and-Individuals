@@ -125,7 +125,7 @@ The language model returns the kind of place, a name of one or two words, a summ
 | 0.6 to 1.0 | Joyful | Electronic | Energetic |
 
 - The model finds the kind of place first, for example a kebab restaurant, because the scores follow from it. It is absent when nobody can know it.
-- The place chooses the recipes of a song, not the scores. Inside a recipe, valence sets the harmony and energy sets the tempo. This is code in `songs/recipes.py`, and the model does not calculate it.
+- A known place chooses the recipes of a song. Without one, the three scores choose them. Inside a recipe, valence sets the harmony and energy sets the tempo. This is code in `songs/recipes.py`, and the model does not calculate it.
 - The closest songs have the smallest distance between the scores.
 
 Automatic mode:

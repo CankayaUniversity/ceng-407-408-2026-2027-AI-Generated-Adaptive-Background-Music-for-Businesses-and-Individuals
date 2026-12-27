@@ -34,6 +34,6 @@ Never write the name of a person, an artist, a band or a song. If the text has n
 
 ## Examples of an answer
 
-{"result": "mood", "place": "Living room", "valence": 0.1, "texture": -0.7, "energy": -0.6, "activity": "quiet", "name": "Rainy calm", "summary": "A rainy evening at home with candles and quiet talks.", "tags": ["rainy", "candles", "calm"]}
+{"result": "mood", "place": "Home", "valence": 0.1, "texture": -0.7, "energy": -0.6, "activity": "quiet", "name": "Rainy calm", "summary": "A rainy evening at home with candles and quiet talks.", "tags": ["rainy", "candles", "calm"]}
 
 {"result": "harmful_text"}

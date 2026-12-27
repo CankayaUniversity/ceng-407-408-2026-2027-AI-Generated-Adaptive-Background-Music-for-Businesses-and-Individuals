@@ -5,6 +5,7 @@ import { readSound, usualSound, writeSound, type Sound } from '@/lib/song-sound'
 export type Start = {
   mood: Mood
   room: RoomMood | null
+  place: string | null
 }
 
 export type Wishes = Start &
@@ -13,11 +14,11 @@ export type Wishes = Start &
   }
 
 export function startFromRoom(room: RoomMood): Start {
-  return { mood: pickMood(room), room }
+  return { mood: pickMood(room), room, place: room.place }
 }
 
 export function createWishes(room: RoomMood | undefined): Wishes {
-  const start = room ? startFromRoom(room) : { mood: neutralMood, room: null }
+  const start = room ? startFromRoom(room) : { mood: neutralMood, room: null, place: null }
 
   return { ...start, ...usualSound, words: '' }
 }
@@ -35,15 +36,21 @@ function readRoom({
 }
 
 export function readWishes(plan: Schema<'Plan'>): Wishes {
-  return { mood: pickMood(plan), room: readRoom(plan), words: plan.wish, ...readSound(plan) }
+  return {
+    mood: pickMood(plan),
+    room: readRoom(plan),
+    place: plan.place,
+    words: plan.wish,
+    ...readSound(plan),
+  }
 }
 
-export function writePlan({ mood, room, words, ...sound }: Wishes): Schema<'NewPlan'> {
+export function writePlan({ mood, room, place, words, ...sound }: Wishes): Schema<'NewPlan'> {
   return {
     ...mood,
     ...writeSound(sound),
     mood_name: room?.name ?? null,
-    place: room?.place ?? null,
+    place,
     summary: room?.summary ?? null,
     tags: room?.tags ?? null,
     wish: words.trim(),

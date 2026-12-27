@@ -46,7 +46,12 @@ test('search and sorting work within a genre and reset together', async ({ page 
   const drawer = page.getByRole('dialog', { name: 'Sort by' })
 
   await option.or(drawer.getByRole('button', { name: 'Z to A' })).click()
-  await expect(titles.first()).toHaveText('Uzun Sofra')
+
+  await expect(titles.filter({ hasText: /Köşe Masası|Uzun Sofra/ })).toHaveText([
+    'Uzun Sofra',
+    'Köşe Masası',
+  ])
+
   await search.fill('no such selection')
   await expect(main.getByRole('status')).toContainText('No results')
   await main.getByRole('button', { name: 'Reset filters and sorting' }).click()

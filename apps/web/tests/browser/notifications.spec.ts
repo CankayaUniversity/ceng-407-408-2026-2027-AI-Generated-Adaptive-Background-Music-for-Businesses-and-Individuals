@@ -14,13 +14,16 @@ test('the bell returns upright while hovered', async ({ page }) => {
   const parts = bell.locator('svg path')
 
   await expect(parts).toHaveCount(2)
-  await bell.hover()
 
-  await bell.evaluate(async (button) => {
-    const animations = button.getAnimations({ subtree: true })
+  await expect(async () => {
+    await bell.hover()
 
-    await Promise.all(animations.map((animation) => animation.finished))
-  })
+    await expect
+      .poll(() => bell.evaluate((button) => button.getAnimations({ subtree: true }).length))
+      .toBe(0)
+
+    expect(await bell.evaluate((button) => button.matches(':hover'))).toBe(true)
+  }).toPass()
 
   for (const part of await parts.all()) {
     await expect(part).toHaveCSS('transform', 'none')

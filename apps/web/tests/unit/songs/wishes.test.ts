@@ -61,6 +61,14 @@ test('a plan with moved bars keeps the words of its room', () => {
   expect(again).toMatchObject({ valence: 1, summary: 'A warm room.', tags: ['warm'] })
 })
 
+test('a plan for a chosen place keeps the place without a room', () => {
+  const plain = { ...plan, mood_name: null, summary: null, tags: null, place: 'Late-night bar' }
+  const wishes = readWishes(plain)
+
+  expect(wishes).toMatchObject({ room: null, place: 'Late-night bar' })
+  expect(writePlan(wishes)).toMatchObject({ mood_name: null, place: 'Late-night bar' })
+})
+
 test('a plan without a photo has no room', () => {
   expect(readWishes({ ...plan, mood_name: null, summary: null, tags: null }).room).toBeNull()
 })
