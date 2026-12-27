@@ -1,29 +1,55 @@
+from collections.abc import Sequence
 from itertools import product
 
 import pytest
 
 from app.moods.schemas import Scores
+from app.plans.schemas import SONGS_OF_A_PLAN
+from app.songs.arrangement import write_music_prompt
+from app.songs.checks import VOICE
 from app.songs.recipes import (
     RECIPES,
-    RECIPES_IN_A_DRAW,
+    LeadDealer,
     Recipe,
     choose_harmony,
     choose_tempo,
     draw_recipes,
     measure_distance,
 )
-from app.songs.schemas import RECENT_SONGS, DrawnRecipe, Genre, RecentSong
+from app.songs.schemas import RECENT_SONGS, Arrangement, DrawnRecipe, Genre, RecentSong
 from app.users.styles import ARTISTS
-
-SONGS_OF_A_PLAN = 5
+from tests.songs.samples import follow_recipe
 
 CAFE = Scores(valence=0.4, texture=-0.6, energy=-0.3)
 CLUB = Scores(valence=0.7, texture=0.8, energy=0.9)
+
+ROOMS = {
+    "cafe": CAFE,
+    "club": CLUB,
+    "bar": Scores(valence=0.5, texture=0.7, energy=0.8),
+    "gym": Scores(valence=0.6, texture=0.6, energy=0.95),
+    "office": Scores(valence=-0.1, texture=0.2, energy=-0.3),
+    "rainy home": Scores(valence=-0.7, texture=-0.5, energy=-0.6),
+    "spa": Scores(valence=0.3, texture=-0.2, energy=-0.95),
+}
 
 CORNERS = [
     Scores(valence=valence, texture=texture, energy=energy)
     for valence, texture, energy in product((-1, 0, 1), repeat=3)
 ]
+
+RECIPE_OF_NAME = {recipe.name: recipe for recipe in RECIPES}
+
+each_recipe = pytest.mark.parametrize("recipe", RECIPES, ids=lambda recipe: recipe.name)
+each_room = pytest.mark.parametrize("mood", ROOMS.values(), ids=ROOMS)
+
+
+def draw_plan(
+    mood: Scores, recent_songs: Sequence[RecentSong] = (), favourites: Sequence[Genre] = ()
+) -> list[DrawnRecipe]:
+    hands = draw_recipes(mood, "", recent_songs, favourites, SONGS_OF_A_PLAN)
+
+    return [recipe for [recipe] in hands]
 
 
 def remember(drawn: list[DrawnRecipe]) -> list[RecentSong]:
@@ -38,7 +64,7 @@ def draw_plans(mood: Scores, count: int) -> list[list[DrawnRecipe]]:
     recent_songs: list[RecentSong] = []
 
     for _ in range(count):
-        plan = draw_recipes(mood, "", recent_songs, [])[:SONGS_OF_A_PLAN]
+        plan = draw_plan(mood, recent_songs)
 
         plans.append(plan)
         recent_songs = [*remember(plan), *recent_songs][:RECENT_SONGS]
@@ -47,9 +73,7 @@ def draw_plans(mood: Scores, count: int) -> list[list[DrawnRecipe]]:
 
 
 def test_each_genre_has_several_recipes_with_their_own_names() -> None:
-    names = [recipe.name for recipe in RECIPES]
-
-    assert len(set(names)) == len(names)
+    assert len(RECIPE_OF_NAME) == len(RECIPES)
     assert all(sum(one.genre is genre for one in RECIPES) >= 4 for genre in Genre)
 
 
@@ -59,50 +83,137 @@ def test_no_recipe_has_the_name_of_an_artist() -> None:
     assert [one.name for one in ARTISTS.values() if one.name.lower() in words] == []
 
 
+@each_recipe
+def test_no_recipe_needs_or_forbids_a_voice(recipe: Recipe) -> None:
+    names = [*recipe.leads, *recipe.core, *recipe.support, *recipe.avoid]
+
+    assert [name for name in names if VOICE.search(name)] == []
+
+
+@each_recipe
+def test_each_recipe_can_become_a_song(recipe: Recipe) -> None:
+    for lead in recipe.leads:
+        drawn = DrawnRecipe(
+            name=recipe.name,
+            genre=recipe.genre,
+            tempo=recipe.tempo[0],
+            rhythm=recipe.rhythm,
+            harmony=recipe.bright[0],
+            leads=[lead],
+            core=recipe.core,
+            support=recipe.support,
+            sound=recipe.sound,
+            avoid=recipe.avoid,
+        )
+
+        idea = follow_recipe(drawn.model_dump(mode="json"), sections=3)
+        prompt = write_music_prompt(Arrangement.model_validate(idea["arrangement"]))
+
+        assert all(name in prompt for name in (lead, *recipe.core))
+
+
 @pytest.mark.parametrize("mood", CORNERS)
-def test_each_mood_gets_recipes_of_different_genres(mood: Scores) -> None:
-    drawn = draw_recipes(mood, "", [], [])
+def test_each_mood_gets_five_recipes_with_five_lead_instruments(mood: Scores) -> None:
+    drawn = draw_plan(mood)
 
-    assert len(drawn) == len({recipe.genre for recipe in drawn}) == RECIPES_IN_A_DRAW
-
-
-def test_the_recipes_fit_the_mood() -> None:
-    far = {recipe.name for recipe in RECIPES if measure_distance(recipe, CAFE) > 0.3}
-
-    assert far
-    assert all(far.isdisjoint(one.name for one in draw_recipes(CAFE, "", [], [])) for _ in range(9))
+    assert [len(recipe.leads) for recipe in drawn] == [1] * SONGS_OF_A_PLAN
+    assert len({recipe.name for recipe in drawn}) == SONGS_OF_A_PLAN
+    assert len({recipe.leads[0] for recipe in drawn}) == SONGS_OF_A_PLAN
 
 
-@pytest.mark.parametrize("mood", [CAFE, CLUB])
-def test_four_plans_in_a_row_have_twenty_different_recipes(mood: Scores) -> None:
-    names = [recipe.name for plan in draw_plans(mood, 4) for recipe in plan]
+@each_room
+def test_the_recipes_fit_the_room_also_in_the_fourth_plan(mood: Scores) -> None:
+    drawn = [recipe for plan in draw_plans(mood, 4) for recipe in plan]
 
-    assert len(names) == len(set(names)) == RECENT_SONGS
+    assert max(measure_distance(RECIPE_OF_NAME[one.name], mood) for one in drawn) < 0.65
 
 
-@pytest.mark.parametrize("mood", [CAFE, CLUB])
-def test_four_plans_in_a_row_visit_most_genres(mood: Scores) -> None:
+@each_room
+def test_the_next_plan_has_other_recipes_and_other_lead_instruments(mood: Scores) -> None:
+    first, second = draw_plans(mood, 2)
+
+    assert {one.name for one in first}.isdisjoint(one.name for one in second)
+    assert {one.leads[0] for one in first}.isdisjoint(one.leads[0] for one in second)
+
+
+@each_room
+def test_four_plans_in_a_row_visit_many_genres(mood: Scores) -> None:
     genres = {recipe.genre for plan in draw_plans(mood, 4) for recipe in plan}
 
-    assert len(genres) >= 9
+    assert len(genres) >= 7
+
+
+def test_a_genre_with_many_recent_songs_waits() -> None:
+    jazz = RecentSong(title="Old", genre=Genre.JAZZ, recipe=None, lead=None)
+
+    assert Genre.JAZZ in {one.genre for _ in range(9) for one in draw_plan(CAFE)}
+    assert Genre.JAZZ not in {
+        one.genre for _ in range(9) for one in draw_plan(CAFE, [jazz] * RECENT_SONGS)
+    }
 
 
 @pytest.mark.parametrize("genre", Genre)
-def test_a_favourite_genre_comes_when_it_is_near(genre: Genre) -> None:
+def test_a_favourite_genre_comes_first_when_it_is_near(genre: Genre) -> None:
     near = next(recipe for recipe in RECIPES if recipe.genre is genre)
     mood = Scores(valence=near.valence[1], texture=near.texture[0], energy=near.energy[0])
 
-    assert draw_recipes(mood, "", [], [genre])[0].genre is genre
+    assert draw_plan(mood, favourites=[genre])[0].genre is genre
 
 
-def test_a_wish_sees_all_recipes_that_were_not_used() -> None:
-    [used, *_] = draw_recipes(CAFE, "", [], [])
-    drawn = draw_recipes(CAFE, "ud", remember([used]), [])
+@pytest.mark.parametrize("valence", [-1, 1])
+@pytest.mark.parametrize("energy", [-1, 1])
+def test_the_mood_sets_the_harmony_and_the_tempo_of_a_drawn_recipe(
+    valence: float, energy: float
+) -> None:
+    for drawn in draw_plan(Scores(valence=valence, texture=0, energy=energy)):
+        recipe = RECIPE_OF_NAME[drawn.name]
+        lowest, highest = recipe.energy
+        slowest, fastest = recipe.tempo
 
-    assert {recipe.name for recipe in drawn} == {one.name for one in RECIPES} - {used.name}
+        assert drawn.harmony in (recipe.bright if valence == 1 else recipe.dark)
+
+        if energy >= highest:
+            assert drawn.tempo >= fastest - 3
+
+        if energy <= lowest:
+            assert drawn.tempo <= slowest + 3
 
 
-@pytest.mark.parametrize("recipe", RECIPES, ids=lambda recipe: recipe.name)
+def test_a_wish_gives_each_song_all_genres_and_another_first_genre() -> None:
+    hands = draw_recipes(CAFE, "ud", [], [], SONGS_OF_A_PLAN)
+
+    assert [len({recipe.genre for recipe in hand}) for hand in hands] == [len(Genre)] * 5
+    assert [len(hand) for hand in hands] == [len(Genre)] * 5
+    assert len({hand[0].genre for hand in hands}) == SONGS_OF_A_PLAN
+
+
+@pytest.mark.parametrize("genre", Genre)
+def test_a_wish_for_one_genre_gives_different_recipes_of_it(genre: Genre) -> None:
+    recipes = sum(recipe.genre is genre for recipe in RECIPES)
+    hands = draw_recipes(CAFE, "one genre", [], [], SONGS_OF_A_PLAN)
+    names = {recipe.name for hand in hands for recipe in hand if recipe.genre is genre}
+
+    assert len(names) == min(recipes, SONGS_OF_A_PLAN)
+
+
+def test_a_wish_sees_all_lead_instruments() -> None:
+    [hand] = draw_recipes(CAFE, "ud", [], [], 1)
+
+    assert all(sorted(one.leads) == sorted(RECIPE_OF_NAME[one.name].leads) for one in hand)
+
+
+def test_a_recent_lead_instrument_comes_last_and_a_dealt_one_after_it() -> None:
+    recent = RecentSong(title="Old", genre=None, recipe=None, lead="oud")
+    dealer = LeadDealer([recent])
+
+    first = dealer.deal(["oud", "ney", "cura"])
+    second = dealer.deal(["oud", "ney", "cura"])
+
+    assert (first[2], set(first)) == ("oud", {"oud", "ney", "cura"})
+    assert second == [first[1], "oud", first[0]]
+
+
+@each_recipe
 def test_the_tempo_follows_the_energy_inside_the_recipe(recipe: Recipe) -> None:
     slowest, fastest = recipe.tempo
 
@@ -113,7 +224,7 @@ def test_the_tempo_follows_the_energy_inside_the_recipe(recipe: Recipe) -> None:
     assert fastest - 3 <= min(lively) <= max(lively) <= fastest
 
 
-@pytest.mark.parametrize("recipe", RECIPES, ids=lambda recipe: recipe.name)
+@each_recipe
 def test_a_happy_mood_is_bright_and_a_sad_mood_is_dark(recipe: Recipe) -> None:
     assert {choose_harmony(recipe, 1) for _ in range(20)} <= set(recipe.bright)
     assert {choose_harmony(recipe, -1) for _ in range(20)} <= set(recipe.dark)

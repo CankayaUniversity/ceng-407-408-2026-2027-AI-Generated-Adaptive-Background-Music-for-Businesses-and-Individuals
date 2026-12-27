@@ -4,16 +4,11 @@ from sqlalchemy.orm import Session
 from app.admin.providers import connect_song_planner
 from app.core.database import engine
 from app.core.queue import CARE_CRON, Queue, has_open_task, queue
-from app.plans.making import (
-    PlanNotInWork,
-    end_interrupted_question,
-    fail_plan,
-    make_plan,
-    open_plan,
-)
+from app.plans.making import PlanNotInWork, close_plan, make_plan, open_plan
 from app.plans.models import SavedPlan
 from app.plans.schemas import PlanState
-from app.songs.models import FailureReason
+from app.songs.models import FailureReason, Work
+from app.songs.work import end_interrupted_work
 
 
 @queue.task(queue=Queue.TEXT)
@@ -27,8 +22,8 @@ def end_lost_plan(plan_id: int) -> None:
             if has_open_task(session, make_waiting_plan.name, plan_id=plan_id):
                 return
 
-            end_interrupted_question(session, plan)
-            fail_plan(plan, FailureReason.OTHER)
+            end_interrupted_work(session, Work.plan_id == plan.id)
+            close_plan(plan, [FailureReason.OTHER])
     except PlanNotInWork:
         return
 

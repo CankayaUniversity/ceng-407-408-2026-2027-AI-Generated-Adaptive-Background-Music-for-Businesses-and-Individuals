@@ -87,6 +87,7 @@ class DrawnRecipe(Input):
     rhythm: str
     harmony: str
     leads: list[str]
+    core: list[str]
     support: list[str]
     sound: str
     avoid: list[str]
@@ -100,7 +101,6 @@ class RecentSong(Input):
 
 
 class PresentSong(Input):
-    title: str
     description: str
     genre: Genre
     tempo: Tempo
@@ -111,6 +111,14 @@ class PresentSong(Input):
 class SongChange(Input):
     present_song: PresentSong
     new_description: Description
+
+
+class Direction(Input):
+    start: str
+    turn: str
+    end: str
+    title: str
+    view: str
 
 
 class SongRequest(Scores, Input):
@@ -128,6 +136,7 @@ class SongRequest(Scores, Input):
     sections: Sections
     recent_songs: Annotated[list[RecentSong], Field(max_length=RECENT_SONGS)]
 
+    direction: Direction | None = None
     change: SongChange | None = None
     last_problem: str | None = None
 

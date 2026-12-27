@@ -190,6 +190,9 @@ class Work(Base):
     song_id: Mapped[int | None] = mapped_column(
         sa.ForeignKey(Song.id, ondelete="SET NULL"), index=True
     )
+    plan_id: Mapped[int | None] = mapped_column(
+        sa.ForeignKey("plans.id", ondelete="SET NULL"), index=True
+    )
     user_id: Mapped[int | None] = mapped_column(
         sa.ForeignKey(User.id, ondelete="SET NULL"), index=True
     )

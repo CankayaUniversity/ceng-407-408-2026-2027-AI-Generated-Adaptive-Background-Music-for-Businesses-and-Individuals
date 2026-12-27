@@ -2,7 +2,7 @@ import json
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from typing import override
+from typing import Any, override
 from uuid import uuid4
 
 import sqlalchemy as sa
@@ -12,6 +12,7 @@ from app.admin.schemas import NewMusicSettings
 from app.admin.service import save_provider
 from app.clients.music.service import MadeSong
 from app.core.database import engine
+from app.songs.checks import FEWEST_SUPPORTING_PLAYERS
 from app.songs.making import make_song
 from app.songs.models import FailureReason, Song, SongState, Work, WorkKind
 from app.songs.schemas import NewSong
@@ -65,7 +66,7 @@ Harmony: G major with a flat seventh.
 Lead: steel-string guitar, short phrases with long rests.
 With: cello, one long note in each bar; harmonium, quiet chords.
 Sound: close and dry.
-Course: Start with just this: guitar alone. the cello comes in. At the end: the cello leads.
+Course: Start with this: guitar alone. the cello comes in. At the end: the cello leads.
 Leave out: vocals, choir, humming, drum kit, synths, strings."""
 
 
@@ -84,6 +85,22 @@ def make_plan(**changes: object) -> dict[str, object]:
 
 def answer_with(**changes: object) -> str:
     return json.dumps(make_plan(**changes))
+
+
+def follow_recipe(recipe: dict[str, Any], sections: int, **words: object) -> dict[str, object]:
+    [lead, *_] = recipe["leads"]
+    core = [name for name in recipe["core"] if name != lead]
+    players = [*core, *recipe["support"]][: max(len(core) + 1, FEWEST_SUPPORTING_PLAYERS)]
+
+    return make_plan(
+        recipe=recipe["name"],
+        genre=recipe["genre"],
+        tempo=recipe["tempo"],
+        lead={"instrument": lead, "playing": "short phrases with long rests"},
+        support=[{"instrument": name, "playing": "quiet notes"} for name in players],
+        course=[f"step {number}" for number in range(sections)],
+        **words,
+    )
 
 
 class SampleLanguageModel:
@@ -109,10 +126,11 @@ class SampleLanguageModel:
 class FirstRecipeLanguageModel(SampleLanguageModel):
     @override
     def ask_about_text(self, instructions: str, text: str) -> str:
-        [recipe, *_] = json.loads(text)["recipes"]
+        question = json.loads(text)
+        title = f"Song {len(self.texts) + 1}"
 
         self.answers = [
-            answer_with(recipe=recipe["name"], genre=recipe["genre"], tempo=recipe["tempo"])
+            json.dumps(follow_recipe(question["recipes"][0], question["sections"], title=title))
         ]
 
         return super().ask_about_text(instructions, text)

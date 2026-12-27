@@ -79,13 +79,6 @@ def describe_answer(schema: dict[str, Any]) -> str:
     return f"Answer with one JSON object that follows this JSON schema:\n{json.dumps(schema)}"
 
 
-def find_answer[Answer](read: Callable[[str], Answer], text: str) -> Answer | None:
-    try:
-        return read(text)
-    except ValidationError, WrongAnswer:
-        return None
-
-
 def read_chat_answer(response: object) -> str:
     try:
         answer = ChatAnswer.model_validate(response)

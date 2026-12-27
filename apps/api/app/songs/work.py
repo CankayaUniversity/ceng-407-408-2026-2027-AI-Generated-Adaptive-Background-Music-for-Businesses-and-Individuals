@@ -36,8 +36,8 @@ def end_work(work: Work, error: WorkError | None) -> None:
         work.cost = Decimal(0)
 
 
-def end_interrupted_work(session: Session, song: Song) -> set[WorkKind]:
-    open_work = sa.select(Work).where(Work.song_id == song.id, Work.ended_at.is_(None))
+def end_interrupted_work(session: Session, owner: sa.ColumnElement[bool]) -> set[WorkKind]:
+    open_work = sa.select(Work).where(owner, Work.ended_at.is_(None))
     kinds = set[WorkKind]()
 
     for work in session.scalars(open_work):

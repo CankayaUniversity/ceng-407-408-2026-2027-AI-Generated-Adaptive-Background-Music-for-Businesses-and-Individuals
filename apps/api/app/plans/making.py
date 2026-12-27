@@ -1,38 +1,38 @@
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from functools import partial
-from pathlib import Path
 from typing import Any
 
 import sqlalchemy as sa
-from pydantic import TypeAdapter
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 
 from app.admin.service import ServiceNotReady
-from app.clients.language_model import LanguageModel, LanguageModelUnavailable
+from app.clients.language_model import LanguageModel, LanguageModelUnavailable, WrongAnswer
 from app.core.database import Connect, engine
 from app.plans.models import SavedPlan, SavedPlannedSong
-from app.plans.schemas import PlanState, SongIdeas, SongIdeasAnswer
+from app.plans.schemas import SONGS_OF_A_PLAN, PlanState
 from app.songs.arrangement import read_music
-from app.songs.models import FailureReason, Song, Work, WorkError
+from app.songs.checks import is_used_title
+from app.songs.models import FailureReason, Song, Work
 from app.songs.planning import (
     ERRORS_WITHOUT_A_PLAN,
-    PlanningWork,
     find_failure_reason,
-    make_song_request,
-    plan_songs,
+    make_song_requests,
+    plan_song,
     read_recent_songs,
 )
 from app.songs.questions import RecordedLanguageModel
-from app.songs.schemas import RECENT_SONGS, RecentSong, Refusal, SongRequest
-from app.songs.work import end_work
+from app.songs.schemas import RECENT_SONGS, RecentSong, SongPlan, SongRequest
+from app.songs.work import end_interrupted_work
 
-PROMPT_PATH = Path(__file__).parent / "prompt.txt"
-IDEAS_ANSWER: TypeAdapter[SongIdeas | Refusal] = TypeAdapter(SongIdeasAnswer)
+QUESTIONS_AT_THE_SAME_TIME = SONGS_OF_A_PLAN
 
-FIVE_SONGS = PlanningWork(PROMPT_PATH, IDEAS_ANSWER, lambda plan: plan.songs)
+TITLE_OF_ANOTHER_SONG = "another song of this plan has the same title"
+
+REFUSALS = {FailureReason.ARTIST_NAME, FailureReason.HARMFUL_TEXT}
 
 
 class PlanNotInWork(Exception):
@@ -50,52 +50,52 @@ def open_plan(plan_id: int) -> Iterator[tuple[Session, SavedPlan]]:
         yield session, plan
 
 
-def end_interrupted_question(session: Session, plan: SavedPlan) -> None:
-    last_work = session.get(Work, plan.last_work_id) if plan.last_work_id else None
-
-    if last_work is not None and last_work.ended_at is None:
-        end_work(last_work, WorkError.INTERRUPTED)
-
-
 def take_plan(plan_id: int) -> SavedPlan:
     with open_plan(plan_id) as (session, plan):
-        end_interrupted_question(session, plan)
+        end_interrupted_work(session, Work.plan_id == plan.id)
 
     return plan
 
 
 def start_question(plan_id: int, work: Work) -> int:
     with open_plan(plan_id) as (session, plan):
+        work.plan_id = plan.id
         work.user_id = plan.user_id
 
         session.add(work)
-        session.flush()
-
-        plan.last_work_id = work.id
 
     return work.id
 
 
-def fail_plan(plan: SavedPlan, reason: FailureReason) -> None:
-    plan.state = PlanState.FAILED
-    plan.failure_reason = reason
+def save_song(plan_id: int, number: int, song_plan: SongPlan) -> None:
+    title = song_plan.listener.title
+
+    with open_plan(plan_id) as (_, plan):
+        if any(song.number == number for song in plan.songs):
+            return
+
+        if is_used_title(title, [song.title for song in plan.songs]):
+            raise WrongAnswer(TITLE_OF_ANOTHER_SONG)
+
+        plan.songs.append(SavedPlannedSong(number=number, title=title, **read_music(song_plan)))
+
+
+def close_plan(plan: SavedPlan, reasons: Sequence[FailureReason]) -> None:
+    refusal = next((reason for reason in reasons if reason in REFUSALS), None)
+
+    if plan.songs and refusal is None:
+        plan.state = PlanState.READY
+    else:
+        plan.state = PlanState.FAILED
+        plan.failure_reason = refusal or reasons[0]
+        plan.songs = []
+
     plan.ended_at = datetime.now(UTC)
 
 
-def end_without_songs(plan_id: int, reason: FailureReason) -> None:
+def end_plan(plan_id: int, reasons: Sequence[FailureReason]) -> None:
     with open_plan(plan_id) as (_, plan):
-        fail_plan(plan, reason)
-
-
-def save_ideas(plan_id: int, ideas: SongIdeas) -> None:
-    with open_plan(plan_id) as (_, plan):
-        plan.state = PlanState.READY
-        plan.ended_at = datetime.now(UTC)
-
-        plan.songs = [
-            SavedPlannedSong(number=number, title=idea.listener.title, **read_music(idea))
-            for number, idea in enumerate(ideas.songs, start=1)
-        ]
+        close_plan(plan, reasons)
 
 
 def select_recent_songs(user_id: int) -> sa.Select[Any]:
@@ -127,33 +127,50 @@ def select_recent_songs(user_id: int) -> sa.Select[Any]:
     )
 
 
-def make_request(plan: SavedPlan) -> SongRequest:
+def make_requests(plan: SavedPlan) -> dict[int, SongRequest]:
+    planned = sa.select(SavedPlannedSong.number).where(SavedPlannedSong.plan_id == plan.id)
+
     with Session(engine) as session:
+        numbers = sorted({*range(1, SONGS_OF_A_PLAN + 1)} - {*session.scalars(planned)})
         recent_songs = read_recent_songs(session, select_recent_songs(plan.user_id))
+        requests = make_song_requests(session, plan.user_id, plan, recent_songs, len(numbers))
 
-        return make_song_request(session, plan.user_id, plan, recent_songs)
+    return dict(zip(numbers, requests, strict=True))
 
 
-def find_ideas(connect_planner: Connect[LanguageModel], plan: SavedPlan) -> SongIdeas:
-    with Session(engine) as session:
-        language_model = connect_planner(session)
+def plan_one_song(
+    language_model: LanguageModel, plan_id: int, number: int, request: SongRequest
+) -> FailureReason | None:
+    try:
+        plan_song(language_model, request, partial(save_song, plan_id, number))
+    except (LanguageModelUnavailable, *ERRORS_WITHOUT_A_PLAN) as error:
+        return find_failure_reason(error)
+
+    return None
+
+
+def plan_songs(connect_planner: Connect[LanguageModel], plan: SavedPlan) -> list[FailureReason]:
+    try:
+        with Session(engine) as session:
+            language_model = connect_planner(session)
+    except ServiceNotReady:
+        return [FailureReason.UNAVAILABLE]
 
     recorded = RecordedLanguageModel(language_model, partial(start_question, plan.id))
+    requests = make_requests(plan)
 
-    return plan_songs(recorded, FIVE_SONGS, make_request(plan))
+    with ThreadPoolExecutor(QUESTIONS_AT_THE_SAME_TIME) as places:
+        reasons = places.map(
+            lambda number: plan_one_song(recorded, plan.id, number, requests[number]), requests
+        )
+
+    return [reason for reason in reasons if reason is not None]
 
 
 def make_plan(connect_planner: Connect[LanguageModel], plan_id: int) -> None:
     try:
         plan = take_plan(plan_id)
 
-        try:
-            ideas = find_ideas(connect_planner, plan)
-        except ServiceNotReady, LanguageModelUnavailable:
-            end_without_songs(plan_id, FailureReason.UNAVAILABLE)
-        except ERRORS_WITHOUT_A_PLAN as error:
-            end_without_songs(plan_id, find_failure_reason(error))
-        else:
-            save_ideas(plan_id, ideas)
+        end_plan(plan_id, plan_songs(connect_planner, plan))
     except PlanNotInWork:
         return

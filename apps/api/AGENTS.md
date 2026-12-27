@@ -89,7 +89,7 @@ docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations
 | `playlist_songs` | order of the songs |
 | `plans`, `planned_songs` | wishes and state of a plan. Each planned song has a title, a description, genre, tempo, tags, recipe, lead instrument, the music prompt and its last song |
 | `likes`, `plays`, `follows`, `playlist_saves` | actions of the users |
-| `work` | each AI request: user, kind, provider, model, start, end, cost, result, error. A row stays when its song is deleted, because its cost counts |
+| `work` | each AI request: user, song or plan, kind, provider, model, start, end, cost, result, error. A row stays when its song is deleted, because its cost counts |
 | `notifications` | messages for a person, with the title of the song or the playlist at that time |
 | `reports` | reporter, kind, target with its title at that time, reason, words, decision. A person has one open report for each target |
 | `providers`, `site_settings` | choices of the admin: services, songs at the same time, budget, sign-up, address of the app, songs for each day, operator and contact |
@@ -147,12 +147,16 @@ ElevenLabs makes the songs. `app/clients/music/service.py` has the interface tha
 - The player and the download get the same MP3. A lossless WAV needs the ElevenLabs Pro plan or a larger plan.
 - A user can have three songs that wait or are in work, and make 10 songs each day. The admin can change the second number, and the day starts at midnight in Istanbul. A song that failed or was canceled counts only when it cost money. A deleted song still counts for the day of its request.
 - `add_song` in `songs/service.py` is the only way to a new song. It locks the row of the user with `lock_person`, so that two requests at the same time cannot pass a limit. The deletion of an account takes the same lock before it deletes the songs.
-- A plan asks the language model one time for five songs. A planned song uses its saved music prompt. Only a new description needs a new question. The model then gets the planned song too and changes only what the person wants to be different.
-- The model writes two parts for each song. `listener` has the title, the description and the tags for the person. `arrangement` has the music. `songs/arrangement.py` makes the music prompt from it, and a person never sees it.
-- `songs/recipes.json` has the recipes: the tempo, rhythm, harmony, instruments and sound of about four styles for each genre, and the moods that they fit. Code draws the recipes for each question. It leaves out the recipes of the last 20 songs, makes their genres rare and prefers the favourite genres. A wish sees all other recipes and can also leave them.
-- `songs/checks.py` compares each answer with the question, for example the recipe, the voice and five different lead instruments.
-- `songs/rules.txt` has the rules for all songs. `songs/prompt.txt` and `plans/prompt.txt` say how many songs to plan and show the form of the answer. Never write a finished song into them, because the model copies it.
-- The language model refuses a wish with the name of an artist or with harmful text before the work starts.
+- A plan asks the language model one question for each of its five songs, all at the same time. Each song is saved when its answer arrives, so a plan in work can already show songs. The person chooses a song when the plan is ready.
+- One song without a good answer leaves the other four. A refused wish ends the plan without songs. A plan that starts again asks only for the songs that are missing.
+- A planned song uses its saved music prompt. Only a new description needs a new question. The model then gets the planned song too and changes only what the person wants to be different.
+- The model writes two parts for each song. `listener` has the title, the description and the tags for the person. `arrangement` has the music. The question has no title of an earlier or a changed song, because a person can write a name there. Our code compares the titles. `songs/arrangement.py` makes the music prompt from it, and a person never sees it.
+- `songs/recipes.json` has the recipes: the tempo, rhythm, harmony, instruments and sound of four or more styles for each genre, and the moods that they fit. `core` has the players that the style needs.
+- Code makes the songs different, because the five questions do not know each other. `songs/recipes.py` gives each new song its own recipe and its own lead instrument, and `songs/directions.py` its own start, turn and end, and its own questions for the title and the description. A hint for a text is a question, because an answer can repeat a hint word for word. A changed song gets none of them.
+- Recipes, genres and lead instruments of the last 20 songs are less likely, and the newest ones the least. The favourite genres are more likely. With a wish, each song gets one recipe of every genre and can also leave them.
+- `songs/checks.py` compares each answer with the question, for example the recipe, the players, the voice and the number of steps.
+- `songs/prompt.txt` has the instructions and the form of the answer. The limits and the forbidden words come from `songs/checks.py`. Never write a finished song into the instructions, because the model copies it.
+- The language model refuses a wish or a new description with the name of an artist or with harmful text before the work starts.
 - `needs review` means that the result of a paid request is not known. ElevenLabs cannot give a result again. The app never repeats such a request by itself, but the person can make the song again.
 
 ## Suggestions

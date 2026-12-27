@@ -1,26 +1,16 @@
 from datetime import datetime
 from enum import StrEnum
-from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from app.core.schemas import Input
 from app.moods.schemas import Scores
 from app.songs.models import FailureReason
-from app.songs.schemas import Description, Genre, Refusal, SongIdea, SongWishes, Title
+from app.songs.schemas import Description, Genre, SongWishes, Title
 from app.songs.statuses import SongStatus
 
 SONGS_OF_A_PLAN = 5
-
-
-class SongIdeas(Input):
-    result: Literal["plan"]
-
-    songs: Annotated[list[SongIdea], Field(min_length=SONGS_OF_A_PLAN, max_length=SONGS_OF_A_PLAN)]
-
-
-type SongIdeasAnswer = Annotated[SongIdeas | Refusal, Field(discriminator="result")]
 
 
 class PlanState(StrEnum):

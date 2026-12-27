@@ -29,7 +29,7 @@ from app.clients.storage import (
     save_file,
 )
 from app.core.database import Connect, engine
-from app.songs.arrangement import Music, read_music
+from app.songs.arrangement import read_music
 from app.songs.audio import find_length_ms, is_good_audio
 from app.songs.budget import fits_in_budget, round_cost
 from app.songs.lock import lock_song
@@ -37,12 +37,20 @@ from app.songs.models import FailureReason, Song, SongState, Work, WorkError, Wo
 from app.songs.planning import (
     ERRORS_WITHOUT_A_PLAN,
     find_failure_reason,
-    make_song_request,
+    make_change_request,
+    make_song_requests,
     plan_song,
     read_recent_songs,
 )
 from app.songs.questions import RecordedLanguageModel
-from app.songs.schemas import RECENT_SONGS, PresentSong, RecentSong, SongChange, SongRequest
+from app.songs.schemas import (
+    RECENT_SONGS,
+    PresentSong,
+    RecentSong,
+    SongChange,
+    SongPlan,
+    SongRequest,
+)
 from app.songs.states import change_state, fail_song
 from app.songs.work import count_errors, end_interrupted_work, end_work, has_no_tries_left
 
@@ -88,7 +96,7 @@ def start_work(song_id: int, work: Work) -> int:
 
 def take_song(song_id: int) -> Song:
     with open_song(song_id) as (session, song):
-        interrupted = end_interrupted_work(session, song)
+        interrupted = end_interrupted_work(session, Work.song_id == song.id)
 
         if song.state is SongState.WORKING:
             if WorkKind.MUSIC in interrupted:
@@ -110,21 +118,20 @@ def select_recent_songs(song: Song) -> sa.Select[Any]:
     )
 
 
-def find_change(song: Song) -> SongChange | None:
-    if song.new_description is None:
-        return None
-
-    return SongChange(
-        present_song=PresentSong.model_validate(song, from_attributes=True),
-        new_description=song.new_description,
-    )
-
-
 def make_request(song: Song) -> SongRequest:
     with Session(engine) as session:
-        recent_songs = read_recent_songs(session, select_recent_songs(song))
+        if song.new_description is None:
+            recent_songs = read_recent_songs(session, select_recent_songs(song))
+            [request] = make_song_requests(session, song.user_id, song, recent_songs, songs=1)
 
-        return make_song_request(session, song.user_id, song, recent_songs, find_change(song))
+            return request
+
+        change = SongChange(
+            present_song=PresentSong.model_validate(song, from_attributes=True),
+            new_description=song.new_description,
+        )
+
+        return make_change_request(session, song.user_id, song, change)
 
 
 def fail_without_music(song_id: int, reason: FailureReason) -> NoReturn:
@@ -148,32 +155,30 @@ def stop_without_language_model(song_id: int) -> NoReturn:
     raise TryAgainLater
 
 
-def save_plan(song: Song, title: str, music: Music) -> None:
-    song.title = song.title or title
-    song.new_description = None
+def save_plan(song_id: int, plan: SongPlan) -> str:
+    music = read_music(plan)
 
-    for name, value in music.items():
-        setattr(song, name, value)
+    with open_song(song_id) as (_, song):
+        check_in_work(song)
+
+        song.title = song.title or plan.listener.title
+        song.new_description = None
+
+        for name, value in music.items():
+            setattr(song, name, value)
+
+    return music["prompt"]
 
 
 def make_prompt(language_model: LanguageModel, song: Song) -> str:
     recorded = RecordedLanguageModel(language_model, partial(start_work, song.id))
 
     try:
-        song_plan = plan_song(recorded, make_request(song))
+        return plan_song(recorded, make_request(song), partial(save_plan, song.id))
     except LanguageModelUnavailable:
         stop_without_language_model(song.id)
     except ERRORS_WITHOUT_A_PLAN as error:
         fail_without_music(song.id, find_failure_reason(error))
-
-    music = read_music(song_plan)
-
-    with open_song(song.id) as (_, saved):
-        check_in_work(saved)
-
-        save_plan(saved, song_plan.listener.title, music)
-
-    return music["prompt"]
 
 
 def find_work_error(error: MusicError) -> WorkError:

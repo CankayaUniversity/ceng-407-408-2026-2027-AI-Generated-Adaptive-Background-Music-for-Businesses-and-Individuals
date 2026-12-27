@@ -8,6 +8,7 @@ from threading import Event
 import pytest
 import sqlalchemy as sa
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
 from app.clients.language_model import LanguageModelRefused, LanguageModelUnavailable
 from app.clients.music.service import (
@@ -29,6 +30,7 @@ from app.songs import making
 from app.songs.lock import lock_song
 from app.songs.making import TryAgainLater
 from app.songs.models import FailureReason, Song, SongState, WorkError, WorkKind, WorkResult
+from app.songs.planning import read_recent_songs
 from app.songs.schemas import Visibility
 from app.users.models import User
 from tests.samples import add_ready_song
@@ -136,12 +138,22 @@ def test_the_last_twenty_songs_of_the_user_come_from_the_database(user: User) ->
 
     run(add_song(), SampleMusicService(), SampleLanguageModel(answer_with(title="Secret")))
 
+    with Session(engine) as session:
+        recent = read_recent_songs(session, making.select_recent_songs(add_song(user=user)))
+
+    assert [(song.title, song.lead) for song in recent] == [
+        (f"Song {number}", "oud") for number in range(21, 1, -1)
+    ]
+
+
+def test_a_title_from_a_person_stays_out_of_the_question(user: User) -> None:
+    add_ready_song(user, title="Tarkan")
     language_model = SampleLanguageModel()
+
     run(add_song(user=user), SampleMusicService(), language_model)
 
-    assert json.loads(language_model.texts[0])["recent_songs"] == [
-        {"title": f"Song {number}", "genre": "folk", "lead": "oud"} for number in range(21, 1, -1)
-    ]
+    assert len(language_model.texts) == 1
+    assert "Tarkan" not in language_model.texts[0]
 
 
 def test_a_song_without_a_wish_comes_from_a_recipe() -> None:
@@ -152,6 +164,7 @@ def test_a_song_without_a_wish_comes_from_a_recipe() -> None:
     [recipe, *_] = json.loads(language_model.texts[0])["recipes"]
 
     assert made.state is SongState.READY
+    assert [made.lead] == recipe["leads"]
     assert (made.recipe, made.genre, made.tempo) == (
         recipe["name"],
         recipe["genre"],

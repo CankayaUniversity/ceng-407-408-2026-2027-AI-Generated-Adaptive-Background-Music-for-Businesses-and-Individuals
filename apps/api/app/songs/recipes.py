@@ -1,6 +1,5 @@
 from collections import Counter
-from collections.abc import Collection, Sequence
-from itertools import islice
+from collections.abc import Callable, Collection, Sequence
 from math import hypot
 from pathlib import Path
 from secrets import SystemRandom
@@ -10,12 +9,13 @@ from pydantic import AfterValidator, Field, TypeAdapter
 
 from app.core.schemas import Input
 from app.moods.schemas import Score, Scores
-from app.songs.schemas import DrawnRecipe, Genre, RecentSong, RecipeName, Tempo
+from app.songs.schemas import RECENT_SONGS, DrawnRecipe, Genre, RecentSong, RecipeName, Tempo
 
-RECIPES_IN_A_DRAW = 7
-
+WEIGHT_OF_ENERGY = 1.5
 WEIGHT_OF_A_FAVOURITE = 0.3
-WEIGHT_OF_A_RECENT_GENRE = 0.12
+WEIGHT_OF_A_USED_RECIPE = 0.8
+WEIGHT_OF_A_RECENT_GENRE = 0.08
+WEIGHT_OF_THE_SAME_GENRE = 0.6
 
 TEMPO_PLAY = 3
 
@@ -53,10 +53,13 @@ class Recipe(Input):
     bright: Choices
     dark: Choices
     leads: Choices
+    core: Annotated[list[str], Field(min_length=1, max_length=3)]
     support: Choices
     sound: str
     avoid: Choices
 
+
+type Measure = Callable[[Recipe], float]
 
 RECIPES = TypeAdapter(list[Recipe]).validate_json(
     (Path(__file__).parent / "recipes.json").read_bytes()
@@ -72,7 +75,7 @@ def find_gap(score: float, borders: tuple[float, float]) -> float:
 def measure_distance(recipe: Recipe, mood: Scores) -> float:
     return hypot(
         find_gap(mood.valence, recipe.valence),
-        find_gap(mood.energy, recipe.energy),
+        find_gap(mood.energy, recipe.energy) * WEIGHT_OF_ENERGY,
         find_gap(mood.texture, recipe.texture),
     )
 
@@ -93,45 +96,93 @@ def choose_harmony(recipe: Recipe, valence: float) -> str:
     return DICE.choice(recipe.bright if is_bright else recipe.dark)
 
 
-def prepare_recipe(recipe: Recipe, mood: Scores) -> DrawnRecipe:
+def measure_freshness(recent_songs: Sequence[RecentSong]) -> dict[str | None, float]:
+    from_newest = enumerate(recent_songs)
+
+    return {song.recipe: 1 - place / RECENT_SONGS for place, song in reversed(list(from_newest))}
+
+
+def make_measure(
+    mood: Scores, recent_songs: Sequence[RecentSong], favourite_genres: Collection[Genre]
+) -> Measure:
+    songs_of_genre = Counter(song.genre for song in recent_songs)
+    freshness = measure_freshness(recent_songs)
+
+    def measure(recipe: Recipe) -> float:
+        return (
+            measure_distance(recipe, mood)
+            + WEIGHT_OF_A_USED_RECIPE * freshness.get(recipe.name, 0)
+            + WEIGHT_OF_A_RECENT_GENRE * songs_of_genre[recipe.genre]
+            - WEIGHT_OF_A_FAVOURITE * (recipe.genre in favourite_genres)
+        )
+
+    return measure
+
+
+def deal_one_recipe_each(measure: Measure, songs: int) -> list[list[Recipe]]:
+    left = DICE.sample(RECIPES, len(RECIPES))
+    dealt_genres = Counter[Genre]()
+    hands = list[list[Recipe]]()
+
+    def measure_in_set(recipe: Recipe) -> float:
+        return measure(recipe) + WEIGHT_OF_THE_SAME_GENRE * dealt_genres[recipe.genre]
+
+    for _ in range(songs):
+        recipe = min(left, key=measure_in_set)
+
+        left.remove(recipe)
+        dealt_genres[recipe.genre] += 1
+        hands.append([recipe])
+
+    return hands
+
+
+def group_by_genre(ranked: Sequence[Recipe]) -> list[list[Recipe]]:
+    groups = dict[Genre, list[Recipe]]()
+
+    for recipe in ranked:
+        groups.setdefault(recipe.genre, []).append(recipe)
+
+    return list(groups.values())
+
+
+def deal_all_genres(measure: Measure, songs: int) -> list[list[Recipe]]:
+    mixed = DICE.sample(RECIPES, len(RECIPES))
+    groups = group_by_genre(sorted(mixed, key=measure))
+
+    return [
+        [group[number % len(group)] for group in (*groups[number:], *groups[:number])]
+        for number in range(songs)
+    ]
+
+
+class LeadDealer:
+    def __init__(self, recent_songs: Sequence[RecentSong]) -> None:
+        self.recent = Counter(song.lead for song in recent_songs)
+        self.dealt = Counter[str]()
+
+    def deal(self, leads: Sequence[str]) -> list[str]:
+        mixed = DICE.sample(leads, len(leads))
+        ordered = sorted(mixed, key=lambda lead: (self.dealt[lead], self.recent[lead]))
+
+        self.dealt[ordered[0]] += 1
+
+        return ordered
+
+
+def prepare_recipe(recipe: Recipe, mood: Scores, leads: list[str]) -> DrawnRecipe:
     return DrawnRecipe(
         name=recipe.name,
         genre=recipe.genre,
         tempo=choose_tempo(recipe, mood.energy),
         rhythm=recipe.rhythm,
         harmony=choose_harmony(recipe, mood.valence),
-        leads=DICE.sample(recipe.leads, len(recipe.leads)),
+        leads=leads,
+        core=recipe.core,
         support=DICE.sample(recipe.support, len(recipe.support)),
         sound=recipe.sound,
         avoid=recipe.avoid,
     )
-
-
-def rank_recipes(
-    mood: Scores, recent_songs: Sequence[RecentSong], favourite_genres: Collection[Genre]
-) -> list[Recipe]:
-    used_recipes = {song.recipe for song in recent_songs}
-    used_genres = Counter(song.genre for song in recent_songs)
-
-    def measure(recipe: Recipe) -> float:
-        return (
-            measure_distance(recipe, mood)
-            + WEIGHT_OF_A_RECENT_GENRE * used_genres[recipe.genre]
-            - WEIGHT_OF_A_FAVOURITE * (recipe.genre in favourite_genres)
-        )
-
-    mixed = DICE.sample(RECIPES, len(RECIPES))
-
-    return sorted((recipe for recipe in mixed if recipe.name not in used_recipes), key=measure)
-
-
-def find_first_of_each_genre(ranked: Sequence[Recipe]) -> list[Recipe]:
-    first = dict[Genre, Recipe]()
-
-    for recipe in ranked:
-        first.setdefault(recipe.genre, recipe)
-
-    return list(first.values())
 
 
 def draw_recipes(
@@ -139,10 +190,17 @@ def draw_recipes(
     wish: str,
     recent_songs: Sequence[RecentSong],
     favourite_genres: Collection[Genre],
-) -> list[DrawnRecipe]:
-    ranked = rank_recipes(mood, recent_songs, favourite_genres)
+    songs: int,
+) -> list[list[DrawnRecipe]]:
+    measure = make_measure(mood, recent_songs, favourite_genres)
+    hands = deal_all_genres(measure, songs) if wish else deal_one_recipe_each(measure, songs)
+    dealer = LeadDealer(recent_songs)
 
-    if not wish:
-        ranked = list(islice(find_first_of_each_genre(ranked), RECIPES_IN_A_DRAW))
-
-    return [prepare_recipe(recipe, mood) for recipe in ranked]
+    return [
+        [
+            prepare_recipe(recipe, mood, leads if wish else leads[:1])
+            for recipe in hand
+            for leads in [dealer.deal(recipe.leads)]
+        ]
+        for hand in hands
+    ]

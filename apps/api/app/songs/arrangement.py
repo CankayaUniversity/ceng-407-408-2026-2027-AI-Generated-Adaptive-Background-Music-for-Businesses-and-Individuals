@@ -35,7 +35,7 @@ def write_support(parts: Sequence[Part]) -> str:
 def write_course(steps: Sequence[str]) -> str:
     first, *middle, last = map(clean, steps)
 
-    return ". ".join([f"Start with just this: {first}", *middle, f"At the end: {last}"])
+    return ". ".join([f"Start with this: {first}", *middle, f"At the end: {last}"])
 
 
 def write_music_prompt(arrangement: Arrangement) -> str:
@@ -55,7 +55,7 @@ def write_music_prompt(arrangement: Arrangement) -> str:
         write_support(arrangement.support),
         f"Sound: {clean(arrangement.sound)}",
         f"Course: {write_course(arrangement.course)}",
-        f"Leave out: {', '.join(map(clean, unwanted))}",
+        f"Leave out: {', '.join(dict.fromkeys(map(clean, unwanted)))}",
     ]
 
     return "".join(f"{line}.\n" for line in lines).strip()

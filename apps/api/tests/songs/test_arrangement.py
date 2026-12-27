@@ -19,13 +19,21 @@ def test_a_song_with_a_voice_describes_the_voice_and_does_not_leave_it_out() -> 
     assert prompt.endswith("Leave out: drum kit, synths, strings.")
 
 
+def test_nothing_is_left_out_two_times() -> None:
+    idea = SongIdea.model_validate(make_idea(avoid=["choir", "synths", "drum kit"]))
+
+    assert write_music_prompt(idea.arrangement).endswith(
+        "Leave out: vocals, choir, humming, synths, drum kit."
+    )
+
+
 def test_one_instrument_can_play_alone() -> None:
     idea = SongIdea.model_validate(make_idea(support=[]))
     prompt = write_music_prompt(idea.arrangement)
 
     assert "\nNo other instrument plays.\n" in prompt
     assert "With:" not in prompt
-    assert find_faults([idea], make_request(wish="only guitar")) == []
+    assert list(find_faults(idea, make_request(wish="only guitar"))) == []
 
 
 def test_the_words_for_a_person_and_the_text_for_the_music_stay_apart() -> None:
@@ -50,11 +58,11 @@ def test_a_text_that_is_too_long_for_the_music_service_is_a_fault() -> None:
             course=[longest] * 8,
         )
     )
-    request = make_request(wish="a long song")
+    request = make_request(wish="a long song", sections=8)
 
     assert len(write_music_prompt(idea.arrangement)) <= LONGEST_PROMPT
-    assert find_faults([idea], request) == []
+    assert list(find_faults(idea, request)) == []
     assert len(write_music_prompt(longer.arrangement)) > LONGEST_PROMPT
-    assert find_faults([longer], request) == [
-        "song 1: the arrangement is too long, write shorter texts"
+    assert list(find_faults(longer, request)) == [
+        "the arrangement is too long, write shorter texts"
     ]

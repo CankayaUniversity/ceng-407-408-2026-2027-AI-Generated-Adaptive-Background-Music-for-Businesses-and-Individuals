@@ -13,6 +13,8 @@ from app.core import database
 PROJECT_FILE = Path(__file__).parents[1] / "pyproject.toml"
 EMPTY_DATABASE = "empty_for_migrations"
 LAST_MIGRATION_WITHOUT_USERS = "da21d32aff25"
+LAST_MIGRATION_WITHOUT_RECIPES = "b5b3314e64c8"
+MIGRATION_WITH_RECIPES = "3d9b5f7a1c46"
 
 ADD_SONG_WITH_WORK = """
     WITH song AS (
@@ -23,6 +25,24 @@ ADD_SONG_WITH_WORK = """
     )
     INSERT INTO work (song_id, kind, service, model, cost)
     SELECT id, 'music', 'sample', 'music-1', 0.3 FROM song
+"""
+
+
+ADD_PLAN_WITH_WORK = """
+    WITH person AS (
+        INSERT INTO users (public_id, email, password_hash, role, name, username, bio, language,
+            keeps_history, plays_similar_songs, tells_about_followers, crossfade_seconds,
+            allows_photos)
+        VALUES (gen_random_uuid(), 'person@example.com', 'unknown', 'user', 'Person', 'person',
+            '', 'tr', true, true, true, 0, false)
+        RETURNING id
+    ), question AS (
+        INSERT INTO work (kind, service, model) VALUES ('plan', 'sample', 'words-1') RETURNING id
+    )
+    INSERT INTO plans (public_id, user_id, last_work_id, state, valence, texture, energy, wish,
+        length_ms, instrumental, title_language)
+    SELECT gen_random_uuid(), person.id, question.id, 'working', 0, 0, 0, '', 120000, true, 'tr'
+    FROM person, question
 """
 
 
@@ -75,6 +95,28 @@ def test_the_costs_of_songs_without_a_maker_stay_when_these_songs_go(
 
     assert tuple(work) == (None, Decimal("0.3"), "interrupted")
     assert songs == 0
+
+
+def test_the_question_of_a_plan_stays_with_its_plan(empty_database: sa.Engine) -> None:
+    settings = Config(toml_file=PROJECT_FILE)
+
+    command.upgrade(settings, LAST_MIGRATION_WITHOUT_RECIPES)
+
+    with empty_database.begin() as connection:
+        connection.execute(sa.text(ADD_PLAN_WITH_WORK))
+
+    command.upgrade(settings, MIGRATION_WITH_RECIPES)
+
+    with empty_database.connect() as connection:
+        plan_id = connection.scalar(sa.text("SELECT id FROM plans"))
+        work_id = connection.scalar(sa.text("SELECT id FROM work"))
+
+        assert connection.scalar(sa.text("SELECT plan_id FROM work")) == plan_id
+
+    command.downgrade(settings, LAST_MIGRATION_WITHOUT_RECIPES)
+
+    with empty_database.connect() as connection:
+        assert connection.scalar(sa.text("SELECT last_work_id FROM plans")) == work_id
 
 
 def test_our_migrations_are_one_line_beside_the_line_of_the_queue() -> None:

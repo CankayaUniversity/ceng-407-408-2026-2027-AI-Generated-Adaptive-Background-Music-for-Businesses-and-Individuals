@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.plans.schemas import SONGS_OF_A_PLAN, PlanState
-from app.songs.models import FailureReason, Song, Wishes, Work, make_wish_checks
+from app.songs.models import FailureReason, Song, Wishes, make_wish_checks
 from app.songs.schemas import FASTEST_TEMPO, SLOWEST_TEMPO, Genre
 from app.users.models import User
 
@@ -59,9 +59,6 @@ class SavedPlan(Wishes, Base):
 
     state: Mapped[PlanState] = mapped_column(default=PlanState.WORKING)
     failure_reason: Mapped[FailureReason | None]
-    last_work_id: Mapped[int | None] = mapped_column(
-        sa.ForeignKey(Work.id, ondelete="SET NULL"), index=True
-    )
 
     created_at: Mapped[datetime] = mapped_column(server_default=sa.func.now())
     ended_at: Mapped[datetime | None]
