@@ -9,6 +9,7 @@ from app.clients.files import delete_files_later
 from app.core.errors import AppError, NotFound
 from app.core.pages import Page, read_page
 from app.songs.allowance import check_song_allowance
+from app.songs.arrangement import copy_music
 from app.songs.lock import is_song_locked
 from app.songs.models import Song, SongState, copy_wishes
 from app.songs.schemas import ChangedSong, NewSong
@@ -111,11 +112,8 @@ def repeat_song(session: Session, user: User, public_id: UUID, request_id: UUID)
         **copy_wishes(earlier),
         request_id=request_id,
         title=earlier.title,
-        description=earlier.description,
-        genre=earlier.genre,
-        tempo=earlier.tempo,
-        sound_tags=earlier.sound_tags,
-        prompt=earlier.prompt,
+        **copy_music(earlier),
+        new_description=earlier.new_description,
     )
 
     song = add_song(session, user, song)

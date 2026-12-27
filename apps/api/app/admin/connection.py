@@ -9,7 +9,7 @@ from time import perf_counter
 from typing import Annotated
 
 from PIL import Image
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session
 
 from app.admin.audit import record_action
@@ -26,7 +26,6 @@ from app.clients.language_model import (
     LanguageModelUnavailable,
     PhotoReader,
     describe_answer,
-    find_answer,
 )
 from app.clients.music.service import MusicAccountReader, MusicError, ServiceRefused
 from app.core.database import Connect
@@ -81,9 +80,9 @@ def make_picture(colour: str) -> str:
 
 
 def check_answer(raw_answer: str, expected: str) -> tuple[bool, str]:
-    found = find_answer(ShortAnswer.model_validate_json, raw_answer)
-
-    if found is None:
+    try:
+        found = ShortAnswer.model_validate_json(raw_answer)
+    except ValidationError:
         return False, raw_answer[:LONGEST_SHOWN_ANSWER]
 
     return expected in found.answer.lower(), found.answer

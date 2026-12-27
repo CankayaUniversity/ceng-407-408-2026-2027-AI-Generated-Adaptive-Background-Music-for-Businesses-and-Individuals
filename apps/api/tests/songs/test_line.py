@@ -52,7 +52,7 @@ class EchoLanguageModel(SampleLanguageModel):
         super().ask_about_text(instructions, text)
         wish = json.loads(text)["wish"]
 
-        return answer_with(title=wish, prompt=wish)
+        return answer_with(title=wish, mood=wish)
 
 
 class CountingMusicService(SampleMusicService):

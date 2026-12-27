@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.database import engine
 from app.songs.lock import is_song_locked
 from app.songs.making import delete_audio_of_canceled_song
-from app.songs.models import FailureReason, Song, SongState
+from app.songs.models import FailureReason, Song, SongState, Work
 from app.songs.states import change_state, fail_song
 from app.songs.work import end_interrupted_work, has_paid_work
 
@@ -28,7 +28,7 @@ def find_canceled_songs_with_audio() -> Sequence[int]:
 
 
 def end_lost_song(session: Session, song: Song) -> None:
-    end_interrupted_work(session, song)
+    end_interrupted_work(session, Work.song_id == song.id)
 
     if has_paid_work(session, song):
         change_state(session, song, SongState.NEEDS_REVIEW)

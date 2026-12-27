@@ -114,6 +114,9 @@ class Song(Wishes, Base):
         sa.CheckConstraint(
             "(state IN ('waiting', 'working')) = (ended_at IS NULL)", name="only_ended_has_an_end"
         ),
+        sa.CheckConstraint(
+            "new_description IS NULL OR prompt IS NOT NULL", name="only_a_planned_song_changes"
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -134,7 +137,10 @@ class Song(Wishes, Base):
     genre: Mapped[Genre | None]
     tempo: Mapped[int | None]
     sound_tags: Mapped[list[str] | None] = mapped_column(postgresql.ARRAY(sa.String))
+    recipe: Mapped[str | None]
+    lead: Mapped[str | None]
     prompt: Mapped[str | None]
+    new_description: Mapped[str | None]
 
     search_title: Mapped[str | None] = mapped_column(
         sa.Computed("search_form(title::text)", persisted=True), deferred=True
@@ -183,6 +189,9 @@ class Work(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     song_id: Mapped[int | None] = mapped_column(
         sa.ForeignKey(Song.id, ondelete="SET NULL"), index=True
+    )
+    plan_id: Mapped[int | None] = mapped_column(
+        sa.ForeignKey("plans.id", ondelete="SET NULL"), index=True
     )
     user_id: Mapped[int | None] = mapped_column(
         sa.ForeignKey(User.id, ondelete="SET NULL"), index=True

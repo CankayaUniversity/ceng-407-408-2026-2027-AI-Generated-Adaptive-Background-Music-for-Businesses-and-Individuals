@@ -489,14 +489,14 @@ def test_the_logs_have_no_text_of_the_song(
     run_waiting_tasks: RunTasks,
 ) -> None:
     caplog.set_level(logging.INFO)
-    prompt = "Secret folk at 72 BPM."
+    mood = "a secret mood"
     use_services(
         SampleLanguageModel(
             LanguageModelUnavailable("private wish"),
-            answer_with(prompt=prompt),
-            answer_with(title="Second Rain", prompt=prompt),
+            answer_with(mood=mood),
+            answer_with(title="Second Rain", mood=mood),
         ),
-        SampleMusicService(PromptRefused(None), ValueError(prompt)),
+        SampleMusicService(PromptRefused(None), ValueError(mood)),
     )
 
     for _ in range(3):
@@ -507,4 +507,4 @@ def test_the_logs_have_no_text_of_the_song(
 
     assert any(make_waiting_song.name in line for line in lines)
     assert any("ValueError" in line for line in lines)
-    assert [line for line in lines if "private wish" in line or prompt in line] == []
+    assert [line for line in lines if "private wish" in line or mood in line] == []

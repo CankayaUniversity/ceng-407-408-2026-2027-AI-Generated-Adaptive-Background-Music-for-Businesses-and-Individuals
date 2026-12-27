@@ -44,9 +44,13 @@ def test_each_genre_has_a_name(language: Language) -> None:
     assert set(TEXTS[language]["genres"]) == set(Genre)
 
 
-@pytest.mark.parametrize("slug", SOUNDS)
-def test_the_words_of_a_style_have_a_tempo(slug: str) -> None:
+@pytest.mark.parametrize("slug", ARTISTS)
+def test_the_words_for_an_artist_have_a_tempo(slug: str) -> None:
     assert " BPM, " in SOUNDS[slug].words
+
+
+def test_a_genre_leaves_the_sound_to_the_recipes() -> None:
+    assert find_style_words(["bossa_nova", "jazz"]) == ["bossa nova", "jazz"]
 
 
 def test_the_words_for_a_model_never_have_the_name_of_an_artist(user: User) -> None:

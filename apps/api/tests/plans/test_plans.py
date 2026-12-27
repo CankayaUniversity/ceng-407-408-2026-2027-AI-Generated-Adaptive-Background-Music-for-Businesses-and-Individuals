@@ -1,9 +1,10 @@
 import json
-import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
-from itertools import pairwise
+from itertools import count
+from threading import Barrier
+from typing import override
 from uuid import uuid4
 
 import pytest
@@ -16,12 +17,14 @@ from app.clients.music.service import ResultUnknown
 from app.core.database import engine
 from app.core.language import Language
 from app.core.tasks import run_lost_tasks_again
-from app.plans import tasks
-from app.plans.making import IDEAS_ANSWER, PROMPT_PATH, make_plan
+from app.plans import making, tasks
+from app.plans.making import make_plan, select_recent_songs
 from app.plans.models import SavedPlan
-from app.plans.schemas import SongIdeas
+from app.plans.schemas import SONGS_OF_A_PLAN
 from app.plans.tasks import make_waiting_plan, take_care_of_plans
+from app.songs.making import TryAgainLater
 from app.songs.models import Song, WorkError, WorkKind
+from app.songs.planning import read_recent_songs
 from app.users.deletion import delete_person
 from app.users.models import User, UserStyle
 from app.users.service import lock_person
@@ -29,6 +32,7 @@ from app.users.styles import find_style_words
 from tests.samples import (
     add_ready_song,
     add_user,
+    change_user,
     count_waiting_connections,
     save,
     sign_in,
@@ -36,7 +40,8 @@ from tests.samples import (
     write_site_choices,
 )
 from tests.songs.samples import (
-    PLAN,
+    LISTENER,
+    FirstRecipeLanguageModel,
     SampleLanguageModel,
     SampleMusicService,
     answer_with,
@@ -50,19 +55,17 @@ pytestmark = pytest.mark.usefixtures("empty_queue", "music_settings", "large_bud
 
 MOOD = {"valence": 0.4, "texture": -0.6, "energy": -0.3}
 
-IDEAS = [
-    {name: value for name, value in PLAN.items() if name != "result"}
-    | {"title": f"Song {number}", "tempo": 70 + 5 * number, "prompt": f"Folk number {number}."}
-    for number in range(1, 6)
-]
+NUMBERS = range(1, SONGS_OF_A_PLAN + 1)
 
 
-def answer_with_ideas(ideas: list[dict[str, object]] = IDEAS) -> str:
-    return json.dumps({"result": "plan", "songs": ideas})
+def write_song(number: int, **changes: object) -> str:
+    values = {"title": f"Song {number}", "tempo": 70 + 5 * number, "style": f"folk number {number}"}
+
+    return answer_with(**(values | changes))
 
 
-def change_idea(**changes: object) -> str:
-    return answer_with_ideas([*IDEAS[:4], IDEAS[4] | changes])
+def write_songs(numbers: Sequence[int] = NUMBERS) -> list[str]:
+    return [write_song(number) for number in numbers]
 
 
 def refuse(reason: str) -> str:
@@ -70,7 +73,8 @@ def refuse(reason: str) -> str:
 
 
 def ask_for_plan(client: TestClient, **changes: object) -> str:
-    answer = client.post("/api/plans", json=MOOD | {"length_ms": 30_000} | changes)
+    wishes = {"length_ms": 30_000, "wish": "soft guitar"}
+    answer = client.post("/api/plans", json=MOOD | wishes | changes)
 
     assert answer.status_code == 202
 
@@ -88,6 +92,20 @@ def make(language_model: SampleLanguageModel) -> None:
     make_plan(lambda _: language_model, find_plan().id)
 
 
+def find_numbers() -> list[int]:
+    with Session(engine) as session:
+        return [song.number for song in session.scalars(sa.select(SavedPlan)).one().songs]
+
+
+def find_problems(language_model: SampleLanguageModel) -> list[str | None]:
+    return [json.loads(text).get("last_problem") for text in language_model.texts]
+
+
+@pytest.fixture(autouse=True)
+def one_question_at_a_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(making, "QUESTIONS_AT_THE_SAME_TIME", 1)
+
+
 @pytest.fixture
 def maker(user: User) -> TestClient:
     return sign_in(user)
@@ -95,8 +113,8 @@ def maker(user: User) -> TestClient:
 
 @pytest.fixture
 def plan_address(maker: TestClient) -> str:
-    plan_id = ask_for_plan(maker, wish="soft guitar")
-    make(SampleLanguageModel(answer_with_ideas()))
+    plan_id = ask_for_plan(maker)
+    make(SampleLanguageModel(*write_songs()))
 
     return f"/api/plans/{plan_id}"
 
@@ -104,7 +122,8 @@ def plan_address(maker: TestClient) -> str:
 def test_a_mood_becomes_five_songs(
     maker: TestClient, monkeypatch: pytest.MonkeyPatch, run_waiting_tasks: RunTasks
 ) -> None:
-    language_model = SampleLanguageModel(answer_with_ideas())
+    four_steps = ["one", "two", "three", "four"]
+    language_model = SampleLanguageModel(*[write_song(one, course=four_steps) for one in NUMBERS])
     monkeypatch.setattr(tasks, "connect_song_planner", lambda _: language_model)
 
     wishes = {"wish": "soft guitar", "mood_name": "Warm calm", "tags": ["calm"]}
@@ -132,71 +151,228 @@ def test_a_mood_becomes_five_songs(
     assert ready["songs"][0] == {
         "number": 1,
         "title": "Song 1",
-        "description": PLAN["description"],
+        "description": LISTENER["description"],
         "genre": "folk",
         "tempo": 75,
         "tags": ["calm", "guitar"],
         "status": None,
     }
-    assert "Folk number" not in json.dumps(ready)
-    assert len(language_model.texts) == 1
+    assert not any(word in json.dumps(ready) for word in ("folk number", "G major", "harmonium"))
+    assert len(language_model.texts) == SONGS_OF_A_PLAN
+
+    plan_id = find_plan().id
+
+    assert [work.plan_id for work in find_work(WorkKind.PLAN)] == [plan_id] * SONGS_OF_A_PLAN
 
 
-def test_the_question_has_the_styles_and_the_last_titles_but_no_name_of_an_artist() -> None:
-    user = add_user(language=Language.TURKISH)
-    client = sign_in(user)
+class MeetingLanguageModel(SampleLanguageModel):
+    def __init__(self) -> None:
+        super().__init__()
+
+        self.meeting = Barrier(SONGS_OF_A_PLAN, timeout=10)
+        self.numbers = count(1)
+
+    @override
+    def ask_about_text(self, instructions: str, text: str) -> str:
+        self.meeting.wait()
+
+        return write_song(next(self.numbers))
+
+
+def test_five_songs_are_planned_at_the_same_time(
+    maker: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(making, "QUESTIONS_AT_THE_SAME_TIME", SONGS_OF_A_PLAN)
+    ask_for_plan(maker)
+
+    make(MeetingLanguageModel())
+
+    assert (find_plan().state, find_numbers()) == ("ready", [*NUMBERS])
+
+
+def test_five_songs_without_a_wish_come_from_five_recipes(maker: TestClient) -> None:
+    ask_for_plan(maker, wish="")
+    make(FirstRecipeLanguageModel())
+
+    with Session(engine) as session:
+        songs = session.scalars(sa.select(SavedPlan)).one().songs
+
+    assert len({song.recipe for song in songs}) == SONGS_OF_A_PLAN
+    assert len({song.lead for song in songs}) == SONGS_OF_A_PLAN
+
+
+class WatchingLanguageModel(SampleLanguageModel):
+    def __init__(self, client: TestClient, address: str) -> None:
+        super().__init__(*write_songs())
+
+        self.client = client
+        self.address = address
+        self.seen: list[tuple[str, int]] = []
+
+    @override
+    def ask_about_text(self, instructions: str, text: str) -> str:
+        plan = self.client.get(self.address).json()
+        self.seen.append((plan["state"], len(plan["songs"])))
+
+        return super().ask_about_text(instructions, text)
+
+
+def test_each_song_shows_as_soon_as_it_is_planned(maker: TestClient) -> None:
+    language_model = WatchingLanguageModel(maker, f"/api/plans/{ask_for_plan(maker)}")
+
+    make(language_model)
+
+    assert language_model.seen == [("working", number) for number in range(SONGS_OF_A_PLAN)]
+
+
+def add_old_songs(user: User, count: int) -> None:
     yesterday = datetime.now(UTC) - timedelta(days=1)
+
+    for number in range(count):
+        made_at = yesterday + timedelta(minutes=number)
+        add_ready_song(user, title=f"Old {number}", lead="oud", created_at=made_at)
+
+
+def test_the_question_has_the_place_and_the_styles_but_no_name_of_an_artist() -> None:
+    user = add_user(language=Language.TURKISH)
+    change_user(user, venue_type="cafe")
 
     for slug in ("bossa_nova", "tarkan"):
         save(UserStyle(user_id=user.id, slug=slug))
 
-    for number in range(20):
-        made_at = yesterday + timedelta(minutes=number)
-        add_ready_song(user, title=f"Old {number}", created_at=made_at)
+    ask_for_plan(sign_in(user))
 
-    ask_for_plan(client)
-    make(SampleLanguageModel(answer_with_ideas()))
-
-    with engine.begin() as connection:
-        connection.execute(sa.update(SavedPlan).values(state="working", ended_at=None))
-        connection.execute(sa.text("DELETE FROM planned_songs WHERE number > 2"))
-
-    language_model = SampleLanguageModel(refuse("artist_name"), "")
+    language_model = SampleLanguageModel(*write_songs())
     make(language_model)
     question = json.loads(language_model.texts[0])
 
+    assert question["place"] == "cafe"
+    assert question["sections"] == 3
     assert question["favourite_styles"] == find_style_words(["bossa_nova", "tarkan"])
-    assert question["recent_titles"] == [
-        "Song 1",
-        "Song 2",
-        *[f"Old {number}" for number in range(19, 1, -1)],
-    ]
     assert "tarkan" not in language_model.texts[0].lower()
 
 
-@pytest.mark.parametrize(
-    "wrong_answer",
-    [
-        "",
-        "{}",
-        answer_with(),
-        answer_with_ideas(IDEAS[:4]),
-        change_idea(title="song 1"),
-        change_idea(prompt="Folk number 1."),
-        change_idea(tempo=75),
-        change_idea(genre="polka"),
-    ],
-    ids=["blank", "empty", "one", "four", "title", "prompt", "sound", "genre"],
-)
-def test_a_wrong_answer_is_asked_again_one_time(maker: TestClient, wrong_answer: str) -> None:
+def test_a_plan_knows_the_last_songs_and_the_last_plans(maker: TestClient, user: User) -> None:
+    add_old_songs(user, 20)
     ask_for_plan(maker)
-    language_model = SampleLanguageModel(wrong_answer, answer_with_ideas())
+    make(SampleLanguageModel(*write_songs()))
+
+    with Session(engine) as session:
+        recent = read_recent_songs(session, select_recent_songs(user.id))
+
+    assert [(song.title, song.lead) for song in recent] == [
+        *((f"Song {number}", "steel-string guitar") for number in range(1, 6)),
+        *((f"Old {number}", "oud") for number in range(19, 4, -1)),
+    ]
+
+
+def test_the_title_of_an_earlier_song_is_asked_again(maker: TestClient, user: User) -> None:
+    add_old_songs(user, 1)
+    ask_for_plan(maker)
+    language_model = SampleLanguageModel(write_song(1, title="old 0"), *write_songs())
 
     make(language_model)
 
-    assert find_plan().state == "ready"
+    assert find_numbers() == [*NUMBERS]
+    assert find_problems(language_model)[:3] == [
+        None,
+        "the title old 0 is already the title of an earlier song",
+        None,
+    ]
+    assert "Old 0" not in "".join(language_model.texts)
+
+
+def test_a_planned_song_that_was_made_counts_one_time(
+    maker: TestClient, user: User, plan_address: str
+) -> None:
+    run(find_song(choose(maker, f"{plan_address}/songs/1")), SampleMusicService())
+
+    with Session(engine) as session:
+        recent = read_recent_songs(session, select_recent_songs(user.id))
+
+    assert sorted(song.title for song in recent) == [f"Song {number}" for number in range(1, 6)]
+
+
+@pytest.mark.parametrize("wrong_answer", ["", "{}", write_song(1, genre="polka")])
+def test_a_wrong_answer_is_asked_again_one_time(maker: TestClient, wrong_answer: str) -> None:
+    ask_for_plan(maker)
+    language_model = SampleLanguageModel(wrong_answer, *write_songs())
+
+    make(language_model)
+
+    assert (find_plan().state, find_numbers()) == ("ready", [*NUMBERS])
+    assert len(language_model.texts) == SONGS_OF_A_PLAN + 1
+    assert [work.error for work in find_work(WorkKind.PLAN)] == [None] * (SONGS_OF_A_PLAN + 1)
+
+
+def test_two_songs_of_a_plan_never_have_the_same_title(maker: TestClient) -> None:
+    ask_for_plan(maker)
+    language_model = SampleLanguageModel(
+        write_song(1), write_song(2, title="song 1"), *write_songs(NUMBERS[1:])
+    )
+
+    make(language_model)
+
+    assert (find_plan().state, find_numbers()) == ("ready", [*NUMBERS])
+    assert find_problems(language_model) == [
+        None,
+        None,
+        "another song of this plan already has the title song 1",
+        None,
+        None,
+        None,
+    ]
+
+
+@pytest.mark.parametrize(
+    "answers", [["", ""], [LanguageModelRefused()], [LanguageModelUnavailable()]]
+)
+def test_one_song_that_does_not_work_leaves_the_other_four(
+    maker: TestClient, answers: list[str | BaseException]
+) -> None:
+    ask_for_plan(maker)
+
+    make(SampleLanguageModel(write_song(1), *answers, *write_songs(NUMBERS[2:])))
+
+    assert (find_plan().state, find_plan().failure_reason) == ("ready", None)
+    assert find_numbers() == [1, 3, 4, 5]
+
+
+def test_one_refusal_ends_the_plan_without_songs(maker: TestClient) -> None:
+    ask_for_plan(maker)
+
+    make(SampleLanguageModel(*write_songs(NUMBERS[:4]), refuse("harmful_text")))
+
+    assert (find_plan().state, find_plan().failure_reason) == ("failed", "harmful_text")
+    assert find_numbers() == []
+
+
+def test_a_refusal_ends_the_plan_before_the_other_questions(maker: TestClient) -> None:
+    ask_for_plan(maker)
+    language_model = SampleLanguageModel(write_song(1), refuse("artist_name"), *write_songs())
+
+    make(language_model)
+
     assert len(language_model.texts) == 2
-    assert [work.error for work in find_work(WorkKind.PLAN)] == [None, None]
+    assert (find_plan().state, find_plan().failure_reason) == ("failed", "artist_name")
+    assert find_numbers() == []
+
+
+def test_the_log_names_a_song_that_is_missing(
+    maker: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    ask_for_plan(maker)
+
+    make(SampleLanguageModel(write_song(1), "", "", *write_songs(NUMBERS[2:])))
+
+    [record] = [one for one in caplog.records if one.name == making.__name__]
+
+    assert find_numbers() == [1, 3, 4, 5]
+    assert record.__dict__["details"] == {
+        "plan_id": find_plan().id,
+        "number": 2,
+        "reason": "other",
+    }
 
 
 @pytest.mark.parametrize(
@@ -214,7 +390,7 @@ def test_a_plan_that_does_not_work_ends_with_its_reason(
 ) -> None:
     plan_id = ask_for_plan(maker, wish="like someone famous")
 
-    make(SampleLanguageModel(*answers))
+    make(SampleLanguageModel(*answers * SONGS_OF_A_PLAN))
 
     plan = maker.get(f"/api/plans/{plan_id}").json()
 
@@ -239,24 +415,33 @@ def test_a_plan_goes_on_after_a_crash(maker: TestClient) -> None:
     ask_for_plan(maker)
 
     with pytest.raises(Crash):
-        make(SampleLanguageModel(Crash()))
+        make(SampleLanguageModel(*write_songs([1, 2]), Crash(), *write_songs([4, 5])))
 
-    assert find_plan().state == "working"
+    assert (find_plan().state, find_numbers()) == ("working", [1, 2, 4, 5])
 
-    make(SampleLanguageModel(answer_with_ideas()))
+    language_model = SampleLanguageModel(write_song(3))
+    make(language_model)
 
-    assert find_plan().state == "ready"
-    assert [work.error for work in find_work(WorkKind.PLAN)] == [WorkError.INTERRUPTED, None]
+    assert (find_plan().state, find_numbers()) == ("ready", [*NUMBERS])
+    assert len(language_model.texts) == 1
+    assert [work.error for work in find_work(WorkKind.PLAN)] == [
+        None,
+        None,
+        WorkError.INTERRUPTED,
+        None,
+        None,
+        None,
+    ]
 
 
 def test_a_finished_plan_is_not_made_again(maker: TestClient) -> None:
     ask_for_plan(maker)
-    language_model = SampleLanguageModel(answer_with_ideas())
+    language_model = SampleLanguageModel(*write_songs())
 
     make(language_model)
     make(language_model)
 
-    assert len(language_model.texts) == 1
+    assert len(language_model.texts) == SONGS_OF_A_PLAN
 
 
 def test_a_plan_that_lost_its_task_ends(
@@ -283,13 +468,35 @@ def test_a_plan_that_lost_its_task_ends(
     assert (find_plan().state, find_plan().failure_reason) == ("failed", "other")
 
 
+def test_a_plan_that_lost_its_task_keeps_its_saved_songs(
+    maker: TestClient,
+    start_periodic_task: Callable[[str], None],
+    run_waiting_tasks: RunTasks,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def stop_at_the_third_song(*_: object) -> None:
+        make(SampleLanguageModel(*write_songs([1, 2]), ZeroDivisionError(), *write_songs([4, 5])))
+
+    monkeypatch.setattr(tasks, "make_plan", stop_at_the_third_song)
+    ask_for_plan(maker)
+    run_waiting_tasks()
+
+    assert find_plan().state == "working"
+
+    start_periodic_task(take_care_of_plans.name)
+    run_waiting_tasks()
+
+    assert (find_plan().state, find_plan().failure_reason) == ("ready", None)
+    assert find_numbers() == [1, 2, 4, 5]
+
+
 def test_a_plan_of_a_stopped_worker_is_started_again(
     maker: TestClient,
     start_periodic_task: Callable[[str], None],
     run_waiting_tasks: RunTasks,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    language_model = SampleLanguageModel(answer_with_ideas())
+    language_model = SampleLanguageModel(*write_songs())
     monkeypatch.setattr(tasks, "connect_song_planner", lambda _: language_model)
     ask_for_plan(maker)
 
@@ -338,7 +545,7 @@ def find_song(status: dict[str, object]) -> Song:
     [
         ({}, "Song 2"),
         ({"title": "Benim Ezgim"}, "Benim Ezgim"),
-        ({"description": PLAN["description"]}, "Song 2"),
+        ({"description": LISTENER["description"]}, "Song 2"),
     ],
 )
 def test_a_planned_song_needs_no_new_question(
@@ -352,7 +559,9 @@ def test_a_planned_song_needs_no_new_question(
     song = run(find_song(status), music, language_model)
 
     assert (song.state, song.title, song.tempo) == ("ready", title, 80)
-    assert music.prompts == ["Folk number 2."]
+    assert (song.lead, song.new_description) == ("steel-string guitar", None)
+    assert music.prompts == [song.prompt]
+    assert "folk number 2, 80 BPM" in music.prompts[0]
     assert language_model.texts == []
 
     planned = maker.get(plan_address).json()["songs"]
@@ -362,16 +571,43 @@ def test_a_planned_song_needs_no_new_question(
     assert [song["status"] for song in planned if song["number"] != 2] == [None] * 4
 
 
-def test_a_changed_description_is_planned_as_a_wish(maker: TestClient, plan_address: str) -> None:
+def test_a_changed_description_changes_the_planned_song(
+    maker: TestClient, plan_address: str
+) -> None:
     description = "Yavaş bir ney. " * 40
     status = choose(maker, f"{plan_address}/songs/1", description=description)
 
-    language_model, music = SampleLanguageModel(), SampleMusicService()
+    language_model = SampleLanguageModel(answer_with(style="a slow ney"))
+    music = SampleMusicService()
     song = run(find_song(status), music, language_model)
 
-    assert json.loads(language_model.texts[0])["wish"] == description.strip()
-    assert (song.state, song.title, song.prompt) == ("ready", "Song 1", PLAN["prompt"])
-    assert music.prompts == [PLAN["prompt"]]
+    question = json.loads(language_model.texts[0])
+    present_song = question["change"]["present_song"]
+
+    assert question["wish"] == "soft guitar"
+    assert question["recipes"] == []
+    assert question["change"]["new_description"] == description.strip()
+    assert present_song["tempo"] == 75
+    assert "folk number 1, 75 BPM" in present_song["arrangement"]
+
+    assert (song.state, song.title, song.new_description) == ("ready", "Song 1", None)
+    assert "a slow ney, 72 BPM" in music.prompts[0]
+
+
+def test_a_changed_description_is_used_after_a_pause_of_the_text_service(
+    maker: TestClient, plan_address: str
+) -> None:
+    status = choose(maker, f"{plan_address}/songs/1", description="A slow ney.")
+    music = SampleMusicService()
+
+    with pytest.raises(TryAgainLater):
+        run(find_song(status), music, SampleLanguageModel(LanguageModelUnavailable()))
+
+    language_model = SampleLanguageModel()
+    song = run(find_song(status), music, language_model)
+
+    assert json.loads(language_model.texts[0])["change"]["new_description"] == "A slow ney."
+    assert (song.state, len(music.prompts)) == ("ready", 1)
 
 
 def test_a_name_in_a_changed_description_is_refused(maker: TestClient, plan_address: str) -> None:
@@ -382,6 +618,24 @@ def test_a_name_in_a_changed_description_is_refused(maker: TestClient, plan_addr
 
     assert (song.state, song.failure_reason) == ("failed", "artist_name")
     assert music.prompts == []
+
+
+def test_a_change_that_failed_is_tried_again_with_its_new_description(
+    maker: TestClient, plan_address: str
+) -> None:
+    status = choose(maker, f"{plan_address}/songs/1", description="A slow ney.")
+    failed = run(find_song(status), SampleMusicService(), SampleLanguageModel("", ""))
+
+    again = maker.post(f"/api/songs/{status['id']}/again", json={"request_id": str(uuid4())})
+
+    language_model = SampleLanguageModel(answer_with(style="a slow ney"))
+    music = SampleMusicService()
+    made = run(find_song(again.json()), music, language_model)
+
+    assert (failed.state, failed.new_description) == ("failed", "A slow ney.")
+    assert json.loads(language_model.texts[0])["change"]["new_description"] == "A slow ney."
+    assert "a slow ney" in music.prompts[0]
+    assert (made.state, made.new_description) == ("ready", None)
 
 
 def test_the_same_request_gives_the_same_planned_song(maker: TestClient, plan_address: str) -> None:
@@ -475,10 +729,14 @@ def test_a_plan_has_only_five_numbers(maker: TestClient, plan_address: str, numb
     assert maker.post(f"{plan_address}/songs/{number}", json=body).status_code == 404
 
 
-def test_a_plan_in_work_has_no_songs_to_choose(maker: TestClient) -> None:
-    address = f"/api/plans/{ask_for_plan(maker)}/songs/1"
+def test_a_plan_in_work_has_no_songs_to_choose(maker: TestClient, plan_address: str) -> None:
+    with engine.begin() as connection:
+        connection.execute(sa.update(SavedPlan).values(state="working", ended_at=None))
 
-    assert maker.post(address, json={"request_id": str(uuid4())}).status_code == 404
+    body = {"request_id": str(uuid4())}
+
+    assert len(maker.get(plan_address).json()["songs"]) == SONGS_OF_A_PLAN
+    assert maker.post(f"{plan_address}/songs/1", json=body).status_code == 404
 
 
 def test_nobody_opens_the_plan_of_another_person(
@@ -492,22 +750,3 @@ def test_nobody_opens_the_plan_of_another_person(
     assert client.get(plan_address).status_code == 401
     assert client.post(f"{plan_address}/songs/1", json=body).status_code == 401
     assert client.post("/api/plans", json=MOOD).status_code == 401
-
-
-def test_the_examples_in_the_instructions_follow_their_own_rules() -> None:
-    lines = PROMPT_PATH.read_text(encoding="utf-8").splitlines()
-    plan, refusal = [IDEAS_ANSWER.validate_json(line) for line in lines if line.startswith("{")]
-
-    assert refusal.result == "refusal"
-    assert isinstance(plan, SongIdeas)
-    assert len({song.genre for song in plan.songs}) == 5
-
-    tempos = sorted(song.tempo for song in plan.songs)
-
-    assert min(after - before for before, after in pairwise(tempos)) >= 4
-
-    for song in plan.songs:
-        assert 300 <= len(song.prompt) <= 600
-        assert len(song.description) <= 200
-        assert f"{song.tempo} BPM" in song.prompt
-        assert re.search(r"\b(valence|texture|energy|wish)\b", song.prompt, re.IGNORECASE) is None

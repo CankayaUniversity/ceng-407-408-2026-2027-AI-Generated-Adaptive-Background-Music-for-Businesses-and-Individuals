@@ -13,8 +13,6 @@
   },
   "ideas": [
     {
-      "genre": "folk",
-      "tempo": 74,
       "tr": {
         "title": "Yavaş Sabah",
         "description": "Yumuşak bir gitar güne acele etmeden başlar.",
@@ -27,8 +25,6 @@
       }
     },
     {
-      "genre": "jazz",
-      "tempo": 86,
       "tr": {
         "title": "İkinci Fincan",
         "description": "Sıcak bir kontrbas ile sessiz bir trompet yan yana yürür.",
@@ -41,8 +37,6 @@
       }
     },
     {
-      "genre": "bossa_nova",
-      "tempo": 110,
       "tr": {
         "title": "Açık Panjur",
         "description": "Hafif bir flüt odaya biraz güneş getirir.",
@@ -55,8 +49,6 @@
       }
     },
     {
-      "genre": "classical",
-      "tempo": 64,
       "tr": {
         "title": "Su Kenarı",
         "description": "Arp ve küçük çanlar su gibi akar.",
@@ -69,8 +61,6 @@
       }
     },
     {
-      "genre": "lofi",
-      "tempo": 78,
       "tr": {
         "title": "Tozlu Işık",
         "description": "Yuvarlak bir ritim ve parlayan bir ezgi odayı uyanık tutar.",
@@ -83,8 +73,6 @@
       }
     },
     {
-      "genre": "acoustic",
-      "tempo": 92,
       "tr": {
         "title": "Tahta Masa",
         "description": "Parmakla çalınan bir gitar ve hafif el vuruşları.",
@@ -97,8 +85,6 @@
       }
     },
     {
-      "genre": "soul",
-      "tempo": 82,
       "tr": {
         "title": "Eski Lamba",
         "description": "Eski bir org akşamı yavaşça açar.",
@@ -111,8 +97,6 @@
       }
     },
     {
-      "genre": "ambient",
-      "tempo": 62,
       "tr": {
         "title": "Buğulu Cam",
         "description": "Uzun ve sıcak sesler. Sohbetin arkasında kalır.",
@@ -125,8 +109,6 @@
       }
     },
     {
-      "genre": "indie",
-      "tempo": 104,
       "tr": {
         "title": "Köşedeki Sokak",
         "description": "Çınlayan bir gitar ve canlı bir davul.",
@@ -139,8 +121,6 @@
       }
     },
     {
-      "genre": "anatolian",
-      "tempo": 96,
       "tr": {
         "title": "Eski Rıhtım",
         "description": "Bağlama önde, darbuka arkada, deniz yanda.",

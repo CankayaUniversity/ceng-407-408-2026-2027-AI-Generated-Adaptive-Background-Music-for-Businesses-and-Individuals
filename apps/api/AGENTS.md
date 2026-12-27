@@ -84,12 +84,12 @@ docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations
 | `waiting_mails` | mails that are not sent yet, with the address and the language. A row goes away when its mail is sent |
 | `user_styles` | the chosen styles of each user |
 | `moods` | public id, user, source (photo or words), name, summary, tags, activity, valence, texture, energy, time |
-| `songs` | public id, user, wishes, state, visibility, title, description, genre, tempo, tags of the sound, file, length, number of plays, time of the hiding |
+| `songs` | public id, user, wishes, state, visibility, title, description, genre, tempo, tags of the sound, recipe, lead instrument, music prompt, new description that waits for its plan, file, length, number of plays, time of the hiding |
 | `playlists` | public id, user, title, description, visibility, first maker, time of the hiding, time of the deletion |
 | `playlist_songs` | order of the songs |
-| `plans`, `planned_songs` | wishes, name of the mood and state of a plan. Each planned song has a title, a description, genre, tempo, tags, the music prompt and its last song |
+| `plans`, `planned_songs` | wishes, name of the mood and state of a plan. Each planned song has a title, a description, genre, tempo, tags, recipe, lead instrument, the music prompt and its last song |
 | `likes`, `plays`, `follows`, `playlist_saves` | actions of the users |
-| `work` | each AI request: user, kind, provider, model, start, end, cost, result, error. A row stays when its song is deleted, because its cost counts |
+| `work` | each AI request: user, song or plan, kind, provider, model, start, end, cost, result, error. A row stays when its song is deleted, because its cost counts |
 | `notifications` | messages for a person, with the title of the song or the playlist at that time |
 | `reports` | reporter, kind, target with its title at that time, reason, words, decision. A person has one open report for each target |
 | `providers`, `site_settings` | choices of the admin: services, songs at the same time, budget, sign-up, address of the app, songs for each day, operator and contact |
@@ -99,7 +99,7 @@ docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations
 | `attempts` | counters of the limits. The visitor is saved only as a hash |
 | `audit_log` | each admin action. New rows only |
 
-- `users/styles.py` has the genres and the artists with their style words. Only `find_style_words` and `find_genres` go to a model, never a slug or a name.
+- `users/styles.py` has the artists with their style words. A genre is only its name, because the recipes have its sound. Only `find_style_words` and `find_genres` go to a model, never a slug or a name.
 - All code takes its locks in one order, so that two requests never wait for each other: admins, person, plan or playlist, settings of the music service, song, monthly budget, report, link. Lock several rows of one table in the order of their ids. `delete_person` locks the plans, playlists, songs and reports that the deletion of an account changes, and then deletes the account.
 - No locked row and no connection of the pool stays open during a request to another service, also not for a mail. Only `lock_song` keeps a lock on its own connection, because this lock holds the place of the song.
 - The base class in `core/database.py` names each constraint, keeps the time zone and saves an `Enum` as text. Thus a model needs only `Mapped[datetime]` or `Mapped[State]`.
@@ -122,7 +122,7 @@ The language model returns a name of one or two words, a summary, an activity le
 | 0.3 to 0.5 | Cheerful | Mostly electronic | Lively |
 | 0.6 to 1.0 | Joyful | Electronic | Energetic |
 
-- Valence sets the key and the harmony. Energy sets the tempo and the rhythm. Texture sets the instruments.
+- All three scores choose the recipes of a song. Inside a recipe, valence sets the harmony and energy sets the tempo. This is code in `songs/recipes.py`, and the model does not calculate it.
 - The closest songs have the smallest distance between the scores.
 
 Automatic mode:
@@ -147,9 +147,16 @@ ElevenLabs makes the songs. `app/clients/music/service.py` has the interface tha
 - The player and the download get the same MP3. A lossless WAV needs the ElevenLabs Pro plan or a larger plan.
 - A user can have three songs that wait or are in work, and make 10 songs each day. The admin can change the second number, and the day starts at midnight in Istanbul. A song that failed or was canceled counts only when it cost money. A deleted song still counts for the day of its request.
 - `add_song` in `songs/service.py` is the only way to a new song. It locks the row of the user with `lock_person`, so that two requests at the same time cannot pass a limit. The deletion of an account takes the same lock before it deletes the songs.
-- A plan asks the language model one time for five songs. A planned song uses its saved music prompt. Only a new description needs a new question, and it is then the wish of the song.
-- `songs/rules.txt` has the rules for all songs. `songs/prompt.txt` and `plans/prompt.txt` say how many songs to plan.
-- The language model refuses a wish with the name of an artist or with harmful text before the work starts.
+- A plan asks the language model one question for each of its five songs, all at the same time. Each song is saved when its answer arrives, so a plan in work can already show songs. The person chooses a song when the plan is ready.
+- One song without a good answer leaves the other four, and the log names it. The first refusal of a wish ends the plan at once and without songs. A plan that starts again asks only for the songs that are missing.
+- A planned song uses its saved music prompt. Only a new description needs a new question. The model then gets the planned song too and changes only what the person wants to be different.
+- The model writes two parts for each song. `listener` has the title, the description and the tags for the person. `arrangement` has the music. The question has no title of an earlier or a changed song, because a person can write a name there. Our code compares the titles and tells the model only which of its own titles is used. `songs/arrangement.py` makes the music prompt from it, and a person never sees it.
+- `songs/recipes.json` has the recipes: the tempo, rhythm, harmony, instruments and sound of four or more styles for each genre, and the moods that they fit. `core` has the players that the style needs.
+- Code makes the songs different, because the five questions do not know each other. `songs/recipes.py` gives each new song its own recipe and its own lead instrument, and `songs/directions.py` its own start, turn and end, and its own questions for the title and the description. A hint for a text is a question, because an answer can repeat a hint word for word. A changed song gets none of them.
+- The recipes of the last 20 songs are less likely, and the newest ones the least. Their genres and lead instruments are less likely too. The favourite genres are more likely. With a wish, each song gets one recipe of every genre and can also leave them. Its first recipe is the nearest one of another genre.
+- `songs/checks.py` compares each answer with the question, for example the recipe, the players, the voice and the number of steps.
+- `songs/prompt.txt` has the instructions and the form of the answer. The step of the tempo, the number of players and the forbidden words come from the code of the checks. Never write a finished song into the instructions, because the model copies it.
+- The language model refuses a wish or a new description with the name of an artist or with harmful text before the work starts.
 - `needs review` means that the result of a paid request is not known. ElevenLabs cannot give a result again. The app never repeats such a request by itself, but the person can make the song again.
 
 ## Suggestions
@@ -215,8 +222,8 @@ Language models:
 - Photos and text can have different models. For example, `deepseek-flash` reads pictures, but `deepseek-v4-pro` does not.
 - Turn off the thinking mode for photos. The target is an answer in less than 10 seconds.
 - Each service turns off thinking in its own way. Thus the admin can add extra request fields, for example `{"thinking": {"type": "disabled"}}` for DeepSeek.
-- Ask for JSON with `json_object` and show an example in the request, because DeepSeek does not accept `json_schema`.
-- Check each answer with Pydantic. If it is blank or wrong, ask one more time.
+- Ask for JSON with `json_object` and show the form of the JSON in the request, because DeepSeek does not accept `json_schema`.
+- Check each answer with Pydantic. If it is blank or wrong, ask one more time. The second question to plan songs has the reason in its data, never in the instructions.
 - The test button sends a small calculation or a picture with one colour. For music it only reads the plan of the account, because a song costs money. Permit a model for photos only after it reads the picture correctly.
 - DeepSeek describes its format in its [API documentation](https://api-docs.deepseek.com).
 

@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from decimal import Decimal
 from functools import partial
 from time import monotonic, sleep
-from typing import NoReturn
+from typing import Any, NoReturn
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
@@ -29,6 +29,7 @@ from app.clients.storage import (
     save_file,
 )
 from app.core.database import Connect, engine
+from app.songs.arrangement import read_music
 from app.songs.audio import find_length_ms, is_good_audio
 from app.songs.budget import fits_in_budget, round_cost
 from app.songs.lock import lock_song
@@ -36,15 +37,22 @@ from app.songs.models import FailureReason, Song, SongState, Work, WorkError, Wo
 from app.songs.planning import (
     ERRORS_WITHOUT_A_PLAN,
     find_failure_reason,
-    make_song_request,
+    make_change_request,
+    make_song_requests,
     plan_song,
+    read_recent_songs,
 )
 from app.songs.questions import RecordedLanguageModel
-from app.songs.schemas import RECENT_TITLES, SongPlan, SongRequest
+from app.songs.schemas import (
+    RECENT_SONGS,
+    PresentSong,
+    RecentSong,
+    SongChange,
+    SongPlan,
+    SongRequest,
+)
 from app.songs.states import change_state, fail_song
 from app.songs.work import count_errors, end_interrupted_work, end_work, has_no_tries_left
-from app.users.service import find_chosen_styles
-from app.users.styles import find_style_words
 
 SECONDS_BETWEEN_SAVES = (1, 2, 4, 8, 16)
 LAST_SECOND_TO_SAVE_AGAIN = 35
@@ -88,7 +96,7 @@ def start_work(song_id: int, work: Work) -> int:
 
 def take_song(song_id: int) -> Song:
     with open_song(song_id) as (session, song):
-        interrupted = end_interrupted_work(session, song)
+        interrupted = end_interrupted_work(session, Work.song_id == song.id)
 
         if song.state is SongState.WORKING:
             if WorkKind.MUSIC in interrupted:
@@ -101,20 +109,29 @@ def take_song(song_id: int) -> Song:
     return song
 
 
-def make_request(song: Song) -> SongRequest:
-    recent_titles = (
-        sa.select(Song.title)
+def select_recent_songs(song: Song) -> sa.Select[Any]:
+    return (
+        sa.select(*(getattr(Song, name) for name in RecentSong.model_fields))
         .where(Song.user_id == song.user_id, Song.title.is_not(None), Song.id != song.id)
         .order_by(Song.created_at.desc(), Song.id.desc())
-        .limit(RECENT_TITLES)
+        .limit(RECENT_SONGS)
     )
 
+
+def make_request(song: Song) -> SongRequest:
     with Session(engine) as session:
-        return make_song_request(
-            song,
-            favourite_styles=find_style_words(find_chosen_styles(session, song.user_id)),
-            recent_titles=session.scalars(recent_titles).all(),
+        if song.new_description is None:
+            recent_songs = read_recent_songs(session, select_recent_songs(song))
+            [request] = make_song_requests(session, song.user_id, song, recent_songs, songs=1)
+
+            return request
+
+        change = SongChange(
+            present_song=PresentSong.model_validate(song, from_attributes=True),
+            new_description=song.new_description,
         )
+
+        return make_change_request(session, song.user_id, song, change)
 
 
 def fail_without_music(song_id: int, reason: FailureReason) -> NoReturn:
@@ -138,31 +155,30 @@ def stop_without_language_model(song_id: int) -> NoReturn:
     raise TryAgainLater
 
 
-def save_plan(song: Song, song_plan: SongPlan) -> None:
-    song.title = song.title or song_plan.title
-    song.description = song_plan.description
-    song.genre = song_plan.genre
-    song.tempo = song_plan.tempo
-    song.sound_tags = song_plan.tags
-    song.prompt = song_plan.prompt
+def save_plan(song_id: int, plan: SongPlan) -> str:
+    music = read_music(plan)
+
+    with open_song(song_id) as (_, song):
+        check_in_work(song)
+
+        song.title = song.title or plan.listener.title
+        song.new_description = None
+
+        for name, value in music.items():
+            setattr(song, name, value)
+
+    return music["prompt"]
 
 
 def make_prompt(language_model: LanguageModel, song: Song) -> str:
     recorded = RecordedLanguageModel(language_model, partial(start_work, song.id))
 
     try:
-        song_plan = plan_song(recorded, make_request(song))
+        return plan_song(recorded, make_request(song), partial(save_plan, song.id))
     except LanguageModelUnavailable:
         stop_without_language_model(song.id)
     except ERRORS_WITHOUT_A_PLAN as error:
         fail_without_music(song.id, find_failure_reason(error))
-
-    with open_song(song.id) as (_, saved):
-        check_in_work(saved)
-
-        save_plan(saved, song_plan)
-
-    return song_plan.prompt
 
 
 def find_work_error(error: MusicError) -> WorkError:
@@ -352,7 +368,7 @@ def make_audio(
     song: Song,
 ) -> bytes:
     music_service = connect(connect_music_service, song)
-    prompt = song.prompt
+    prompt = None if song.new_description else song.prompt
 
     if not prompt:
         language_model = connect(connect_language_model, song)

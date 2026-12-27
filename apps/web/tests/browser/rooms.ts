@@ -34,5 +34,9 @@ export async function answerForRooms(page: Page) {
 export async function openMoodPage(page: Page) {
   await answerForRooms(page)
   await page.goto('/mood')
+
+  const savedConsent = page.waitForResponse('**/api/users/me')
+
   await page.getByRole('button', { name: 'I agree' }).click()
+  await savedConsent
 }

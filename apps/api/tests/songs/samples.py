@@ -2,6 +2,7 @@ import json
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from typing import Any, override
 from uuid import uuid4
 
 import sqlalchemy as sa
@@ -11,6 +12,7 @@ from app.admin.schemas import NewMusicSettings
 from app.admin.service import save_provider
 from app.clients.music.service import MadeSong
 from app.core.database import engine
+from app.songs.checks import FEWEST_SUPPORTING_PLAYERS
 from app.songs.making import make_song
 from app.songs.models import FailureReason, Song, SongState, Work, WorkKind
 from app.songs.schemas import NewSong
@@ -31,19 +33,74 @@ GOOD_AUDIO = make_audio(30_000)
 type Step = Callable[[], object]
 
 
-PLAN = {
-    "result": "plan",
+ARRANGEMENT: dict[str, object] = {
+    "genre": "folk",
+    "recipe": None,
+    "style": "soft folk",
+    "tempo": 72,
+    "mood": "calm and open",
+    "rhythm": "slow 3/4 on the thumb of the guitar",
+    "harmony": "G major with a flat seventh",
+    "lead": {"instrument": "steel-string guitar", "playing": "short phrases with long rests"},
+    "support": [
+        {"instrument": "cello", "playing": "one long note in each bar"},
+        {"instrument": "harmonium", "playing": "quiet chords"},
+    ],
+    "voice": None,
+    "sound": "close and dry",
+    "course": ["guitar alone", "the cello comes in", "the cello leads"],
+    "avoid": ["drum kit", "synths", "strings"],
+}
+
+LISTENER: dict[str, object] = {
     "title": "Quiet Rain",
     "description": "A soft guitar for a slow morning.",
-    "genre": "folk",
-    "tempo": 72,
     "tags": ["calm", "guitar"],
-    "prompt": "Soft folk at 72 BPM.",
 }
+
+PROMPT = """\
+Instrumental only. soft folk, 72 BPM.
+Mood: calm and open.
+Rhythm: slow 3/4 on the thumb of the guitar.
+Harmony: G major with a flat seventh.
+Lead: steel-string guitar, short phrases with long rests.
+With: cello, one long note in each bar; harmonium, quiet chords.
+Sound: close and dry.
+Course: Start with this: guitar alone. the cello comes in. At the end: the cello leads.
+Leave out: vocals, choir, humming, drum kit, synths, strings."""
+
+
+def make_idea(**changes: object) -> dict[str, dict[str, object]]:
+    assert changes.keys() <= ARRANGEMENT.keys() | LISTENER.keys()
+
+    return {
+        part: values | {name: value for name, value in changes.items() if name in values}
+        for part, values in (("arrangement", ARRANGEMENT), ("listener", LISTENER))
+    }
+
+
+def make_plan(**changes: object) -> dict[str, object]:
+    return {"result": "plan", **make_idea(**changes)}
 
 
 def answer_with(**changes: object) -> str:
-    return json.dumps(PLAN | changes)
+    return json.dumps(make_plan(**changes))
+
+
+def follow_recipe(recipe: dict[str, Any], sections: int, **words: object) -> dict[str, object]:
+    [lead, *_] = recipe["leads"]
+    core = [name for name in recipe["core"] if name != lead]
+    players = [*core, *recipe["support"]][: max(len(core) + 1, FEWEST_SUPPORTING_PLAYERS)]
+
+    return make_plan(
+        recipe=recipe["name"],
+        genre=recipe["genre"],
+        tempo=recipe["tempo"],
+        lead={"instrument": lead, "playing": "short phrases with long rests"},
+        support=[{"instrument": name, "playing": "quiet notes"} for name in players],
+        course=[f"step {number}" for number in range(sections)],
+        **words,
+    )
 
 
 class SampleLanguageModel:
@@ -64,6 +121,19 @@ class SampleLanguageModel:
             raise answer
 
         return answer
+
+
+class FirstRecipeLanguageModel(SampleLanguageModel):
+    @override
+    def ask_about_text(self, instructions: str, text: str) -> str:
+        question = json.loads(text)
+        title = f"Song {len(self.texts) + 1}"
+
+        self.answers = [
+            json.dumps(follow_recipe(question["recipes"][0], question["sections"], title=title))
+        ]
+
+        return super().ask_about_text(instructions, text)
 
 
 class SampleMusicService:

@@ -1,31 +1,54 @@
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable
 from http import HTTPStatus
 from pathlib import Path
+from string import Template
+from typing import Any, NoReturn
 
-from pydantic import BaseModel, TypeAdapter
+import sqlalchemy as sa
+from pydantic import TypeAdapter
+from sqlalchemy.orm import Session
 
 from app.clients.language_model import (
     LanguageModel,
     LanguageModelRefused,
+    LanguageModelUnavailable,
     WrongAnswer,
     ask_for_answer,
     describe_answer,
 )
 from app.core.errors import AppError
 from app.core.language import Language
+from app.moods.schemas import Scores
+from app.songs.checks import (
+    FEWEST_SUPPORTING_PLAYERS,
+    TECHNICAL_WORDS,
+    WIDEST_TEMPO_STEP,
+    find_faults,
+)
+from app.songs.directions import draw_directions
 from app.songs.models import FailureReason, Wishes, copy_wishes
+from app.songs.recipes import draw_recipes
 from app.songs.schemas import (
+    FEWEST_SECTIONS,
+    MOST_SECTIONS,
+    MOST_SUPPORTING_PLAYERS,
+    MS_FOR_A_SECTION,
     PlanAnswer,
+    RecentSong,
     Refusal,
     RefusalReason,
+    SongChange,
     SongPlan,
     SongRequest,
 )
+from app.users.models import User
+from app.users.service import find_chosen_styles
+from app.users.styles import find_genres, find_style_words
 
-RULES_PATH = Path(__file__).parent / "rules.txt"
-PROMPT_PATH = Path(__file__).parent / "prompt.txt"
+INSTRUCTIONS = Template((Path(__file__).parent / "prompt.txt").read_text(encoding="utf-8"))
+NOTHING_TO_REFUSE = "there is no wish to refuse"
 PLAN_ANSWER: TypeAdapter[SongPlan | Refusal] = TypeAdapter(PlanAnswer)
+ONLY_FOR_OUR_CODE = {"title_language", "recent_songs"}
 
 
 class UnreadableSongPlan(AppError):
@@ -59,93 +82,103 @@ def find_failure_reason(error: Exception) -> FailureReason:
             return FailureReason.HARMFUL_TEXT
         case UnreadableSongPlan() | LanguageModelRefused():
             return FailureReason.OTHER
+        case LanguageModelUnavailable():
+            return FailureReason.UNAVAILABLE
         case _:
             raise error
 
 
-@dataclass(frozen=True)
-class PlanningWork[Plan: BaseModel]:
-    prompt_path: Path
-    answer: TypeAdapter[Plan | Refusal]
-    list_titles: Callable[[Plan], list[str]]
+def read_recent_songs(session: Session, select: sa.Select[Any]) -> list[RecentSong]:
+    return [RecentSong.model_validate(row, from_attributes=True) for row in session.execute(select)]
 
 
-ONE_SONG = PlanningWork(PROMPT_PATH, PLAN_ANSWER, lambda plan: [plan.title])
+def count_sections(length_ms: int) -> int:
+    return min(max(round(length_ms / MS_FOR_A_SECTION), FEWEST_SECTIONS), MOST_SECTIONS)
 
 
-def make_song_request(
-    wishes: Wishes, favourite_styles: Sequence[str], recent_titles: Sequence[str | None]
-) -> SongRequest:
+def describe_work(session: Session, user_id: int, wishes: Wishes) -> dict[str, Any]:
     values = copy_wishes(wishes)
+    slugs = find_chosen_styles(session, user_id)
 
-    del values["length_ms"]
+    return values | {
+        "sections": count_sections(values.pop("length_ms")),
+        "place": session.get_one(User, user_id).venue_type,
+        "favourite_styles": find_style_words(slugs),
+    }
 
-    return SongRequest.model_validate(
-        values | {"favourite_styles": favourite_styles, "recent_titles": recent_titles}
+
+def make_song_requests(
+    session: Session, user_id: int, wishes: Wishes, recent_songs: list[RecentSong], songs: int
+) -> list[SongRequest]:
+    work = describe_work(session, user_id, wishes)
+    mood = Scores(valence=wishes.valence, texture=wishes.texture, energy=wishes.energy)
+    genres = find_genres(find_chosen_styles(session, user_id))
+    hands = draw_recipes(mood, wishes.wish, recent_songs, genres, songs)
+
+    return [
+        SongRequest(**work, recent_songs=recent_songs, recipes=recipes, direction=direction)
+        for recipes, direction in zip(hands, draw_directions(songs), strict=True)
+    ]
+
+
+def make_change_request(
+    session: Session, user_id: int, wishes: Wishes, change: SongChange
+) -> SongRequest:
+    work = describe_work(session, user_id, wishes)
+
+    return SongRequest(**work, recent_songs=[], recipes=[], change=change)
+
+
+def write_instructions(title_language: Language) -> str:
+    instructions = INSTRUCTIONS.substitute(
+        language=title_language.english_name,
+        technical_words=", ".join(TECHNICAL_WORDS),
+        tempo_step=WIDEST_TEMPO_STEP,
+        fewest_players=FEWEST_SUPPORTING_PLAYERS,
+        most_players=MOST_SUPPORTING_PLAYERS,
     )
 
-
-def write_instructions[Plan: BaseModel](work: PlanningWork[Plan], title_language: Language) -> str:
-    rules = RULES_PATH.read_text(encoding="utf-8")
-    prompt = work.prompt_path.read_text(encoding="utf-8")
-    language = title_language.english_name
-
-    return (
-        f"{rules}\n{prompt}\n## The answer\n\n"
-        f"Write each title, each description and all tags in {language}.\n"
-        f"{describe_answer(work.answer.json_schema())}"
-    )
+    return f"{instructions}\n{describe_answer(PLAN_ANSWER.json_schema())}"
 
 
-def simplify_title(title: str) -> str:
-    return title.replace("İ", "I").upper()
+def write_data(request: SongRequest, problem: str | None) -> str:
+    data = request.model_copy(update={"last_problem": problem})
+
+    return data.model_dump_json(exclude=ONLY_FOR_OUR_CODE, exclude_none=True)
 
 
-def has_only_new_titles(titles: Sequence[str], recent_titles: Sequence[str]) -> bool:
-    new_titles = {simplify_title(title) for title in titles}
-
-    return len(new_titles) == len(titles) and new_titles.isdisjoint(
-        simplify_title(title) for title in recent_titles
-    )
-
-
-def read_answer[Plan: BaseModel](
-    work: PlanningWork[Plan], text: str, request: SongRequest
-) -> Plan | Refusal:
-    answer = work.answer.validate_json(text)
-
-    if isinstance(answer, Refusal):
-        is_right = bool(request.wish)
-    else:
-        is_right = has_only_new_titles(work.list_titles(answer), request.recent_titles)
-
-    if not is_right:
-        raise WrongAnswer
-
-    return answer
-
-
-def plan_songs[Plan: BaseModel](
-    language_model: LanguageModel, work: PlanningWork[Plan], request: SongRequest
-) -> Plan:
-    instructions = write_instructions(work, request.title_language)
-    data = request.model_dump_json(exclude={"title_language"}, exclude_none=True)
-
-    answer = ask_for_answer(
-        lambda: language_model.ask_about_text(instructions, data),
-        lambda text: read_answer(work, text, request),
-        UnreadableSongPlan,
-    )
-
-    if not isinstance(answer, Refusal):
-        return answer
-
-    match answer.reason:
+def raise_refusal(reason: RefusalReason) -> NoReturn:
+    match reason:
         case RefusalReason.ARTIST_NAME:
             raise ArtistNameRefused
         case RefusalReason.HARMFUL_TEXT:
             raise HarmfulTextRefused
 
 
-def plan_song(language_model: LanguageModel, request: SongRequest) -> SongPlan:
-    return plan_songs(language_model, ONE_SONG, request)
+def read_answer(text: str, request: SongRequest) -> SongPlan:
+    answer = PLAN_ANSWER.validate_json(text)
+
+    if isinstance(answer, Refusal):
+        if request.wish or request.change:
+            raise_refusal(answer.reason)
+
+        raise WrongAnswer(NOTHING_TO_REFUSE)
+
+    faults = list(find_faults(answer, request))
+
+    if faults:
+        raise WrongAnswer("; ".join(faults))
+
+    return answer
+
+
+def plan_song[Kept](
+    language_model: LanguageModel, request: SongRequest, keep: Callable[[SongPlan], Kept]
+) -> Kept:
+    instructions = write_instructions(request.title_language)
+
+    return ask_for_answer(
+        lambda problem: language_model.ask_about_text(instructions, write_data(request, problem)),
+        lambda text: keep(read_answer(text, request)),
+        UnreadableSongPlan,
+    )

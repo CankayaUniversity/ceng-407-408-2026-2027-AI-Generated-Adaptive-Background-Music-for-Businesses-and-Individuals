@@ -9,8 +9,16 @@ from app.core.errors import AppError, NotFound
 from app.core.limits import Limit, count_attempt
 from app.core.queue import add_task
 from app.plans.models import SavedPlan, SavedPlannedSong
-from app.plans.schemas import SONGS_OF_A_PLAN, ChosenSong, NewPlan, Plan, PlannedSong
+from app.plans.schemas import (
+    SONGS_OF_A_PLAN,
+    ChosenSong,
+    NewPlan,
+    Plan,
+    PlannedSong,
+    PlanState,
+)
 from app.plans.tasks import make_waiting_plan
+from app.songs.arrangement import copy_music
 from app.songs.models import Song, SongState, copy_wishes
 from app.songs.service import add_song, find_song_of_request, find_song_status
 from app.songs.statuses import SongStatus, make_song_statuses
@@ -98,7 +106,7 @@ def find_plan(session: Session, user: User, public_id: UUID) -> SavedPlan:
 
 
 def find_planned_song(session: Session, plan: SavedPlan, number: int) -> SavedPlannedSong:
-    if number not in range(1, SONGS_OF_A_PLAN + 1):
+    if plan.state is not PlanState.READY or number not in range(1, SONGS_OF_A_PLAN + 1):
         raise NotFound
 
     planned = session.get(SavedPlannedSong, (plan.id, number))
@@ -110,23 +118,14 @@ def find_planned_song(session: Session, plan: SavedPlan, number: int) -> SavedPl
 
 
 def make_chosen_song(plan: SavedPlan, planned: SavedPlannedSong, chosen: ChosenSong) -> Song:
-    title = chosen.title or planned.title
-    wishes = copy_wishes(plan)
-
-    if chosen.description not in (None, planned.description):
-        return Song(
-            **(wishes | {"wish": chosen.description}), request_id=chosen.request_id, title=title
-        )
+    is_changed = chosen.description not in (None, planned.description)
 
     return Song(
-        **wishes,
+        **copy_wishes(plan),
         request_id=chosen.request_id,
-        title=title,
-        description=planned.description,
-        genre=planned.genre,
-        tempo=planned.tempo,
-        sound_tags=planned.sound_tags,
-        prompt=planned.prompt,
+        title=chosen.title or planned.title,
+        **copy_music(planned),
+        new_description=chosen.description if is_changed else None,
     )
 
 
