@@ -146,6 +146,7 @@ The name of a test file decides where it runs:
 - `layout-pages.spec.ts` opens each address one time in each browser. At each size it looks for a scroll to the side. In Chromium it also runs axe at 375×812 and 1440×900, in light and dark. The colours change no size, so do not open a page again for them.
 - `scripts/check.sh browser` starts the real API and the real worker with the sample services and the sample data of `apps/api/tests/browser`. A login counts for the limit of 10 in 15 minutes, so take the saved state of a person with `stateOf`.
 - Think of the worst case: long Turkish titles, one-letter names and large numbers. The sample data has them.
+- Before a check of the colours, wait for the end of the fade with `expectAccessWhenStill` from `tests/browser/access.ts`.
 - Run the tests with `scripts/check.sh browser`, so that each computer uses the same browsers.
 - Open each new or changed page and look at it. A green test does not show that a page looks good.
 - Safari on an iPhone and Chrome on an Android phone need a check by a person. Ask for it. Do not say that you did it.

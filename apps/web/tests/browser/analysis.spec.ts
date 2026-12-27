@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { expectAccessWhenStill } from './access'
 import { test } from './english'
 import { stateOf } from './people'
 import { photo } from './photo'
@@ -45,7 +45,7 @@ test('the user waits, sees the mood and can go back to the first reading', async
   await reset.click()
   await expect(firstSlider).toHaveValue('0.4')
 
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await expectAccessWhenStill(page)
 })
 
 test('the page shows the message of a failed reading and keeps the photo', async ({ page }) => {
@@ -95,6 +95,8 @@ test('a photo shows a preview, and a wrong file shows a message', async ({ page 
 })
 
 test('the page asks before the first photo and offers words', async ({ page }) => {
+  await expect(page.getByLabel(/drop a photo here/i)).toBeVisible()
+
   await page.unroute('**/api/users/me')
   await page.reload()
 
