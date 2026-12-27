@@ -1,19 +1,22 @@
 import { createMovingIcon } from './create-moving-icon'
 
-export const MovingBell = createMovingIcon([
-  {
-    path: 'M12 3.8a5.5 5.5 0 0 0-5.5 5.5c0 4.7-1.9 6.2-1.9 7.3h14.8c0-1.1-1.9-2.6-1.9-7.3A5.5 5.5 0 0 0 12 3.8Z',
-    hover: 'rotate(13deg)',
-    origin: '12px 3px',
-    isFilled: true,
-  },
-  {
-    path: 'M9.9 19.3a2.2 2.2 0 0 0 4.2 0',
-    hover: 'translateX(-2.5px) rotate(-8deg)',
-    origin: '12px 3px',
-    wait: 30,
-  },
-])
+export const MovingBell = createMovingIcon(
+  [
+    {
+      path: 'M12 3.8a5.5 5.5 0 0 0-5.5 5.5c0 4.7-1.9 6.2-1.9 7.3h14.8c0-1.1-1.9-2.6-1.9-7.3A5.5 5.5 0 0 0 12 3.8Z',
+      hover: 'rotate(13deg)',
+      origin: '12px 3px',
+      isFilled: true,
+    },
+    {
+      path: 'M9.9 19.3a2.2 2.2 0 0 0 4.2 0',
+      hover: 'translateX(-2.5px) rotate(-8deg)',
+      origin: '12px 3px',
+      wait: 30,
+    },
+  ],
+  'return',
+)
 
 export const MovingSearch = createMovingIcon([
   {

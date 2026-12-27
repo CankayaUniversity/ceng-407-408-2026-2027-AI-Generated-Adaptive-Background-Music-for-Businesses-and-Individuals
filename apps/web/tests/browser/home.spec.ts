@@ -41,6 +41,18 @@ test('each entry of the menu opens its page', async ({ page, viewport }) => {
   }
 })
 
+test('the profile card opens with the account menu without a separate entrance', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/home')
+
+  const panel = await openPanel(page, 'Account menu')
+  const profile = panel.getByRole('link', { name: accountLinks[0][0], exact: true })
+
+  await expect(profile).toHaveCSS('animation-name', 'none')
+})
+
 test('the account menu opens the profile, history, settings and help', async ({ page }) => {
   await page.goto('/home')
 

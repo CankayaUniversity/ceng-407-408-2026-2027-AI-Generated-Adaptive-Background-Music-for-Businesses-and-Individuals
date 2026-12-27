@@ -6,6 +6,27 @@ import { stateOf } from './people'
 
 test.use({ storageState: stateOf('ece') })
 
+test('the bell returns upright while hovered', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/home')
+
+  const bell = page.getByRole('button', { name: /^Notifications/ })
+  const parts = bell.locator('svg path')
+
+  await expect(parts).toHaveCount(2)
+  await bell.hover()
+
+  await bell.evaluate(async (button) => {
+    const animations = button.getAnimations({ subtree: true })
+
+    await Promise.all(animations.map((animation) => animation.finished))
+  })
+
+  for (const part of await parts.all()) {
+    await expect(part).toHaveCSS('transform', 'none')
+  }
+})
+
 test('a message that comes in appears on the open page', async ({ page }) => {
   const news = {
     id: '00000000-0000-4000-8000-000000000001',
