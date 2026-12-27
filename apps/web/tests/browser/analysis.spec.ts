@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './english'
+import { openOptions } from './options'
 import { stateOf } from './people'
 import { photo } from './photo'
 import { openMoodPage, quietRoom } from './rooms'
@@ -15,6 +16,9 @@ test.use({ storageState: stateOf('ece') })
 const analyzeButton = (page: Page) => page.getByRole('button', { name: 'Analyze mood' })
 
 test.beforeEach(({ page }) => openMoodPage(page))
+
+const chosenPhoto = (page: Page) =>
+  page.getByAltText('The photo that you chose').filter({ visible: true })
 
 test('the user waits, sees the mood and can go back to the first reading', async ({ page }) => {
   const answer = Promise.withResolvers<void>()
@@ -30,12 +34,16 @@ test('the user waits, sees the mood and can go back to the first reading', async
   await analyzeButton(page).click()
 
   await expect(page.getByRole('heading', { name: 'We read the mood of the room' })).toBeVisible()
-  await expect(analyzeButton(page)).toBeDisabled()
+  await expect(analyzeButton(page)).toBeHidden()
 
   answer.resolve()
 
+  await expect(page.getByRole('heading', { name: 'Warm calm' })).toBeVisible()
   await expect(page.getByText('A small warm room.')).toBeVisible()
-  await expect(page.getByAltText('The photo that you chose')).toBeHidden()
+  await expect(page.getByRole('listitem').filter({ hasText: 'instrumental' })).toBeVisible()
+  await expect(chosenPhoto(page)).toBeVisible()
+
+  await openOptions(page)
 
   const reset = page.getByRole('button', { name: 'Go back to the first reading' })
   const firstSlider = page.getByRole('slider').first()

@@ -28,15 +28,9 @@ export function useRoomReading() {
     problem: ofPhoto.error ?? ofWords.error,
     forget,
 
-    readPhoto: (photo: Blob, onDone: () => void) => {
+    readPhoto: (photo: Blob) => {
       forget()
-
-      ofPhoto.mutate(photo, {
-        onSuccess: (mood) => {
-          chooseRoom(mood, 'new photo')
-          onDone()
-        },
-      })
+      ofPhoto.mutate(photo, { onSuccess: (mood) => chooseRoom(mood) })
     },
 
     readWords: (words: string) => {

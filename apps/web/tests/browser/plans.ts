@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test'
+import { expect, type Page, type Route } from '@playwright/test'
 
 import { answerForRooms } from './rooms'
 
@@ -23,7 +23,23 @@ function showSong(number: number, status: Status | undefined) {
   }
 }
 
-export async function answerForPlans(page: Page, answer: (route: Route) => Promise<Status>) {
+export async function openSong(page: Page, title: string) {
+  const row = page
+    .getByRole('main')
+    .locator('details')
+    .filter({
+      has: page.getByRole('heading', { name: title, exact: true }),
+    })
+
+  await row.locator('summary').click()
+  await expect(row.getByRole('textbox')).toBeVisible()
+}
+
+export async function answerForPlans(
+  page: Page,
+  answer: (route: Route) => Promise<Status>,
+  numbers: readonly number[] = [1, 2, 3, 4, 5],
+) {
   const statuses = new Map<number, Status>()
 
   const showPlan = () => ({
@@ -32,10 +48,11 @@ export async function answerForPlans(page: Page, answer: (route: Route) => Promi
     created_at: time,
     state: 'ready',
     failure: null,
+    mood_name: null,
     wish: '',
     instrumental: true,
     length_ms: 120_000,
-    songs: [1, 2, 3, 4, 5].map((number) => showSong(number, statuses.get(number))),
+    songs: numbers.map((number) => showSong(number, statuses.get(number))),
   })
 
   await answerForRooms(page)

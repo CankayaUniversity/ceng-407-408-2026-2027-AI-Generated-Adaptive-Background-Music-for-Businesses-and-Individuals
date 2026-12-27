@@ -5,6 +5,7 @@ export const quietRoom = {
   texture: -0.5,
   energy: -0.3,
   activity: 'quiet',
+  name: 'Warm calm',
   summary: 'A small warm room.',
   tags: ['warm', 'wooden'],
   saved_id: null,

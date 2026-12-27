@@ -1,0 +1,12 @@
+.popup {
+  composes: panel from './popup.module.css';
+  width: 22rem;
+  max-width: 100%;
+  padding: 1rem;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}

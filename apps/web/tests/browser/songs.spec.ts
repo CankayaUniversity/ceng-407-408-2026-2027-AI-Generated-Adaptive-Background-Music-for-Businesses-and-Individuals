@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 
 import { test } from './english'
 import { guest, stateOf } from './people'
-import { answerForPlans, planId } from './plans'
+import { answerForPlans, openSong, planId } from './plans'
 import { songs } from './visitors'
 
 test.describe('a signed-in person', () => {
@@ -32,7 +32,10 @@ test.describe('a signed-in person', () => {
       page.getByText('You made all your songs for today. New songs tomorrow.').first(),
     ).toBeVisible()
 
+    await openSong(page, 'Song 1')
     await expect(page.getByRole('button', { name: 'Make this song: Song 1' })).toBeDisabled()
+
+    await page.getByRole('button', { name: 'Change', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Plan 5 songs' })).toBeDisabled()
   })
 })

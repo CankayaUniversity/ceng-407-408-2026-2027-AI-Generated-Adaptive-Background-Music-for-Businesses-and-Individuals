@@ -43,6 +43,7 @@ const mood = {
   activity: 'quiet',
   created_at: '2026-12-01T10:00:00Z',
   energy: 0.2,
+  name: 'Sakin',
   source: 'photo',
   summary: 'Sakin bir kafe.',
   tags: ['sakin'],

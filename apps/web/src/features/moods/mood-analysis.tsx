@@ -1,88 +1,130 @@
 'use client'
 
-import { SparklesIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
-import { useRef } from 'react'
+import { Activity } from 'react'
 
-import { Card } from '@/components/card'
-import { EmptyState } from '@/components/empty-state'
+import { FadeLayer } from '@/components/fade-layer'
+import { PlanningCard } from '@/components/planning-card'
 import { SoftChange } from '@/components/soft-change'
+import { StepPlace } from '@/components/step-place'
 import { TwoColumns } from '@/components/two-columns'
-import { bringIntoView } from '@/lib/bring-into-view'
-import { keepInPlace } from '@/lib/keep-in-place'
+import { useStartPlan } from '@/components/use-start-plan'
+import { WaitingCard } from '@/components/waiting-card'
+import type { Schema } from '@/lib/api/schema-type'
+import { usePhotoPreview } from '@/lib/use-photo-preview'
 
 import { isAutomatic, useCamera } from './camera-store'
 import { ClosestSongs } from './closest-songs'
 import { EarlierMoods } from './earlier-moods'
-import { Listening } from './listening'
 import styles from './mood-analysis.module.css'
 import { MoodResult } from './mood-result'
 import { RoomCard } from './room-card'
-import { useRoom } from './room-store'
+import { forgetRoom, useRoom, type Room } from './room-store'
 import { useRoomReading } from './use-room-reading'
+
+type Step =
+  | { name: 'planning' }
+  | { name: 'reading'; source: 'photo' | 'words' }
+  | { name: 'result'; room: Room }
+  | { name: 'show' }
 
 export function MoodAnalysis() {
   const text = useTranslations()
   const room = useRoom()
   const reading = useRoomReading()
-  const camera = useCamera()
-  const result = useRef<HTMLDivElement>(null)
+  const isFollowing = isAutomatic(useCamera())
+  const chosen = usePhotoPreview()
+  const { isWaiting: isPlanning, startPlan } = useStartPlan()
 
-  const source = reading.source ?? (isAutomatic(camera) && !room ? 'photo' : null)
-  const showResult = () => result.current && bringIntoView(result.current)
+  function findStep(): Step {
+    if (reading.source) {
+      return { name: 'reading', source: reading.source }
+    }
 
-  function removePhoto(remove: () => void) {
-    if (result.current) {
-      keepInPlace(result.current, remove)
-    } else {
-      remove()
+    if (isPlanning) {
+      return { name: 'planning' }
+    }
+
+    if (room) {
+      return { name: 'result', room }
+    }
+
+    return isFollowing ? { name: 'reading', source: 'photo' } : { name: 'show' }
+  }
+
+  const step = findStep()
+
+  function plan(wanted: Schema<'NewPlan'>) {
+    chosen.removePhoto()
+    startPlan(wanted)
+  }
+
+  function showAnotherRoom() {
+    chosen.removePhoto()
+    forgetRoom()
+  }
+
+  function findLabel() {
+    switch (step.name) {
+      case 'show':
+        return ''
+      case 'reading':
+        return text('mood.waiting')
+      case 'planning':
+        return text('plan.waiting')
+      case 'result':
+        return step.room.found.name
     }
   }
 
-  function showState() {
-    if (source) {
-      return (
-        <SoftChange name="reading">
-          <Card
+  function showStep() {
+    switch (step.name) {
+      case 'show':
+        return null
+      case 'reading':
+        return (
+          <WaitingCard
             title={text('mood.waiting')}
-            icon={<SparklesIcon aria-hidden="true" />}
-            description={text(`mood.reading.${source}`)}
-          >
-            <Listening />
-          </Card>
-        </SoftChange>
-      )
+            description={text(`mood.reading.${step.source}`)}
+          />
+        )
+      case 'planning':
+        return <PlanningCard />
+      case 'result':
+        return (
+          <MoodResult
+            room={step.room}
+            photo={chosen.preview}
+            onPlan={plan}
+            onOther={isFollowing ? undefined : showAnotherRoom}
+          />
+        )
     }
-
-    return room ? (
-      <SoftChange name="room">
-        <MoodResult room={room} />
-      </SoftChange>
-    ) : (
-      <SoftChange name="nothing">
-        <EmptyState
-          look="quiet"
-          title={text('shared.noMood')}
-          description={text('mood.noMoodDescription')}
-          icon={<SparklesIcon aria-hidden="true" />}
-        />
-      </SoftChange>
-    )
   }
+
+  const place = step.name === 'result' ? step.room.found : step.name
 
   return (
     <>
-      <TwoColumns>
-        <RoomCard reading={reading} onSent={showResult} onRead={removePhoto} />
+      <StepPlace step={isFollowing ? 'show' : place} label={findLabel()}>
+        <TwoColumns>
+          <Activity mode={isFollowing || step.name === 'show' ? 'visible' : 'hidden'}>
+            <div className={styles.card}>
+              <RoomCard reading={reading} chosen={chosen} />
+            </div>
+          </Activity>
 
-        <div ref={result} className={styles.result} aria-live="polite">
-          {showState()}
-        </div>
-      </TwoColumns>
+          {step.name !== 'show' && (
+            <FadeLayer>
+              <SoftChange name={step.name}>{showStep()}</SoftChange>
+            </FadeLayer>
+          )}
+        </TwoColumns>
+      </StepPlace>
 
-      {room && !source && <ClosestSongs mood={room.chosen} />}
+      {step.name === 'result' && <ClosestSongs mood={step.room.chosen} />}
 
-      <EarlierMoods onUse={showResult} />
+      <EarlierMoods onUse={chosen.removePhoto} />
     </>
   )
 }

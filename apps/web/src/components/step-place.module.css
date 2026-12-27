@@ -1,4 +1,6 @@
-.panel {
+.place {
   position: relative;
+  min-width: 0;
+  outline: none;
   scroll-margin-top: 4.5rem;
 }

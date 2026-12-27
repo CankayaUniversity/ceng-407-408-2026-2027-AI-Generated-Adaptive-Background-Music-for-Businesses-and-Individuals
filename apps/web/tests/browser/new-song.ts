@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
 import { photo } from './photo'
+import { openSong } from './plans'
 
 const timeToMake = { timeout: 60_000 }
 
@@ -14,8 +15,8 @@ export async function readTheRoom(page: Page) {
 
   await page.getByRole('button', { name: 'Ortamı analiz et' }).click()
 
-  await expect(page.getByRole('heading', { name: 'Odanın mood’u', exact: true })).toBeVisible()
-  await expect(page.getByText('Fotoğrafı ekrandan kaldırdık. Kaydetmedik.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sıcak huzur', exact: true })).toBeVisible()
+  await expect(page.getByText('Devam edince fotoğraf silinir.')).toBeVisible()
 }
 
 export async function planSongs(page: Page, action: string) {
@@ -25,7 +26,11 @@ export async function planSongs(page: Page, action: string) {
 
   await expect(titles).toHaveCount(5, timeToMake)
 
-  return titles.first().innerText()
+  const title = await titles.first().innerText()
+
+  await openSong(page, title)
+
+  return title
 }
 
 export async function makeSong(page: Page, title: string, clickCount = 1) {

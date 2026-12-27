@@ -3,7 +3,14 @@ import { expect, test } from 'vitest'
 import { createWishes, readWishes, writePlan } from '../../../src/features/songs/wishes'
 import type { Schema } from '../../../src/lib/api/schema-type'
 
-const room = { valence: 0.4, energy: -0.3, texture: -0.5, summary: 'A warm room.', tags: ['warm'] }
+const room = {
+  valence: 0.4,
+  energy: -0.3,
+  texture: -0.5,
+  name: 'Warm calm',
+  summary: 'A warm room.',
+  tags: ['warm'],
+}
 
 const plan: Schema<'Plan'> = {
   id: 'plan',
@@ -14,6 +21,7 @@ const plan: Schema<'Plan'> = {
   valence: 0.4,
   energy: -0.3,
   texture: -0.5,
+  mood_name: 'Warm calm',
   summary: 'A warm room.',
   tags: ['warm'],
   wish: 'Rain',
@@ -35,6 +43,7 @@ test('a plan gives back the wishes that made it', () => {
     valence: 0.4,
     energy: -0.3,
     texture: -0.5,
+    mood_name: 'Warm calm',
     summary: 'A warm room.',
     tags: ['warm'],
     wish: 'Rain',
@@ -50,5 +59,5 @@ test('a plan with moved bars keeps the words of its room', () => {
 })
 
 test('a plan without a photo has no room', () => {
-  expect(readWishes({ ...plan, summary: null, tags: null }).room).toBeNull()
+  expect(readWishes({ ...plan, mood_name: null, summary: null, tags: null }).room).toBeNull()
 })

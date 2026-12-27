@@ -1,8 +1,8 @@
-import { ShieldCheckIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 import styles from './photo-footer.module.css'
+import { PhotoPrivacy } from './photo-privacy'
 
 type PhotoFooterProps = {
   children?: ReactNode
@@ -13,11 +13,7 @@ export function PhotoFooter({ children }: PhotoFooterProps) {
 
   return (
     <div className={styles.footer}>
-      <p className={styles.privacy}>
-        <ShieldCheckIcon />
-
-        {text('privacy')}
-      </p>
+      <PhotoPrivacy>{text('privacy')}</PhotoPrivacy>
 
       {children && <div className={styles.buttons}>{children}</div>}
     </div>

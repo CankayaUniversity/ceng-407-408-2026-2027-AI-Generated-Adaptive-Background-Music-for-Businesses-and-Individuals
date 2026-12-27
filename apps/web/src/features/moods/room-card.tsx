@@ -7,7 +7,7 @@ import { ChoiceGroup } from '@/components/choice-group'
 import { ProblemText } from '@/components/problem-text'
 import { useProblemText } from '@/lib/api/use-problem-text'
 import { keepInView } from '@/lib/bring-into-view'
-import { usePhotoPreview } from '@/lib/use-photo-preview'
+import type { usePhotoPreview } from '@/lib/use-photo-preview'
 
 import { isAutomatic, useCamera } from './camera-store'
 import { PhotoConsent } from './photo-consent'
@@ -27,16 +27,14 @@ const sources: { value: Source; Icon: typeof PhotoIcon }[] = [
 
 type RoomCardProps = {
   reading: RoomReading
-  onSent: () => void
-  onRead: (removePhoto: () => void) => void
+  chosen: ReturnType<typeof usePhotoPreview>
 }
 
-export function RoomCard({ reading, onSent, onRead }: RoomCardProps) {
+export function RoomCard({ reading, chosen }: RoomCardProps) {
   const text = useTranslations('mood')
   const describe = useProblemText()
   const camera = useCamera()
   const consent = usePhotoConsent()
-  const chosen = usePhotoPreview()
   const [source, setSource] = useState<Source>(isAutomatic(camera) ? 'camera' : 'upload')
   const [words, setWords] = useState('')
 
@@ -60,10 +58,7 @@ export function RoomCard({ reading, onSent, onRead }: RoomCardProps) {
           words={words}
           isWaiting={isWaiting}
           onChange={setWords}
-          onSend={(wanted) => {
-            reading.readWords(wanted)
-            onSent()
-          }}
+          onSend={reading.readWords}
         />
       )
     }
@@ -84,10 +79,7 @@ export function RoomCard({ reading, onSent, onRead }: RoomCardProps) {
         chosen={chosen}
         isWaiting={isWaiting}
         onRemove={forgetPhoto}
-        onSend={(photo) => {
-          reading.readPhoto(photo, () => onRead(chosen.removePhoto))
-          onSent()
-        }}
+        onSend={reading.readPhoto}
       />
     )
   }

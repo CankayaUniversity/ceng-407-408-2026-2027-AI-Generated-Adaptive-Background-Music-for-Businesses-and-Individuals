@@ -1,8 +1,7 @@
-import { MusicalNoteIcon, TrashIcon } from '@heroicons/react/24/outline'
+import { ChevronDownIcon, MusicalNoteIcon, TrashIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/components/button'
-import { IconButton } from '@/components/icon-button'
 import { TextArea } from '@/components/text-area'
 import type { Schema } from '@/lib/api/schema-type'
 import { longestSongDescription } from '@/lib/limits'
@@ -11,6 +10,7 @@ import { useFailureText } from '@/lib/use-failure-text'
 import styles from './song-editor.module.css'
 
 type SongEditorProps = {
+  position: number
   song: Schema<'PlannedSong'>
   description: string
   failure: Schema<'FailureReason'> | null
@@ -21,7 +21,8 @@ type SongEditorProps = {
 }
 
 export function SongEditor({
-  song,
+  position,
+  song: { title, genre },
   description,
   failure,
   canMake,
@@ -31,47 +32,49 @@ export function SongEditor({
 }: SongEditorProps) {
   const text = useTranslations()
   const describeFailure = useFailureText()
-  const { number, title, genre, tempo } = song
+  const makeLabel = text(failure ? 'shared.tryAgain' : 'plan.make')
 
   return (
-    <div className={styles.editor}>
-      <div className={styles.head}>
-        <span className={styles.number}>{number}</span>
+    <details open={failure !== null}>
+      <summary className={styles.head}>
+        <span className={styles.number}>{position}</span>
 
-        <div>
+        <div className={styles.texts}>
           <h3 className={styles.title}>{title}</h3>
 
-          <p className={styles.details}>
-            {[text(`genres.${genre}`), text('plan.tempo', { tempo })].join(' · ')}
-          </p>
+          <p className={styles.genre}>{text(`genres.${genre}`)}</p>
         </div>
 
-        <IconButton
-          label={`${text('plan.remove')}: ${title}`}
-          Icon={TrashIcon}
-          onClick={onRemove}
+        <ChevronDownIcon className={styles.arrow} aria-hidden="true" />
+      </summary>
+
+      <div className={styles.editor}>
+        <TextArea
+          label={text('plan.describe', { title })}
+          problem={failure ? describeFailure(failure) : undefined}
+          longest={longestSongDescription}
+          value={description}
+          onChange={onChange}
         />
+
+        <div className={styles.actions}>
+          <Button look="quiet" aria-label={`${text('plan.remove')}: ${title}`} onClick={onRemove}>
+            <TrashIcon aria-hidden="true" />
+
+            {text('plan.remove')}
+          </Button>
+
+          <Button
+            aria-label={`${makeLabel}: ${title}`}
+            disabled={!canMake || description.trim() === ''}
+            onClick={onMake}
+          >
+            <MusicalNoteIcon aria-hidden="true" />
+
+            {makeLabel}
+          </Button>
+        </div>
       </div>
-
-      <TextArea
-        label={text('plan.describe', { title })}
-        problem={failure ? describeFailure(failure) : undefined}
-        longest={longestSongDescription}
-        value={description}
-        onChange={onChange}
-      />
-
-      <div className={styles.action}>
-        <Button
-          aria-label={`${text(failure ? 'shared.tryAgain' : 'plan.make')}: ${title}`}
-          disabled={!canMake || description.trim() === ''}
-          onClick={onMake}
-        >
-          <MusicalNoteIcon aria-hidden="true" />
-
-          {text(failure ? 'shared.tryAgain' : 'plan.make')}
-        </Button>
-      </div>
-    </div>
+    </details>
   )
 }

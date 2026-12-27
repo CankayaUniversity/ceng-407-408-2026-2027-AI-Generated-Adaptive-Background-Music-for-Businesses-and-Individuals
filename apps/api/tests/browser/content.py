@@ -42,6 +42,7 @@ class SamplePlaylist(BaseModel):
 
 
 class SampleMood(BaseModel):
+    name: str
     summary: str
     tags: list[str]
     mood: tuple[float, float, float]

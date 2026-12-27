@@ -1862,6 +1862,8 @@ export interface components {
        * @default 120000
        */
       length_ms?: number
+      /** Mood Name */
+      mood_name?: string | null
       /** Summary */
       summary?: string | null
       /** Tags */
@@ -2119,6 +2121,8 @@ export interface components {
       instrumental: boolean
       /** Length Ms */
       length_ms: number
+      /** Mood Name */
+      mood_name: string | null
       /** Songs */
       songs: components['schemas']['PlannedSong'][]
       state: components['schemas']['PlanState']
@@ -2284,6 +2288,8 @@ export interface components {
       /** Energy */
       energy: number
       level: components['schemas']['Activity']
+      /** Name */
+      name: string
       /** New Results */
       new_results: components['schemas']['Activity'][]
       /** Saved Id */
@@ -2367,6 +2373,8 @@ export interface components {
        * Format: uuid
        */
       id: string
+      /** Name */
+      name: string
       source: components['schemas']['MoodSource']
       /** Summary */
       summary: string

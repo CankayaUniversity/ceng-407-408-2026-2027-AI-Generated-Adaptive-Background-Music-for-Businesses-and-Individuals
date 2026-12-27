@@ -8,6 +8,7 @@ VALID_MOOD = {
     "texture": -0.9,
     "energy": -0.5,
     "activity": "quiet",
+    "name": "Morning calm",
     "summary": "A small café in the morning light",
     "tags": ["calm", "warm"],
 }
@@ -25,6 +26,8 @@ def test_valid_mood_is_accepted() -> None:
         ("valence", 1.5),
         ("energy", -1.1),
         ("activity", "loud"),
+        ("name", ""),
+        ("name", "a" * 41),
         ("summary", "   "),
         ("tags", []),
         ("artist", "someone"),

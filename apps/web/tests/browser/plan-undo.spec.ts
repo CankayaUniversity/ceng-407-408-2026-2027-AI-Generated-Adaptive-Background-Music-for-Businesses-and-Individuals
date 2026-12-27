@@ -2,13 +2,15 @@ import { expect } from '@playwright/test'
 
 import { test } from './english'
 import { stateOf } from './people'
-import { answerForPlans, planId } from './plans'
+import { answerForPlans, openSong, planId } from './plans'
 
 test.use({ storageState: stateOf('ece') })
 
 test('undo brings a song back after the person left the plan', async ({ page }) => {
   await answerForPlans(page, () => Promise.reject(new Error('No song is made here')))
   await page.goto(`/create?plan=${planId}`)
+
+  await openSong(page, 'Song 2')
 
   await expect(async () => {
     await page.getByRole('button', { name: 'Remove from the plan: Song 2' }).click()

@@ -56,7 +56,7 @@ export function PlaylistMenu({ playlist }: { playlist: Schema<'PlaylistDetails'>
   return (
     <Menu
       label={playlist.title}
-      trigger={<IconButton label={text('songMenu.label')} Icon={EllipsisHorizontalIcon} />}
+      trigger={<IconButton label={text('shared.options')} Icon={EllipsisHorizontalIcon} />}
       entries={playlist.is_mine ? ownEntries : otherEntries}
     />
   )

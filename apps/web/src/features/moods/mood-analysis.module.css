@@ -1,3 +1,5 @@
-.result {
-  scroll-margin-top: 4.5rem;
+.card {
+  width: 100%;
+  max-width: var(--width-step);
+  margin-inline: auto;
 }

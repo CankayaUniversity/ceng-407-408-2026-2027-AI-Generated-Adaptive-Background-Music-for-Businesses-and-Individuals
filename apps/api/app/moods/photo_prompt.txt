@@ -17,6 +17,7 @@ Rough anchors:
 ## Other fields
 
 - activity: how busy the place is now: "quiet", "moderate" or "busy".
+- name: the feeling of this room in one or two words, as a person who sits in it would say it. The first letter is a capital. Name the feeling, not the kind of place, an object or a color, and do not repeat a tag. No name of a venue, a brand or a person, no dot, no dash.
 - summary: one or two plain sentences, at most 200 characters, about how the place looks and feels: light, colors, materials, how busy it is, and the time of day if you can tell.
 - tags: 3 to 6 short lowercase words or two-word phrases for the mood and the place, for example "cozy", "warm light" or "minimal".
 

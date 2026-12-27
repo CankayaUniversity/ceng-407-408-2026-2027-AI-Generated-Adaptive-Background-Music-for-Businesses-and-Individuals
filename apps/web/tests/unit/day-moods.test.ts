@@ -12,6 +12,7 @@ function createMood(id: string, createdAt: string): Schema<'SavedMood'> {
     energy: 0,
     texture: 0,
     activity: 'quiet',
+    name: '',
     summary: '',
     tags: [],
   }

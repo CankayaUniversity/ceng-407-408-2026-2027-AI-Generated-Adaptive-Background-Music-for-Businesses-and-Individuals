@@ -13,7 +13,8 @@ from app.core import database
 PROJECT_FILE = Path(__file__).parents[1] / "pyproject.toml"
 EMPTY_DATABASE = "empty_for_migrations"
 LAST_MIGRATION_WITHOUT_USERS = "da21d32aff25"
-LAST_MIGRATION_WITHOUT_RECIPES = "b5b3314e64c8"
+LAST_MIGRATION_WITHOUT_NAMES_OF_MOODS = "b5b3314e64c8"
+LAST_MIGRATION_WITHOUT_RECIPES = "8c41e7b05a92"
 MIGRATION_WITH_RECIPES = "3d9b5f7a1c46"
 MIGRATION_WITH_CLAUDE = "6a2e9c4d7b18"
 
@@ -28,6 +29,28 @@ ADD_SONG_WITH_WORK = """
     SELECT id, 'music', 'sample', 'music-1', 0.3 FROM song
 """
 
+
+ADD_MOOD_AND_PLANS = """
+    WITH person AS (
+        INSERT INTO users (public_id, email, password_hash, role, name, username, bio, language,
+            keeps_history, plays_similar_songs, tells_about_followers, crossfade_seconds,
+            allows_photos)
+        VALUES (gen_random_uuid(), 'kafe@example.com', '', 'user', 'Kafe', 'kafe', '', :language,
+            true, true, true, 0, true)
+        RETURNING id
+    ), mood AS (
+        INSERT INTO moods (public_id, user_id, source, summary, tags, activity, valence, texture,
+            energy)
+        SELECT gen_random_uuid(), id, 'photo', 'A room.', ARRAY['ince perde', 'warm'], 'quiet',
+            0, 0, 0
+        FROM person
+    )
+    INSERT INTO plans (public_id, user_id, state, valence, texture, energy, summary, tags, wish,
+        length_ms, instrumental, title_language)
+    SELECT gen_random_uuid(), person.id, 'working', 0, 0, 0, plan.summary, plan.tags, '', 120000,
+        true, :language
+    FROM person, (VALUES ('A room.', ARRAY['ince perde']), (NULL, NULL)) AS plan (summary, tags)
+"""
 
 ADD_PLAN_WITH_WORK = """
     WITH person AS (
@@ -130,6 +153,27 @@ def test_the_costs_of_songs_without_a_maker_stay_when_these_songs_go(
 
     assert tuple(work) == (None, Decimal("0.3"), "interrupted")
     assert songs == 0
+
+
+@pytest.mark.parametrize(("language", "name"), [("tr", "İnce perde"), ("en", "Ince perde")])
+def test_a_saved_mood_gets_its_first_tag_as_a_name(
+    empty_database: sa.Engine, language: str, name: str
+) -> None:
+    settings = Config(toml_file=PROJECT_FILE)
+
+    command.upgrade(settings, LAST_MIGRATION_WITHOUT_NAMES_OF_MOODS)
+
+    with empty_database.begin() as connection:
+        connection.execute(sa.text(ADD_MOOD_AND_PLANS), {"language": language})
+
+    command.upgrade(settings, "heads")
+
+    with empty_database.connect() as connection:
+        moods = connection.scalars(sa.text("SELECT name FROM moods")).all()
+        plans = connection.scalars(sa.text("SELECT mood_name FROM plans ORDER BY summary")).all()
+
+    assert moods == [name]
+    assert plans == [name, None]
 
 
 def test_the_question_of_a_plan_stays_with_its_plan(empty_database: sa.Engine) -> None:

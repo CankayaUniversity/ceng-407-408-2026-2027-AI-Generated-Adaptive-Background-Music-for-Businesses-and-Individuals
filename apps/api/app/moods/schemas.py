@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from app.core.schemas import Input, text
 
 Score = Annotated[float, Field(ge=-1, le=1)]
+MoodName = Annotated[str, text(40)]
 Summary = Annotated[str, text(300)]
 Tag = Annotated[str, text(30)]
 Tags = Annotated[list[Tag], Field(min_length=1, max_length=8)]
@@ -33,6 +34,7 @@ class Scores(BaseModel):
 class Mood(Scores, Input):
     activity: Activity
 
+    name: MoodName
     summary: Summary
     tags: Tags
 

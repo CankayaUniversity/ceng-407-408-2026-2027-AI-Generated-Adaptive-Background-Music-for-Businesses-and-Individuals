@@ -55,6 +55,7 @@ def show_plan(session: Session, plan: SavedPlan, user: User) -> Plan:
         state=plan.state,
         failure=plan.failure_reason,
         wish=plan.wish,
+        mood_name=plan.mood_name,
         summary=plan.summary,
         tags=plan.tags,
         instrumental=plan.instrumental,

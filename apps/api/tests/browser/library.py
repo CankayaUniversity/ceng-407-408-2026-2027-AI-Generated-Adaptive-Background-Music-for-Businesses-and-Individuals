@@ -82,6 +82,7 @@ def add_moods(person: User) -> None:
                 public_id=make_id(sample.summary),
                 user_id=person.id,
                 source=sample.source,
+                name=sample.name,
                 summary=sample.summary,
                 tags=sample.tags,
                 activity=sample.activity,

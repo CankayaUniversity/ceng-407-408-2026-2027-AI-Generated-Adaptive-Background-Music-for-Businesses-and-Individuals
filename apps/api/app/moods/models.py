@@ -31,6 +31,7 @@ class RoomMood(Base):
     user_id: Mapped[int] = mapped_column(sa.ForeignKey(User.id, ondelete="CASCADE"))
 
     source: Mapped[MoodSource]
+    name: Mapped[str]
     summary: Mapped[str]
     tags: Mapped[list[str]] = mapped_column(postgresql.ARRAY(sa.String))
     activity: Mapped[Activity]

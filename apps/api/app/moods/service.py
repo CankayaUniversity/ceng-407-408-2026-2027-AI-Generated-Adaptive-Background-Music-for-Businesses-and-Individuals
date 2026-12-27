@@ -96,6 +96,7 @@ def show_mood(mood: RoomMood) -> SavedMood:
     return SavedMood(
         id=mood.public_id,
         source=mood.source,
+        name=mood.name,
         summary=mood.summary,
         tags=mood.tags,
         activity=mood.activity,
