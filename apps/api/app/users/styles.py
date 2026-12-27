@@ -21,25 +21,6 @@ class Artist(Sound):
     name: str
 
 
-GENRES = {
-    Genre.ACOUSTIC: "acoustic pop, 75 to 100 BPM, fingerpicked guitar, soft percussion",
-    Genre.AMBIENT: "ambient, 60 to 75 BPM, slow synth pads, bowed guitar, no drums",
-    Genre.ANATOLIAN: "Anatolian folk rock, 85 to 110 BPM, bağlama, ney, darbuka, warm organ",
-    Genre.BOSSA_NOVA: "bossa nova, 105 to 125 BPM, nylon guitar, flute, soft shaker",
-    Genre.CLASSICAL: "chamber music, 60 to 90 BPM, string quartet, felt piano, oboe",
-    Genre.ELECTRONIC: "melodic electronica, 100 to 122 BPM, analog arpeggios, plucked synths",
-    Genre.FOLK: "folk, 75 to 105 BPM, acoustic guitar, mandolin, cello, brushed snare",
-    Genre.FUNK: "funk, 98 to 115 BPM, slap bass, wah guitar, horn section, tight drums",
-    Genre.HIP_HOP: "instrumental hip-hop, 82 to 96 BPM, dusty drum loops, round sub bass",
-    Genre.HOUSE: "deep house, 118 to 124 BPM, soft organ stabs, offbeat hi-hats, synth bass",
-    Genre.INDIE: "indie pop, 100 to 118 BPM, chiming electric guitar, live drums",
-    Genre.JAZZ: "small jazz combo, 70 to 130 BPM, piano, tenor saxophone, walking bass",
-    Genre.LOFI: "lo-fi beats, 70 to 88 BPM, vibraphone, electric piano, tape hiss",
-    Genre.POP: "bright pop, 98 to 120 BPM, clean guitars, warm synths, steady drums",
-    Genre.ROCK: "soft rock, 95 to 125 BPM, electric guitars, bass guitar, live drums",
-    Genre.SOUL: "classic soul, 72 to 100 BPM, Hammond organ, electric piano, horns",
-}
-
 ARTISTS = {
     "tarkan": Artist(
         name="Tarkan",
@@ -115,7 +96,7 @@ ARTISTS = {
 }
 
 SOUNDS: dict[str, Sound] = {
-    **{genre.value: Sound(genre, words) for genre, words in GENRES.items()},
+    **{genre.value: Sound(genre, genre.value.replace("_", " ")) for genre in Genre},
     **ARTISTS,
 }
 

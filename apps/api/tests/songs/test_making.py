@@ -33,9 +33,12 @@ from app.songs.schemas import Visibility
 from app.users.models import User
 from tests.samples import add_ready_song
 from tests.songs.samples import (
+    ARRANGEMENT,
     GOOD_AUDIO,
-    PLAN,
+    LISTENER,
     PRICE,
+    PROMPT,
+    FirstRecipeLanguageModel,
     SampleLanguageModel,
     SampleMusicService,
     add_song,
@@ -91,7 +94,7 @@ def test_a_song_becomes_ready_with_its_audio_and_its_records() -> None:
     assert made.started_at is not None
     assert made.ended_at is not None
     assert read_audio(made) == GOOD_AUDIO
-    assert music.prompts == ["Soft folk at 72 BPM."]
+    assert music.prompts == [PROMPT]
     assert json.loads(language_model.texts[0])["wish"] == "piano"
 
     [plan] = find_work(WorkKind.PLAN)
@@ -107,11 +110,12 @@ def test_a_song_becomes_ready_with_its_audio_and_its_records() -> None:
 def test_a_song_keeps_its_plan_beside_the_wishes() -> None:
     made = run(add_song(), SampleMusicService())
 
-    assert made.title == PLAN["title"]
-    assert made.description == PLAN["description"]
-    assert made.genre == PLAN["genre"]
-    assert made.tempo == PLAN["tempo"]
-    assert made.sound_tags == PLAN["tags"]
+    assert made.title == LISTENER["title"]
+    assert made.description == LISTENER["description"]
+    assert made.sound_tags == LISTENER["tags"]
+    assert made.genre == ARRANGEMENT["genre"]
+    assert made.tempo == ARRANGEMENT["tempo"]
+    assert (made.recipe, made.lead) == (None, "steel-string guitar")
     assert made.tags == ["calm"]
     assert made.visibility is Visibility.PRIVATE
     assert made.play_count == 0
@@ -123,21 +127,36 @@ def test_each_question_has_a_record() -> None:
     assert find_errors(WorkKind.PLAN) == [None, None]
 
 
-def test_the_last_twenty_titles_of_the_user_come_from_the_database(user: User) -> None:
+def test_the_last_twenty_songs_of_the_user_come_from_the_database(user: User) -> None:
     before_today = datetime.now(UTC) - timedelta(days=2)
 
     for number in range(22):
         made_at = before_today + timedelta(minutes=number)
-        add_ready_song(user, title=f"Song {number}", created_at=made_at)
+        add_ready_song(user, title=f"Song {number}", lead="oud", created_at=made_at)
 
     run(add_song(), SampleMusicService(), SampleLanguageModel(answer_with(title="Secret")))
 
     language_model = SampleLanguageModel()
     run(add_song(user=user), SampleMusicService(), language_model)
 
-    titles = json.loads(language_model.texts[0])["recent_titles"]
+    assert json.loads(language_model.texts[0])["recent_songs"] == [
+        {"title": f"Song {number}", "genre": "folk", "lead": "oud"} for number in range(21, 1, -1)
+    ]
 
-    assert titles == [f"Song {number}" for number in range(21, 1, -1)]
+
+def test_a_song_without_a_wish_comes_from_a_recipe() -> None:
+    language_model = FirstRecipeLanguageModel()
+
+    made = run(add_song(wish=""), SampleMusicService(), language_model)
+
+    [recipe, *_] = json.loads(language_model.texts[0])["recipes"]
+
+    assert made.state is SongState.READY
+    assert (made.recipe, made.genre, made.tempo) == (
+        recipe["name"],
+        recipe["genre"],
+        recipe["tempo"],
+    )
 
 
 def test_a_finished_song_is_not_made_again() -> None:
@@ -384,7 +403,7 @@ def test_a_suggestion_is_used_one_time() -> None:
 
     assert song.state is SongState.READY
     assert song.prompt == "Epic rock"
-    assert music.prompts == ["Soft folk at 72 BPM.", "Epic rock"]
+    assert music.prompts == [PROMPT, "Epic rock"]
 
 
 def test_a_second_suggestion_is_not_used() -> None:

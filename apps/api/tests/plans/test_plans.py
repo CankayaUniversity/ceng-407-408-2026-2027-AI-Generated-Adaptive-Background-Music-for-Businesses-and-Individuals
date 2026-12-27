@@ -1,9 +1,7 @@
 import json
-import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
-from itertools import pairwise
 from uuid import uuid4
 
 import pytest
@@ -17,11 +15,12 @@ from app.core.database import engine
 from app.core.language import Language
 from app.core.tasks import run_lost_tasks_again
 from app.plans import tasks
-from app.plans.making import IDEAS_ANSWER, PROMPT_PATH, make_plan
+from app.plans.making import make_plan, select_recent_songs
 from app.plans.models import SavedPlan
-from app.plans.schemas import SongIdeas
 from app.plans.tasks import make_waiting_plan, take_care_of_plans
+from app.songs.making import TryAgainLater
 from app.songs.models import Song, WorkError, WorkKind
+from app.songs.planning import read_recent_songs
 from app.users.deletion import delete_person
 from app.users.models import User, UserStyle
 from app.users.service import lock_person
@@ -29,6 +28,7 @@ from app.users.styles import find_style_words
 from tests.samples import (
     add_ready_song,
     add_user,
+    change_user,
     count_waiting_connections,
     save,
     sign_in,
@@ -36,11 +36,12 @@ from tests.samples import (
     write_site_choices,
 )
 from tests.songs.samples import (
-    PLAN,
+    LISTENER,
     SampleLanguageModel,
     SampleMusicService,
     answer_with,
     find_work,
+    make_idea,
     run,
 )
 
@@ -51,18 +52,17 @@ pytestmark = pytest.mark.usefixtures("empty_queue", "music_settings", "large_bud
 MOOD = {"valence": 0.4, "texture": -0.6, "energy": -0.3}
 
 IDEAS = [
-    {name: value for name, value in PLAN.items() if name != "result"}
-    | {"title": f"Song {number}", "tempo": 70 + 5 * number, "prompt": f"Folk number {number}."}
+    make_idea(title=f"Song {number}", tempo=70 + 5 * number, style=f"folk number {number}")
     for number in range(1, 6)
 ]
 
 
-def answer_with_ideas(ideas: list[dict[str, object]] = IDEAS) -> str:
+def answer_with_ideas(ideas: Sequence[object] = IDEAS) -> str:
     return json.dumps({"result": "plan", "songs": ideas})
 
 
 def change_idea(**changes: object) -> str:
-    return answer_with_ideas([*IDEAS[:4], IDEAS[4] | changes])
+    return answer_with_ideas([*IDEAS[:4], make_idea(**({"title": "Song 5"} | changes))])
 
 
 def refuse(reason: str) -> str:
@@ -70,7 +70,8 @@ def refuse(reason: str) -> str:
 
 
 def ask_for_plan(client: TestClient, **changes: object) -> str:
-    answer = client.post("/api/plans", json=MOOD | {"length_ms": 30_000} | changes)
+    wishes = {"length_ms": 30_000, "wish": "soft guitar"}
+    answer = client.post("/api/plans", json=MOOD | wishes | changes)
 
     assert answer.status_code == 202
 
@@ -95,7 +96,7 @@ def maker(user: User) -> TestClient:
 
 @pytest.fixture
 def plan_address(maker: TestClient) -> str:
-    plan_id = ask_for_plan(maker, wish="soft guitar")
+    plan_id = ask_for_plan(maker)
     make(SampleLanguageModel(answer_with_ideas()))
 
     return f"/api/plans/{plan_id}"
@@ -132,46 +133,75 @@ def test_a_mood_becomes_five_songs(
     assert ready["songs"][0] == {
         "number": 1,
         "title": "Song 1",
-        "description": PLAN["description"],
+        "description": LISTENER["description"],
         "genre": "folk",
         "tempo": 75,
         "tags": ["calm", "guitar"],
         "status": None,
     }
-    assert "Folk number" not in json.dumps(ready)
+    assert not any(word in json.dumps(ready) for word in ("folk number", "G major", "harmonium"))
     assert len(language_model.texts) == 1
 
 
-def test_the_question_has_the_styles_and_the_last_titles_but_no_name_of_an_artist() -> None:
-    user = add_user(language=Language.TURKISH)
-    client = sign_in(user)
+def add_old_songs(user: User, count: int) -> None:
     yesterday = datetime.now(UTC) - timedelta(days=1)
+
+    for number in range(count):
+        made_at = yesterday + timedelta(minutes=number)
+        add_ready_song(user, title=f"Old {number}", lead="oud", created_at=made_at)
+
+
+def test_the_question_has_the_place_and_the_styles_but_no_name_of_an_artist() -> None:
+    user = add_user(language=Language.TURKISH)
+    change_user(user, venue_type="cafe")
 
     for slug in ("bossa_nova", "tarkan"):
         save(UserStyle(user_id=user.id, slug=slug))
 
-    for number in range(20):
-        made_at = yesterday + timedelta(minutes=number)
-        add_ready_song(user, title=f"Old {number}", created_at=made_at)
+    ask_for_plan(sign_in(user))
 
-    ask_for_plan(client)
+    language_model = SampleLanguageModel(answer_with_ideas())
+    make(language_model)
+    question = json.loads(language_model.texts[0])
+
+    assert question["place"] == "cafe"
+    assert question["sections"] == 3
+    assert question["favourite_styles"] == find_style_words(["bossa_nova", "tarkan"])
+    assert "tarkan" not in language_model.texts[0].lower()
+
+
+def test_the_question_has_the_last_songs_and_the_last_plans(maker: TestClient, user: User) -> None:
+    add_old_songs(user, 20)
+    ask_for_plan(maker)
     make(SampleLanguageModel(answer_with_ideas()))
 
     with engine.begin() as connection:
         connection.execute(sa.update(SavedPlan).values(state="working", ended_at=None))
         connection.execute(sa.text("DELETE FROM planned_songs WHERE number > 2"))
 
-    language_model = SampleLanguageModel(refuse("artist_name"), "")
+    language_model = SampleLanguageModel(refuse("artist_name"))
     make(language_model)
-    question = json.loads(language_model.texts[0])
 
-    assert question["favourite_styles"] == find_style_words(["bossa_nova", "tarkan"])
-    assert question["recent_titles"] == [
-        "Song 1",
-        "Song 2",
-        *[f"Old {number}" for number in range(19, 1, -1)],
+    planned = [
+        {"title": f"Song {number}", "genre": "folk", "lead": "steel-string guitar"}
+        for number in (1, 2)
     ]
-    assert "tarkan" not in language_model.texts[0].lower()
+    made = [
+        {"title": f"Old {number}", "genre": "folk", "lead": "oud"} for number in range(19, 1, -1)
+    ]
+
+    assert json.loads(language_model.texts[0])["recent_songs"] == planned + made
+
+
+def test_a_planned_song_that_was_made_counts_one_time(
+    maker: TestClient, user: User, plan_address: str
+) -> None:
+    run(find_song(choose(maker, f"{plan_address}/songs/1")), SampleMusicService())
+
+    with Session(engine) as session:
+        recent = read_recent_songs(session, select_recent_songs(user.id))
+
+    assert sorted(song.title for song in recent) == [f"Song {number}" for number in range(1, 6)]
 
 
 @pytest.mark.parametrize(
@@ -182,11 +212,10 @@ def test_the_question_has_the_styles_and_the_last_titles_but_no_name_of_an_artis
         answer_with(),
         answer_with_ideas(IDEAS[:4]),
         change_idea(title="song 1"),
-        change_idea(prompt="Folk number 1."),
-        change_idea(tempo=75),
+        change_idea(style="folk number 1"),
         change_idea(genre="polka"),
     ],
-    ids=["blank", "empty", "one", "four", "title", "prompt", "sound", "genre"],
+    ids=["blank", "empty", "one", "four", "title", "style", "genre"],
 )
 def test_a_wrong_answer_is_asked_again_one_time(maker: TestClient, wrong_answer: str) -> None:
     ask_for_plan(maker)
@@ -338,7 +367,7 @@ def find_song(status: dict[str, object]) -> Song:
     [
         ({}, "Song 2"),
         ({"title": "Benim Ezgim"}, "Benim Ezgim"),
-        ({"description": PLAN["description"]}, "Song 2"),
+        ({"description": LISTENER["description"]}, "Song 2"),
     ],
 )
 def test_a_planned_song_needs_no_new_question(
@@ -352,7 +381,9 @@ def test_a_planned_song_needs_no_new_question(
     song = run(find_song(status), music, language_model)
 
     assert (song.state, song.title, song.tempo) == ("ready", title, 80)
-    assert music.prompts == ["Folk number 2."]
+    assert (song.lead, song.new_description) == ("steel-string guitar", None)
+    assert music.prompts == [song.prompt]
+    assert "folk number 2, 80 BPM" in music.prompts[0]
     assert language_model.texts == []
 
     planned = maker.get(plan_address).json()["songs"]
@@ -362,16 +393,43 @@ def test_a_planned_song_needs_no_new_question(
     assert [song["status"] for song in planned if song["number"] != 2] == [None] * 4
 
 
-def test_a_changed_description_is_planned_as_a_wish(maker: TestClient, plan_address: str) -> None:
+def test_a_changed_description_changes_the_planned_song(
+    maker: TestClient, plan_address: str
+) -> None:
     description = "Yavaş bir ney. " * 40
     status = choose(maker, f"{plan_address}/songs/1", description=description)
 
-    language_model, music = SampleLanguageModel(), SampleMusicService()
+    language_model = SampleLanguageModel(answer_with(style="a slow ney"))
+    music = SampleMusicService()
     song = run(find_song(status), music, language_model)
 
-    assert json.loads(language_model.texts[0])["wish"] == description.strip()
-    assert (song.state, song.title, song.prompt) == ("ready", "Song 1", PLAN["prompt"])
-    assert music.prompts == [PLAN["prompt"]]
+    question = json.loads(language_model.texts[0])
+    present_song = question["change"]["present_song"]
+
+    assert question["wish"] == "soft guitar"
+    assert question["recipes"] == []
+    assert question["change"]["new_description"] == description.strip()
+    assert (present_song["title"], present_song["tempo"]) == ("Song 1", 75)
+    assert "folk number 1, 75 BPM" in present_song["arrangement"]
+
+    assert (song.state, song.title, song.new_description) == ("ready", "Song 1", None)
+    assert "a slow ney, 72 BPM" in music.prompts[0]
+
+
+def test_a_changed_description_is_used_after_a_pause_of_the_text_service(
+    maker: TestClient, plan_address: str
+) -> None:
+    status = choose(maker, f"{plan_address}/songs/1", description="A slow ney.")
+    music = SampleMusicService()
+
+    with pytest.raises(TryAgainLater):
+        run(find_song(status), music, SampleLanguageModel(LanguageModelUnavailable()))
+
+    language_model = SampleLanguageModel()
+    song = run(find_song(status), music, language_model)
+
+    assert json.loads(language_model.texts[0])["change"]["new_description"] == "A slow ney."
+    assert (song.state, len(music.prompts)) == ("ready", 1)
 
 
 def test_a_name_in_a_changed_description_is_refused(maker: TestClient, plan_address: str) -> None:
@@ -492,22 +550,3 @@ def test_nobody_opens_the_plan_of_another_person(
     assert client.get(plan_address).status_code == 401
     assert client.post(f"{plan_address}/songs/1", json=body).status_code == 401
     assert client.post("/api/plans", json=MOOD).status_code == 401
-
-
-def test_the_examples_in_the_instructions_follow_their_own_rules() -> None:
-    lines = PROMPT_PATH.read_text(encoding="utf-8").splitlines()
-    plan, refusal = [IDEAS_ANSWER.validate_json(line) for line in lines if line.startswith("{")]
-
-    assert refusal.result == "refusal"
-    assert isinstance(plan, SongIdeas)
-    assert len({song.genre for song in plan.songs}) == 5
-
-    tempos = sorted(song.tempo for song in plan.songs)
-
-    assert min(after - before for before, after in pairwise(tempos)) >= 4
-
-    for song in plan.songs:
-        assert 300 <= len(song.prompt) <= 600
-        assert len(song.description) <= 200
-        assert f"{song.tempo} BPM" in song.prompt
-        assert re.search(r"\b(valence|texture|energy|wish)\b", song.prompt, re.IGNORECASE) is None

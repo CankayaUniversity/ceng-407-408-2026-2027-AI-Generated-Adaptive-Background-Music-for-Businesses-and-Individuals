@@ -13,16 +13,24 @@ LONGEST_SONG_MS = 300_000
 USUAL_SONG_MS = 120_000
 SLOWEST_TEMPO = 40
 FASTEST_TEMPO = 220
-RECENT_TITLES = 20
+RECENT_SONGS = 20
 
 LONGEST_DESCRIPTION = 800
+LONGEST_LISTENER_DESCRIPTION = 240
+
+MS_FOR_A_SECTION = 30_000
+FEWEST_SECTIONS = 3
+MOST_SECTIONS = 8
 
 Wish = Annotated[str, text(200, 0)]
 Title = Annotated[str, text(60)]
 Description = Annotated[str, text(LONGEST_DESCRIPTION)]
 LengthMs = Annotated[int, Field(ge=SHORTEST_SONG_MS, le=LONGEST_SONG_MS)]
 Tempo = Annotated[int, Field(ge=SLOWEST_TEMPO, le=FASTEST_TEMPO)]
-MusicPrompt = Annotated[str, text(800)]
+Sections = Annotated[int, Field(ge=FEWEST_SECTIONS, le=MOST_SECTIONS)]
+RecipeName = Annotated[str, text(60)]
+Instrument = Annotated[str, text(60)]
+Detail = Annotated[str, text(240)]
 
 
 class Visibility(StrEnum):
@@ -72,25 +80,91 @@ class ChangedSong(Input):
     visibility: Visibility | None = None
 
 
+class DrawnRecipe(Input):
+    name: RecipeName
+    genre: Genre
+    tempo: Tempo
+    rhythm: str
+    harmony: str
+    leads: list[str]
+    support: list[str]
+    sound: str
+    avoid: list[str]
+
+
+class RecentSong(Input):
+    title: str
+    genre: Genre | None
+    recipe: str | None
+    lead: str | None
+
+
+class PresentSong(Input):
+    title: str
+    description: str
+    genre: Genre
+    tempo: Tempo
+    recipe: str | None
+    arrangement: Annotated[str, Field(validation_alias="prompt")]
+
+
+class SongChange(Input):
+    present_song: PresentSong
+    new_description: Description
+
+
 class SongRequest(Scores, Input):
     summary: Summary | None
     tags: Tags | None
+    place: str | None
 
     wish: Annotated[str, text(LONGEST_DESCRIPTION, 0)]
     instrumental: bool
 
     title_language: Language
     favourite_styles: list[str]
-    recent_titles: Annotated[list[Title], Field(max_length=RECENT_TITLES)]
+
+    recipes: list[DrawnRecipe]
+    sections: Sections
+    recent_songs: Annotated[list[RecentSong], Field(max_length=RECENT_SONGS)]
+
+    change: SongChange | None = None
+    last_problem: str | None = None
+
+
+class Part(Input):
+    instrument: Instrument
+    playing: Detail
+
+
+class Arrangement(Input):
+    genre: Genre
+    recipe: RecipeName | None
+    style: Annotated[str, text(100)]
+    tempo: Tempo
+
+    mood: Detail
+    rhythm: Detail
+    harmony: Detail
+
+    lead: Part
+    support: Annotated[list[Part], Field(max_length=4)]
+    voice: Detail | None
+
+    sound: Detail
+    course: Annotated[list[Detail], Field(min_length=FEWEST_SECTIONS, max_length=MOST_SECTIONS)]
+    avoid: Annotated[list[Annotated[str, text(80)]], Field(min_length=3, max_length=5)]
+
+
+class ListenerWords(Input):
+    title: Title
+    description: Annotated[str, text(LONGEST_LISTENER_DESCRIPTION)]
+    tags: Tags
 
 
 class SongIdea(Input):
-    title: Title
-    description: Description
-    genre: Genre
-    tempo: Tempo
-    tags: Tags
-    prompt: MusicPrompt
+    arrangement: Arrangement
+    listener: ListenerWords
 
 
 class SongPlan(SongIdea):

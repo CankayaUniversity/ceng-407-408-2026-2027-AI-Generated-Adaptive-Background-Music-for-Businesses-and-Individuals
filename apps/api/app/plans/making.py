@@ -3,9 +3,11 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
+from typing import Any
 
 import sqlalchemy as sa
 from pydantic import TypeAdapter
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 
 from app.admin.service import ServiceNotReady
@@ -13,6 +15,7 @@ from app.clients.language_model import LanguageModel, LanguageModelUnavailable
 from app.core.database import Connect, engine
 from app.plans.models import SavedPlan, SavedPlannedSong
 from app.plans.schemas import PlanState, SongIdeas, SongIdeasAnswer
+from app.songs.arrangement import read_music
 from app.songs.models import FailureReason, Song, Work, WorkError
 from app.songs.planning import (
     ERRORS_WITHOUT_A_PLAN,
@@ -20,19 +23,16 @@ from app.songs.planning import (
     find_failure_reason,
     make_song_request,
     plan_songs,
+    read_recent_songs,
 )
 from app.songs.questions import RecordedLanguageModel
-from app.songs.schemas import RECENT_TITLES, Refusal, SongRequest
+from app.songs.schemas import RECENT_SONGS, RecentSong, Refusal, SongRequest
 from app.songs.work import end_work
-from app.users.service import find_chosen_styles
-from app.users.styles import find_style_words
 
 PROMPT_PATH = Path(__file__).parent / "prompt.txt"
 IDEAS_ANSWER: TypeAdapter[SongIdeas | Refusal] = TypeAdapter(SongIdeasAnswer)
 
-FIVE_SONGS = PlanningWork(
-    PROMPT_PATH, IDEAS_ANSWER, lambda plan: [song.title for song in plan.songs]
-)
+FIVE_SONGS = PlanningWork(PROMPT_PATH, IDEAS_ANSWER, lambda plan: plan.songs)
 
 
 class PlanNotInWork(Exception):
@@ -93,47 +93,45 @@ def save_ideas(plan_id: int, ideas: SongIdeas) -> None:
         plan.ended_at = datetime.now(UTC)
 
         plan.songs = [
-            SavedPlannedSong(
-                number=number,
-                title=idea.title,
-                description=idea.description,
-                genre=idea.genre,
-                tempo=idea.tempo,
-                sound_tags=idea.tags,
-                prompt=idea.prompt,
-            )
+            SavedPlannedSong(number=number, title=idea.listener.title, **read_music(idea))
             for number, idea in enumerate(ideas.songs, start=1)
         ]
 
 
-def select_recent_titles(user_id: int) -> sa.Select[str]:
+def select_recent_songs(user_id: int) -> sa.Select[Any]:
+    names = list(RecentSong.model_fields)
+
     of_plans = (
-        sa.select(SavedPlannedSong.title, SavedPlan.created_at.label("time"))
+        sa.select(*(getattr(SavedPlannedSong, name) for name in names), SavedPlan.created_at)
         .join(SavedPlan, SavedPlan.id == SavedPlannedSong.plan_id)
         .where(SavedPlan.user_id == user_id)
     )
 
-    of_songs = sa.select(Song.title, Song.created_at.label("time")).where(
+    of_songs = sa.select(*(getattr(Song, name) for name in names), Song.created_at).where(
         Song.user_id == user_id, Song.title.is_not(None)
     )
 
-    titles = sa.union_all(of_plans, of_songs).subquery()
+    songs = sa.union_all(of_plans, of_songs).subquery()
+
+    newest = (
+        sa.select(songs)
+        .ext(postgresql.distinct_on(songs.c.title))
+        .order_by(songs.c.title, songs.c.created_at.desc())
+        .subquery()
+    )
 
     return (
-        sa.select(titles.c.title)
-        .group_by(titles.c.title)
-        .order_by(sa.func.max(titles.c.time).desc(), titles.c.title)
-        .limit(RECENT_TITLES)
+        sa.select(*(newest.c[name] for name in names))
+        .order_by(newest.c.created_at.desc(), newest.c.title)
+        .limit(RECENT_SONGS)
     )
 
 
 def make_request(plan: SavedPlan) -> SongRequest:
     with Session(engine) as session:
-        return make_song_request(
-            plan,
-            favourite_styles=find_style_words(find_chosen_styles(session, plan.user_id)),
-            recent_titles=session.scalars(select_recent_titles(plan.user_id)).all(),
-        )
+        recent_songs = read_recent_songs(session, select_recent_songs(plan.user_id))
+
+        return make_song_request(session, plan.user_id, plan, recent_songs)
 
 
 def find_ideas(connect_planner: Connect[LanguageModel], plan: SavedPlan) -> SongIdeas:

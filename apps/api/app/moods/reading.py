@@ -42,7 +42,7 @@ def ask_while_the_person_waits[Answer](
     ask: Callable[[], str], read: Callable[[str], Answer]
 ) -> Answer:
     try:
-        return ask_for_answer(ask, read, UnreadableMood)
+        return ask_for_answer(lambda _: ask(), read, UnreadableMood)
     except LanguageModelUnavailable:
         raise ServiceNotReady from None
 

@@ -3,7 +3,7 @@ import json
 from collections.abc import Collection, Iterator
 from decimal import Decimal
 from io import BytesIO
-from itertools import count, islice
+from itertools import count
 from pathlib import Path
 from time import sleep
 from typing import Any
@@ -93,7 +93,7 @@ def write_title(title: str, number: int) -> str:
     return title if number == 1 else f"{title} {number}"
 
 
-def make_ideas(language: str, used_titles: Collection[str]) -> Iterator[dict[str, Any]]:
+def write_listener_parts(language: str, used_titles: Collection[str]) -> Iterator[dict[str, Any]]:
     numbers = {
         idea[language]["title"]: find_free_number(idea[language]["title"], used_titles)
         for idea in ANSWERS["ideas"]
@@ -102,14 +102,50 @@ def make_ideas(language: str, used_titles: Collection[str]) -> Iterator[dict[str
     for idea in sorted(ANSWERS["ideas"], key=lambda idea: numbers[idea[language]["title"]]):
         words = idea[language]
 
-        yield {
-            "title": write_title(words["title"], numbers[words["title"]]),
-            "description": words["description"],
-            "genre": idea["genre"],
-            "tempo": idea["tempo"],
-            "tags": words["tags"],
-            "prompt": f"Instrumental {idea['genre']} at {idea['tempo']} BPM.",
+        yield words | {"title": write_title(words["title"], numbers[words["title"]])}
+
+
+def find_recipes(question: dict[str, Any]) -> list[dict[str, Any]]:
+    if "change" not in question:
+        recipes: list[dict[str, Any]] = question["recipes"]
+
+        return recipes
+
+    present_song = question["change"]["present_song"]
+
+    return [
+        {
+            "genre": present_song["genre"],
+            "name": present_song["recipe"],
+            "tempo": present_song["tempo"],
+            "rhythm": "slow 4/4",
+            "harmony": "major",
+            "leads": ["piano"],
+            "support": ["cello", "double bass"],
+            "sound": "warm",
+            "avoid": ["loud drums", "synths", "strings"],
         }
+    ]
+
+
+def make_arrangement(recipe: dict[str, Any], question: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "genre": recipe["genre"],
+        "recipe": recipe["name"],
+        "style": recipe["name"],
+        "tempo": recipe["tempo"],
+        "mood": "calm",
+        "rhythm": recipe["rhythm"],
+        "harmony": recipe["harmony"],
+        "lead": {"instrument": recipe["leads"][0], "playing": "short phrases"},
+        "support": [
+            {"instrument": name, "playing": "long notes"} for name in recipe["support"][:2]
+        ],
+        "voice": None if question["instrumental"] else "a low voice",
+        "sound": recipe["sound"],
+        "course": [f"part {number}" for number in range(question["sections"])],
+        "avoid": recipe["avoid"],
+    }
 
 
 class SamplePlanner:
@@ -122,8 +158,15 @@ class SamplePlanner:
     def ask_about_text(self, instructions: str, text: str) -> str:
         sleep(SECONDS_FOR_AN_ANSWER)
 
-        used_titles = json.loads(text)["recent_titles"]
-        ideas = list(islice(make_ideas(find_language(instructions), used_titles), self.songs))
+        question = json.loads(text)
+        used_titles = [song["title"] for song in question["recent_songs"]]
+        listener_parts = write_listener_parts(find_language(instructions), used_titles)
+
+        ideas = [
+            {"arrangement": make_arrangement(recipe, question), "listener": listener}
+            for recipe, listener in zip(find_recipes(question), listener_parts, strict=False)
+        ][: self.songs]
+
         content = ideas[0] if self.songs == 1 else {"songs": ideas}
 
         return json.dumps({"result": "plan"} | content)

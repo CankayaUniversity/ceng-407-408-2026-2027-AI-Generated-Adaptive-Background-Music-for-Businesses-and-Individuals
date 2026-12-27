@@ -30,6 +30,8 @@ class SavedPlannedSong(Base):
     genre: Mapped[Genre]
     tempo: Mapped[int]
     sound_tags: Mapped[list[str]] = mapped_column(postgresql.ARRAY(sa.String))
+    recipe: Mapped[str | None]
+    lead: Mapped[str | None]
     prompt: Mapped[str]
 
     song_id: Mapped[int | None] = mapped_column(

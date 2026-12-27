@@ -9,9 +9,10 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import NotFound
 from app.core.language import TEXTS, Language
+from app.songs.schemas import Genre
 from app.users.models import User, UserStyle
 from app.users.schemas import Maker, Me, Preferences, Role, Style
-from app.users.styles import ARTISTS, GENRES, StyleKind
+from app.users.styles import ARTISTS, StyleKind
 from app.users.usernames import make_username
 
 VERSION_LENGTH = 8
@@ -102,7 +103,7 @@ def make_me(user: User) -> Me:
 def make_styles(language: Language) -> list[Style]:
     names = TEXTS[language]["genres"]
 
-    genres = [Style(slug=genre, name=names[genre], kind=StyleKind.GENRE) for genre in GENRES]
+    genres = [Style(slug=genre, name=names[genre], kind=StyleKind.GENRE) for genre in Genre]
     artists = [
         Style(slug=slug, name=artist.name, kind=StyleKind.ARTIST)
         for slug, artist in ARTISTS.items()

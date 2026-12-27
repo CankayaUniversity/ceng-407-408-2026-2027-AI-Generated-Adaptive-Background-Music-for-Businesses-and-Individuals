@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Protocol
 
+LONGEST_PROMPT = 4_100
+
 
 @dataclass(frozen=True)
 class MadeSong:

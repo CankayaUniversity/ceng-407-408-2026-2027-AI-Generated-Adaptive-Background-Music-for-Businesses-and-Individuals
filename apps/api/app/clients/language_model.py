@@ -1,6 +1,7 @@
 import asyncio
 import json
 from collections.abc import Callable
+from itertools import islice
 from typing import Annotated, Any, Literal, Protocol, TypedDict
 
 import httpx2
@@ -19,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from app.core.errors import AppError
 
 ATTEMPTS = 2
+PROBLEMS_IN_A_REASON = 5
 
 
 class RequestFields(TypedDict):
@@ -93,14 +95,30 @@ def read_chat_answer(response: object) -> str:
     return answer.choices[0].message.content or ""
 
 
-def ask_for_answer[Answer](
-    ask: Callable[[], str], read: Callable[[str], Answer], error: type[AppError]
-) -> Answer:
-    for _ in range(ATTEMPTS):
-        answer = find_answer(read, ask())
+def describe_problem(error: ValidationError | WrongAnswer) -> str:
+    if isinstance(error, WrongAnswer):
+        return str(error)
 
-        if answer is not None:
-            return answer
+    problems = error.errors(include_url=False, include_context=False, include_input=False)
+
+    return "; ".join(
+        f"{'.'.join(map(str, problem['loc']))}: {problem['msg']}"
+        for problem in islice(problems, PROBLEMS_IN_A_REASON)
+    )
+
+
+def ask_for_answer[Answer](
+    ask: Callable[[str | None], str], read: Callable[[str], Answer], error: type[AppError]
+) -> Answer:
+    problem = None
+
+    for _ in range(ATTEMPTS):
+        text = ask(problem)
+
+        try:
+            return read(text)
+        except (ValidationError, WrongAnswer) as wrong:
+            problem = describe_problem(wrong)
 
     raise error
 
