@@ -35,6 +35,18 @@ test('the player pauses and continues at the same place', () => {
   expect(takeCalls()).toEqual(['pause', 'resume'])
 })
 
+test('an interrupted song waits and loads again at the same place', () => {
+  const { player, hear, listenTo, readQueue, readState, takeCalls } = startListening('abc')
+
+  listenTo(12)
+  hear('interrupted')
+  expect([readState().status, readQueue()]).toEqual(['paused', 'a|bc'])
+
+  takeCalls()
+  player.toggle()
+  expect(takeCalls()).toEqual(['start a 12', 'prepare b'])
+})
+
 test('a blocked sound waits for the person', () => {
   const { player, hear, readState, takeCalls } = startListening('ab')
 

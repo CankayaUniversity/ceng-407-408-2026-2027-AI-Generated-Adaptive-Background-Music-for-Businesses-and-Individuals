@@ -58,3 +58,19 @@ test('the questions fit and keep the answers when going back', async ({
   await expect(username).toHaveValue('a')
   await expect(page.getByRole('heading', { name: 'Kullanıcı adınızı seçin' })).toBeFocused()
 })
+
+test('a name that is typed before the scripts arrive is checked', async ({ page }) => {
+  const scripts = Promise.withResolvers<void>()
+
+  await page.route('**/*.js', async (route) => {
+    await scripts.promise
+    await route.fallback()
+  })
+
+  await page.goto('/onboarding', { waitUntil: 'commit' })
+  await page.getByRole('textbox', { name: 'Kullanıcı adı' }).fill('a')
+  scripts.resolve()
+
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Devam' })).toBeDisabled()
+})

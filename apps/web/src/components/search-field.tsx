@@ -2,10 +2,10 @@
 
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
-import { useRef } from 'react'
 
 import { IconButton } from './icon-button'
 import styles from './search-field.module.css'
+import { useEarlyText } from './use-early-text'
 
 type SearchFieldProps = {
   label: string
@@ -25,7 +25,7 @@ export function SearchField({
   onEnter,
 }: SearchFieldProps) {
   const text = useTranslations('shared')
-  const input = useRef<HTMLInputElement>(null)
+  const input = useEarlyText<HTMLInputElement>(value, onChange)
 
   function clear() {
     onChange('')

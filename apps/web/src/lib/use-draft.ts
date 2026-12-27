@@ -7,22 +7,25 @@ export function hasChanges(saved: Values, changes: Partial<Values>): boolean {
   return Object.entries(changes).some(([name, value]) => value !== saved[name])
 }
 
+type Draft<Saved, Fields> = { saved: Saved; changes: Partial<Fields> }
+
 export function useDraft<Saved, Fields extends Values>(
   saved: Saved,
   readFields: (saved: Saved) => Fields,
 ) {
-  const [draft, setDraft] = useState<{ saved: Saved; changes: Partial<Fields> }>({
-    saved,
-    changes: {},
-  })
+  const [draft, setDraft] = useState<Draft<Saved, Fields>>({ saved, changes: {} })
 
   const savedFields = readFields(saved)
-  const isSameData = replaceEqualDeep(draft.saved, saved) === draft.saved
-  const changes = isSameData ? draft.changes : {}
+
+  const findChanges = (known: Draft<Saved, Fields>): Partial<Fields> =>
+    replaceEqualDeep(known.saved, saved) === known.saved ? known.changes : {}
+
+  const changes = findChanges(draft)
 
   return {
     fields: { ...savedFields, ...changes },
     isChanged: hasChanges(savedFields, changes),
-    change: (next: Partial<Fields>) => setDraft({ saved, changes: { ...changes, ...next } }),
+    change: (next: Partial<Fields>) =>
+      setDraft((known) => ({ saved, changes: { ...findChanges(known), ...next } })),
   }
 }
