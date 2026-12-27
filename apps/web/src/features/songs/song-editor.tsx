@@ -10,6 +10,7 @@ import { useFailureText } from '@/lib/use-failure-text'
 import styles from './song-editor.module.css'
 
 type SongEditorProps = {
+  position: number
   song: Schema<'PlannedSong'>
   description: string
   failure: Schema<'FailureReason'> | null
@@ -20,7 +21,8 @@ type SongEditorProps = {
 }
 
 export function SongEditor({
-  song: { number, title, genre },
+  position,
+  song: { title, genre },
   description,
   failure,
   canMake,
@@ -35,7 +37,7 @@ export function SongEditor({
   return (
     <details open={failure !== null}>
       <summary className={styles.head}>
-        <span className={styles.number}>{number}</span>
+        <span className={styles.number}>{position}</span>
 
         <div className={styles.texts}>
           <h3 className={styles.title}>{title}</h3>

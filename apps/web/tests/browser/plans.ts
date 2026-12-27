@@ -35,7 +35,11 @@ export async function openSong(page: Page, title: string) {
   await expect(row.getByRole('textbox')).toBeVisible()
 }
 
-export async function answerForPlans(page: Page, answer: (route: Route) => Promise<Status>) {
+export async function answerForPlans(
+  page: Page,
+  answer: (route: Route) => Promise<Status>,
+  numbers: readonly number[] = [1, 2, 3, 4, 5],
+) {
   const statuses = new Map<number, Status>()
 
   const showPlan = () => ({
@@ -48,7 +52,7 @@ export async function answerForPlans(page: Page, answer: (route: Route) => Promi
     wish: '',
     instrumental: true,
     length_ms: 120_000,
-    songs: [1, 2, 3, 4, 5].map((number) => showSong(number, statuses.get(number))),
+    songs: numbers.map((number) => showSong(number, statuses.get(number))),
   })
 
   await answerForRooms(page)

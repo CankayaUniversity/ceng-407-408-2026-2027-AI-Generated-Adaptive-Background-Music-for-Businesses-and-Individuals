@@ -76,9 +76,10 @@ export function PlanSongs({ plan, reload, onChange }: PlanSongsProps) {
 
       <ul ref={list} className={styles.songs} aria-label={text('title')} tabIndex={-1}>
         <AnimatePresence initial={false} mode="popLayout">
-          {shown.map(({ song, description }) => (
+          {shown.map(({ song, description }, index) => (
             <PlanRow
               key={song.number}
+              position={index + 1}
               song={song}
               description={description}
               canMake={count !== 0 && !sent.includes(song.number)}

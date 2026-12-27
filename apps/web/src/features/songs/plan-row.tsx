@@ -13,6 +13,7 @@ import { findStage } from './song-stage'
 
 type PlanRowProps = {
   ref?: Ref<HTMLLIElement>
+  position: number
   song: Schema<'PlannedSong'>
   description: string
   canMake: boolean
