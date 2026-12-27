@@ -118,13 +118,23 @@ def test_the_cost_of_a_song_stays_and_its_work_has_an_end(user: User) -> None:
 
 @pytest.mark.usefixtures("empty_queue")
 def test_an_open_question_about_a_plan_has_an_end(user: User) -> None:
-    save(Work(user_id=user.id, kind=WorkKind.PLAN, service="sample", model="text-1"))
+    plan = add_plan(user)
+
+    save(
+        Work(
+            user_id=user.id,
+            plan_id=plan.id,
+            kind=WorkKind.PLAN,
+            service="sample",
+            model="text-1",
+        )
+    )
 
     assert delete(sign_in(user)).status_code == 204
 
     [work] = find_all(Work)
 
-    assert (work.user_id, work.error) == (None, WorkError.INTERRUPTED)
+    assert (work.user_id, work.plan_id, work.error) == (None, None, WorkError.INTERRUPTED)
 
 
 @pytest.mark.usefixtures("empty_queue", "music_settings", "large_budget")
