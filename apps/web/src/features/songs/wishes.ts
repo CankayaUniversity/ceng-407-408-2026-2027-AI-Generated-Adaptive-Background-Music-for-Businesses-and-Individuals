@@ -8,17 +8,24 @@ export type Start = {
   place: string | null
 }
 
-export type Wishes = Start &
-  Sound & {
-    words: string
-  }
+type Details = Sound & {
+  words: string
+}
+
+export type Wishes = Start & Details
+
+export type WishesChange = Start | Partial<Details>
+
+export function startFromMood(mood: Mood, room: RoomMood | null): Start {
+  return { mood, room, place: room?.place ?? null }
+}
 
 export function startFromRoom(room: RoomMood): Start {
-  return { mood: pickMood(room), room, place: room.place }
+  return startFromMood(pickMood(room), room)
 }
 
 export function createWishes(room: RoomMood | undefined): Wishes {
-  const start = room ? startFromRoom(room) : { mood: neutralMood, room: null, place: null }
+  const start = room ? startFromRoom(room) : startFromMood(neutralMood, null)
 
   return { ...start, ...usualSound, words: '' }
 }

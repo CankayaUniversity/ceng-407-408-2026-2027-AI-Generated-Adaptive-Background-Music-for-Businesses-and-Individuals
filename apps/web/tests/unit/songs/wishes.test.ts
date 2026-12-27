@@ -1,6 +1,11 @@
 import { expect, test } from 'vitest'
 
-import { createWishes, readWishes, writePlan } from '../../../src/features/songs/wishes'
+import {
+  createWishes,
+  readWishes,
+  startFromMood,
+  writePlan,
+} from '../../../src/features/songs/wishes'
 import type { Schema } from '../../../src/lib/api/schema-type'
 
 const room = {
@@ -67,6 +72,13 @@ test('a plan for a chosen place keeps the place without a room', () => {
 
   expect(wishes).toMatchObject({ room: null, place: 'Late-night bar' })
   expect(writePlan(wishes)).toMatchObject({ mood_name: null, place: 'Late-night bar' })
+})
+
+test('a moved bar keeps the place of its room and no other place', () => {
+  const mood = { valence: 1, energy: 1, texture: 1 }
+
+  expect(startFromMood(mood, room)).toEqual({ mood, room, place: 'Tea garden' })
+  expect(startFromMood(mood, null)).toEqual({ mood, room: null, place: null })
 })
 
 test('a plan without a photo has no room', () => {

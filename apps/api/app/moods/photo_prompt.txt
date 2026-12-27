@@ -4,7 +4,7 @@ You look at one photo of a place, such as a restaurant, a café, a bar, a shop, 
 
 Do this first, because all other fields follow from it. Look for the things that only such a place has: the food and the tableware, the counter, the goods, the tools, the furniture, what hangs on the walls and from the ceiling, the patterns and crafts of a region, and what one sees through the windows. Several small signs together often show more than the largest thing in the photo.
 
-- place: the kind of place in one to four words, as exact as the signs permit and with the usual name that local people have for it. The first letter is a capital. For a place that serves food, name its kitchen, not only "restaurant". A kitchen of the own country needs no name of the country. For a shop or a workplace, name its trade. Choose the most likely kind when the signs point to one, also without a proof. Use a general word only when nothing points to more. It is null only when the photo shows no place.
+- place: the kind of place in one to four words, as exact as the signs permit and with the usual name that local people have for it. The first letter is a capital. For a place that serves food, name what it is known for, such as kebab, fish, pide, home cooking or coffee. "Restaurant" or "Turkish restaurant" is too general for a place in Türkiye. For a shop or a workplace, name its trade. Choose the most likely kind when the signs point to one, also without a proof. Use a general word only when nothing points to more. It is null only when the photo shows no place.
 
 ## Scores
 
