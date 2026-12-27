@@ -1,17 +1,13 @@
+import { createBrokenSongs } from './broken-songs'
 import { findFadeSeconds, isFadeDue, type SongTime } from './crossfade'
 import type { SoundEvent } from './engine'
 import type { Playback } from './playback'
 import { findLength, isActive } from './player-state'
 import type { StateAccess } from './player-tools'
-import { goBackTo, goForward } from './queue'
-
-const mostErrors = 3
-
-type BrokenSong = { key: number; position: number }
+import { goForward } from './queue'
 
 export function createSoundEvents({ get, set }: StateAccess, findPlayback: () => Playback) {
-  let errors = 0
-  let firstBroken: BrokenSong | null = null
+  const brokenSongs = createBrokenSongs({ get, set }, findPlayback)
 
   async function goOn() {
     const playback = findPlayback()
@@ -51,45 +47,6 @@ export function createSoundEvents({ get, set }: StateAccess, findPlayback: () =>
     }
   }
 
-  function forgetErrors() {
-    errors = 0
-    firstBroken = null
-    set({ isSkipping: false })
-  }
-
-  function stopAtFirstBroken({ key, position }: BrokenSong) {
-    const { queue } = get()
-    const earlier = goBackTo(queue, key)
-
-    forgetErrors()
-    findPlayback().stopAt(earlier ?? queue, 'failed', earlier ? position : 0)
-  }
-
-  function skipBrokenSong() {
-    const { queue, position, status } = get()
-    const next = goForward(queue)
-
-    if (!queue.current) {
-      return
-    }
-
-    if (!isActive(status)) {
-      findPlayback().loadAgainLater()
-
-      return
-    }
-
-    errors += 1
-    firstBroken ??= { key: queue.current.key, position }
-
-    if (next && errors < mostErrors) {
-      set({ isSkipping: true })
-      findPlayback().startSong(next)
-    } else {
-      stopAtFirstBroken(firstBroken)
-    }
-  }
-
   function follow({ position, length: measured }: SongTime) {
     const { queue, repeat, sleep, preferences, status } = get()
     const time = { position, length: measured || findLength(queue) }
@@ -118,7 +75,7 @@ export function createSoundEvents({ get, set }: StateAccess, findPlayback: () =>
         follow(event)
         break
       case 'playing':
-        forgetErrors()
+        brokenSongs.forget()
         set({ status: 'playing' })
         break
       case 'waiting':
@@ -140,7 +97,11 @@ export function createSoundEvents({ get, set }: StateAccess, findPlayback: () =>
         finishSong()
         break
       case 'failed':
-        skipBrokenSong()
+        brokenSongs.skip()
+        break
+      case 'interrupted':
+        findPlayback().pause()
+        findPlayback().loadAgainLater()
         break
     }
   }

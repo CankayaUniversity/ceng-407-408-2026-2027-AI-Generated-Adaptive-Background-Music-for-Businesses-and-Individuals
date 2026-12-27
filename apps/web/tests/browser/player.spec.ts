@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { expectAccessWhenStill } from './access'
 import { answerForSongs, test } from './listener'
 
 function findPlayer(page: Page) {
@@ -122,15 +122,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     await expect(findPlayer(page)).toBeVisible()
 
-    const bar = await new AxeBuilder({ page }).analyze()
-
-    expect(bar.violations).toEqual([])
+    await expectAccessWhenStill(page)
 
     await openFullScreen(page)
     await expect(findFullPlayer(page)).toHaveCSS('opacity', '1')
 
-    const fullScreen = await new AxeBuilder({ page }).analyze()
-
-    expect(fullScreen.violations).toEqual([])
+    await expectAccessWhenStill(page)
   })
 }

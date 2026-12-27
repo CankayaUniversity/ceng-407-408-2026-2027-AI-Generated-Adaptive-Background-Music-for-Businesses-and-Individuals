@@ -6,7 +6,7 @@ import {
   useMotionValue,
   useReducedMotion,
   useTransform,
-} from 'motion/react'
+} from 'motion/react-sync'
 import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
 
