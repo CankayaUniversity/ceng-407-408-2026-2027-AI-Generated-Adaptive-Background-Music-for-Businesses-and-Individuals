@@ -1,5 +1,20 @@
-.card {
-  width: 100%;
-  max-width: var(--width-step);
-  margin-inline: auto;
+.page {
+  --width-step: 100%;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.current {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@container page (width >= 56rem) {
+  .beside {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  }
 }

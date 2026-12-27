@@ -86,6 +86,7 @@
   --space-above-player: calc(9.25rem + env(safe-area-inset-bottom));
 
   --width-step: 34rem;
+  --height-picture: 24rem;
 
   --shadow-hero: 0 1rem 3rem light-dark(#0a144047, #000000a6);
 

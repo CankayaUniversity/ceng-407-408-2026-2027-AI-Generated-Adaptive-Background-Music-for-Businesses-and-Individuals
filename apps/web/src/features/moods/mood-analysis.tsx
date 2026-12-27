@@ -1,5 +1,6 @@
 'use client'
 
+import { clsx } from 'clsx'
 import { useTranslations } from 'next-intl'
 import { Activity } from 'react'
 
@@ -105,26 +106,26 @@ export function MoodAnalysis() {
   const place = step.name === 'result' ? step.room.found : step.name
 
   return (
-    <>
-      <StepPlace step={isFollowing ? 'show' : place} label={findLabel()}>
-        <TwoColumns>
-          <Activity mode={isFollowing || step.name === 'show' ? 'visible' : 'hidden'}>
-            <div className={styles.card}>
+    <div className={clsx(styles.page, !isFollowing && styles.beside)}>
+      <div className={styles.current}>
+        <StepPlace step={isFollowing ? 'show' : place} label={findLabel()}>
+          <TwoColumns>
+            <Activity mode={isFollowing || step.name === 'show' ? 'visible' : 'hidden'}>
               <RoomCard reading={reading} chosen={chosen} />
-            </div>
-          </Activity>
+            </Activity>
 
-          {step.name !== 'show' && (
-            <FadeLayer>
-              <SoftChange name={step.name}>{showStep()}</SoftChange>
-            </FadeLayer>
-          )}
-        </TwoColumns>
-      </StepPlace>
+            {step.name !== 'show' && (
+              <FadeLayer>
+                <SoftChange name={step.name}>{showStep()}</SoftChange>
+              </FadeLayer>
+            )}
+          </TwoColumns>
+        </StepPlace>
 
-      {step.name === 'result' && <ClosestSongs mood={step.room.chosen} />}
+        {step.name === 'result' && <ClosestSongs mood={step.room.chosen} />}
+      </div>
 
       <EarlierMoods onUse={chosen.removePhoto} />
-    </>
+    </div>
   )
 }

@@ -1,6 +1,7 @@
 .picture {
   position: relative;
   aspect-ratio: 16 / 9;
+  max-height: var(--height-picture);
   overflow: hidden;
   border-radius: var(--radius-control);
   background: var(--color-fill);

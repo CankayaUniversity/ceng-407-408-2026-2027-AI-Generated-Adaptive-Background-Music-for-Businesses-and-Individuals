@@ -7,7 +7,9 @@
   position: relative;
   display: grid;
   gap: 0.25rem;
+  align-content: center;
   justify-items: center;
+  min-height: min(32cqi, var(--height-picture));
   padding: 2rem 1rem;
   border: 1px dashed var(--color-line-strong);
   border-radius: var(--radius-control);
