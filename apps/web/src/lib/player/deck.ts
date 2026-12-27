@@ -17,7 +17,6 @@ export type Deck = {
 
 const eventNames: [string, DeckEvent][] = [
   ['timeupdate', 'time'],
-  ['playing', 'playing'],
   ['waiting', 'waiting'],
   ['ended', 'ended'],
   ['error', 'failed'],
@@ -30,6 +29,12 @@ export function setGain(gain: GainNode, level: number) {
 
 function report(audio: HTMLAudioElement, onEvent: (event: DeckEvent) => void) {
   eventNames.forEach(([name, event]) => audio.addEventListener(name, () => onEvent(event)))
+
+  audio.addEventListener('playing', () => {
+    if (!audio.paused) {
+      onEvent('playing')
+    }
+  })
 
   audio.addEventListener('pause', () => {
     if (audio.paused && !audio.ended) {
