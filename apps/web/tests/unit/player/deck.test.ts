@@ -41,6 +41,17 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals())
 
+test('a song that stops because the page closes has not failed', () => {
+  deck.open('a', 0)
+  window.dispatchEvent(new Event('beforeunload'))
+  audio.dispatchEvent(new Event('error'))
+
+  deck.open('b', 0)
+  audio.dispatchEvent(new Event('error'))
+
+  expect(events).toEqual(['interrupted', 'failed'])
+})
+
 test('a pause just before the sound starts keeps the song silent', () => {
   deck.open('a', 0)
   audio.paused = true
