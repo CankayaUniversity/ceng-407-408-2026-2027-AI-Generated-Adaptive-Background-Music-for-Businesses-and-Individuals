@@ -76,7 +76,7 @@ async def send_blank_lines() -> AsyncIterator[bytes]:
 def test_blank_lines_do_not_make_the_time_longer(connect: Connect) -> None:
     language_model = connect(
         lambda _: httpx2.Response(200, content=send_blank_lines(), headers=JSON),
-        Pace(seconds=0.3, effort="low"),
+        Pace(seconds=0.3),
     )
     start = monotonic()
 

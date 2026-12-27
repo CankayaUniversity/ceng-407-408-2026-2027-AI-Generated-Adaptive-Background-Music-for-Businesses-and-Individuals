@@ -8,7 +8,7 @@ from pydantic import JsonValue
 
 from app.admin.connection import ShortAnswer
 from app.clients.language_model.claude import OWN_FIELDS, ClaudeModel
-from app.clients.language_model.service import FOR_A_PLAN, WHILE_A_PERSON_WAITS, Pace, Question
+from app.clients.language_model.service import WHILE_A_PERSON_WAITS, Pace, Question
 from app.moods.reading import WORDS_ANSWER
 from app.moods.schemas import Mood
 from app.songs.planning import PLAN_ANSWER
@@ -77,7 +77,7 @@ def test_a_text_is_sent_apart_from_the_instructions_and_the_form() -> None:
         "system": "Plan a song",
         "messages": [{"role": "user", "content": [{"type": "text", "text": "soft piano"}]}],
         "output_config": {
-            "effort": "low",
+            "effort": "medium",
             "format": {
                 "type": "json_schema",
                 "schema": {
@@ -110,14 +110,6 @@ def test_a_photo_is_sent_as_a_picture() -> None:
     assert json.loads(sent[0].content)["messages"] == [
         {"role": "user", "content": [{"type": "image", "source": source}]}
     ]
-
-
-def test_a_plan_gets_more_effort_than_a_direct_answer() -> None:
-    sent: list[httpx2.Request] = []
-
-    connect(sent, FOR_A_PLAN).ask_about_text(QUESTION, "soft piano")
-
-    assert json.loads(sent[0].content)["output_config"]["effort"] == "medium"
 
 
 def test_the_list_of_own_fields_is_what_the_request_has() -> None:

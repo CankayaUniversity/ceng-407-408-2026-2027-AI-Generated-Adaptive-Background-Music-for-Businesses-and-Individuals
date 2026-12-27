@@ -27,6 +27,7 @@ from app.clients.language_model.service import (
 
 ADDRESS = "https://api.anthropic.com"
 MOST_TOKENS = 16_000
+EFFORT: Literal["medium"] = "medium"
 COMPLETE = "end_turn"
 
 
@@ -138,7 +139,7 @@ class ClaudeModel:
             "system": question.instructions,
             "messages": [{"role": "user", "content": [content]}],
             "output_config": {
-                "effort": self.pace.effort,
+                "effort": EFFORT,
                 "format": {
                     "type": "json_schema",
                     "schema": put_in_an_object(question.answer_schema),
