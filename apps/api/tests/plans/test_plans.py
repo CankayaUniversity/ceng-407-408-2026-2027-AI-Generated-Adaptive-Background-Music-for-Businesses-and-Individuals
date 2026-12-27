@@ -47,6 +47,7 @@ from tests.songs.samples import (
     FITTING_RECIPES,
     LISTENER,
     FirstRecipeLanguageModel,
+    LanguageModelOfALeavingPerson,
     SampleLanguageModel,
     SampleMusicService,
     answer_with,
@@ -242,7 +243,10 @@ def test_the_place_of_the_photo_comes_before_the_usual_place() -> None:
     ],
 )
 def test_a_plan_ends_when_nobody_chooses_its_recipes(
-    maker: TestClient, answers: list[str | BaseException], failure: str
+    maker: TestClient,
+    caplog: pytest.LogCaptureFixture,
+    answers: list[str | BaseException],
+    failure: str,
 ) -> None:
     ask_for_plan(maker, place="Kebab restaurant")
     language_model = SampleLanguageModel()
@@ -250,8 +254,25 @@ def test_a_plan_ends_when_nobody_chooses_its_recipes(
 
     make(language_model)
 
+    [record] = [one for one in caplog.records if one.name == making.__name__]
+
     assert (find_plan().state, find_plan().failure_reason) == ("failed", failure)
     assert language_model.texts == []
+    assert record.__dict__["details"] == {"plan_id": find_plan().id, "reason": failure}
+
+
+def test_a_plan_of_a_person_who_leaves_during_the_question_ends() -> None:
+    user = add_user()
+    change_user(user, venue_type="cafe")
+    ask_for_plan(sign_in(user))
+    language_model = LanguageModelOfALeavingPerson(user.id)
+
+    make(language_model)
+
+    with Session(engine) as session:
+        assert session.scalars(sa.select(SavedPlan)).all() == []
+
+    assert (len(language_model.rooms), language_model.texts) == (1, [])
 
 
 class WatchingLanguageModel(SampleLanguageModel):

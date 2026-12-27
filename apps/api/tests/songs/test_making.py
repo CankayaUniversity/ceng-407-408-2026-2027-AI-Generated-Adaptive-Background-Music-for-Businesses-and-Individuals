@@ -28,12 +28,12 @@ from app.clients.storage import (
 from app.core.database import engine
 from app.songs import making
 from app.songs.lock import lock_song
-from app.songs.making import TryAgainLater
+from app.songs.making import TryAgainLater, make_song
 from app.songs.models import FailureReason, Song, SongState, WorkError, WorkKind, WorkResult
 from app.songs.planning import read_recent_songs
 from app.songs.schemas import Visibility
 from app.users.models import User
-from tests.samples import add_ready_song
+from tests.samples import add_ready_song, add_user, change_user
 from tests.songs.samples import (
     ARRANGEMENT,
     FITTING_RECIPES,
@@ -42,6 +42,7 @@ from tests.songs.samples import (
     PRICE,
     PROMPT,
     FirstRecipeLanguageModel,
+    LanguageModelOfALeavingPerson,
     SampleLanguageModel,
     SampleMusicService,
     add_song,
@@ -183,6 +184,18 @@ def test_a_song_fails_without_music_when_nobody_chooses_its_recipes() -> None:
 
     assert (song.state, song.failure_reason) == (SongState.FAILED, FailureReason.OTHER)
     assert (language_model.texts, music.prompts) == ([], [])
+
+
+def test_a_song_of_a_person_who_leaves_during_the_question_ends() -> None:
+    user = add_user()
+    change_user(user, venue_type="cafe")
+    song = add_song(user=user)
+    language_model = LanguageModelOfALeavingPerson(user.id)
+    music = SampleMusicService()
+
+    make_song(lambda _: language_model, lambda _: music, song.id)
+
+    assert (len(language_model.rooms), language_model.texts, music.prompts) == (1, [], [])
 
 
 def test_a_finished_song_is_not_made_again() -> None:

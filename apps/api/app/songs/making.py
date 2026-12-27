@@ -131,13 +131,17 @@ def request_change(song: Song, new_description: str) -> SongRequest:
         return make_change_request(session, song.user_id, song, change)
 
 
-def request_new_song(language_model: LanguageModel, song: Song) -> SongRequest:
-    with Session(engine) as session:
+def request_new_song(language_model: LanguageModel, song_id: int) -> SongRequest:
+    with open_song(song_id) as (session, song):
+        check_in_work(song)
+
         room = describe_room(session, song.user_id, song)
 
     fitting_recipes = find_fitting_recipes(language_model, room)
 
-    with Session(engine) as session:
+    with open_song(song_id) as (session, song):
+        check_in_work(song)
+
         recent_songs = read_recent_songs(session, select_recent_songs(song))
         hints = RecipeHints(recent_songs, fitting_recipes)
         [request] = make_song_requests(session, song.user_id, song, hints, songs=1)
@@ -147,7 +151,7 @@ def request_new_song(language_model: LanguageModel, song: Song) -> SongRequest:
 
 def make_request(language_model: LanguageModel, song: Song) -> SongRequest:
     if song.new_description is None:
-        return request_new_song(language_model, song)
+        return request_new_song(language_model, song.id)
 
     return request_change(song, song.new_description)
 

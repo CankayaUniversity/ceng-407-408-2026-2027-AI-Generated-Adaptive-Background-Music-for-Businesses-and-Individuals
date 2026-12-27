@@ -237,6 +237,16 @@ def test_the_mood_sets_the_harmony_and_the_tempo_of_a_drawn_recipe(
             assert drawn.tempo <= slowest + 3
 
 
+@pytest.mark.parametrize("wish", ["", "ud"])
+def test_five_songs_for_an_unknown_place_have_five_genres_also_with_a_favourite(
+    wish: str,
+) -> None:
+    mood = Scores(valence=0.5, texture=-0.5, energy=-0.3)
+    hands = draw_recipes(mood, wish, [Genre.ANATOLIAN], NO_HINTS, SONGS_OF_A_PLAN)
+
+    assert len({hand[0].genre for hand in hands}) == SONGS_OF_A_PLAN
+
+
 def test_a_wish_gives_each_song_all_genres_and_another_first_genre() -> None:
     hands = draw_recipes(CAFE, "ud", [], NO_HINTS, SONGS_OF_A_PLAN)
 

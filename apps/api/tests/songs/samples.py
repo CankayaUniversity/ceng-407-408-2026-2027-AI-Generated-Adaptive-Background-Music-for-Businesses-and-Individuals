@@ -20,6 +20,7 @@ from app.songs.models import FailureReason, Song, SongState, Work, WorkKind
 from app.songs.recipes import RECIPES
 from app.songs.schemas import NewSong
 from app.songs.service import cancel_song, create_song
+from app.users.deletion import delete_person
 from app.users.models import User
 from tests.samples import add_ready_song, add_user
 
@@ -141,6 +142,20 @@ class SampleLanguageModel:
             raise answer
 
         return answer
+
+
+class LanguageModelOfALeavingPerson(SampleLanguageModel):
+    def __init__(self, user_id: int) -> None:
+        super().__init__()
+
+        self.user_id = user_id
+
+    @override
+    def ask_about_text(self, question: Question, text: str) -> str:
+        with Session(engine) as session, session.begin():
+            delete_person(session, session.get_one(User, self.user_id))
+
+        return super().ask_about_text(question, text)
 
 
 class FirstRecipeLanguageModel(SampleLanguageModel):

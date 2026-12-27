@@ -23,6 +23,12 @@ test.beforeEach(async ({ page }) => {
   await expect(chosenPhoto(page)).toBeVisible()
 })
 
+test('the kind of place is the first tag of the result', async ({ page }) => {
+  const tags = page.getByRole('listitem').filter({ hasText: /^(Tea garden|warm|wooden)$/ })
+
+  await expect(tags.filter({ visible: true })).toHaveText(['Tea garden', 'warm', 'wooden'])
+})
+
 test('the photo goes away when the user shows another room', async ({ page }) => {
   await page.getByRole('button', { name: 'Show another room' }).click()
 

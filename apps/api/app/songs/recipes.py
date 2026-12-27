@@ -17,7 +17,8 @@ WEIGHT_OF_ENERGY = 1.5
 WEIGHT_OF_A_FAVOURITE = 0.3
 WEIGHT_OF_A_USED_RECIPE = 0.8
 WEIGHT_OF_A_RECENT_GENRE = 0.08
-WEIGHT_OF_THE_SAME_GENRE = 0.06
+WEIGHT_OF_THE_SAME_GENRE = 0.6
+WEIGHT_OF_THE_SAME_GENRE_IN_A_KNOWN_PLACE = 0.06
 WEIGHT_OF_A_LOWER_RANK = 0.05
 WEIGHT_OF_ANOTHER_PLACE = 10
 
@@ -67,6 +68,13 @@ class Recipe(Input):
 class RecipeHints:
     recent_songs: Sequence[RecentSong]
     fitting_recipes: Sequence[RecipeName]
+
+    @property
+    def weight_of_the_same_genre(self) -> float:
+        if self.fitting_recipes:
+            return WEIGHT_OF_THE_SAME_GENRE_IN_A_KNOWN_PLACE
+
+        return WEIGHT_OF_THE_SAME_GENRE
 
 
 type Measure = Callable[[Recipe], float]
@@ -134,22 +142,24 @@ def make_measure(mood: Scores, favourite_genres: Collection[Genre], hints: Recip
     return measure
 
 
-def deal_one_recipe_each(measure: Measure, songs: int) -> list[list[Recipe]]:
+def deal_one_recipe_each(
+    measure: Measure, weight_of_the_same_genre: float, songs: int
+) -> list[Recipe]:
     left = DICE.sample(RECIPES, len(RECIPES))
     dealt_genres = Counter[Genre]()
-    hands = list[list[Recipe]]()
+    dealt = list[Recipe]()
 
     def measure_in_set(recipe: Recipe) -> float:
-        return measure(recipe) + WEIGHT_OF_THE_SAME_GENRE * dealt_genres[recipe.genre]
+        return measure(recipe) + weight_of_the_same_genre * dealt_genres[recipe.genre]
 
     for _ in range(songs):
         recipe = min(left, key=measure_in_set)
 
         left.remove(recipe)
         dealt_genres[recipe.genre] += 1
-        hands.append([recipe])
+        dealt.append(recipe)
 
-    return hands
+    return dealt
 
 
 def group_by_genre(ranked: Sequence[Recipe]) -> list[list[Recipe]]:
@@ -161,8 +171,7 @@ def group_by_genre(ranked: Sequence[Recipe]) -> list[list[Recipe]]:
     return list(groups.values())
 
 
-def deal_all_genres(measure: Measure, songs: int) -> list[list[Recipe]]:
-    firsts = [recipe for [recipe] in deal_one_recipe_each(measure, songs)]
+def add_all_genres(measure: Measure, firsts: Sequence[Recipe]) -> list[list[Recipe]]:
     mixed = DICE.sample(RECIPES, len(RECIPES))
     others = [recipe for recipe in sorted(mixed, key=measure) if recipe not in firsts]
     of_genre = {group[0].genre: cycle(group) for group in group_by_genre([*others, *firsts])}
@@ -210,7 +219,8 @@ def draw_recipes(
     songs: int,
 ) -> list[list[DrawnRecipe]]:
     measure = make_measure(mood, favourite_genres, hints)
-    hands = deal_all_genres(measure, songs) if wish else deal_one_recipe_each(measure, songs)
+    dealt = deal_one_recipe_each(measure, hints.weight_of_the_same_genre, songs)
+    hands = add_all_genres(measure, dealt) if wish else [[recipe] for recipe in dealt]
     dealer = LeadDealer(hints.recent_songs)
 
     return [
