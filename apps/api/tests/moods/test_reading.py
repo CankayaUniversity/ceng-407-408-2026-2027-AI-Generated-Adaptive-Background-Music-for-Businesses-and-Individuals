@@ -4,7 +4,7 @@ from collections.abc import Callable
 import pytest
 
 from app.admin.service import ServiceNotReady
-from app.clients.language_model import LanguageModelRefused, LanguageModelUnavailable
+from app.clients.language_model.service import LanguageModelRefused, LanguageModelUnavailable
 from app.core.language import Language
 from app.moods.reading import (
     WORDS_ANSWER,
@@ -41,10 +41,10 @@ def test_a_photo_becomes_a_mood_in_the_language_of_the_person(language: Language
 
     assert read_photo(model, language).model_dump() == MOOD
 
-    instructions, photo_url = model.requests[0]
+    instructions, photo = model.requests[0]
 
     assert f"tags in {language.english_name}." in instructions
-    assert photo_url == "data:image/jpeg;base64,cGhvdG8="
+    assert photo == b"photo"
 
 
 @pytest.mark.parametrize("language", Language)
@@ -128,6 +128,10 @@ def test_a_model_that_refuses_our_request_is_reported() -> None:
 
 def test_the_examples_in_the_instructions_are_correct_answers() -> None:
     lines = WORDS_PROMPT.read_text(encoding="utf-8").splitlines()
-    examples = [WORDS_ANSWER.validate_json(line) for line in lines if line.startswith("{")]
+    forms = [line for line in lines if line.startswith("{")]
+    examples = [WORDS_ANSWER.validate_json(form) for form in forms]
 
     assert [example.result for example in examples] == ["mood", "harmful_text"]
+    assert [[*json.loads(form)] for form in forms] == [
+        [*example.model_dump()] for example in examples
+    ]

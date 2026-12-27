@@ -1,8 +1,10 @@
 import json
+import re
 
 import pytest
 from pydantic import ValidationError
 
+from app.clients.language_model.service import Question
 from app.core.errors import AppError
 from app.core.language import Language
 from app.songs.checks import TECHNICAL_WORDS
@@ -13,7 +15,7 @@ from app.songs.planning import (
     UnreadableSongPlan,
     count_sections,
     plan_song,
-    write_instructions,
+    write_question,
 )
 from app.songs.recipes import RECIPES
 from app.songs.schemas import SongPlan, SongRequest
@@ -66,8 +68,8 @@ class ListedLanguageModel:
         ]
         self.requests: list[tuple[str, str]] = []
 
-    def ask_about_text(self, instructions: str, text: str) -> str:
-        self.requests.append((instructions, text))
+    def ask_about_text(self, question: Question, text: str) -> str:
+        self.requests.append((question.instructions, text))
 
         return self.answers.pop(0)
 
@@ -390,7 +392,7 @@ def test_the_title_in_the_answer_for_a_changed_song_does_not_count() -> None:
 
 
 def test_the_instructions_have_no_finished_song_to_copy() -> None:
-    instructions = write_instructions(Language.TURKISH)
+    instructions = write_question(Language.TURKISH).instructions
     names = [name for recipe in RECIPES for name in (recipe.name, *recipe.leads)]
 
     assert [name for name in names if len(name) > 12 and name in instructions] == []
@@ -398,7 +400,7 @@ def test_the_instructions_have_no_finished_song_to_copy() -> None:
 
 
 def test_the_instructions_name_all_that_the_checks_refuse() -> None:
-    instructions = write_instructions(Language.TURKISH)
+    instructions = write_question(Language.TURKISH).instructions
 
     assert "more than 6 BPM away" in instructions
     assert "At least 2 and at most 4 in all" in instructions
@@ -406,14 +408,27 @@ def test_the_instructions_name_all_that_the_checks_refuse() -> None:
 
 
 def test_the_instructions_explain_each_field_of_a_question() -> None:
-    instructions = write_instructions(Language.TURKISH)
+    instructions = write_question(Language.TURKISH).instructions
     fields = SongRequest.model_fields.keys() - ONLY_FOR_OUR_CODE
 
     assert [name for name in fields if name not in instructions] == []
 
 
 def test_the_form_in_the_instructions_has_each_field() -> None:
-    instructions = write_instructions(Language.TURKISH)
+    instructions = write_question(Language.TURKISH).instructions
     form = next(line for line in instructions.splitlines() if line.startswith('{"result": "plan"'))
 
     assert [name for name in (*ARRANGEMENT, *LISTENER) if f'"{name}": ' not in form] == []
+
+
+def find_names(form: str) -> list[str]:
+    return re.findall(r'"(\w+)":', form)
+
+
+def test_the_form_in_the_instructions_has_the_order_of_the_schema() -> None:
+    instructions = write_question(Language.TURKISH).instructions
+    form = next(line for line in instructions.splitlines() if line.startswith('{"result": "plan"'))
+
+    plan = make_plan(support=[{"instrument": "cello", "playing": "long notes"}])
+
+    assert find_names(form) == find_names(SongPlan.model_validate(plan).model_dump_json())

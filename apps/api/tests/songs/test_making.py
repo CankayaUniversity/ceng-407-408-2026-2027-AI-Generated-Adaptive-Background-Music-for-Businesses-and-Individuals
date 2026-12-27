@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from app.clients.language_model import LanguageModelRefused, LanguageModelUnavailable
+from app.clients.language_model.service import LanguageModelRefused, LanguageModelUnavailable
 from app.clients.music.service import (
     PromptRefused,
     ResultUnknown,

@@ -1,5 +1,6 @@
 import json
 import re
+from collections.abc import Set as AbstractSet
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
@@ -29,7 +30,7 @@ from app.admin.models import (
     ProviderService,
 )
 from app.clients.keys import is_usable_key
-from app.clients.language_model import OWN_FIELDS
+from app.clients.language_model import claude, openai_format
 from app.clients.mail import MailSecurity
 from app.core.queue import MOST_SONGS_AT_ONCE
 from app.core.schemas import Input, Named, text
@@ -106,13 +107,20 @@ def check_web_address(value: str) -> str:
 
 
 def check_extra_fields(fields: dict[str, JsonValue]) -> dict[str, JsonValue]:
-    if OWN_FIELDS & fields.keys():
-        raise ReplacedField
-
     if NULL_CHARACTER in json.dumps(fields, allow_nan=False):
         raise NullCharacter
 
     return fields
+
+
+def keep_own_fields(own_fields: AbstractSet[str]) -> AfterValidator:
+    def check(fields: dict[str, JsonValue]) -> dict[str, JsonValue]:
+        if own_fields & fields.keys():
+            raise ReplacedField
+
+        return fields
+
+    return AfterValidator(check)
 
 
 def check_key(key: SecretStr) -> SecretStr:
@@ -154,13 +162,21 @@ class Settings(Input):
     model_config = ConfigDict(hide_input_in_errors=True)
 
 
-class LanguageModelSettings(Settings):
+class OpenAiFormatSettings(Settings):
     kind: Literal[ProviderKind.PHOTO, ProviderKind.TEXT]
     service: Literal[ProviderService.OPENAI_FORMAT]
 
     address: Address
     model: ModelName
-    extra_fields: ExtraFields
+    extra_fields: Annotated[ExtraFields, keep_own_fields(openai_format.OWN_FIELDS)]
+
+
+class ClaudeSettings(Settings):
+    kind: Literal[ProviderKind.PHOTO, ProviderKind.TEXT]
+    service: Literal[ProviderService.ANTHROPIC]
+
+    model: ModelName
+    extra_fields: Annotated[ExtraFields, keep_own_fields(claude.OWN_FIELDS)]
 
 
 class MusicSettings(Settings):
@@ -171,7 +187,11 @@ class MusicSettings(Settings):
     songs_at_once: Annotated[int, Field(ge=1, le=MOST_SONGS_AT_ONCE)]
 
 
-class NewLanguageModelSettings(LanguageModelSettings):
+class NewOpenAiFormatSettings(OpenAiFormatSettings):
+    key: ProviderKey | None = None
+
+
+class NewClaudeSettings(ClaudeSettings):
     key: ProviderKey | None = None
 
 
@@ -179,8 +199,16 @@ class NewMusicSettings(MusicSettings):
     key: ProviderKey | None = None
 
 
+type LanguageModelSettings = Annotated[
+    OpenAiFormatSettings | ClaudeSettings, Field(discriminator="service")
+]
+
+type ProviderSettings = Annotated[
+    OpenAiFormatSettings | ClaudeSettings | MusicSettings, Field(discriminator="service")
+]
+
 type NewProviderSettings = Annotated[
-    NewLanguageModelSettings | NewMusicSettings, Field(discriminator="kind")
+    NewOpenAiFormatSettings | NewClaudeSettings | NewMusicSettings, Field(discriminator="service")
 ]
 
 
@@ -223,7 +251,7 @@ class SiteInformation(BaseModel):
 
 
 class SavedProvider(BaseModel):
-    settings: Annotated[LanguageModelSettings | MusicSettings, Field(discriminator="kind")]
+    settings: ProviderSettings
 
     last_four: str
     changed_at: datetime

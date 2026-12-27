@@ -11,7 +11,7 @@ from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 
 from app.admin.service import ServiceNotReady
-from app.clients.language_model import LanguageModel, LanguageModelUnavailable, WrongAnswer
+from app.clients.language_model.service import LanguageModel, LanguageModelUnavailable, WrongAnswer
 from app.core.database import Connect, engine
 from app.plans.models import SavedPlan, SavedPlannedSong
 from app.plans.schemas import SONGS_OF_A_PLAN, PlanState

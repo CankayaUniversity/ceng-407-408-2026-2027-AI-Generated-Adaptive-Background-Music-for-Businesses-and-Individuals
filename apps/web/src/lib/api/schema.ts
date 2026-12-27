@@ -1414,6 +1414,25 @@ export interface components {
       /** Title */
       title?: string | null
     }
+    /** ClaudeSettings */
+    ClaudeSettings: {
+      /** Extra Fields */
+      extra_fields: {
+        [key: string]: components['schemas']['JsonValue']
+      }
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'photo' | 'text'
+      /** Model */
+      model: string
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      service: 'anthropic'
+    }
     /** Company */
     Company: {
       /** Name */
@@ -1582,27 +1601,6 @@ export interface components {
      * @enum {string}
      */
     Language: 'tr' | 'en'
-    /** LanguageModelSettings */
-    LanguageModelSettings: {
-      /** Address */
-      address: string
-      /** Extra Fields */
-      extra_fields: {
-        [key: string]: components['schemas']['JsonValue']
-      }
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      kind: 'photo' | 'text'
-      /** Model */
-      model: string
-      /**
-       * Service
-       * @constant
-       */
-      service: 'openai_format'
-    }
     /** LinkToken */
     LinkToken: {
       /** Token */
@@ -1698,15 +1696,15 @@ export interface components {
     /** MusicSettings */
     MusicSettings: {
       /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
+       * Kind
+       * @constant
        */
       kind: 'music'
       /** Model */
       model: string
       /**
-       * Service
-       * @constant
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
        */
       service: 'elevenlabs'
       /** Songs At Once */
@@ -1749,6 +1747,27 @@ export interface components {
       /** Reason */
       reason: string
     }
+    /** NewClaudeSettings */
+    NewClaudeSettings: {
+      /** Extra Fields */
+      extra_fields: {
+        [key: string]: components['schemas']['JsonValue']
+      }
+      /** Key */
+      key?: string | null
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'photo' | 'text'
+      /** Model */
+      model: string
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      service: 'anthropic'
+    }
     /** NewDecision */
     NewDecision: {
       decision: components['schemas']['ReportDecision']
@@ -1759,32 +1778,6 @@ export interface components {
       email: string
       /** @default user */
       role?: components['schemas']['Role']
-    }
-    /** NewLanguageModelSettings */
-    NewLanguageModelSettings: {
-      /**
-       * Address
-       * Format: uri
-       */
-      address: string
-      /** Extra Fields */
-      extra_fields: {
-        [key: string]: components['schemas']['JsonValue']
-      }
-      /** Key */
-      key?: string | null
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      kind: 'photo' | 'text'
-      /** Model */
-      model: string
-      /**
-       * Service
-       * @constant
-       */
-      service: 'openai_format'
     }
     /** NewMailAccount */
     NewMailAccount: {
@@ -1805,19 +1798,45 @@ export interface components {
       /** Key */
       key?: string | null
       /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
+       * Kind
+       * @constant
        */
       kind: 'music'
       /** Model */
       model: string
       /**
-       * Service
-       * @constant
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
        */
       service: 'elevenlabs'
       /** Songs At Once */
       songs_at_once: number
+    }
+    /** NewOpenAiFormatSettings */
+    NewOpenAiFormatSettings: {
+      /**
+       * Address
+       * Format: uri
+       */
+      address: string
+      /** Extra Fields */
+      extra_fields: {
+        [key: string]: components['schemas']['JsonValue']
+      }
+      /** Key */
+      key?: string | null
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'photo' | 'text'
+      /** Model */
+      model: string
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      service: 'openai_format'
     }
     /** NewPassword */
     NewPassword: {
@@ -1956,6 +1975,27 @@ export interface components {
      */
     NotificationKind:
       'song_ready' | 'song_failed' | 'new_follower' | 'playlist_copied' | 'report_decided'
+    /** OpenAiFormatSettings */
+    OpenAiFormatSettings: {
+      /** Address */
+      address: string
+      /** Extra Fields */
+      extra_fields: {
+        [key: string]: components['schemas']['JsonValue']
+      }
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'photo' | 'text'
+      /** Model */
+      model: string
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      service: 'openai_format'
+    }
     /** OpenedLink */
     OpenedLink: {
       /** Email */
@@ -2234,6 +2274,10 @@ export interface components {
      * @enum {string}
      */
     ProviderKind: 'photo' | 'text' | 'music'
+    ProviderSettings:
+      | components['schemas']['OpenAiFormatSettings']
+      | components['schemas']['ClaudeSettings']
+      | components['schemas']['MusicSettings']
     /** Reading */
     Reading: {
       activity: components['schemas']['Activity']
@@ -2342,9 +2386,7 @@ export interface components {
       changed_at: string
       /** Last Four */
       last_four: string
-      /** Settings */
-      settings:
-        components['schemas']['LanguageModelSettings'] | components['schemas']['MusicSettings']
+      settings: components['schemas']['ProviderSettings']
     }
     /** Scores */
     Scores: {
@@ -3067,7 +3109,8 @@ export interface operations {
     requestBody: {
       content: {
         'application/json':
-          | components['schemas']['NewLanguageModelSettings']
+          | components['schemas']['NewOpenAiFormatSettings']
+          | components['schemas']['NewClaudeSettings']
           | components['schemas']['NewMusicSettings']
       }
     }

@@ -9,7 +9,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.admin.service import ServiceNotReady
-from app.clients.language_model import LanguageModel, LanguageModelUnavailable
+from app.clients.language_model.service import LanguageModel, LanguageModelUnavailable
 from app.clients.music.service import (
     MadeSong,
     MusicError,

@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.admin.companies import name_company
 from app.admin.mail import save_mail_account
-from app.admin.schemas import NewLanguageModelSettings, NewMailAccount
-from app.admin.service import save_provider
+from app.admin.schemas import NewClaudeSettings, NewMailAccount, NewOpenAiFormatSettings
+from app.admin.service import write_provider
 from app.core.database import engine
 from app.users.models import User
 from tests.samples import write_site_choices
@@ -16,7 +16,7 @@ KEY = SecretStr("example-key-1234")
 
 
 def save_language_model(kind: str, address: str) -> None:
-    settings = NewLanguageModelSettings.model_validate(
+    settings = NewOpenAiFormatSettings.model_validate(
         {
             "kind": kind,
             "service": "openai_format",
@@ -27,8 +27,23 @@ def save_language_model(kind: str, address: str) -> None:
         }
     )
 
-    with Session(engine) as session:
-        save_provider(session, settings)
+    with Session(engine) as session, session.begin():
+        write_provider(session, settings)
+
+
+def save_claude(kind: str) -> None:
+    settings = NewClaudeSettings.model_validate(
+        {
+            "kind": kind,
+            "service": "anthropic",
+            "model": "claude-1",
+            "extra_fields": {},
+            "key": KEY,
+        }
+    )
+
+    with Session(engine) as session, session.begin():
+        write_provider(session, settings)
 
 
 def save_mail(admin: User, server: str, security: str) -> None:
@@ -70,6 +85,16 @@ def test_everyone_sees_who_runs_the_site_and_who_receives_data(
         ],
     }
     assert "words-1" not in answer.text
+
+
+def test_the_company_behind_claude_is_named(client: TestClient) -> None:
+    write_site_choices()
+    save_claude("photo")
+
+    answer = client.get("/api/site")
+
+    assert answer.json()["companies"] == [{"purpose": "photo", "name": "anthropic.com"}]
+    assert "claude" not in answer.text
 
 
 @pytest.mark.parametrize(

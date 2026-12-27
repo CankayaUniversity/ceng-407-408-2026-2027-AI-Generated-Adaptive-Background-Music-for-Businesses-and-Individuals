@@ -8,13 +8,13 @@ import sqlalchemy as sa
 from pydantic import TypeAdapter
 from sqlalchemy.orm import Session
 
-from app.clients.language_model import (
+from app.clients.language_model.service import (
     LanguageModel,
     LanguageModelRefused,
     LanguageModelUnavailable,
+    Question,
     WrongAnswer,
     ask_for_answer,
-    describe_answer,
 )
 from app.core.errors import AppError
 from app.core.language import Language
@@ -129,7 +129,7 @@ def make_change_request(
     return SongRequest(**work, recent_songs=[], recipes=[], change=change)
 
 
-def write_instructions(title_language: Language) -> str:
+def write_question(title_language: Language) -> Question:
     instructions = INSTRUCTIONS.substitute(
         language=title_language.english_name,
         technical_words=", ".join(TECHNICAL_WORDS),
@@ -138,7 +138,7 @@ def write_instructions(title_language: Language) -> str:
         most_players=MOST_SUPPORTING_PLAYERS,
     )
 
-    return f"{instructions}\n{describe_answer(PLAN_ANSWER.json_schema())}"
+    return Question(instructions, PLAN_ANSWER.json_schema())
 
 
 def write_data(request: SongRequest, problem: str | None) -> str:
@@ -175,10 +175,10 @@ def read_answer(text: str, request: SongRequest) -> SongPlan:
 def plan_song[Kept](
     language_model: LanguageModel, request: SongRequest, keep: Callable[[SongPlan], Kept]
 ) -> Kept:
-    instructions = write_instructions(request.title_language)
+    question = write_question(request.title_language)
 
     return ask_for_answer(
-        lambda problem: language_model.ask_about_text(instructions, write_data(request, problem)),
+        lambda problem: language_model.ask_about_text(question, write_data(request, problem)),
         lambda text: keep(read_answer(text, request)),
         UnreadableSongPlan,
     )

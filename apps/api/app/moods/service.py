@@ -6,7 +6,7 @@ from uuid import UUID
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
-from app.clients.language_model import LanguageModel, PhotoReader
+from app.clients.language_model.service import LanguageModel, PhotoReader
 from app.core.database import Connect
 from app.core.errors import AppError, NotFound
 from app.core.limits import Limit, count_attempt
@@ -18,6 +18,7 @@ from app.moods.questions import RecordedPhotoReader, RecordedWordsReader
 from app.moods.reading import find_mood_of_photo, find_mood_of_words
 from app.moods.schemas import Mood, MoodSource, MoodWords, Reading, SavedMood
 from app.users.models import User
+from app.users.service import lock_person
 
 PHOTOS_OF_A_PERSON = Limit(name="mood_photo", attempts=4, period=timedelta(minutes=1))
 WORDS_OF_A_PERSON = Limit(name="mood_words", attempts=10, period=timedelta(minutes=1))
@@ -43,7 +44,7 @@ def prepare_reader[Reader](
 def prepare_photo_reader(
     session: Session, user: User, connect: Connect[PhotoReader]
 ) -> PhotoReader:
-    if not user.allows_photos:
+    if not lock_person(session, user.id).allows_photos:
         raise PhotoNotAllowed
 
     return prepare_reader(session, user, PHOTOS_OF_A_PERSON, connect)

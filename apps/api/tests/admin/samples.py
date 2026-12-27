@@ -1,4 +1,3 @@
-import base64
 import json
 from collections.abc import Callable
 from io import BytesIO
@@ -8,6 +7,7 @@ from PIL import Image
 from sqlalchemy.orm import Session
 
 from app.admin.models import AuditEntry
+from app.clients.language_model.service import Question
 from app.clients.music.service import MusicAccount
 from app.core.database import engine
 
@@ -28,8 +28,8 @@ def give(answer: Answer) -> str:
     return answer
 
 
-def name_colour(photo_url: str) -> str:
-    with Image.open(BytesIO(base64.b64decode(photo_url.partition(",")[2]))) as picture:
+def name_colour(photo: bytes) -> str:
+    with Image.open(BytesIO(photo)) as picture:
         colour = picture.convert("RGB").getpixel((100, 100))
 
     assert isinstance(colour, tuple)
@@ -44,10 +44,10 @@ class SamplePhotoReader:
     def __init__(self, describe: Callable[[str], str]) -> None:
         self.describe = describe
 
-    def ask_about_photo(self, instructions: str, photo_url: str) -> str:
-        assert "JSON" in instructions
+    def ask_about_photo(self, question: Question, photo: bytes) -> str:
+        assert question.answer_schema["required"] == ["answer"]
 
-        return self.describe(name_colour(photo_url))
+        return self.describe(name_colour(photo))
 
 
 class SampleLanguageModel:
@@ -57,8 +57,8 @@ class SampleLanguageModel:
     def __init__(self, answer: Answer) -> None:
         self.answer = answer
 
-    def ask_about_text(self, instructions: str, text: str) -> str:
-        assert "JSON" in instructions
+    def ask_about_text(self, question: Question, text: str) -> str:
+        assert question.answer_schema["required"] == ["answer"]
         assert text == "17 + 25"
 
         return give(self.answer)

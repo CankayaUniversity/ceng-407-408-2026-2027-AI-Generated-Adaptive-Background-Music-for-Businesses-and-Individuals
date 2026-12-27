@@ -1,5 +1,5 @@
-import base64
 import json
+import math
 from decimal import Decimal
 from io import BytesIO
 from itertools import count
@@ -11,6 +11,7 @@ from uuid import uuid4
 from PIL import Image
 
 from app.admin.connection import COLOURS, RESULT
+from app.clients.language_model.service import Question
 from app.clients.music.service import MadeSong, MusicAccount
 
 FOLDER = Path(__file__).parent
@@ -39,26 +40,26 @@ def find_language(instructions: str) -> str:
     return "tr" if "in Turkish" in instructions else "en"
 
 
-def find_colour(picture_url: str) -> str:
-    content = base64.b64decode(picture_url.partition(",")[2])
-
-    with Image.open(BytesIO(content)) as picture:
+def find_colour(photo: bytes) -> str:
+    with Image.open(BytesIO(photo)) as picture:
         colour = picture.convert("RGB").getpixel((0, 0))
 
-    return next(name for name, value in COLOURS.items() if value == colour)
+    assert isinstance(colour, tuple)
+
+    return min(COLOURS, key=lambda name: math.dist(COLOURS[name], colour))
 
 
 class SampleTester:
     service = "example"
     model = "example-1"
 
-    def ask_about_photo(self, instructions: str, photo_url: str) -> str:
-        del instructions
+    def ask_about_photo(self, question: Question, photo: bytes) -> str:
+        del question
 
-        return json.dumps({"answer": find_colour(photo_url)})
+        return json.dumps({"answer": find_colour(photo)})
 
-    def ask_about_text(self, instructions: str, text: str) -> str:
-        del instructions, text
+    def ask_about_text(self, question: Question, text: str) -> str:
+        del question, text
 
         return json.dumps({"answer": RESULT})
 
@@ -70,19 +71,21 @@ class SampleMoodReader:
     service = "example"
     model = "example-1"
 
-    def ask_about_photo(self, instructions: str, photo_url: str) -> str:
-        assert photo_url
+    def ask_about_photo(self, question: Question, photo: bytes) -> str:
+        assert photo
 
         sleep(SECONDS_FOR_AN_ANSWER)
 
-        return json.dumps(ROOM | ANSWERS["room"][find_language(instructions)])
+        return json.dumps(ROOM | ANSWERS["room"][find_language(question.instructions)])
 
-    def ask_about_text(self, instructions: str, text: str) -> str:
+    def ask_about_text(self, question: Question, text: str) -> str:
         assert text
 
         sleep(SECONDS_FOR_AN_ANSWER)
 
-        return json.dumps(ROOM | ANSWERS["room"][find_language(instructions)] | {"result": "mood"})
+        return json.dumps(
+            ROOM | ANSWERS["room"][find_language(question.instructions)] | {"result": "mood"}
+        )
 
 
 def write_listener_part(language: str, answer_number: int) -> dict[str, Any]:
@@ -140,16 +143,18 @@ class SamplePlanner:
     service = "example"
     model = "example-1"
 
-    def ask_about_text(self, instructions: str, text: str) -> str:
+    def ask_about_text(self, question: Question, text: str) -> str:
         sleep(SECONDS_FOR_AN_ANSWER)
 
-        question = json.loads(text)
+        request = json.loads(text)
 
         return json.dumps(
             {
                 "result": "plan",
-                "arrangement": make_arrangement(find_recipe(question), question),
-                "listener": write_listener_part(find_language(instructions), next(ANSWER_NUMBERS)),
+                "arrangement": make_arrangement(find_recipe(request), request),
+                "listener": write_listener_part(
+                    find_language(question.instructions), next(ANSWER_NUMBERS)
+                ),
             }
         )
 

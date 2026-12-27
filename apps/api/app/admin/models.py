@@ -28,6 +28,7 @@ class ProviderKind(StrEnum):
 
 class ProviderService(StrEnum):
     OPENAI_FORMAT = "openai_format"
+    ANTHROPIC = "anthropic"
     ELEVENLABS = "elevenlabs"
 
 
@@ -71,8 +72,11 @@ class Provider(Base):
             "(kind = 'music') = (service = 'elevenlabs')", name="service_fits_the_kind"
         ),
         sa.CheckConstraint(
-            "num_nulls(address, extra_fields) = CASE WHEN kind = 'music' THEN 2 ELSE 0 END",
-            name="only_music_has_no_address",
+            "(service = 'openai_format') = (address IS NOT NULL)",
+            name="only_the_openai_format_has_an_address",
+        ),
+        sa.CheckConstraint(
+            "(kind = 'music') = (extra_fields IS NULL)", name="only_music_has_no_extra_fields"
         ),
         sa.CheckConstraint(
             "(kind = 'music') = (songs_at_once IS NOT NULL)", name="only_music_has_songs_at_once"

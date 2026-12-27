@@ -78,7 +78,7 @@
     "other_origin": "You can do this only on the pages of the app. Open the page again and try once more.",
     "own_account": "You cannot do this to your own account. Ask another admin.",
     "provider_refused": "The service did not accept this request. Check the key, the permissions of the key and the model.",
-    "provider_unreachable": "We could not reach the service. Check the address or try again in a moment.",
+    "provider_unreachable": "We could not reach the service. Try again in a moment. If you entered its address, check it too.",
     "sign_up_closed": "Only invited people can create an account at the moment.",
     "song_already_ended": "This song is already finished. You cannot cancel it.",
     "too_large": "This file is too large. Choose a smaller file.",

@@ -36,7 +36,7 @@ The first admin enters all settings in the admin area. Nothing goes into a file.
 
 1. **Site settings, site:** the web address, who runs the site and the contact address. The links in the emails use the web address, and the privacy page shows the other two.
 2. **Site settings, mail:** the mail account that sends the invitations. The app accepts it only after you saved the web address. Send a test mail. In development, use the server `mail`, the port `1025` and no encryption. All emails then arrive in the mailbox on <http://localhost:8025>.
-3. **Services, photo and text:** the address, the key and the model of a language model in OpenAI format. The model for photos must read pictures. Both can be the same model.
+3. **Services, photo and text:** choose Claude or a service in OpenAI format. Claude needs a key and the name of a model, for example `claude-opus-5-6`. A service in OpenAI format also needs its address, for example `https://api.openai.com/v1`. The model for photos must read pictures. Both can be the same model, but each has its own key field.
 4. **Services, music:** the key of ElevenLabs, the name of its music model and how many songs the app makes at the same time. The ElevenLabs plans Starter, Creator and Pro allow two.
 5. **Budget:** the most money for one month in dollars. Without a budget, the app makes no songs.
 

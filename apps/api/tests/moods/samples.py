@@ -5,6 +5,7 @@ import sqlalchemy as sa
 from PIL import Image
 from sqlalchemy.orm import Session
 
+from app.clients.language_model.service import Question
 from app.core.database import engine
 from app.main import app
 from app.moods.models import RoomMood
@@ -44,11 +45,11 @@ class SampleModel:
 
     def __init__(self, *answers: str | Exception) -> None:
         self.answers = list(answers)
-        self.requests: list[tuple[str, str]] = []
+        self.requests: list[tuple[str, str | bytes]] = []
         self.open_connections: list[int] = []
 
-    def answer(self, instructions: str, content: str) -> str:
-        self.requests.append((instructions, content))
+    def answer(self, question: Question, content: str | bytes) -> str:
+        self.requests.append((question.instructions, content))
         self.open_connections.append(count_open_connections())
 
         answer = self.answers.pop(0)
@@ -58,11 +59,11 @@ class SampleModel:
 
         return answer
 
-    def ask_about_photo(self, instructions: str, photo_url: str) -> str:
-        return self.answer(instructions, photo_url)
+    def ask_about_photo(self, question: Question, photo: bytes) -> str:
+        return self.answer(question, photo)
 
-    def ask_about_text(self, instructions: str, text: str) -> str:
-        return self.answer(instructions, text)
+    def ask_about_text(self, question: Question, text: str) -> str:
+        return self.answer(question, text)
 
 
 def use_model(*answers: str | Exception) -> SampleModel:

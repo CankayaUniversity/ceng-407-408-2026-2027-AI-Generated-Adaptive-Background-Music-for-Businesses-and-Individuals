@@ -10,7 +10,7 @@ import pytest
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
-from app.clients.language_model import LanguageModelUnavailable
+from app.clients.language_model.service import LanguageModelUnavailable
 from app.clients.music.service import PromptRefused, ServiceBusy
 from app.clients.storage import FileType, create_file_name, read_file, save_file
 from app.core.database import engine

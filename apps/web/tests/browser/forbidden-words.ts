@@ -1,4 +1,14 @@
-const names = ['DeepSeek', 'ElevenLabs', 'FLUX', 'LLM', 'Lyria', 'OpenAI', 'Qwen']
+const names = [
+  'Anthropic',
+  'Claude',
+  'DeepSeek',
+  'ElevenLabs',
+  'FLUX',
+  'LLM',
+  'Lyria',
+  'OpenAI',
+  'Qwen',
+]
 
 const englishWords = [
   'API',

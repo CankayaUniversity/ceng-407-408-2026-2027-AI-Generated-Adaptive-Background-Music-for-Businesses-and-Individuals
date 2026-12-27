@@ -4,7 +4,7 @@ import pytest
 from httpx2 import Response
 
 from app.admin.connection import Connections, find_connections
-from app.clients.language_model import LanguageModelRefused, LanguageModelUnavailable
+from app.clients.language_model.service import LanguageModelRefused, LanguageModelUnavailable
 from app.clients.music.service import (
     MusicAccount,
     MusicError,

@@ -11,7 +11,7 @@ import { KeyField } from './key-field'
 import { useSaveService } from './use-save-service'
 
 function readFields(saved: Schema<'SavedProvider'> | undefined) {
-  const settings = saved?.settings.kind === 'music' ? saved.settings : undefined
+  const settings = saved?.settings.service === 'elevenlabs' ? saved.settings : undefined
 
   return {
     model: settings?.model ?? '',

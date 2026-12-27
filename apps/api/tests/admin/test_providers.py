@@ -17,8 +17,9 @@ from app.admin.providers import (
 )
 from app.admin.schemas import (
     ChangedBudget,
-    NewLanguageModelSettings,
+    NewClaudeSettings,
     NewMusicSettings,
+    NewOpenAiFormatSettings,
 )
 from app.admin.service import (
     FIRST_SITE_CHOICES,
@@ -27,9 +28,12 @@ from app.admin.service import (
     find_providers,
     read_key,
     save_budget,
-    save_provider,
+    write_provider,
 )
-from app.clients.language_model import OWN_FIELDS, OpenAiLanguageModel, OpenAiSongPlanner
+from app.clients.language_model import claude, openai_format
+from app.clients.language_model.claude import ClaudeModel
+from app.clients.language_model.openai_format import OpenAiFormatModel
+from app.clients.language_model.service import WHILE_A_PERSON_WAITS, ChosenModel
 from app.clients.music.elevenlabs import ElevenLabsMusicService
 from app.core.database import engine
 from app.core.errors import WrongInput
@@ -46,6 +50,13 @@ LANGUAGE_MODEL = {
     "extra_fields": {"thinking": {"type": "disabled"}},
     "key": KEY,
 }
+CLAUDE = {
+    "kind": "text",
+    "service": "anthropic",
+    "model": "claude-1",
+    "extra_fields": {"service_tier": "auto"},
+    "key": KEY,
+}
 MUSIC = {
     "kind": "music",
     "service": "elevenlabs",
@@ -58,15 +69,24 @@ pytestmark = pytest.mark.usefixtures("empty_database")
 
 
 def save_language_model(**changes: object) -> None:
-    settings = NewLanguageModelSettings.model_validate(LANGUAGE_MODEL | changes)
+    settings = NewOpenAiFormatSettings.model_validate(LANGUAGE_MODEL | changes)
 
-    with Session(engine) as session:
-        save_provider(session, settings)
+    with Session(engine) as session, session.begin():
+        write_provider(session, settings)
+
+
+def save_claude(**changes: object) -> None:
+    settings = NewClaudeSettings.model_validate(CLAUDE | changes)
+
+    with Session(engine) as session, session.begin():
+        write_provider(session, settings)
 
 
 def save_music(**changes: object) -> None:
-    with Session(engine) as session:
-        save_provider(session, NewMusicSettings.model_validate(MUSIC | changes))
+    settings = NewMusicSettings.model_validate(MUSIC | changes)
+
+    with Session(engine) as session, session.begin():
+        write_provider(session, settings)
 
 
 def find_key(kind: str) -> str | None:
@@ -76,13 +96,26 @@ def find_key(kind: str) -> str | None:
     return None if key is None else key.get_secret_value()
 
 
-def connect_text() -> OpenAiLanguageModel:
+def connect_text() -> OpenAiFormatModel:
     with Session(engine) as session:
         language_model = connect_language_model(session)
 
-    assert isinstance(language_model, OpenAiLanguageModel)
+    assert isinstance(language_model, OpenAiFormatModel)
 
     return language_model
+
+
+def connect_claude() -> ClaudeModel:
+    with Session(engine) as session:
+        language_model = connect_language_model(session)
+
+    assert isinstance(language_model, ClaudeModel)
+
+    return language_model
+
+
+def read_choice(chosen: ChosenModel) -> tuple[str, str, dict[str, object]]:
+    return chosen.name, chosen.key.get_secret_value(), chosen.extra_fields
 
 
 def test_saved_settings_can_be_read_without_the_key() -> None:
@@ -109,9 +142,27 @@ def test_the_language_model_gets_the_saved_settings() -> None:
     language_model = connect_text()
 
     assert language_model.address == ADDRESS
-    assert language_model.key == KEY
-    assert language_model.model == "words-1"
-    assert language_model.extra_fields == {"thinking": {"type": "disabled"}}
+    assert language_model.pace == WHILE_A_PERSON_WAITS
+    assert read_choice(language_model.chosen) == (
+        "words-1",
+        KEY,
+        {"thinking": {"type": "disabled"}},
+    )
+
+
+def test_claude_gets_the_saved_settings() -> None:
+    save_claude()
+
+    language_model = connect_claude()
+
+    assert language_model.pace == WHILE_A_PERSON_WAITS
+    assert read_choice(language_model.chosen) == ("claude-1", KEY, {"service_tier": "auto"})
+
+
+def test_the_choice_of_a_model_never_shows_its_key() -> None:
+    save_claude()
+
+    assert KEY not in repr(connect_claude().chosen)
 
 
 def test_photos_and_text_have_their_own_settings() -> None:
@@ -121,19 +172,36 @@ def test_photos_and_text_have_their_own_settings() -> None:
     with Session(engine) as session:
         photo_reader = connect_photo_reader(session)
 
-    assert isinstance(photo_reader, OpenAiLanguageModel)
-    assert (photo_reader.model, photo_reader.key) == ("pictures-1", OTHER_KEY)
-    assert (connect_text().model, connect_text().key) == ("words-1", KEY)
+    assert isinstance(photo_reader, OpenAiFormatModel)
+    assert read_choice(photo_reader.chosen)[:2] == ("pictures-1", OTHER_KEY)
+    assert read_choice(connect_text().chosen)[:2] == ("words-1", KEY)
 
 
-def test_the_song_planner_uses_the_model_for_texts_with_more_time() -> None:
+def test_photos_and_text_can_have_different_services() -> None:
+    save_claude(kind="photo")
     save_language_model()
 
     with Session(engine) as session:
-        planner = connect_song_planner(session)
+        photo_reader = connect_photo_reader(session)
 
-    assert isinstance(planner, OpenAiSongPlanner)
-    assert (planner.model, planner.key) == ("words-1", KEY)
+    assert isinstance(photo_reader, ClaudeModel)
+    assert connect_text().address == ADDRESS
+
+
+@pytest.mark.parametrize("save", [save_language_model, save_claude])
+def test_the_song_planner_uses_the_model_for_texts_with_more_time(
+    save: Callable[[], None],
+) -> None:
+    save()
+
+    with Session(engine) as session:
+        planner = connect_song_planner(session)
+        language_model = connect_language_model(session)
+
+    assert isinstance(planner, OpenAiFormatModel | ClaudeModel)
+    assert isinstance(language_model, type(planner))
+    assert planner.chosen == language_model.chosen
+    assert (language_model.pace.seconds, planner.pace.seconds) == (12, 60)
 
 
 def test_the_music_service_gets_the_saved_settings() -> None:
@@ -187,8 +255,7 @@ def test_the_key_stays_when_only_the_model_and_the_extra_fields_change() -> None
 
     language_model = connect_text()
 
-    assert (language_model.model, language_model.extra_fields) == ("words-2", {})
-    assert language_model.key == KEY
+    assert read_choice(language_model.chosen) == ("words-2", KEY, {})
 
 
 def test_the_old_key_never_goes_to_a_new_address() -> None:
@@ -201,7 +268,42 @@ def test_the_old_key_never_goes_to_a_new_address() -> None:
 
     save_language_model(address="https://other.example/v1", key=OTHER_KEY)
 
-    assert connect_text().key == OTHER_KEY
+    assert find_key("text") == OTHER_KEY
+
+
+def test_the_old_key_never_goes_to_another_service() -> None:
+    save_language_model()
+
+    with pytest.raises(WrongInput):
+        save_claude(key=None)
+
+    assert connect_text().address == ADDRESS
+
+    save_claude(key=OTHER_KEY)
+
+    with pytest.raises(WrongInput):
+        save_language_model(key=None)
+
+    assert read_choice(connect_claude().chosen)[1] == OTHER_KEY
+
+
+def test_a_new_service_leaves_nothing_of_the_old_one() -> None:
+    save_language_model()
+    save_claude()
+
+    with engine.connect() as connection:
+        assert connection.scalar(sa.select(Provider.address)) is None
+
+    save_language_model()
+
+    assert connect_text().address == ADDRESS
+
+
+def test_the_key_of_claude_stays_when_only_the_model_changes() -> None:
+    save_claude()
+    save_claude(model="claude-2", key=None)
+
+    assert read_choice(connect_claude().chosen)[:2] == ("claude-2", KEY)
 
 
 @pytest.mark.parametrize(
@@ -221,7 +323,7 @@ def test_the_old_key_never_goes_to_a_new_address() -> None:
 def test_an_encrypted_or_a_local_address_is_accepted(address: str) -> None:
     save_language_model(address=address)
 
-    assert connect_text().key == KEY
+    assert find_key("text") == KEY
 
 
 @pytest.mark.parametrize(
@@ -253,21 +355,28 @@ def test_another_address_is_refused(address: str) -> None:
         save_language_model(address=address)
 
 
-@pytest.mark.parametrize("name", sorted(OWN_FIELDS))
+@pytest.mark.parametrize("name", sorted(openai_format.OWN_FIELDS))
 def test_an_extra_field_cannot_replace_an_own_field(name: str) -> None:
     with pytest.raises(ValidationError):
         save_language_model(extra_fields={name: "other"})
 
 
+@pytest.mark.parametrize("name", sorted(claude.OWN_FIELDS))
+def test_an_extra_field_cannot_replace_an_own_field_of_claude(name: str) -> None:
+    with pytest.raises(ValidationError):
+        save_claude(extra_fields={name: "other"})
+
+
 def test_the_own_fields_have_the_important_names() -> None:
-    assert {"model", "messages", "response_format", "stream"} <= OWN_FIELDS
+    assert {"model", "messages", "response_format", "stream"} <= openai_format.OWN_FIELDS
+    assert {"model", "messages", "system", "output_config", "stream"} <= claude.OWN_FIELDS
 
 
 def test_an_extra_field_must_be_correct_json() -> None:
     text = json.dumps(LANGUAGE_MODEL | {"extra_fields": {"top_p": float("nan")}})
 
     with pytest.raises(ValidationError):
-        NewLanguageModelSettings.model_validate_json(text)
+        NewOpenAiFormatSettings.model_validate_json(text)
 
 
 @pytest.mark.parametrize(
@@ -298,7 +407,24 @@ def test_missing_settings_are_refused(name: str) -> None:
     settings = {key: value for key, value in LANGUAGE_MODEL.items() if key != name}
 
     with pytest.raises(ValidationError):
-        NewLanguageModelSettings.model_validate(settings)
+        NewOpenAiFormatSettings.model_validate(settings)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"model": ""},
+        {"service": "openai_format"},
+        {"kind": "music"},
+        {"address": ADDRESS},
+        {"extra_fields": None},
+        {"extra_fields": {"stop_sequences": ["\x00"]}},
+        {"key": "two words"},
+    ],
+)
+def test_wrong_settings_of_claude_are_refused(changes: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        save_claude(**changes)
 
 
 @pytest.mark.parametrize("number", [0, 4, -1, 1.5, None, ""])
@@ -367,14 +493,19 @@ def test_the_key_and_the_settings_are_saved_together(monkeypatch: pytest.MonkeyP
         {"kind": "music", "service": "elevenlabs", "songs_at_once": 4},
         {"kind": "text", "service": "openai_format"},
         {"kind": "text", "service": "openai_format", "address": ADDRESS},
+        {"kind": "text", "service": "openai_format", "extra_fields": "{}"},
+        {"kind": "text", "service": "anthropic"},
+        {"kind": "text", "service": "anthropic", "address": ADDRESS, "extra_fields": "{}"},
+        {"kind": "music", "service": "anthropic", "extra_fields": "{}", "songs_at_once": 2},
+        {"kind": "music", "service": "elevenlabs", "extra_fields": "{}", "songs_at_once": 2},
     ],
 )
 def test_the_database_refuses_incomplete_settings(provider: dict[str, object]) -> None:
-    columns = {"address": None, "songs_at_once": None} | provider
+    columns = {"address": None, "extra_fields": None, "songs_at_once": None} | provider
 
     add = sa.text(
-        "INSERT INTO providers (kind, service, address, model, songs_at_once)"
-        " VALUES (:kind, :service, :address, 'm', :songs_at_once)"
+        "INSERT INTO providers (kind, service, address, model, extra_fields, songs_at_once)"
+        " VALUES (:kind, :service, :address, 'm', CAST(:extra_fields AS jsonb), :songs_at_once)"
     )
 
     with pytest.raises(IntegrityError), engine.begin() as connection:

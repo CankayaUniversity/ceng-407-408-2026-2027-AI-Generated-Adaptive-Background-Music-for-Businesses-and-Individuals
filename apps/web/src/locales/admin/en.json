@@ -51,16 +51,19 @@
   "services": {
     "description": "The services that read the photo, write the text and make the music.",
     "about": {
-      "photo": "Reads the mood from the photo of the room. Each service with the OpenAI format works.",
-      "text": "Reads the description and plans the songs. Each service with the OpenAI format works.",
+      "photo": "Reads the mood from the photo of the room. When you change to another company, the app asks each person for permission again.",
+      "text": "Reads the description and plans the songs.",
       "music": "Makes the songs with ElevenLabs."
     },
+    "service": "Service",
+    "openAiFormat": "OpenAI format",
+    "claude": "Claude",
     "address": "Address of the service",
     "key": "API key",
     "keyEnds": "The saved key ends with {end}.",
     "keySaved": "A key is saved.",
     "keyKeep": "Leave this blank to keep the key.",
-    "keyAgain": "The address is new, so enter the key again.",
+    "keyAgain": "The service or its address is new, so enter its key.",
     "model": "Name of the model",
     "songsAtOnce": "Songs at the same time",
     "songsAtOnceHint": "A number from 1 to {most}. Your ElevenLabs subscription must allow this many.",

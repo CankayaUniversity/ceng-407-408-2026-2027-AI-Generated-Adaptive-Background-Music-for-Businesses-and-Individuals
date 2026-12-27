@@ -1,4 +1,3 @@
-import base64
 import secrets
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -20,12 +19,12 @@ from app.admin.providers import (
     connect_photo_reader,
 )
 from app.admin.schemas import ConnectionTest
-from app.clients.language_model import (
+from app.clients.language_model.service import (
     LanguageModel,
     LanguageModelRefused,
     LanguageModelUnavailable,
     PhotoReader,
-    describe_answer,
+    Question,
 )
 from app.clients.music.service import MusicAccountReader, MusicError, ServiceRefused
 from app.core.database import Connect
@@ -66,17 +65,17 @@ def find_connections() -> Connections:
     return Connections()
 
 
-def write_question(name: str) -> str:
-    question = (QUESTIONS_FOLDER / name).read_text(encoding="utf-8")
+def write_question(name: str) -> Question:
+    instructions = (QUESTIONS_FOLDER / name).read_text(encoding="utf-8")
 
-    return f"{question}\n{describe_answer(ShortAnswer.model_json_schema())}"
+    return Question(instructions, ShortAnswer.model_json_schema())
 
 
-def make_picture(colour: str) -> str:
+def make_picture(colour: str) -> bytes:
     picture = BytesIO()
-    Image.new("RGB", PICTURE_SIZE, COLOURS[colour]).save(picture, format="PNG")
+    Image.new("RGB", PICTURE_SIZE, COLOURS[colour]).save(picture, format="JPEG")
 
-    return f"data:image/png;base64,{base64.b64encode(picture.getvalue()).decode('ascii')}"
+    return picture.getvalue()
 
 
 def check_answer(raw_answer: str, expected: str) -> tuple[bool, str]:

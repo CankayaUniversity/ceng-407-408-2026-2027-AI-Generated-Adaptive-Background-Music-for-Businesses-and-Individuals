@@ -9,8 +9,14 @@ from app.core.database import engine
 from app.core.language import Language
 from app.users.models import User, UserStyle
 from app.users.schemas import Role
-from app.users.service import find_picture_address, make_maker, make_me
-from tests.samples import add_user, change_user
+from app.users.service import (
+    end_photo_consents,
+    find_picture_address,
+    lock_person,
+    make_maker,
+    make_me,
+)
+from tests.samples import add_user, change_user, count_waiting_connections, wait_until
 
 pytestmark = pytest.mark.usefixtures("empty_database")
 
@@ -113,3 +119,27 @@ def test_the_styles_of_a_user_go_with_the_user() -> None:
         session.execute(sa.delete(User).where(User.id == user.id))
 
         assert session.scalars(sa.select(UserStyle)).all() == []
+
+
+def end_consents() -> None:
+    with Session(engine) as session, session.begin():
+        end_photo_consents(session)
+
+
+def test_the_consents_end_in_the_order_of_the_ids() -> None:
+    first, second = add_user(), add_user()
+
+    for user in (second, first):
+        change_user(user, allows_photos=True)
+
+    with ThreadPoolExecutor(max_workers=1) as threads:
+        with Session(engine) as session, session.begin():
+            lock_person(session, first.id)
+            done = threads.submit(end_consents)
+            wait_until(lambda: count_waiting_connections() == 1)
+
+            session.get_one(User, second.id, with_for_update={"nowait": True})
+
+        done.result(10)
+
+    assert [find_user(user).allows_photos for user in (first, second)] == [False, False]

@@ -44,6 +44,13 @@ def create_user(session: Session, new_user: NewUser) -> User:
             return user
 
 
+def end_photo_consents(session: Session) -> None:
+    people = sa.select(User.id).where(User.allows_photos).order_by(User.id)
+
+    session.execute(people.with_for_update(key_share=True))
+    session.execute(sa.update(User).where(User.allows_photos).values(allows_photos=False))
+
+
 def lock_person(session: Session, user_id: int) -> User:
     user = session.scalar(
         sa.select(User)
