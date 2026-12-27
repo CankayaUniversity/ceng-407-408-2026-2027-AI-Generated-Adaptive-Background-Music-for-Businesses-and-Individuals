@@ -5,8 +5,7 @@ from uuid import UUID
 from pydantic import AfterValidator, BaseModel, Field
 
 from app.core.schemas import Input, text
-from app.moods.schemas import Scores
-from app.songs.cards import SongCard
+from app.songs.cards import CoverSong, SongCard
 from app.songs.schemas import Visibility
 from app.users.schemas import Maker
 
@@ -31,7 +30,7 @@ class PlaylistCard(BaseModel):
     visibility: Visibility
     song_count: int
     length_ms: int
-    covers: list[Scores]
+    covers: list[CoverSong]
     is_mine: bool
     is_saved: bool
 

@@ -15,6 +15,10 @@ export function ReportRecord({ report }: { report: Schema<'Report'> }) {
   const text = useTranslations()
   const { writeMoment } = useAdminFormats()
   const { kind, reason, words, reporter, song, decision, decided_at: decidedAt } = report
+  const canRestore = decision === 'hide' && (song !== null || report.playlist !== null)
+
+  const describeKind = (thing: 'person' | 'playlist' | 'song') =>
+    thing === 'person' ? text('admin.reports.person') : text(`kinds.${thing}`)
 
   return (
     <RecordRow
@@ -27,7 +31,7 @@ export function ReportRecord({ report }: { report: Schema<'Report'> }) {
         )
       }
       details={[
-        kind === 'question' ? null : text(`admin.reports.kinds.${kind}`),
+        kind === 'question' ? null : describeKind(kind),
         text(`reportReasons.${reason}`),
         text('admin.reports.from', { name: `${reporter.name} @${reporter.username}` }),
         writeMoment(report.created_at),
@@ -36,9 +40,9 @@ export function ReportRecord({ report }: { report: Schema<'Report'> }) {
     >
       {words !== '' && <p className={styles.words}>{words}</p>}
 
-      {song && <SongSound song={song} />}
+      {song && decision !== 'hide' && <SongSound song={song} />}
 
-      {decision === null && <ReportActions report={report} />}
+      {(decision === null || canRestore) && <ReportActions report={report} />}
     </RecordRow>
   )
 }

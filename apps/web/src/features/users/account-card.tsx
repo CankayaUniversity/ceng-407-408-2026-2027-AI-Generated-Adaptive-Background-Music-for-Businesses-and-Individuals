@@ -5,9 +5,10 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
 import { Card } from '@/components/card'
+import { LanguageChoice } from '@/components/language-choice'
+import { ThemeChoice } from '@/components/theme/theme-choice'
 
 import styles from './account-card.module.css'
-import { LanguageSelect } from './language-select'
 
 export function AccountCard({ email }: { email: string }) {
   const text = useTranslations()
@@ -25,7 +26,9 @@ export function AccountCard({ email }: { email: string }) {
           <ChevronRightIcon aria-hidden="true" />
         </Link>
 
-        <LanguageSelect />
+        <ThemeChoice />
+
+        <LanguageChoice />
       </div>
     </Card>
   )

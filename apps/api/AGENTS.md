@@ -24,6 +24,7 @@ docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations
   - `signed_in`, `moderator` and `admin` in `auth/access.py`. An admin can do all that a moderator can do. The first parameter of the route takes the user, for example `user: SignedIn`.
 - There is no rule for the owner of a row. A service starts each query from the rows that the user can see, for example with `select_listed_songs`, `find_visible_song` or `lock_own_song`. All other ids return 404.
 - A route takes its connection with `session: DatabaseSession`. It is free again before the answer goes out, so a file that is sent holds no connection. End the transaction also before an upload, so that a slow storage holds no connection and no lock.
+- `admin/door.py` tells the address of the admin area only to moderators and admins, and an admin can replace it. The address hides the pages, but it protects nothing. Each route still checks the role.
 - Use separate answer schemas for users and for admins. A user schema never has a provider, a model, a prompt, a seed, a cost, a storage key or a row number.
 - Show only random public ids.
 - Schemas reject unknown fields and limit the length of each text.
@@ -94,6 +95,7 @@ docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations
 | `reports` | reporter, kind, target with its title at that time, reason, words, decision. A person has one open report for each target |
 | `providers`, `site_settings` | choices of the admin: services, songs at the same time, budget, sign-up, address of the app, songs for each day, operator and contact |
 | `mail_server` | the mail account of the admin, without its password |
+| `admin_door` | the random address of the admin area in the web app. It always has one row |
 | `unused_files` | files that nobody needs, until the storage has deleted them |
 | `saved_keys` | keys and passwords of other services, encrypted, with the last four characters |
 | `attempts` | counters of the limits. The visitor is saved only as a hash |

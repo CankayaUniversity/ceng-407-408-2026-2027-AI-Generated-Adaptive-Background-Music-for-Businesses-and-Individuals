@@ -1,14 +1,10 @@
 import { useTranslations } from 'next-intl'
 
-import { Cover } from '@/components/cover'
 import { NightBackdrop } from '@/components/night-backdrop'
 
 import { Guide } from './guide'
+import { HeroWaves } from './hero-waves'
 import styles from './hero.module.css'
-
-const calm = { valence: 0.4, texture: -0.8, energy: -0.6 }
-const friendly = { valence: 0.6, texture: -0.4, energy: 0.2 }
-const electric = { valence: 0.2, texture: 0.9, energy: 0.7 }
 
 export function Hero() {
   const text = useTranslations('landing')
@@ -17,13 +13,7 @@ export function Hero() {
     <div className={styles.hero}>
       <NightBackdrop />
 
-      <div className={styles.covers}>
-        <Cover mood={calm} />
-
-        <Cover mood={friendly} />
-
-        <Cover mood={electric} />
-      </div>
+      <HeroWaves />
 
       <h1 className={styles.title}>
         {text.rich('title', {

@@ -2,6 +2,7 @@ import type { Route } from 'next'
 import { useTranslations } from 'next-intl'
 
 import {
+  helpAddress,
   ownSongsAddress,
   writePersonAddress,
   writePlaylistAddress,
@@ -49,7 +50,17 @@ export function useNews(): (notification: Schema<'Notification'>) => News {
           address: playlist ? writePlaylistAddress(playlist.id) : '/library',
         }
       case 'report_decided':
-        return { words: text('news.reportDecided', named), address: address ?? '/help' }
+        return { words: text('news.reportDecided', named), address: address ?? helpAddress }
+      case 'report_accepted':
+        return { words: text('news.reportAccepted', named), address: helpAddress }
+      case 'report_refused':
+        return { words: text('news.reportRefused', named), address: helpAddress }
+      case 'content_hidden':
+        return { words: text('news.contentHidden', named), address: helpAddress }
+      case 'content_shown':
+        return { words: text('news.contentShown', named), address: address ?? helpAddress }
+      case 'question_read':
+        return { words: text('news.questionRead'), address: helpAddress }
     }
   }
 }

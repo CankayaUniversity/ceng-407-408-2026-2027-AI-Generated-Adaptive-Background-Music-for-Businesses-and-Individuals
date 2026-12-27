@@ -58,11 +58,23 @@
 }
 
 .actions > * {
-  min-width: 10rem;
+  flex: 0 1 10rem;
+  min-width: 0;
+}
+
+@media (max-width: 23rem) {
+  .screen {
+    padding-inline: 0.375rem;
+  }
+
+  .screen .actions > * {
+    padding-inline: 0.5rem;
+  }
 }
 
 .screen .top button,
 .screen .actions > * {
+  min-height: 2.75rem;
   background: var(--color-night-text);
   color: var(--color-night-strong);
 }

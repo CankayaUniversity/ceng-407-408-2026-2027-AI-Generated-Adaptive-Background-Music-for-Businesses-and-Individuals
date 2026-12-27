@@ -1,16 +1,13 @@
-import {
-  ArrowPathRoundedSquareIcon,
-  ArrowsRightLeftIcon,
-  BackwardIcon,
-} from '@heroicons/react/24/outline'
+import { ArrowPathRoundedSquareIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
 import { IconButton } from '@/components/icon-button'
+import { ShuffleIcon } from '@/components/shuffle-icon'
 import { usePlayer } from '@/lib/player/player'
 import type { Repeat } from '@/lib/player/player-state'
 
-import { NextButton } from './next-button'
 import { PlayButton } from './play-button'
+import { SkipButton } from './skip-button'
 import styles from './transport-controls.module.css'
 
 const nextRepeat: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off' }
@@ -19,7 +16,6 @@ export function TransportControls() {
   const text = useTranslations('player')
   const isShuffled = usePlayer((player) => player.isShuffled)
   const repeat = usePlayer((player) => player.repeat)
-  const previous = usePlayer((player) => player.previous)
   const setShuffle = usePlayer((player) => player.setShuffle)
   const setRepeat = usePlayer((player) => player.setRepeat)
 
@@ -27,20 +23,22 @@ export function TransportControls() {
     <div className={styles.controls}>
       <IconButton
         label={text('shuffle')}
-        Icon={ArrowsRightLeftIcon}
+        look="player"
+        Icon={ShuffleIcon}
         isPressed={isShuffled}
         onClick={() => setShuffle(!isShuffled)}
       />
 
-      <IconButton label={text('previous')} Icon={BackwardIcon} onClick={previous} />
+      <SkipButton direction="previous" />
 
       <PlayButton />
 
-      <NextButton />
+      <SkipButton direction="next" />
 
       <span className={styles.repeat}>
         <IconButton
           label={text(`repeat.${repeat}`)}
+          look="player"
           Icon={ArrowPathRoundedSquareIcon}
           isPressed={repeat !== 'off'}
           onClick={() => setRepeat(nextRepeat[repeat])}

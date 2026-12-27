@@ -1,20 +1,18 @@
+.list {
+  margin-inline: -0.5rem;
+}
+
 .songs {
-  margin: 0;
+  composes: list;
   padding: 0;
 }
 
 .item {
-  margin-inline: -0.25rem;
-  border-bottom: 1px solid var(--color-line);
   list-style: none;
-}
-
-.item:last-child {
-  border-bottom: 0;
 }
 
 .song {
   composes: item;
   content-visibility: auto;
-  contain-intrinsic-height: auto 3.5rem;
+  contain-intrinsic-height: auto 3.75rem;
 }

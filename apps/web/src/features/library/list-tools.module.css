@@ -1,15 +1,19 @@
 .tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: end;
-  margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) auto;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
 }
 
-.tools > :first-child {
-  flex: 99 1 14rem;
+.tools > button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
 }
 
-.tools > :last-child {
-  flex: 1 1 12rem;
+@container page (width < 30rem) {
+  .order {
+    display: none;
+  }
 }

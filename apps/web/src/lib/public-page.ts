@@ -1,13 +1,7 @@
 import type { Metadata, Route } from 'next'
 
-import {
-  helpAddress,
-  landingAddress,
-  loginAddress,
-  privacyAddress,
-  signUpAddress,
-  termsAddress,
-} from './addresses'
+import { helpAddress, landingAddress, loginAddress, signUpAddress } from './addresses'
+import { legalLinks } from './legal-links'
 
 type PublicPage = {
   title: NonNullable<Metadata['title']>
@@ -18,8 +12,7 @@ type PublicPage = {
 export const pagesForSearch: readonly Route[] = [
   landingAddress,
   helpAddress,
-  termsAddress,
-  privacyAddress,
+  ...Object.values(legalLinks),
   signUpAddress,
   loginAddress,
 ]

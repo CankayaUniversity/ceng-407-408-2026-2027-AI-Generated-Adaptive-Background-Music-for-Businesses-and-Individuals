@@ -1,39 +1,9 @@
-import type { Metadata } from 'next'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { LegalDocument, legalMetadata } from '../legal-document'
 
-import { CookieSettings } from '@/components/cookies/cookie-settings'
-import { Companies } from '@/features/legal/companies'
-import { LegalPage } from '@/features/legal/legal-page'
-import { Operator } from '@/features/legal/operator'
-import { privacyAddress } from '@/lib/addresses'
-import { createPublicPage } from '@/lib/public-page'
-import { legalTexts } from '@/locales/legal-texts'
-
-const changedOn = new Date('2026-12-27')
-
-export async function generateMetadata(): Promise<Metadata> {
-  const titles = await getTranslations('tabTitles')
-  const { privacy } = legalTexts[await getLocale()]
-
-  return createPublicPage({
-    title: titles('privacy'),
-    description: privacy.description,
-    address: privacyAddress,
-  })
+export function generateMetadata() {
+  return legalMetadata('privacy')
 }
 
-export default async function PrivacyPage() {
-  const pages = await getTranslations('pages')
-  const { privacy } = legalTexts[await getLocale()]
-
-  return (
-    <main>
-      <LegalPage
-        title={pages('privacy')}
-        document={privacy}
-        changedOn={changedOn}
-        facts={{ operator: <Operator />, companies: <Companies />, cookies: <CookieSettings /> }}
-      />
-    </main>
-  )
+export default function PrivacyPage() {
+  return <LegalDocument topic="privacy" />
 }

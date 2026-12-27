@@ -64,6 +64,24 @@ test('a new account needs a long password, the age and the terms', async ({ page
     'href',
     '/terms',
   )
+
+  await page.route('**/api/auth/sign-up', (route) =>
+    route.fulfill({ status: 410, json: { code: 'link_ended', message: 'The link is too old.' } }),
+  )
+
+  await page.getByLabel('Your name or the name of your place').fill('Kule')
+  await page.getByLabel('Password', { exact: true }).fill('a longer password')
+  await page.getByRole('checkbox', { name: /18 or older/ }).check()
+  await page.getByRole('checkbox', { name: /terms of use/ }).check()
+
+  const signup = page.waitForRequest('**/api/auth/sign-up')
+
+  await page.getByRole('button', { name: 'Create an account' }).click()
+
+  const body: unknown = (await signup).postDataJSON()
+
+  expect(body).toMatchObject({ accepted_terms: '2026-12-25', is_adult: true })
+  expect(body).not.toHaveProperty('accepts_terms')
 })
 
 test('the settings send a visitor to the login and back', async ({ page }) => {

@@ -18,6 +18,7 @@ BUDGET_DECIMALS = 2
 MOST_SONGS_EACH_DAY = 100
 LONGEST_AUDIT_TARGET = 36
 LARGEST_PORT = 65_535
+DOOR_LENGTH = 16
 
 
 class ProviderKind(StrEnum):
@@ -38,6 +39,7 @@ class AuditAction(StrEnum):
     CHANGE_BUDGET = "change_budget"
     CHANGE_SITE_CHOICES = "change_site_choices"
     CHANGE_MAIL_ACCOUNT = "change_mail_account"
+    CHANGE_DOOR = "change_door"
     SEND_TEST_MAIL = "send_test_mail"
     INVITE_PERSON = "invite_person"
     DELETE_INVITATION = "delete_invitation"
@@ -46,12 +48,15 @@ class AuditAction(StrEnum):
     UNBLOCK_ACCOUNT = "unblock_account"
     DELETE_ACCOUNT = "delete_account"
     DECIDE_REPORT = "decide_report"
+    HIDE_CONTENT = "hide_content"
+    SHOW_CONTENT = "show_content"
 
 
 class SettingsGroup(StrEnum):
     BUDGET = "budget"
     SITE_CHOICES = "site_choices"
     MAIL_ACCOUNT = "mail_account"
+    DOOR = "door"
 
 
 class SavedKey(Base):
@@ -136,6 +141,19 @@ class MailServer(Base):
     sender: Mapped[str]
     username: Mapped[str | None]
     changed_at: Mapped[datetime] = mapped_column(server_default=sa.func.now())
+
+
+class AdminDoor(Base):
+    __tablename__ = "admin_door"
+
+    __table_args__ = (
+        sa.CheckConstraint("is_only_row", name="only_one_row"),
+        sa.CheckConstraint(f"word ~ '^[a-z0-9]{{{DOOR_LENGTH}}}$'", name="word"),
+    )
+
+    is_only_row: Mapped[bool] = mapped_column(primary_key=True, default=True)
+
+    word: Mapped[str] = mapped_column(sa.String(DOOR_LENGTH))
 
 
 class AuditEntry(Base):

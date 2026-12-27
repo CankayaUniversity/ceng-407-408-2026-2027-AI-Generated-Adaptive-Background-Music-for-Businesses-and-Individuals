@@ -12,6 +12,7 @@
 .steps li {
   position: relative;
   display: grid;
+  min-width: 0;
 }
 
 .steps li + li::before {

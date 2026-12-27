@@ -32,6 +32,8 @@ export function Report({ thing }: { thing: Thing }) {
   const { showMessage, showProblem } = useMessages()
   const [reason, setReason] = useState<Schema<'ReportReason'> | null>(null)
   const [words, setWords] = useState('')
+  const needsWords = reason === 'copyright'
+  const canSend = reason !== null && (!needsWords || words.trim() !== '')
 
   const report = api.useMutation('post', '/api/reports', {
     onSuccess: () => showMessage(text('sent')),
@@ -39,7 +41,7 @@ export function Report({ thing }: { thing: Thing }) {
   })
 
   const send = () => {
-    if (reason) {
+    if (canSend && !report.isPending) {
       report.mutate({ body: { ...findTarget(thing), reason, words } }, { onSuccess: closeWindow })
     }
   }
@@ -56,14 +58,15 @@ export function Report({ thing }: { thing: Thing }) {
 
       <TextArea
         label={text('words')}
-        isOptional
+        isOptional={!needsWords}
+        hint={needsWords ? text('copyrightHint') : undefined}
         longest={longestReport}
         value={words}
         onChange={setWords}
       />
 
       <DialogActions>
-        <Button type="submit" look="primary" disabled={reason === null || report.isPending}>
+        <Button type="submit" look="primary" disabled={!canSend || report.isPending}>
           {text('send')}
         </Button>
       </DialogActions>

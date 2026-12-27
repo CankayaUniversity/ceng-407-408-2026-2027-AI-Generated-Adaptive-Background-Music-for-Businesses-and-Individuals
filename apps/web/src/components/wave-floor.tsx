@@ -18,13 +18,13 @@ export function WaveFloor() {
       <path
         className={styles.back}
         fill={`url(#${id})`}
-        d="M0 80q150 -70 300 0t300 0t300 0t300 0t300 0t300 0V200H0Z"
+        d="M0 80q150 -70 300 0t300 0t300 0t300 0t300 0t300 0V500H0Z"
       />
 
       <path
         className={styles.front}
         fill={`url(#${id})`}
-        d="M0 135q150 -60 300 0t300 0t300 0t300 0t300 0t300 0V200H0Z"
+        d="M0 135q150 -60 300 0t300 0t300 0t300 0t300 0t300 0V500H0Z"
       />
     </svg>
   )

@@ -1,0 +1,143 @@
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: calc(-1 * var(--page-top)) calc(-1 * var(--page-side)) 0;
+  padding: var(--page-top) var(--page-side) 0;
+}
+
+.hero .back {
+  grid-column: 1 / -1;
+  justify-self: start;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-block: -0.5rem;
+  border-radius: 50%;
+  background: var(--color-fill);
+}
+
+@container page (width < 40rem) {
+  @media (orientation: portrait) {
+    .hero .back {
+      position: absolute;
+      top: var(--page-top);
+      left: var(--page-side);
+      margin: 0;
+    }
+  }
+}
+
+.wash {
+  position: absolute;
+  inset: 0 0 -2rem;
+  z-index: -1;
+  mask-image: linear-gradient(black, transparent);
+  opacity: 0.65;
+  background: linear-gradient(var(--color-page-top), transparent);
+  pointer-events: none;
+}
+
+.picture {
+  justify-self: center;
+  align-self: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  width: min(52cqi, 26dvh, 14rem);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hero);
+}
+
+.round {
+  border-radius: 50%;
+}
+
+.texts {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.kind {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-soft);
+}
+
+.title {
+  font-size: clamp(2rem, 6.5cqi, 4.25rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.long {
+  font-size: clamp(1.625rem, 5cqi, 3.25rem);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+@container page (width < 27rem) {
+  .actions {
+    gap: 0.25rem;
+  }
+
+  .actions > :is(button, a) {
+    min-width: 2.75rem;
+    padding-inline: 0.5rem;
+  }
+}
+
+@container page (width < 24rem) {
+  .actions > :is(button, a) > .caption {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+
+@container page (width >= 40rem) {
+  .hero {
+    grid-template-columns: clamp(9rem, 22cqi, 12.5rem) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .picture {
+    justify-self: stretch;
+    width: auto;
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-height: 32rem) and (orientation: landscape) {
+  .hero {
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .picture {
+    width: 100%;
+  }
+
+  .title {
+    font-size: 1.875rem;
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,32 @@
+.covers {
+  display: grid;
+  grid-template-columns: 3fr 4fr 3fr;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  align-items: end;
+  width: min(100%, 30rem);
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.covers svg {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 14%;
+  box-shadow: var(--shadow-glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .covers path {
+    animation: flow 4s var(--ease-move) alternate;
+  }
+
+  .covers path:nth-child(2) {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes flow {
+  to {
+    transform: translateX(-100px);
+  }
+}

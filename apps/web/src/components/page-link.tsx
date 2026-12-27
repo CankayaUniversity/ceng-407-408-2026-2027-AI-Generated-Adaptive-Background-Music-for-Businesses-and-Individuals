@@ -1,16 +1,18 @@
 'use client'
 
+import { motion } from 'motion/react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ComponentType, ReactNode, SVGProps } from 'react'
 
-type PageIcon = ComponentType<SVGProps<SVGSVGElement>>
+import { glide } from '@/lib/motion'
+
+import styles from './page-link.module.css'
 
 export type MenuPage = {
   href: Route
-  Icon: PageIcon
-  OpenIcon: PageIcon
+  Icon: ComponentType<SVGProps<SVGSVGElement>>
 }
 
 export type MenuLink = {
@@ -21,16 +23,26 @@ export type MenuLink = {
 
 type PageLinkProps = MenuLink & {
   className: string | undefined
+  marker?: string
 }
 
-export function PageLink({ page, label, badge, className }: PageLinkProps) {
-  const { href, Icon, OpenIcon } = page
+export function PageLink({ page, label, badge, className, marker }: PageLinkProps) {
+  const { href, Icon } = page
   const isOpen = usePathname() === href
-  const CurrentIcon = isOpen ? OpenIcon : Icon
 
   return (
     <Link className={className} href={href} aria-current={isOpen ? 'page' : undefined}>
-      <CurrentIcon />
+      {isOpen && marker && (
+        <motion.i
+          className={styles.marker}
+          layoutId={marker}
+          layoutDependency={href}
+          transition={glide}
+          aria-hidden="true"
+        />
+      )}
+
+      <Icon aria-hidden="true" />
 
       <span>{label}</span>
 

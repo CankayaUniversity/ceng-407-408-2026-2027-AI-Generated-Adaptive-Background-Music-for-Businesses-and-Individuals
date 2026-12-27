@@ -26,6 +26,8 @@ export const signUpAddress = writeAddress('/sign-up')
 
 export const ownSongsAddress = writeAddress('/library?view=mine')
 
+export const likedSongsAddress = writeAddress('/library?view=liked')
+
 export const sitemapAddress = writeAddress('/sitemap.xml')
 
 export const helpAddress = writeAddress('/help')
@@ -41,10 +43,6 @@ export const resetPasswordAddress = writeAddress('/reset-password')
 export const settingsAddress = writeAddress('/settings')
 
 export const editProfileAddress = writeAddress('/settings/profile')
-
-export const adminAddress = writeAddress('/admin')
-
-export const reportsAddress = writeAddress('/admin/reports')
 
 export function writeLoginAddress(returnAddress: string): Route {
   return writeAddress(`${loginAddress}?${new URLSearchParams({ next: returnAddress })}`)
@@ -70,6 +68,8 @@ export function writePersonAddress(username: string): Route {
   return writeAddress(`/profile/${encodeURIComponent(username)}`)
 }
 
-export function writeAccountsAddress(words: string): Route {
-  return writeAddress(`/admin/people?${new URLSearchParams({ words })}`)
+export type AdminPlace = '' | `/${string}`
+
+export function writeAdminAddress(door: string, place: AdminPlace): Route {
+  return writeAddress(`/${encodeURIComponent(door)}${place}`)
 }

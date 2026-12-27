@@ -13,6 +13,7 @@ export const adminPlaces: Places<AdminChange> = {
   'post /api/admin/providers/{kind}/test': ['/api/admin/audit'],
   'put /api/admin/budget': ['/api/admin/budget', '/api/admin/audit'],
   'put /api/admin/site': ['/api/admin/site', '/api/admin/audit'],
+  'post /api/admin/door': ['/api/admin/audit'],
   'put /api/admin/mail': ['/api/admin/mail', '/api/admin/audit'],
   'post /api/admin/mail/test': ['/api/admin/audit'],
   'post /api/admin/invitations': ['/api/admin/invitations', '/api/admin/audit'],

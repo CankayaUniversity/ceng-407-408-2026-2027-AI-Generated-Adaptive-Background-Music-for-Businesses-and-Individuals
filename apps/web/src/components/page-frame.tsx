@@ -6,14 +6,14 @@ import { PageContent } from './page-content'
 import styles from './page-frame.module.css'
 
 type PageFrameProps = {
+  top: ReactNode
   menu: ReactNode
-  phoneBar: ReactNode
   phoneTabs?: ReactNode
   player?: ReactNode
   children: ReactNode
 }
 
-export function PageFrame({ menu, phoneBar, phoneTabs, player, children }: PageFrameProps) {
+export function PageFrame({ top, menu, phoneTabs, player, children }: PageFrameProps) {
   const text = useTranslations('navigation')
 
   return (
@@ -24,9 +24,9 @@ export function PageFrame({ menu, phoneBar, phoneTabs, player, children }: PageF
         {text('skip')}
       </a>
 
-      <div className={styles.wideOnly}>{menu}</div>
+      {top}
 
-      <div className={styles.phoneOnly}>{phoneBar}</div>
+      <div className={styles.wideOnly}>{menu}</div>
 
       <PageContent>{children}</PageContent>
 

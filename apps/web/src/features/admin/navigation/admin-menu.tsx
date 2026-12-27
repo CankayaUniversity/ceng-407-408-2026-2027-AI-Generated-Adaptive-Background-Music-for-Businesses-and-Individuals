@@ -8,22 +8,26 @@ import { homeAddress } from '@/lib/addresses'
 import { useMe } from '@/lib/session/session-provider'
 
 import { adminPages, findPagesOf } from './pages'
+import { useAdminAddress } from './use-admin-address'
 
-const appPage = { href: homeAddress, Icon: ArrowLeftIcon, OpenIcon: ArrowLeftIcon }
+const appPage = { href: homeAddress, Icon: ArrowLeftIcon }
 
 export function AdminMenu() {
   const text = useTranslations('admin')
-  const pages = findPagesOf(useMe()?.role)
+  const writeAddress = useAdminAddress()
+
+  const links = findPagesOf(useMe()?.role).map((name) => {
+    const { place, Icon } = adminPages[name]
+
+    return { page: { href: writeAddress(place), Icon }, label: text(`pages.${name}`) }
+  })
 
   return (
     <SideMenu
       label={text('menu')}
       groups={[
         { links: [{ page: appPage, label: text('back') }] },
-        {
-          heading: text('name'),
-          links: pages.map((page) => ({ page: adminPages[page], label: text(`pages.${page}`) })),
-        },
+        { heading: text('name'), links },
       ]}
     />
   )

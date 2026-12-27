@@ -1,0 +1,54 @@
+.icon {
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+  transition: --moon var(--time-theme) var(--ease-spring);
+}
+
+.icon > *,
+.icon g > circle {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+
+.core {
+  fill: currentcolor;
+  transform: scale(calc(1 + 0.75 * var(--moon)));
+}
+
+.shade {
+  transform: translate(calc(11px - 11px * var(--moon)), calc(-11px + 11px * var(--moon)))
+    scale(calc(0.6 + 0.7 * var(--moon)));
+}
+
+.rays {
+  opacity: calc(1 - var(--moon));
+  transform: rotate(calc(90deg * var(--moon))) scale(calc(1 - 0.7 * var(--moon)));
+}
+
+.star {
+  fill: currentcolor;
+  stroke: none;
+  opacity: var(--moon);
+  transform: rotate(calc(-60deg + 60deg * var(--moon))) scale(var(--moon));
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .icon {
+    transition:
+      --moon var(--time-theme) var(--ease-spring),
+      rotate var(--time-spring) var(--ease-spring);
+  }
+
+  button:hover > .icon {
+    rotate: 24deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    transition: none;
+  }
+}

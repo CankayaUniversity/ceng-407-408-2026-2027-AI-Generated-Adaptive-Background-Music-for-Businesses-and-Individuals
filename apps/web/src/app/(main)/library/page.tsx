@@ -15,7 +15,7 @@ export default async function LibraryPage() {
 
   return (
     <>
-      <PageHeader title={text('pages.library')} description={text('library.description')}>
+      <PageHeader title={text('pages.library')}>
         <NewPlaylist />
       </PageHeader>
 

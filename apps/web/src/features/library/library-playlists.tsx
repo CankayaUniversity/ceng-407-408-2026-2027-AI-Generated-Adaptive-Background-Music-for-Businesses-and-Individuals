@@ -1,25 +1,49 @@
+import { QueueListIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
+import { ButtonLink } from '@/components/button-link'
 import { EmptyState } from '@/components/empty-state'
 import { LoadingCards } from '@/components/loading-cards'
-import { PlaylistCards } from '@/components/playlist-cards'
-import type { ListQuery } from '@/lib/api/pages'
-import type { Schema } from '@/lib/api/schema-type'
+import hidden from '@/components/hidden.module.css'
+import { PlaylistTile } from '@/components/media/playlist-tile'
+import { api } from '@/lib/api/browser'
+import { pageByPage } from '@/lib/api/pages'
 
 import { LibraryList } from './library-list'
+import styles from './library-playlists.module.css'
 
-export function LibraryPlaylists({ query }: { query: ListQuery<Schema<'PlaylistCard'>> }) {
+export function LibraryPlaylists() {
   const text = useTranslations()
+  const query = api.useInfiniteQuery('get', '/api/playlists', {}, pageByPage)
 
   return (
     <LibraryList
-      title={text('shared.ownPlaylists')}
       query={query}
       loading={<LoadingCards />}
-      empty={<EmptyState title={text('library.noPlaylists')} description={text('library.empty')} />}
+      empty={
+        <EmptyState
+          icon={<QueueListIcon aria-hidden="true" />}
+          title={text('library.noPlaylists')}
+          description={text('library.empty')}
+        >
+          <ButtonLink href="/explore">{text('pages.explore')}</ButtonLink>
+        </EmptyState>
+      }
       readNames={({ title, maker }) => ({ title, maker: maker.name })}
     >
-      {(playlists) => <PlaylistCards playlists={playlists} />}
+      {(playlists) => (
+        <>
+          <h2 className={hidden.text}>{text('shared.ownPlaylists')}</h2>
+
+          <ul className={styles.grid} aria-label={text('shared.ownPlaylists')}>
+            {playlists.map((playlist) => (
+              <li key={playlist.id}>
+                <PlaylistTile playlist={playlist} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </LibraryList>
   )
 }

@@ -4,17 +4,17 @@ import { readSiteInformation } from '@/lib/api/site-information'
 
 import { Facts } from './facts'
 
-export async function Operator() {
+export async function Operator({ role }: { role: 'name' | 'site' }) {
   const text = await getTranslations('legal.operator')
   const { operator, contact_email: email } = await readSiteInformation()
 
-  const missing = text('missing')
+  const contact = email ? <a href={`mailto:${email}`}>{email}</a> : text('unavailable')
 
   return (
     <Facts
       facts={[
-        { name: text('name'), value: operator || missing },
-        { name: text('contact'), value: email ? <a href={`mailto:${email}`}>{email}</a> : missing },
+        { name: text(role), value: operator || text('missing') },
+        { name: text('contact'), value: contact },
       ]}
     />
   )

@@ -228,7 +228,7 @@ def test_the_deletion_of_the_account_waits_for_work_on_its_rows(
 
             wait_until(lambda: count_waiting_connections() == 1)
 
-            notify(session, user.id, NotificationKind.REPORT_DECIDED)
+            notify(session, user.id, NotificationKind.QUESTION_READ)
             session.flush()
 
         assert answer.result(10).status_code == 204

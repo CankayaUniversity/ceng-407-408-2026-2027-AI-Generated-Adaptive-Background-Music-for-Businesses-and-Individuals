@@ -10,10 +10,14 @@ function subscribe(onChange: () => void) {
   return () => query.removeEventListener('change', onChange)
 }
 
-export function useIsPhone(): boolean {
-  return useSyncExternalStore(
+export function usePhoneLayout(): boolean | undefined {
+  return useSyncExternalStore<boolean | undefined>(
     subscribe,
     () => window.matchMedia(phone).matches,
-    () => false,
+    () => undefined,
   )
+}
+
+export function useIsPhone(): boolean {
+  return usePhoneLayout() ?? false
 }

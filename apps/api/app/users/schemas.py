@@ -50,6 +50,9 @@ class Role(StrEnum):
     ADMIN = "admin"
 
 
+MODERATOR_ROLES = frozenset({Role.MODERATOR, Role.ADMIN})
+
+
 class VenueType(StrEnum):
     CAFE = "cafe"
     RESTAURANT = "restaurant"
@@ -59,6 +62,10 @@ class VenueType(StrEnum):
     HOTEL = "hotel"
     OFFICE = "office"
     HOME = "home"
+
+
+class TermsVersion(StrEnum):
+    CURRENT = "2026-12-25"
 
 
 class Preferences(BaseModel):
@@ -83,12 +90,14 @@ class Me(BaseModel):
     username: str
     name: str
     role: Role
+    admin_door: str | None
     bio: str
     picture: str | None
     venue_type: VenueType | None
     favourite_styles: list[str]
     language: Language
     preferences: Preferences
+    has_accepted_terms: bool
     has_finished_onboarding: bool
 
 
@@ -100,6 +109,7 @@ class ChangedMe(Input):
     favourite_styles: StyleSlugs | None = None
     language: Language | None = None
     preferences: ChangedPreferences | None = None
+    accepted_terms: TermsVersion | None = None
     has_finished_onboarding: Literal[True] | None = None
 
 

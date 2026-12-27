@@ -1,0 +1,45 @@
+.player,
+.play {
+  position: relative;
+  isolation: isolate;
+  border-radius: 50%;
+}
+
+.player {
+  background: none;
+  color: var(--color-text);
+}
+
+.player:is([aria-pressed='true'], [data-popup-open]) {
+  background: var(--color-selected);
+  color: var(--color-accent);
+}
+
+.play {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.player::before,
+.play::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentcolor;
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+  transition: opacity 100ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.player, .play):hover:enabled::before {
+    opacity: 0.1;
+  }
+}
+
+:is(.player, .play):active:enabled:not(:focus-visible)::before {
+  opacity: 0.22;
+  transition: none;
+}

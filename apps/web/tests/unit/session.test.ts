@@ -125,12 +125,12 @@ test('another problem on a public page is not hidden', async () => {
 })
 
 test.each([
-  { role: 'user', page: 'not found', reports: 'not found' },
-  { role: 'moderator', page: 'go to /admin/reports', reports: 'open' },
-  { role: 'admin', page: 'open', reports: 'open' },
-])('the admin area for the role $role', async ({ role, page, reports }) => {
+  { role: 'user', admin_door: null, page: 'not found', reports: 'not found' },
+  { role: 'moderator', admin_door: 'secret', page: 'go to /secret/reports', reports: 'open' },
+  { role: 'admin', admin_door: 'secret', page: 'open', reports: 'open' },
+])('the admin area for the role $role', async ({ role, admin_door, page, reports }) => {
   const open = async (check: () => Promise<unknown>) => {
-    answer(200, { role, has_finished_onboarding: true })
+    answer(200, { role, admin_door, has_finished_onboarding: true })
 
     try {
       await check()
@@ -141,6 +141,8 @@ test.each([
     }
   }
 
-  expect(await open(requireAdmin)).toBe(page)
-  expect(await open(requireModerator)).toBe(reports)
+  expect(await open(() => requireAdmin('secret'))).toBe(page)
+  expect(await open(() => requireModerator('secret'))).toBe(reports)
+  expect(await open(() => requireAdmin('admin'))).toBe('not found')
+  expect(await open(() => requireModerator('admin'))).toBe('not found')
 })

@@ -1,0 +1,20 @@
+.view {
+  animation: arrive var(--time-enter) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .view[data-view='now'] {
+    --view-offset: -0.625rem;
+  }
+
+  .view[data-view='queue'] {
+    --view-offset: 0.625rem;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--view-offset, 0));
+  }
+}

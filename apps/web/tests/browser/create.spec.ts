@@ -3,11 +3,11 @@ import { expect } from '@playwright/test'
 import { expectAccessWhenStill } from './access'
 import { test } from './english'
 import { stateOf } from './people'
-import { answerForPlans, openSong, planId } from './plans'
+import { answerForPlans, openSong, planId, type Status } from './plans'
 
 test.use({ storageState: stateOf('ece') })
 
-const waiting = { id: 'song', state: 'waiting', place_in_line: 1, failure: null }
+const waiting: Status = { id: 'song', state: 'waiting', place_in_line: 1, failure: null }
 
 test('the plan has five songs that stay after a reload', async ({ page }) => {
   await answerForPlans(page, async () => waiting)
@@ -68,7 +68,7 @@ test('a second try after a lost connection sends the same request id', async ({ 
 for (const { state, place, words } of [
   { state: 'waiting', place: 3, words: '2 songs are before yours' },
   { state: 'working', place: null, words: 'Making your song' },
-]) {
+] as const) {
   test(`a person reads "${words}"`, async ({ page }) => {
     await answerForPlans(page, async () => ({ ...waiting, state, place_in_line: place }))
     await page.goto(`/create?plan=${planId}`)

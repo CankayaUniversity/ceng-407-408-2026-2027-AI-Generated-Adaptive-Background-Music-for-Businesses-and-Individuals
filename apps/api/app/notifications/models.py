@@ -33,6 +33,11 @@ class Notification(Base):
             name="news_of_a_copy_has_a_playlist",
         ),
         sa.CheckConstraint(
+            "kind NOT IN ('content_hidden', 'content_shown')"
+            " OR num_nonnulls(song_id, playlist_public_id) = 1",
+            name="news_of_content_has_content",
+        ),
+        sa.CheckConstraint(
             "(playlist_public_id IS NULL) = (playlist_title IS NULL)",
             name="playlist_is_complete",
         ),

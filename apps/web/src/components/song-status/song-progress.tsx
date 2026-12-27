@@ -40,7 +40,7 @@ export function SongProgress({ title, status }: SongProgressProps) {
   return (
     <SongStatusRow
       title={title}
-      mood={status}
+      status={status}
       details={details.join('. ')}
       actions={
         <IconButton

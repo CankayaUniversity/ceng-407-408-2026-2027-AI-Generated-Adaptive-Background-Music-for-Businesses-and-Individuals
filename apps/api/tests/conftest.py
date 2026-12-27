@@ -51,7 +51,7 @@ def start_with_keys(
 
 @cache
 def write_deletion_of_all_rows() -> str:
-    tables = set(sa.inspect(engine).get_table_names()) - {"alembic_version"}
+    tables = set(sa.inspect(engine).get_table_names()) - {"admin_door", "alembic_version"}
 
     return ";".join(str(sa.delete(sa.table(table))) for table in sorted(tables))
 

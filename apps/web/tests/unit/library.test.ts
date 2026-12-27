@@ -38,3 +38,13 @@ test('the list has the wanted order', () => {
   expect(show('', 'oldest')[0]).toBe('Dalga')
   expect(show('', 'title')).toEqual(['Çay saati', 'Dalga', 'İlk ışık', 'Zaman 9', 'Zaman 10'])
 })
+
+test('sorting a filtered library keeps the original order available', () => {
+  expect(show(' DENİZ ', 'title')).toEqual(['Zaman 9', 'Zaman 10'])
+  expect(show('deniz', 'newest')).toEqual(['Zaman 10', 'Zaman 9'])
+  expect(show('   ', 'oldest')).toEqual(songs.map(({ title }) => title).toReversed())
+})
+
+test('a long search does not match part of a shorter name', () => {
+  expect(show('Çay'.repeat(200), 'newest')).toEqual([])
+})

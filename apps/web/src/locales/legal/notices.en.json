@@ -1,0 +1,87 @@
+{
+  "cookies": {
+    "description": "What Zonedio remembers in your browser, how long it stays and how to clear it.",
+    "sections": [
+      {
+        "id": "cookies",
+        "title": "Cookies and browser preferences",
+        "content": [
+          "Zonedio uses no advertising or tracking cookies. We set and read our own cookies to keep you signed in and apply your choices, even if you reject all optional uses.",
+          [
+            "The “session” cookie keeps you signed in until you log out or 30 days pass without activity.",
+            "The “language” cookie remembers your choice of Turkish or English for one year.",
+            "The “theme” cookie remembers your choice of light, dark or system appearance for one year.",
+            "The “preferences” cookie records your choices, the time you made them and which version of the form you saw. It expires after 180 days. The same period applies if you reject all optional uses."
+          ],
+          "You can use the site without saving any of the following between visits. The options are off by default. Only with your permission do we save and read these copies in your browser.",
+          [
+            "The player can remember your queue, where you stopped, the volume and your playback settings.",
+            "Recent searches can show your last eight searches when you return.",
+            "Song plans can keep edited descriptions and remember which songs you removed from your latest plan."
+          ],
+          "To change or withdraw consent, open Cookie preferences on this page or in Settings. Turn off individual options and save, or reject all optional uses. Make your choices separately in each browser.",
+          "We remove the corresponding saved copies when you turn an option off or log out. When your choice expires, we clear these copies the next time you use the site. You can also clear site data in your browser. Your account and listening history have separate settings."
+        ]
+      },
+      {
+        "id": "controller",
+        "title": "Clearing your choices",
+        "content": [
+          "On a shared device, sign out and clear Zonedio’s cookies and site data in your browser settings. Blocking cookies can prevent you from signing in or stop the site remembering your choices. Clearing the browser does not delete your account.",
+          "For the controller’s contact details, legal grounds and your rights, read the privacy notice."
+        ]
+      }
+    ]
+  },
+  "copyright": {
+    "description": "How AI makes music, what a venue needs to check and how to report an infringement.",
+    "sections": [
+      {
+        "id": "origin",
+        "title": "Who made the music?",
+        "content": [
+          "Zonedio uses AI to create music, including lyrics and vocals where present. Results can resemble existing works or other users’ songs. A name on a song identifies an account. It does not establish authorship, exclusivity or permission from another rights holder."
+        ]
+      },
+      {
+        "id": "permissions",
+        "title": "Playing music in a venue",
+        "content": [
+          "A download or public link gives no public performance licence. Before playing protected music for customers, check the permissions required from rights holders or collecting societies under Article 41 of Turkish Law No. 5846. Check local permits separately."
+        ]
+      },
+      {
+        "id": "complaint",
+        "title": "Send a complaint without signing in",
+        "content": [
+          "If a song, image or text infringes your rights, email the site operator. You can also report content from its menu when signed in.",
+          [
+            "Give your name, a reply address and the link to the content.",
+            "Identify the original work and explain which right you hold or whom you represent.",
+            "Describe the disputed use and what you want changed. Leave out unrelated personal details and identity documents."
+          ],
+          "To dispute a removal, include the link and explain your permission to use the material. Contacting Zonedio does not limit your legal remedies."
+        ]
+      }
+    ]
+  },
+  "imprint": {
+    "description": "Who runs Zonedio and where to send questions about the site or its content.",
+    "sections": [
+      {
+        "id": "publisher",
+        "title": "Operator and contact",
+        "content": [
+          "Zonedio is a free research project by students at Çankaya University. For questions about the site, email the operator listed here. Include the relevant page link."
+        ]
+      },
+      {
+        "id": "contributions",
+        "title": "Content on the site",
+        "content": [
+          "Users supply profile details, pictures, music requests and playlists. A public listing does not transfer rights in these contributions. Use the copyright complaint link below for disputed material."
+        ]
+      }
+    ]
+  }
+}

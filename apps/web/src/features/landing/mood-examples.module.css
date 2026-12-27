@@ -1,0 +1,149 @@
+.examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem clamp(0.625rem, 3vw, 1.75rem);
+  width: min(100%, 34rem);
+  margin: 1rem auto;
+  padding: 1.5rem;
+  border-radius: var(--radius-panel);
+  background: var(--picture-night);
+  color: var(--color-night-text);
+}
+
+.examples > :first-child {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.examples p {
+  grid-column: 1 / -1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.choice {
+  position: relative;
+  display: grid;
+  grid-row: 2;
+  gap: 0.75rem;
+  min-width: 0;
+  color: var(--color-night-soft);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.picture {
+  position: relative;
+  pointer-events: none;
+  opacity: 0.75;
+  transform: scale(0.88);
+}
+
+.choice:first-of-type .picture {
+  transform: scale(0.88) rotate(-7deg);
+}
+
+.choice:last-of-type .picture {
+  transform: scale(0.88) rotate(7deg);
+}
+
+.choice:has(:checked) {
+  color: var(--color-night-done);
+}
+
+.choice input:checked + .picture {
+  opacity: 1;
+  transform: none;
+}
+
+.choice input:checked + .picture > svg {
+  box-shadow: var(--shadow-glow);
+  outline: 2px solid var(--color-night-done);
+}
+
+.choice:has(:focus-visible) {
+  outline: 2px solid var(--color-night-text);
+  outline-offset: 0.25rem;
+  border-radius: var(--radius-control);
+}
+
+.description {
+  grid-row: 3;
+  visibility: hidden;
+  line-height: 1.5;
+}
+
+.choice:has(:checked) + .description {
+  visibility: visible;
+}
+
+.burst {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-around;
+  color: var(--color-night-text);
+}
+
+.burst svg {
+  width: 20%;
+  height: 20%;
+  opacity: 0;
+}
+
+.burst svg:first-child {
+  --flight: translate(-110%, -95%) rotate(-25deg);
+}
+
+.burst svg:last-child {
+  --flight: translate(110%, -95%) rotate(25deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover .picture {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .examples:not(:has(:focus-visible)) .picture {
+    transition: transform var(--time-enter) var(--ease-out);
+  }
+
+  .choice:has(:checked) .burst svg {
+    animation: pop var(--time-spring) var(--ease-out);
+  }
+
+  .choice:has(:focus-visible) .burst svg {
+    visibility: hidden;
+  }
+
+  .choice input:active + .picture {
+    transform: scale(0.95);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: translateY(80%) scale(0.6);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  to {
+    transform: var(--flight, translateY(-145%));
+  }
+}

@@ -6,7 +6,7 @@ import {
   homeAddress,
   loginAddress,
   onboardingAddress,
-  reportsAddress,
+  writeAdminAddress,
   writeLoginAddress,
 } from '../addresses'
 import { ApiProblem, hasCode } from '../api/problem'
@@ -60,9 +60,7 @@ export async function requireAccount(): Promise<Me> {
   return me
 }
 
-export async function requireMe(): Promise<Me> {
-  const me = await requireAccount()
-
+function requireOnboarding(me: Me): Me {
   if (!me.has_finished_onboarding) {
     redirect(onboardingAddress)
   }
@@ -70,21 +68,25 @@ export async function requireMe(): Promise<Me> {
   return me
 }
 
-export async function requireModerator(): Promise<Me> {
-  const me = await requireMe()
+export async function requireMe(): Promise<Me> {
+  return requireOnboarding(await requireAccount())
+}
 
-  if (me.role === 'user') {
+export async function requireModerator(door: string): Promise<Me> {
+  const me = await readMe()
+
+  if (me?.admin_door !== door) {
     notFound()
   }
 
-  return me
+  return requireOnboarding(me)
 }
 
-export async function requireAdmin(): Promise<Me> {
-  const me = await requireModerator()
+export async function requireAdmin(door: string): Promise<Me> {
+  const me = await requireModerator(door)
 
   if (me.role === 'moderator') {
-    redirect(reportsAddress)
+    redirect(writeAdminAddress(door, '/reports'))
   }
 
   return me

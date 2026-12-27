@@ -1,7 +1,13 @@
 .frame {
-  --content-top: max(3.25rem, 2.75rem + env(safe-area-inset-top));
+  --content-top: max(3.5rem, 3.5rem + env(safe-area-inset-top));
+  --floor-offset: calc(3.75rem + env(safe-area-inset-bottom));
 
+  isolation: isolate;
   min-height: 100dvh;
+}
+
+.frame:has([data-player-bar]) {
+  --floor-offset: calc(8.5rem + env(safe-area-inset-bottom));
 }
 
 .phoneOnly {
@@ -16,7 +22,7 @@
   position: fixed;
   top: 0.5rem;
   left: 0.5rem;
-  z-index: 2;
+  z-index: 3;
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-control);
   background: var(--color-accent);
@@ -27,27 +33,62 @@
   clip-path: inset(50%);
 }
 
+.main {
+  position: relative;
+  container: page / inline-size;
+  background: var(--color-panel);
+  outline: none;
+}
+
 .content {
   composes: entrance from './entrance.module.css';
+
+  --page-top: 1rem;
+  --page-side: 1rem;
+
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: max-content;
-  gap: 1.25rem;
+  gap: 1.5rem;
   align-content: start;
-  max-width: 100rem;
-  margin-inline: auto;
-  padding: 1.25rem 1rem calc(5rem + env(safe-area-inset-bottom));
+  padding: var(--page-top) var(--page-side) calc(6rem + env(safe-area-inset-bottom));
+}
+
+.frame:has([data-player-bar]) .content {
+  padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+}
+
+@container page (width >= 40rem) {
+  .content {
+    --page-top: 1.5rem;
+    --page-side: 1.5rem;
+  }
+}
+
+@container page (width >= 64rem) {
+  .content {
+    --page-side: max(1.5rem, calc(50cqi - 54rem));
+  }
 }
 
 @media (min-width: 48rem) {
   .frame {
     --content-top: 0rem;
+    --floor-offset: 0rem;
 
     display: grid;
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template: auto minmax(0, 1fr) auto / auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'top top top'
+      'menu main panel'
+      'player player player';
     height: 100dvh;
     padding-top: env(safe-area-inset-top);
+  }
+
+  .frame:has([data-player-bar]) {
+    --floor-offset: 5.25rem;
   }
 
   .phoneOnly {
@@ -58,24 +99,20 @@
     display: contents;
   }
 
-  .content {
-    position: relative;
-    max-width: none;
-    margin-inline: 0;
-    padding: 1.5rem max(1.5rem, calc(50% - 48.5rem)) calc(1.5rem + env(safe-area-inset-bottom));
-    overflow-y: auto;
+  .main {
+    grid-area: main;
+    margin: 0 0.5rem 0.5rem;
+    overflow: hidden auto;
     overscroll-behavior: contain;
     scroll-padding-top: 1.5rem;
+    scrollbar-color: var(--color-line-strong) transparent;
+    scrollbar-width: thin;
+    border-radius: var(--radius-panel);
   }
-}
 
-.frame:has([data-player-bar]) .content {
-  padding-bottom: calc(10rem + env(safe-area-inset-bottom));
-}
-
-@media (min-width: 48rem) {
+  .content,
   .frame:has([data-player-bar]) .content {
-    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+    padding-bottom: 2.5rem;
   }
 }
 

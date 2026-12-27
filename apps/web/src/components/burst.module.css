@@ -1,0 +1,35 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentcolor;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.heart {
+  composes: piece;
+}
+
+.spark {
+  composes: piece;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.note {
+  composes: piece;
+  fill: none;
+  stroke-width: 2.5;
+}

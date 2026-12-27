@@ -6,6 +6,8 @@ import { StructuredData } from '@/components/structured-data'
 import { Closing } from '@/features/landing/closing'
 import { Hero } from '@/features/landing/hero'
 import { HowItWorks } from '@/features/landing/how-it-works'
+import { MoodExamples } from '@/features/landing/mood-examples'
+import { Questions } from '@/features/landing/questions'
 import { Reveal } from '@/features/landing/reveal'
 import { VenueCovers } from '@/features/landing/venue-covers'
 import { homeAddress, landingAddress } from '@/lib/addresses'
@@ -45,6 +47,10 @@ export default async function LandingPage() {
         <Reveal>
           <VenueCovers />
         </Reveal>
+
+        <MoodExamples />
+
+        <Questions />
 
         <Closing />
       </main>

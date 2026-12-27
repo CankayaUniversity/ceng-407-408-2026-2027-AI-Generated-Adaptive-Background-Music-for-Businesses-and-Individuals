@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
 
@@ -7,19 +7,21 @@ import { ConnectionHint } from '@/components/connection-hint'
 import { CookieProvider } from '@/components/cookies/cookie-provider'
 import { Messages } from '@/components/messages'
 import { NonceProvider } from '@/components/nonce'
-import { createBarColor } from '@/lib/bar-colors'
+import { ThemeProvider } from '@/components/theme/theme-provider'
 import { formatPageTitle } from '@/lib/page-title'
 import { nonceHeader } from '@/lib/request-headers'
 import { readSiteAddress } from '@/lib/site-address'
+import { readTheme, themeCookie } from '@/lib/theme'
 
 import { font } from './font'
 
 import './globals.css'
+import './springs.css'
+import './transitions.css'
 
 export const viewport: Viewport = {
   viewportFit: 'cover',
   colorScheme: 'light dark',
-  themeColor: createBarColor('main'),
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,17 +41,20 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<'/'>) {
   const language = await getLocale()
   const nonce = (await headers()).get(nonceHeader) ?? undefined
+  const theme = readTheme((await cookies()).get(themeCookie)?.value)
 
   return (
-    <html lang={language} className={font.className}>
+    <html lang={language} className={font.className} data-theme={theme}>
       <body>
         <NextIntlClientProvider>
           <NonceProvider nonce={nonce}>
-            <CookieProvider>{children}</CookieProvider>
+            <ThemeProvider first={theme}>
+              <CookieProvider>{children}</CookieProvider>
 
-            <Messages />
+              <Messages />
 
-            <ConnectionHint />
+              <ConnectionHint />
+            </ThemeProvider>
           </NonceProvider>
         </NextIntlClientProvider>
       </body>

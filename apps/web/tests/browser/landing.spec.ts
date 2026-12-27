@@ -2,6 +2,40 @@ import { expect } from '@playwright/test'
 
 import { test } from './english'
 
+test('a guest can explore moods by touch or keyboard', async ({ page }) => {
+  await page.goto('/')
+
+  const examples = page.getByRole('radiogroup', { name: 'Pick a mood for the café' })
+  const calm = examples.getByRole('radio', { name: 'Calm' })
+
+  await expect(examples.getByRole('radio', { name: 'Warm' })).toBeChecked()
+  await calm.click()
+  await expect(examples.getByText(/First light/)).toBeVisible()
+  await calm.press('ArrowRight')
+  await expect(examples.getByText(/First light/)).toBeHidden()
+  await expect(examples.getByText(/lunch crowd/)).toBeVisible()
+})
+
+test('a guest can read about photos before signing up', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'FAQ' }).click()
+  await page.getByText('Do I need a photo?').click()
+  await expect(page.getByText(/Zonedio does not keep it/)).toBeVisible()
+  await page.getByRole('link', { name: 'Start now' }).first().click()
+  await expect(page).toHaveURL('/sign-up')
+})
+
+test('the guide actions fit a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'How it works' }).click()
+
+  const dialog = page.getByRole('dialog')
+
+  await expect(dialog.getByRole('button', { name: 'Back' })).toBeInViewport({ ratio: 1 })
+  await expect(dialog.getByRole('button', { name: 'Continue' })).toBeInViewport({ ratio: 1 })
+})
+
 test('the start page menu goes to a section', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('navigation').getByRole('link', { name: 'Places' }).click()
@@ -31,7 +65,7 @@ test('a visitor changes the language and it stays', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('Zonedio | Mood music')
 
-  const languages = page.getByRole('form', { name: 'Language' })
+  const languages = page.getByRole('banner').getByRole('form', { name: 'Language' })
 
   await languages.getByRole('button', { name: 'Türkçe' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
@@ -68,4 +102,21 @@ test('the logo stays in place across the start page and legal pages', async ({ p
 
   await header.getByRole('link', { name: 'Places' }).click()
   await expect(page.locator('#venues')).toBeInViewport()
+})
+
+test('the legal links fit on one line with language in the header', async ({ page }) => {
+  await page.goto('/')
+
+  const footer = page.getByRole('contentinfo')
+
+  await expect(footer.getByRole('form')).toHaveCount(0)
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Türkçe' })).toBeVisible()
+
+  for (const width of [320, 375, 768, 1060, 1440]) {
+    await page.setViewportSize({ width, height: 812 })
+    const size = await footer.boundingBox()
+
+    expect(size?.height).toBeLessThanOrEqual(52)
+    expect(await footer.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
+  }
 })

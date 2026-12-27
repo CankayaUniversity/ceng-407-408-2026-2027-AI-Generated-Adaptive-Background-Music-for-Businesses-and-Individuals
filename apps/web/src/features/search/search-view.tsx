@@ -1,42 +1,58 @@
-'use client'
-
+import { Dialog } from '@base-ui/react/dialog'
 import { useTranslations } from 'next-intl'
+import { useRef, useState, type KeyboardEvent } from 'react'
 
 import { FilterChips } from '@/components/filter-chips'
 import { LoadingCard } from '@/components/loading-card'
+import { MovingClose } from '@/components/moving-icon/action-icons'
 import { QueryContent } from '@/components/query-content'
 import { SearchField } from '@/components/search-field'
-import { SoftChange } from '@/components/soft-change'
-import { Stack } from '@/components/stack'
 import { api } from '@/lib/api/browser'
 import { longestSearch } from '@/lib/limits'
 import { rememberSearch } from '@/lib/recent-searches'
-import { useAddressChoice } from '@/lib/use-address-choice'
-import { useShownName } from '@/lib/use-shown-name'
 
 import { RecentSearches } from './recent-searches'
-import { chooseResults, hasResults, resultKinds } from './result-kinds'
+import { resultKinds, type ResultKind } from './result-kinds'
 import { SearchResults } from './search-results'
-import { cleanWords } from './typed-words'
+import styles from './search-view.module.css'
 import { useSearchWords } from './use-search-words'
 
-export function SearchView() {
+function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.nativeEvent.isComposing || event.shiftKey || event.ctrlKey || event.metaKey) {
+    return
+  }
+
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+    return
+  }
+
+  const items = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>('input[type=search], [data-recent], li a'),
+  )
+
+  const index = items.findIndex((item) => item === event.target)
+
+  if (index >= 0) {
+    const step = event.key === 'ArrowDown' ? 1 : -1
+
+    event.preventDefault()
+    items.at((index + step) % items.length)?.focus()
+  }
+}
+
+export function SearchView({ onClose }: { onClose: () => void }) {
   const text = useTranslations()
-  const { typed, words, type, search } = useSearchWords()
-  const [kind, setKind] = useAddressChoice('kind', resultKinds, 'all')
+  const popup = useRef<HTMLDivElement>(null)
+  const field = () => popup.current?.querySelector('input')
+  const { typed, type, words, search, waiting, submitted } = useSearchWords()
+  const [kind, setKind] = useState<ResultKind>('all')
 
   const results = api.useQuery(
     'get',
     '/api/search',
-    { params: { query: { words } } },
-    {
-      enabled: words !== '',
-      placeholderData: (earlier) =>
-        earlier && hasResults(chooseResults(earlier, kind)) ? earlier : undefined,
-    },
+    { params: { query: { words: submitted } } },
+    { enabled: words !== '' && !waiting },
   )
-
-  const shownWords = useShownName(words, results.isPlaceholderData)
 
   const labels = {
     all: text('shared.all'),
@@ -45,50 +61,72 @@ export function SearchView() {
     people: text('shared.people'),
   }
 
-  const searchNow = () => {
-    const wanted = cleanWords(typed)
-
-    if (wanted !== '') {
-      search(wanted)
-      rememberSearch(wanted)
-    }
-  }
-
   return (
-    <Stack>
-      <SearchField
-        label={text('search.field')}
-        example={text('search.example')}
-        longest={longestSearch}
-        value={typed}
-        onChange={type}
-        onEnter={searchNow}
-      />
+    <Dialog.Popup
+      ref={popup}
+      className={styles.popup}
+      aria-label={text('pages.search')}
+      initialFocus={field}
+      onKeyDown={moveFocus}
+    >
+      <div className={styles.header}>
+        <SearchField
+          label={text('search.field')}
+          example={text('search.field')}
+          longest={longestSearch}
+          value={typed}
+          onChange={(value) => {
+            type(value)
 
-      {words === '' ? (
-        <RecentSearches onSearch={search} />
-      ) : (
-        <>
-          <FilterChips
-            label={text('search.filter')}
-            choices={resultKinds.map((value) => ({ value, label: labels[value] }))}
-            value={kind}
-            onChange={setKind}
+            if (!value.trim()) {
+              setKind('all')
+            }
+          }}
+          onEnter={() => search(typed)}
+        />
+
+        <Dialog.Close className={styles.close} aria-label={text('shared.closeWindow')}>
+          <MovingClose />
+        </Dialog.Close>
+      </div>
+
+      <div className={styles.body} aria-live="polite" aria-busy={!!words && waiting}>
+        {!words ? (
+          <RecentSearches
+            onSearch={(value) => {
+              search(value)
+              field()?.focus()
+            }}
           />
+        ) : (
+          <>
+            <FilterChips
+              label={text('search.filter')}
+              choices={resultKinds.map((value) => ({ value, label: labels[value] }))}
+              value={kind}
+              onChange={setKind}
+            />
 
-          <QueryContent query={results} loading={<LoadingCard />}>
-            {(found) => (
-              <Stack isWaiting={results.isPlaceholderData} onUse={() => rememberSearch(words)}>
-                <SoftChange name={`${kind} ${shownWords}`}>
-                  <Stack>
-                    <SearchResults results={found} words={words} kind={kind} />
-                  </Stack>
-                </SoftChange>
-              </Stack>
+            {waiting ? (
+              <LoadingCard />
+            ) : (
+              <QueryContent query={results} loading={<LoadingCard />}>
+                {(found) => (
+                  <SearchResults
+                    results={found}
+                    words={words}
+                    kind={kind}
+                    onChoose={() => {
+                      rememberSearch(words)
+                      onClose()
+                    }}
+                  />
+                )}
+              </QueryContent>
             )}
-          </QueryContent>
-        </>
-      )}
-    </Stack>
+          </>
+        )}
+      </div>
+    </Dialog.Popup>
   )
 }

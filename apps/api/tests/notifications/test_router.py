@@ -65,9 +65,10 @@ def test_a_song_without_a_title_is_still_news(user: User) -> None:
 
 def test_each_person_reads_only_the_own_notifications(user: User, other_user: User) -> None:
     add_news(user, NotificationKind.REPORT_DECIDED)
-    add_news(other_user, NotificationKind.REPORT_DECIDED)
+    add_news(other_user, NotificationKind.QUESTION_READ)
     reader, other_reader = sign_in(user), sign_in(other_user)
 
+    assert reader.get(NEWS).json()["items"][0]["kind"] == "report_decided"
     assert reader.post(f"{NEWS}/read").status_code == 204
 
     assert count_unread(reader) == 0

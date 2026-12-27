@@ -57,6 +57,7 @@ function isSavedPlayer(value: unknown): value is SavedPlayer {
   return (
     isFields(value) &&
     isQueue(value.queue) &&
+    (value.source === null || typeof value.source === 'string') &&
     [value.position, value.volume].every(Number.isFinite) &&
     [value.isMuted, value.isShuffled].every((answer) => typeof answer === 'boolean') &&
     isOneOf(repeats, value.repeat)
@@ -64,14 +65,15 @@ function isSavedPlayer(value: unknown): value is SavedPlayer {
 }
 
 export function readSavedPlayer(text: string): SavedPlayer | null {
-  const value = parseJson(text)
+  const parsed = parseJson(text)
+  const value = isFields(parsed) && !('source' in parsed) ? { ...parsed, source: null } : parsed
 
   return isSavedPlayer(value) ? value : null
 }
 
 export function writeSavedPlayer(player: Player): string {
-  const { queue, position, volume, isMuted, isShuffled, repeat } = player
-  const saved: SavedPlayer = { queue, position, volume, isMuted, isShuffled, repeat }
+  const { queue, source, position, volume, isMuted, isShuffled, repeat } = player
+  const saved: SavedPlayer = { queue, source, position, volume, isMuted, isShuffled, repeat }
 
   return JSON.stringify(saved)
 }

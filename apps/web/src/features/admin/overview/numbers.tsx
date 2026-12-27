@@ -6,6 +6,8 @@ import { EmptyState } from '@/components/empty-state'
 import { TwoColumns } from '@/components/two-columns'
 import type { Schema } from '@/lib/api/schema-type'
 
+import { useAdminAddress } from '../navigation/use-admin-address'
+
 import { DayChart } from './day-chart'
 import { DayTable } from './day-table'
 import { isQuiet, measures, readDays } from './measures'
@@ -14,6 +16,7 @@ import { Totals } from './totals'
 
 export function Numbers({ dashboard }: { dashboard: Schema<'Dashboard'> }) {
   const text = useTranslations('admin.overview')
+  const writeAddress = useAdminAddress()
   const days = readDays(dashboard.days)
 
   return (
@@ -22,7 +25,7 @@ export function Numbers({ dashboard }: { dashboard: Schema<'Dashboard'> }) {
 
       {isQuiet(days) ? (
         <EmptyState look="quiet" title={text('empty')} description={text('emptyDescription')}>
-          <ButtonLink href="/admin/services" look="primary">
+          <ButtonLink href={writeAddress('/services')} look="primary">
             {text('openServices')}
           </ButtonLink>
         </EmptyState>

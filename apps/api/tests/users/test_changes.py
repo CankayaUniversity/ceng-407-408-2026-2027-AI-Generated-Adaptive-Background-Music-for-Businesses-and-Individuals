@@ -1,12 +1,17 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
+from app.core.database import engine
 from app.users.models import User
-from tests.samples import sign_in
+from app.users.schemas import TermsVersion
+from tests.samples import change_user, sign_in
 
 PATH = "/api/users/me"
+OLD_TIME = datetime(2026, 1, 1, tzinfo=UTC)
 
 CHANGES = {
     "name": "Yeni Kahve",
@@ -16,6 +21,11 @@ CHANGES = {
     "language": "tr",
     "favourite_styles": ["jazz"],
 }
+
+
+def find_time_of_acceptance(user: User) -> datetime | None:
+    with Session(engine) as session:
+        return session.get_one(User, user.id).accepted_terms_at
 
 
 def test_a_person_changes_the_own_account(user: User, other_user: User) -> None:
@@ -72,6 +82,37 @@ def test_the_onboarding_ends_one_time(user: User) -> None:
     ]
     assert client.patch(PATH, json={"has_finished_onboarding": False}).status_code == 422
     assert client.get(PATH).json()["has_finished_onboarding"]
+
+
+def test_a_profile_change_does_not_accept_terms(user: User) -> None:
+    client = sign_in(user)
+
+    assert not client.patch(PATH, json={"bio": "Coffee"}).json()["has_accepted_terms"]
+    assert find_time_of_acceptance(user) is None
+
+    accepted = client.patch(PATH, json={"accepted_terms": TermsVersion.CURRENT})
+
+    assert accepted.json()["has_accepted_terms"]
+    assert find_time_of_acceptance(user) is not None
+
+
+def test_a_person_accepts_new_terms_and_keeps_the_first_time(user: User) -> None:
+    client = sign_in(user)
+    acceptance = {"accepted_terms": TermsVersion.CURRENT}
+
+    change_user(user, accepted_terms=date(2026, 1, 1), accepted_terms_at=OLD_TIME)
+
+    assert not client.get(PATH).json()["has_accepted_terms"]
+    assert client.patch(PATH, json={"accepted_terms": "2026-01-01"}).status_code == 422
+    assert client.patch(PATH, json={"bio": "Coffee"}).json()["has_accepted_terms"] is False
+    assert client.patch(PATH, json=acceptance).json()["has_accepted_terms"]
+
+    first_time = find_time_of_acceptance(user)
+
+    assert first_time is not None
+    assert first_time > OLD_TIME
+    assert client.patch(PATH, json=acceptance).status_code == 200
+    assert find_time_of_acceptance(user) == first_time
 
 
 @pytest.mark.parametrize(

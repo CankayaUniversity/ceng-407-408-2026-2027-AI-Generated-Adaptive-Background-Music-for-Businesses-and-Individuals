@@ -1,76 +1,64 @@
 import { FlagIcon, PlusIcon, QueueListIcon, ShareIcon } from '@heroicons/react/24/outline'
-import { PauseIcon, PlayIcon } from '@heroicons/react/24/solid'
 import { useTranslations } from 'next-intl'
 
-import { Button } from '@/components/button'
+import { ButtonLink } from '@/components/button-link'
+import { IconButton } from '@/components/icon-button'
+import { ActionLabel } from '@/components/media/action-label'
 import { MemberButton } from '@/components/member-button'
 import { LikeIcon } from '@/components/song-list/like-icon'
 import { useLikeSong } from '@/components/use-like-song'
-import { usePlaySong } from '@/components/use-play-song'
 import { useQueueSong } from '@/components/use-queue-song'
 import { openWindow } from '@/components/windows/window-store'
 import type { Schema } from '@/lib/api/schema-type'
-import { usePlayer } from '@/lib/player/player'
-
-import styles from './song-card.module.css'
+import { complaintAddress } from '@/lib/legal-links'
+import { useMe } from '@/lib/session/session-provider'
 
 export function SongActions({ song }: { song: Schema<'SongDetails'> }) {
   const text = useTranslations()
-  const play = usePlayer((player) => player.play)
-  const { isPlaying, playOrPause } = usePlaySong(song, () => play([song]))
+  const isGuest = useMe() === null
   const { isLiked, wasPressed, likeOrUnlike } = useLikeSong(song)
   const { addToQueue } = useQueueSong(song)
 
   return (
-    <div className={styles.actions}>
-      <Button look="primary" onClick={playOrPause}>
-        {isPlaying ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
-
-        {text(isPlaying ? 'player.pause' : 'player.play')}
-      </Button>
-
-      <Button
-        aria-pressed={isLiked}
+    <>
+      <IconButton
+        label={text('player.like')}
+        Icon={LikeIcon}
+        isPressed={isLiked}
         data-liked={isLiked}
         data-pressed={wasPressed}
         onClick={likeOrUnlike}
-      >
-        <LikeIcon aria-hidden="true" />
+      />
 
-        {text('player.like')}
-      </Button>
-
-      <Button onClick={addToQueue}>
-        <QueueListIcon aria-hidden="true" />
-
-        {text('player.addToQueue')}
-      </Button>
+      <IconButton label={text('player.addToQueue')} Icon={QueueListIcon} onClick={addToQueue} />
 
       <MemberButton onClick={() => openWindow({ name: 'playlist', songs: [song] })}>
         <PlusIcon aria-hidden="true" />
 
-        {text('songMenu.addToPlaylist')}
+        <ActionLabel>{text('songMenu.addToPlaylist')}</ActionLabel>
       </MemberButton>
 
-      <Button
-        look="quiet"
+      <IconButton
+        label={text('songMenu.share')}
+        Icon={ShareIcon}
         onClick={() => openWindow({ name: 'share', thing: { kind: 'song', song } })}
-      >
-        <ShareIcon aria-hidden="true" />
+      />
 
-        {text('songMenu.share')}
-      </Button>
-
-      {!song.is_mine && (
-        <MemberButton
-          look="quiet"
-          onClick={() => openWindow({ name: 'report', thing: { kind: 'song', song } })}
-        >
+      {isGuest && (
+        <ButtonLink look="quiet" href={complaintAddress}>
           <FlagIcon aria-hidden="true" />
 
-          {text('songMenu.report')}
-        </MemberButton>
+          {text('legal.complaint')}
+        </ButtonLink>
       )}
-    </div>
+
+      {!isGuest && !song.is_mine && (
+        <IconButton
+          label={text('songMenu.report')}
+          Icon={FlagIcon}
+          onClick={() => openWindow({ name: 'report', thing: { kind: 'song', song } })}
+        />
+      )}
+    </>
   )
 }

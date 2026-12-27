@@ -14,6 +14,7 @@ export type SleepChoice = (typeof sleepChoices)[number]
 export type PlayerState = {
   status: PlayerStatus
   queue: Queue
+  source: string | null
   position: number
   length: number
   volume: number
@@ -27,7 +28,7 @@ export type PlayerState = {
 }
 
 export type PlayerActions = {
-  play: (songs: readonly Song[], start?: number) => void
+  play: (songs: readonly Song[], start?: number, source?: string) => void
   jump: (key: number) => void
   resume: () => void
   pause: () => void
@@ -59,12 +60,13 @@ export type Player = PlayerState & PlayerActions
 
 export type SavedPlayer = Pick<
   PlayerState,
-  'queue' | 'position' | 'volume' | 'isMuted' | 'isShuffled' | 'repeat'
+  'queue' | 'source' | 'position' | 'volume' | 'isMuted' | 'isShuffled' | 'repeat'
 >
 
 export const emptyPlayer: PlayerState = {
   status: 'empty',
   queue: emptyQueue,
+  source: null,
   position: 0,
   length: 0,
   volume: 0.7,

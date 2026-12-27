@@ -10,11 +10,11 @@ import {
 import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
 
-import { Cover } from '@/components/cover'
 import { SongText } from '@/components/song-list/song-text'
 import { usePlayer } from '@/lib/player/player'
 import type { Song } from '@/lib/player/song'
 
+import { CurrentCover } from './current-cover'
 import styles from './song-summary.module.css'
 import { findSwipedSong } from './swipe'
 
@@ -76,7 +76,7 @@ export function SongSummary({ song, onOpen }: SongSummaryProps) {
         onClick={onOpen}
       >
         <span className={styles.cover}>
-          <Cover mood={song} />
+          <CurrentCover song={song} />
         </span>
 
         <SongText song={song} isPlain />

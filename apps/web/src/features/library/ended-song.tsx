@@ -43,7 +43,7 @@ export function EndedSong({ title, status, onRemove }: EndedSongProps) {
   return (
     <SongStatusRow
       title={title}
-      mood={status}
+      status={status}
       details={describeEnd()}
       actions={
         <>

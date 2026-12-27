@@ -20,3 +20,12 @@
 .points li::marker {
   color: var(--color-accent);
 }
+
+.section > a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}

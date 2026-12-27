@@ -32,7 +32,7 @@ This start is for development. The app loads your changes by itself. To start it
 
 ## Set up the app
 
-The first admin enters all settings in the admin area. Nothing goes into a file. The overview there shows which steps are missing.
+The first admin enters all settings in the admin area. It has a random address. The link to it is in the menu of the account, and only admins and moderators see it. Nothing goes into a file. The overview there shows which steps are missing.
 
 1. **Site settings, site:** the web address, who runs the site and the contact address. The links in the emails use the web address, and the privacy page shows the other two.
 2. **Site settings, mail:** the mail account that sends the invitations. The app accepts it only after you saved the web address. Send a test mail. In development, use the server `mail`, the port `1025` and no encryption. All emails then arrive in the mailbox on <http://localhost:8025>.

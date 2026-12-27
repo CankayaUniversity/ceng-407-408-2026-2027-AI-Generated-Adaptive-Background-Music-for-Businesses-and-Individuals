@@ -1,9 +1,10 @@
 .press {
-  transition: transform var(--time-press) var(--ease-out);
+  transition: transform var(--time-spring) var(--ease-spring);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .press:active:not(:disabled, [data-disabled]) {
-    transform: scale(0.97);
+    transform: scale(0.95);
+    transition: transform var(--time-press) var(--ease-out);
   }
 }

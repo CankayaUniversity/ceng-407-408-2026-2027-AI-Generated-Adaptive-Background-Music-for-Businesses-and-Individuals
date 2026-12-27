@@ -1,11 +1,11 @@
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, Field, SecretStr, model_validator
 
 from app.core.schemas import Input, text
-from app.users.schemas import Email, PersonName
+from app.users.schemas import Email, PersonName, TermsVersion
 
 SHORTEST_PASSWORD = 10
 LONGEST_PASSWORD = 200
@@ -31,13 +31,25 @@ class OpenedLink(BaseModel):
     email: str
 
 
+class InvalidTermsAcceptance(ValueError):
+    pass
+
+
 class NewAccount(Input):
     token: Token
     name: PersonName
     password: Password
 
     is_adult: Literal[True]
-    accepts_terms: Literal[True]
+    accepted_terms: TermsVersion | None = None
+    accepts_terms: Literal[True] | None = None
+
+    @model_validator(mode="after")
+    def check_terms(self) -> Self:
+        if (self.accepted_terms is None) == (self.accepts_terms is None):
+            raise InvalidTermsAcceptance
+
+        return self
 
 
 class Credentials(Input):

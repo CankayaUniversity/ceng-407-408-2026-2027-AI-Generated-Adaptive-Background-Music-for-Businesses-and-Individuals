@@ -1,0 +1,88 @@
+.centered {
+  composes: dimensions from '../../components/top-bar.module.css';
+
+  --field-height: 2.75rem;
+  --field-gap: 0.625rem;
+  --field-padding: 1rem;
+  --icon-size: 1.375rem;
+}
+
+@media (width < 48rem) {
+  .button {
+    width: var(--field-height);
+  }
+}
+
+@media (min-width: 48rem) {
+  .centered {
+    inset-inline: 0;
+    width: min(44rem, 100% - 25rem);
+    margin-inline: auto;
+  }
+}
+
+.button {
+  composes: centered;
+  display: flex;
+  flex: none;
+  gap: var(--field-gap);
+  align-items: center;
+  justify-content: center;
+  height: var(--field-height);
+  padding: 0;
+  border: 0;
+  border-radius: 2rem;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.button svg {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.button span,
+.button kbd {
+  display: none;
+}
+
+.backdrop {
+  composes: backdrop from '../../components/overlay.module.css';
+  transition: opacity var(--time-dialog) var(--ease-out);
+}
+
+@media (min-width: 48rem) {
+  .button {
+    position: absolute;
+    justify-content: start;
+    padding-inline: var(--field-padding);
+    background: var(--color-fill);
+    color: var(--color-text-soft);
+  }
+
+  .button span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .button kbd {
+    display: block;
+    margin-left: auto;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--color-control);
+    border-radius: 0.375rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--color-fill-hover);
+    color: var(--color-text);
+  }
+}

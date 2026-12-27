@@ -6,19 +6,8 @@
         "id": "about",
         "title": "Zonedio nedir?",
         "content": [
-          "Zonedio, Çankaya Üniversitesi öğrencilerinin yürüttüğü ücretsiz bir araştırma projesidir. Mekânınızın mood’unu okur ve bu mood’a uygun şarkıları yapay zekâ ile yapar. Ödeme ve reklam yoktur.",
-          "Bu bir öğrenci projesi olduğu için site bir süre kapanabilir, değişebilir veya tamamen sona erebilir. Sizin için önemli olan şarkıları indirip saklayın."
-        ]
-      },
-      {
-        "id": "account",
-        "title": "Hesabınız",
-        "content": [
-          [
-            "Zonedio’yu yalnızca 18 yaşındaki ve daha büyük kişiler kullanabilir.",
-            "Parolanızı kimseyle paylaşmayın. Hesabınızla yapılan işlemlerden siz sorumlusunuz.",
-            "Hesabınızı Ayarlar sayfasından istediğiniz zaman silebilirsiniz."
-          ]
+          "Zonedio, yapay zekâyla mekânınıza uygun müzik üreten ücretsiz bir öğrenci araştırma projesidir. Hizmet değişebilir, kesintiye uğrayabilir veya sona erebilir.",
+          "En az 18 yaşında olmalısınız. Bir işletme adına hareket ediyorsanız işletmenin izni gerekir. Parolanızı kimseyle paylaşmayın. Hesabınızı Ayarlar’dan silebilirsiniz."
         ]
       },
       {
@@ -27,7 +16,7 @@
         "content": [
           "Şarkıları yapay zekâ yapar. Bu yüzden başka birinin şarkısı sizinkine benzeyebilir.",
           [
-            "Şarkıları Zonedio’da dinleyebilir, mekânınızda çalabilir ve kendiniz için indirebilirsiniz.",
+            "Kendi şarkılarınızı kişisel dinleme için indirebilir, herkese açtığınız şarkıların bağlantısını paylaşabilirsiniz. Başkalarının şarkılarını Zonedio üzerinden dinleyin.",
             "Şarkıları satmayın, müzik platformlarına yüklemeyin ve film, televizyon, radyo veya oyunlarda kullanmayın.",
             "Şarkılardan başkalarına sunulan bir müzik arşivi kurmayın ve şarkıları yapay zekâ eğitmek için kullanmayın.",
             "Bir şarkıyı paylaşırken yapay zekâ ile yapıldığını gizlemeyin.",
@@ -55,31 +44,16 @@
         "id": "public",
         "title": "Herkese açık içerik",
         "content": [
-          "Şarkılarınızı ve çalma listelerinizi başta yalnızca siz görürsünüz. Herkese açık yaptığınız içeriği başkaları dinleyebilir, beğenebilir, önerilerinde görebilir ve kendi listelerine ekleyebilir. İstediğiniz zaman yeniden gizleyebilirsiniz.",
-          "Bu kurallara uymayan içeriği gizleyebilir ve hesabı kapatabiliriz. Hesabınız kapanırsa nedenini size gösteririz."
+          "Yalnızca kullanma izniniz olan içerikleri paylaşın. Bağlantıyı alan kişiler başkalarına iletebilir. Herkese açık şarkılar önerilerde ve başkalarının çalma listelerinde yer alabilir.",
+          "Kurallara aykırı içerikleri gizleyebilir, hesapları engelleyebiliriz. Bir karara itiraz etmek için ilgili bağlantıyı ve gerekçenizi siteyi işletene iletin."
         ]
       },
       {
-        "id": "copyright",
-        "title": "Telif hakkı",
+        "id": "reports",
+        "title": "Haklar ve şikâyetler",
         "content": [
-          "Bir şarkının, resmin veya metnin hakkınızı ihlal ettiğini düşünüyorsanız içeriğin menüsündeki şikâyet seçeneğini kullanın veya bize yazın. Hangi içerikten söz ettiğinizi, hangi hakkın size ait olduğunu ve size nasıl ulaşabileceğimizi belirtin.",
-          "Her şikâyeti inceleriz. Haklı bulduğumuz şikâyette içeriği gizler ve sonucu iki tarafa da bildiririz."
-        ]
-      },
-      {
-        "id": "responsibility",
-        "title": "Sorumluluk",
-        "content": [
-          "Zonedio’yu özenle geliştiriyoruz, ancak her zaman kesintisiz ve hatasız çalışacağına söz veremeyiz. Bir şarkıyı mekânınızda çalmadan önce kendiniz dinleyin.",
-          "Bu koşullar yasalardan doğan haklarınızı sınırlamaz."
-        ]
-      },
-      {
-        "id": "law",
-        "title": "Değişiklikler ve hukuk",
-        "content": [
-          "Koşullar değişirse sayfanın başındaki tarih de değişir. Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır."
+          "Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır. Kanundan doğan haklarınız saklıdır. Yukarıdaki tarih koşulların bu sürümünü belirtir.",
+          "Hakkınızın ihlal edildiğini düşünüyorsanız hesap açmadan bildirimde bulunabilirsiniz."
         ]
       }
     ]
@@ -154,23 +128,10 @@
         ]
       },
       {
-        "id": "cookies",
-        "title": "Çerezler ve tarayıcı tercihleri",
+        "id": "device",
+        "title": "Bu cihazda",
         "content": [
-          "Zonedio kendi çerezlerini yerleştirir ve siteyi ziyaret ettiğinizde okur. Reklam veya takip çerezi kullanmayız. İsteğe bağlı seçeneklerin tümünü reddetseniz bile oturumunuzu açık tutmak ve tercihlerinizi uygulamak için şu çerezleri kullanırız.",
-          [
-            "“session” çerezi oturumunuzu açık tutar. Çıkış yaptığınızda veya siteyi 30 gün boyunca kullanmadığınızda silinir.",
-            "“language” çerezi, Türkçe veya İngilizce seçiminizi bir yıl boyunca hatırlar.",
-            "“preferences” çerezi hangi seçenekleri ne zaman seçtiğinizi ve gördüğünüz formun sürümünü kaydeder. Süresi 180 gündür. İsteğe bağlı seçeneklerin tümünü reddettiğinizde de aynı süre geçerlidir."
-          ],
-          "Aşağıdaki bilgileri bir sonraki ziyaretiniz için kaydetmeden de siteyi kullanabilirsiniz. Başlangıçta tüm seçenekler kapalıdır. Bu tarayıcıda yalnızca izin verdiğiniz bilgilerin kopyalarını saklar ve okuruz.",
-          [
-            "Müzik çalar, çalma sıranızı, şarkıda kaldığınız yeri, ses düzeyini ve çalma ayarlarınızı hatırlayabilir.",
-            "Siteye döndüğünüzde son sekiz aramanızı görebilirsiniz.",
-            "Son şarkı planınızda düzenlediğiniz açıklamaları ve plandan çıkardığınız şarkıları hatırlayabiliriz."
-          ],
-          "Rızanızı değiştirmek veya geri almak için bu sayfanın altındaki ya da Ayarlar’daki Çerez tercihleri bölümünü açın. Dilediğiniz seçenekleri kapatıp kaydedin veya isteğe bağlı seçeneklerin tümünü reddedin. Her tarayıcıda ayrı seçim yapın.",
-          "Bir seçeneği kapattığınızda ilgili kopyaları, oturumunuzu kapattığınızda ise tüm isteğe bağlı kopyaları sileriz. Tercihinizin süresi dolarsa bu kopyaları siteyi bir sonraki kullanışınızda temizleriz. Site verilerini tarayıcınızdan da silebilirsiniz. Hesabınızı ve dinleme geçmişinizi ayrı ayarlardan yönetebilirsiniz."
+          "Tarayıcınız dil ve görünüm gibi tercihlerinizi hatırlar. Çalma ayarlarınızı ise yalnızca izin verirseniz hatırlar."
         ]
       },
       {

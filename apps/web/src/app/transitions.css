@@ -1,0 +1,86 @@
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --moon: 1;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --moon: 1;
+  }
+}
+
+:root[data-reveal] {
+  view-transition-name: theme;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(theme),
+::view-transition-new(theme) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(.page) {
+  animation: page-leaves 110ms var(--ease-out) both;
+}
+
+::view-transition-new(.page) {
+  animation: page-arrives var(--time-enter) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:has([data-media-header])::view-transition-new(.page) {
+    animation-timing-function: var(--ease-move);
+  }
+}
+
+::view-transition-group(.morph) {
+  z-index: 1;
+  animation-duration: var(--time-enter);
+  animation-timing-function: var(--ease-move);
+}
+
+::view-transition-old(.morph) {
+  display: none;
+}
+
+::view-transition-new(.morph) {
+  height: 100%;
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (max-width: 47.9375rem) {
+  ::view-transition-old(.page) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.morph) {
+    animation: none;
+  }
+
+  ::view-transition-new(.page) {
+    animation-duration: var(--time-press);
+  }
+}
+
+@keyframes page-leaves {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-arrives {
+  from {
+    opacity: 0;
+  }
+}

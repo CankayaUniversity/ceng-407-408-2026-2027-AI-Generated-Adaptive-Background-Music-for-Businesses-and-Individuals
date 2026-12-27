@@ -1,7 +1,7 @@
 .logo {
   display: block;
   width: auto;
-  height: 1.75rem;
+  height: clamp(1.25rem, 6vw, 1.75rem);
 }
 
 .word {

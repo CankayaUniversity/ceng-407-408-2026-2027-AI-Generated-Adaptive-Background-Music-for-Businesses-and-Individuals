@@ -9,6 +9,7 @@ from app.admin.accounts import block, read_accounts, remove_account, save_role, 
 from app.admin.changes import find_budget, replace_budget, replace_provider
 from app.admin.connection import Connections, check_connection, find_connections
 from app.admin.dashboard import make_dashboard
+from app.admin.door import replace_door
 from app.admin.invitations import create_invitation, find_invitations, remove_invitation
 from app.admin.models import ProviderKind
 from app.admin.records import read_audit_entries, read_work
@@ -20,6 +21,7 @@ from app.admin.schemas import (
     ChangedRole,
     ConnectionTest,
     Dashboard,
+    Door,
     Invitation,
     MadeInvitation,
     NewBlock,
@@ -99,6 +101,11 @@ def read_site_choices(session: DatabaseSession) -> SiteChoices:
 @router.put("/site", status_code=HTTPStatus.NO_CONTENT)
 def change_site_choices(user: Admin, choices: SiteChoices, session: DatabaseSession) -> None:
     save_site_choices(session, user, choices)
+
+
+@router.post("/door")
+def change_door(user: Admin, session: DatabaseSession) -> Door:
+    return Door(word=replace_door(session, user))
 
 
 @router.get("/mail", dependencies=[Depends(admin)])

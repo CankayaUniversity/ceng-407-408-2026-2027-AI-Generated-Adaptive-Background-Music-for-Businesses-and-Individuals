@@ -14,6 +14,11 @@ class NotificationKind(StrEnum):
     NEW_FOLLOWER = "new_follower"
     PLAYLIST_COPIED = "playlist_copied"
     REPORT_DECIDED = "report_decided"
+    REPORT_ACCEPTED = "report_accepted"
+    REPORT_REFUSED = "report_refused"
+    CONTENT_HIDDEN = "content_hidden"
+    CONTENT_SHOWN = "content_shown"
+    QUESTION_READ = "question_read"
 
 
 class Notification(BaseModel):

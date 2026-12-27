@@ -60,7 +60,7 @@ export function LongList<Item>({ label, items, findKey, children }: LongListProp
   const area = frame?.closest('main')
 
   return (
-    <div ref={setFrame}>
+    <div ref={setFrame} className={styles.list}>
       {area && (
         <Virtuoso<Item, Context>
           key={isPhone ? 'phone' : 'wide'}

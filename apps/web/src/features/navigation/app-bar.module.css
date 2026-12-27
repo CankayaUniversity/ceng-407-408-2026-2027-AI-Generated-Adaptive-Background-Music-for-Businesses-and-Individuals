@@ -1,0 +1,16 @@
+.theme,
+.signUp {
+  display: contents;
+}
+
+@media (max-width: 47.9375rem) {
+  .signUp {
+    display: none;
+  }
+}
+
+@media (max-width: 22.4375rem) {
+  .theme {
+    display: none;
+  }
+}

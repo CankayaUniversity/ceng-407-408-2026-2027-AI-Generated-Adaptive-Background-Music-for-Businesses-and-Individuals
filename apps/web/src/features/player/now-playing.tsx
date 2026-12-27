@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl'
 
-import { Cover } from '@/components/cover'
 import { SoftChange } from '@/components/soft-change'
 import { LikeButton } from '@/components/song-list/like-button'
 import { SongText } from '@/components/song-list/song-text'
@@ -8,6 +7,7 @@ import { SongMenu } from '@/components/song-menu/song-menu'
 import { usePlayer } from '@/lib/player/player'
 import type { Song } from '@/lib/player/song'
 
+import { CurrentCover } from './current-cover'
 import styles from './now-playing.module.css'
 import { QueueSong } from './queue-song'
 
@@ -18,7 +18,7 @@ export function NowPlaying({ song }: { song: Song }) {
   return (
     <div className={styles.now}>
       <SoftChange name={song.id}>
-        <Cover mood={song} />
+        <CurrentCover song={song} />
       </SoftChange>
 
       <div className={styles.song}>

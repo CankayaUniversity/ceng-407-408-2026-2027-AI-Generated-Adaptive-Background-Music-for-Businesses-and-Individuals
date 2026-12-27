@@ -14,7 +14,10 @@
     "mood": "Mood analysis",
     "profile": "Profile",
     "terms": "Terms of use",
-    "privacy": "Privacy and personal data",
+    "privacy": "Privacy notice (KVKK)",
+    "cookies": "Cookies and device data",
+    "copyright": "Copyright and AI",
+    "imprint": "Imprint and contact",
     "login": "Log in",
     "signUp": "Create an account",
     "forgotPassword": "Forgot your password?",
@@ -104,35 +107,68 @@
   },
   "landing": {
     "title": "<accent>Music</accent> that fits the mood of your place",
-    "description": "Zonedio reads the mood of your place and makes songs for it.",
+    "description": "Show Zonedio a photo or describe the room. Get new songs for the quiet before opening or the buzz of a full house.",
     "open": "Open Zonedio",
     "menu": "Page sections",
     "howItWorks": "How it works",
     "start": "Start now",
+    "examples": {
+      "title": "Pick a mood for the café",
+      "warm": "Warm",
+      "calm": "First light. A few soft piano notes ring out over a low hum.",
+      "friendly": "The lunch crowd settles in. A bossa nova guitar keeps time under the chatter.",
+      "electric": "The lights dim. Feet tap along to a pulsing bass line."
+    },
     "venues": {
       "title": "A sound for each place",
-      "link": "Places"
+      "link": "Places",
+      "cafe": "Soft jazz and brushed drums for the first coffees of the day.",
+      "restaurant": "A slow soul groove leaves room for conversation over dinner.",
+      "shop": "Bright pop with a light beat for a busy Saturday.",
+      "gym": "Steady house beats for the last uphill stretch on the bike.",
+      "hotel": "A small string ensemble welcomes late arrivals in the lobby.",
+      "home": "A mellow loop and a little vinyl crackle for a night of reading."
+    },
+    "questions": {
+      "link": "FAQ",
+      "title": "Frequently asked questions",
+      "photo": {
+        "question": "Do I need a photo?",
+        "answer": "You can describe the room in words. Try a sunny terrace with a few people reading. If you use a photo, Zonedio does not keep it."
+      },
+      "sound": {
+        "question": "Can I change the mood before making a song?",
+        "answer": "Yes. If the room feels too quiet, raise the energy. You can also bring out acoustic sounds or go for a more electronic feel."
+      },
+      "save": {
+        "question": "How do I find a song again?",
+        "answer": "Like the song to keep it in your library. You can also collect songs in a playlist for the next time you host dinner."
+      },
+      "project": {
+        "question": "Who made Zonedio?",
+        "answer": "Students at Çankaya University built Zonedio to explore how a room can inspire new music."
+      }
     },
     "guide": {
       "forward": "Continue",
       "goal": {
         "label": "Goal",
         "title": "Our goal",
-        "what": "New music that fits the mood of each place, without the worry of licence fees.",
+        "what": "The same room can call for different music over the course of a day.",
         "points": {
-          "first": "The songs are made from nothing for your place.",
-          "second": "We aim for music made under terms that allow business use, so you play it with no extra licence fee.",
-          "third": "Venue permits, such as the music broadcast permit, stay with the business."
+          "first": "Start with the room as it feels right now.",
+          "second": "Choose how much energy the music should bring.",
+          "third": "Make a new song and listen to it in the room."
         }
       },
       "scope": {
         "label": "Scope",
         "title": "What the project covers",
-        "what": "A free research project by Çankaya University students: the way from a photo to music.",
+        "what": "Our student research project at Çankaya University follows the journey from a photo to a song.",
         "points": {
-          "first": "Mood reading, new songs and a player work together.",
-          "second": "Your account has playlists, a song library and changes during the day on their own.",
-          "third": "Not covered: taking payments and knowing who people are."
+          "first": "Try a photo or a few words about the room.",
+          "second": "Listen to the songs you make and save your favourites.",
+          "third": "Build separate playlists for morning and evening."
         }
       },
       "place": {
@@ -170,7 +206,7 @@
         "title": "Make the songs",
         "what": "The create page plans songs from the mood that you chose.",
         "points": {
-          "first": "Pick a ready start or describe the mood yourself.",
+          "first": "Choose a style or describe the sound you want.",
           "second": "Set the length of the songs.",
           "third": "No name of a real artist or song is used."
         }
@@ -191,23 +227,27 @@
     },
     "footer": {
       "menu": "Terms and privacy",
+      "short": "Legal",
       "project": "A free research project by students of Çankaya University"
     }
   },
   "legal": {
     "changed": "Last change: {date}",
     "contents": "Sections of this page",
+    "complaint": "Report a copyright issue",
     "operator": {
       "name": "Data controller",
+      "site": "Site operator",
       "contact": "Contact address",
-      "missing": "This information is not here yet"
+      "missing": "No operator name is listed.",
+      "unavailable": "No contact address is listed. Email complaints are unavailable."
     },
     "companies": {
       "photo": "Reads the photo of the room",
       "text": "Reads the description that you write",
       "music": "Makes the songs",
       "mail": "Sends the emails",
-      "none": "No information goes to a company at the moment."
+      "none": "No external services are listed here."
     }
   },
   "notFound": {
@@ -218,15 +258,16 @@
   "navigation": {
     "label": "Main menu",
     "skip": "Go to the content",
-    "createHeading": "Create",
     "moodShort": "Mood",
     "account": "Account menu",
     "admin": "Administration",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "earlier": "Earlier items",
+    "later": "More items",
+    "seeAll": "See all"
   },
   "home": {
     "title": "Hello, {name}",
-    "description": "Music matched to your mood.",
     "noSongsDescription": "Choose a mood and make your first song.",
     "noMoodDescription": "Take or upload a photo, and your mood appears here.",
     "forYou": "Made for you",
@@ -243,15 +284,13 @@
     }
   },
   "search": {
-    "description": "Songs, playlists and people.",
-    "field": "Search for songs, playlists and people",
+    "field": "What do you want to hear?",
     "example": "Try “jazz”, “coffee” or a name",
     "filter": "Kind of result",
     "recent": "Recent searches",
     "forget": "Remove the search “{words}”",
     "forgetAll": "Clear the searches",
     "start": {
-      "title": "What do you want to hear?",
       "description": "Write the name of a song, a playlist or a person."
     },
     "nothing": {
@@ -260,31 +299,34 @@
     "nothingOfKind": "No results here. Go back to All for the other results."
   },
   "explore": {
-    "description": "Popular songs, playlists and profiles.",
+    "playlists": "Popular playlists",
+    "people": "Most followed",
     "popular": "Popular songs",
     "empty": "There are no public songs yet.",
-    "genre": "Music genre",
-    "genreEmpty": "There are no public songs of this genre yet. Choose a different genre."
+    "genre": "Song genre",
+    "filter": "Filter songs",
+    "search": "Search this selection",
+    "ranked": "Popularity",
+    "ascending": "A to Z",
+    "descending": "Z to A",
+    "reset": "Reset filters and sorting",
+    "noMatch": "Try another name or clear the filters to see the full selection.",
+    "genreEmpty": "No songs in this selection match that genre. Try another genre."
   },
   "library": {
-    "description": "Your playlists, likes and songs.",
     "playlists": "Playlists",
-    "views": "Library views",
+    "views": "Library sections",
     "tabs": {
-      "playlists": "Playlists ({count})",
-      "liked": "Liked ({count})",
-      "mine": "My songs ({count})"
+      "playlists": "Playlists",
+      "liked": "Liked"
     },
     "titles": {
-      "liked": "Liked songs",
-      "mine": "My songs"
+      "liked": "Liked songs"
     },
     "noPlaylists": "No playlists yet",
-    "empty": "Your playlists appear here.",
-    "likedEmpty": "Songs that you like appear here.",
-    "mineEmpty": "Songs that you make appear here.",
+    "empty": "Bring your favorite songs together in a playlist.",
+    "likedEmpty": "Select the heart next to a song to save it here.",
     "search": "Search your library",
-    "example": "Title or maker",
     "sort": "Sort by",
     "sorts": {
       "newest": "Newest first",
@@ -292,7 +334,11 @@
       "title": "By title"
     },
     "newSong": "New song",
-    "remove": "Remove"
+    "remove": "Remove",
+    "guest": {
+      "title": "Your favourites live here",
+      "description": "Sign up to save songs and make your own playlists."
+    }
   },
   "playlist": {
     "firstMaker": "First made by <person>{name}</person>",
@@ -322,7 +368,6 @@
     "described": "How it was described",
     "plays": "{count, plural, one {# play} other {# plays}}",
     "likes": "{count, plural, one {# like} other {# likes}}",
-    "tempo": "{count} beats per minute",
     "madeWithAi": "Made with AI",
     "similar": "More like this",
     "noSimilar": "There is no similar song yet.",
@@ -359,6 +404,11 @@
       "songFailed": "{isNamed, select, yes {“{title}” was not made.} other {One of your songs was not made.}} You can try again in your library.",
       "newFollower": "{name} started to follow you.",
       "playlistCopied": "{name} copied {isNamed, select, yes {your playlist “{title}”} other {one of your playlists}}.",
+      "reportAccepted": "{isNamed, select, yes {We took action on your report about “{title}”.} other {We took action on your report.}}",
+      "reportRefused": "{isNamed, select, yes {We declined your report about “{title}”.} other {We declined your report.}}",
+      "contentHidden": "{isNamed, select, yes {We hid “{title}” from other people.} other {We hid your content from other people.}}",
+      "contentShown": "{isNamed, select, yes {We lifted the restriction on “{title}”.} other {We lifted the restriction on your content.}}",
+      "questionRead": "Our team read your question.",
       "reportDecided": "{isNamed, select, yes {We decided about a report on “{title}”.} other {We looked at the message that you sent.}}"
     }
   },
@@ -712,6 +762,7 @@
       "description": "Our team looks at your report.",
       "reason": "What is the problem?",
       "words": "Describe the problem",
+      "copyrightHint": "Required. Name the original work and explain how it was used without permission.",
       "send": "Send the report",
       "sent": "We have your report. Thank you."
     },
@@ -962,5 +1013,16 @@
       "title": "Listen",
       "description": "Songs that fit this mood play for your place."
     }
+  },
+  "theme": {
+    "label": "Appearance",
+    "switch": "Switch between light and dark",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Device"
+  },
+  "kinds": {
+    "song": "Song",
+    "playlist": "Playlist"
   }
 }

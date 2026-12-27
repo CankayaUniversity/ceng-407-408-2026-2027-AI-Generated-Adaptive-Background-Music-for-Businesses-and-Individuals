@@ -3,7 +3,7 @@ import path from 'node:path'
 
 import { expect, test } from 'vitest'
 
-const places = ['app/admin', 'features/admin', 'locales'].map((place) => path.normalize(place))
+const places = ['app/[door]', 'features/admin', 'locales'].map((place) => path.normalize(place))
 
 test('only the admin area reads the admin texts', () => {
   const users = readdirSync('src', { recursive: true, encoding: 'utf8' })

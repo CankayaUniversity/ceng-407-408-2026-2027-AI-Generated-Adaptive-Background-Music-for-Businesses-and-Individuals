@@ -5,7 +5,7 @@
   gap: 1.5rem;
   width: min(100%, 60rem);
   margin-inline: auto;
-  padding-block: 2.5rem;
+  padding-block: clamp(1.5rem, 3vw, 2rem);
 }
 
 .title {

@@ -191,12 +191,8 @@
     "emptyDecided": "Henüz karar yok",
     "emptyDescription": "Yeni şikâyetler geldiğinde burada görünür.",
     "emptyDecidedDescription": "Karar verdiğiniz şikâyetler burada görünür.",
-    "kinds": {
-      "song": "Şarkı",
-      "playlist": "Çalma listesi",
-      "person": "Kişi",
-      "question": "Soru"
-    },
+    "person": "Kişi",
+    "question": "Soru",
     "gone": "Silinmiş içerik",
     "noTitle": "Adsız",
     "from": "Bildiren: {name}",
@@ -205,17 +201,22 @@
     "keep": "Kalsın",
     "hide": "Gizle",
     "hideTitle": "Bu içerik gizlensin mi?",
-    "hideDescription": "Yapan kişi dışında hiç kimse bu içeriği bulamaz ve açamaz. Bu kararı geri alamazsınız.",
+    "hideDescription": "İçeriği yalnızca sahibi açabilir. Bu içerikle ilgili tüm açık şikâyetler kapanır.",
+    "show": "Yeniden göster",
+    "showTitle": "İçerik yeniden gösterilsin mi?",
+    "showDescription": "İçerik sahibinin görünürlük ayarları yeniden geçerli olur. İçerik sahibine ve şikâyet edenlere haber veririz.",
     "close": "Soruyu kapat",
     "findPerson": "Kişiyi yönet",
     "onlyAdmin": "Kişiler hakkındaki şikâyetlere yalnızca yöneticiler karar verir.",
     "decisions": {
       "keep": "Kaldı",
-      "hide": "Gizlendi"
+      "hide": "Gizlendi",
+      "show": "Yeniden gösterildi"
     },
     "kept": "Karar kaydedildi. İçerik kaldı.",
     "closed": "Soru kapatıldı.",
     "hidden": "Karar kaydedildi. İçerik gizlendi.",
+    "shown": "İçerik üzerindeki kısıtlama kaldırıldı.",
     "decidedOn": "Karar: {moment}"
   },
   "work": {
@@ -263,7 +264,19 @@
       "block_account": "Hesap engellendi",
       "unblock_account": "Engel kaldırıldı",
       "delete_account": "Hesap silindi",
-      "decide_report": "Şikâyete karar verildi"
+      "decide_report": "Şikâyet veya soru kapatıldı",
+      "hide_content": "İçerik gizlendi",
+      "show_content": "Gizlenen içerik yeniden gösterildi",
+      "change_door": "Yönetim adresi değiştirildi"
     }
+  },
+  "door": {
+    "title": "Yönetim adresi",
+    "description": "Bu sayfaların adresi rastgele seçilir. Yalnızca moderatörler ve yöneticiler görür.",
+    "copy": "Kopyala",
+    "change": "Yeni adres yap",
+    "changeTitle": "Yeni bir adres yapılsın mı?",
+    "changeDescription": "Eski adres hemen kapanır. Yer imlerini yenilemeleri için ekibe haber verin.",
+    "changed": "Yönetim adresi değişti."
   }
 }

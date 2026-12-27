@@ -7,7 +7,7 @@ from app.auth.access import AccessWithRole, Blocked, NotAllowed, NotSignedIn, Si
 from app.core.errors import AppError, NotFound, WrongInput
 from app.core.limits import TooManyAttempts
 from app.document.errors import find_errors
-from app.reports.decisions import AlreadyDecided, NothingToHide, decide
+from app.reports.decisions import AlreadyDecided, NothingToHide, NothingToShow, decide
 from app.songs import service
 from app.songs.cards import find_visible_song
 
@@ -33,7 +33,7 @@ def catch_nothing(not_found: object) -> object:
     ("start", "errors"),
     [
         (find_visible_song, {NotFound}),
-        (decide, {NotFound, NotAllowed, AlreadyDecided, NothingToHide}),
+        (decide, {NotFound, NotAllowed, AlreadyDecided, NothingToHide, NothingToShow}),
         (SignedInAccess, {NotSignedIn, Blocked}),
         (AccessWithRole, {NotSignedIn, Blocked, NotAllowed}),
         (print, set()),

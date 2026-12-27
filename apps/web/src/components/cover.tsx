@@ -1,48 +1,38 @@
 import { clsx } from 'clsx'
-import { useId } from 'react'
+import { memo } from 'react'
 
-import type { Mood } from '@/lib/mood'
-
-import { chooseCoverColor, coverTones } from './cover-color'
+import { drawCover, type CoverSong } from './cover-art/draw-cover'
 import styles from './cover.module.css'
-import { drawWaves } from './cover-waves'
 
 type CoverProps = {
-  mood: Mood
+  song: CoverSong
   look?: 'tile' | 'whole'
+  isLive?: boolean
 }
 
-export function Cover({ mood, look = 'whole' }: CoverProps) {
-  const skyId = useId()
-  const waves = drawWaves(mood)
-  const tones = coverTones[chooseCoverColor(mood)]
+export const Cover = memo(function Cover({ song, look = 'whole', isLive = false }: CoverProps) {
+  const { sky, shapes } = drawCover(song)
 
   return (
     <svg
       className={clsx(styles.cover, styles[look])}
-      style={{
-        '--tone-light': tones.light,
-        '--tone-soft': tones.soft,
-        '--tone-strong': tones.strong,
-        '--tone-deep': tones.deep,
-      }}
+      style={{ background: `linear-gradient(135deg, ${sky[0]}, ${sky[1]})` }}
       viewBox="0 0 100 100"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
+      data-live={isLive || undefined}
     >
-      <linearGradient id={skyId} x2="1" y2="1">
-        <stop className={styles.skyStart} />
-
-        <stop className={styles.skyEnd} offset="1" />
-      </linearGradient>
-
-      <rect width="100" height="100" fill={`url(#${skyId})`} />
-
-      <path className={styles.backWave} d={waves.back} />
-
-      <path className={styles.middleWave} d={waves.middle} />
-
-      <path className={styles.frontWave} d={waves.front} />
+      {shapes.map(({ path, color, line, opacity, part }, place) => (
+        <path
+          key={place}
+          className={part && styles[part]}
+          d={path}
+          fill={line === undefined ? color : 'none'}
+          stroke={line === undefined ? undefined : color}
+          strokeWidth={line}
+          opacity={opacity}
+        />
+      ))}
     </svg>
   )
-}
+})

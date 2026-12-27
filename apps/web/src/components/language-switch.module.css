@@ -4,24 +4,24 @@
 }
 
 .language {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  padding-inline: 0.5rem;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--color-text-soft);
-  font: inherit;
-  cursor: pointer;
+  composes: round from './top-bar.module.css';
 }
 
-.language[aria-pressed='true'] {
-  color: var(--color-text);
-  font-weight: 600;
+.language svg {
+  width: 1.5rem;
+  height: 1rem;
+  border-radius: 0.1875rem;
+  box-shadow: 0 0 0 1px var(--color-line);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .language:hover {
-    color: var(--color-accent);
+@media (prefers-reduced-motion: no-preference) {
+  .language svg {
+    animation: flip var(--time-spring) var(--ease-spring);
+  }
+}
+
+@keyframes flip {
+  from {
+    transform: perspective(5rem) rotateY(90deg);
   }
 }

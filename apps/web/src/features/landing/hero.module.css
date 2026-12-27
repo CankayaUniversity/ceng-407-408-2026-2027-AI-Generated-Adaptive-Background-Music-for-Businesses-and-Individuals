@@ -1,23 +1,28 @@
 .hero {
   composes: night from '../../components/night.module.css';
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
   justify-items: center;
-  padding: 4rem 1.25rem 7rem;
+  padding: clamp(3.5rem, 7vw, 5.5rem) 1.25rem;
   border-radius: 1.5rem;
   text-align: center;
 }
 
-.covers {
-  display: grid;
-  grid-template-columns: 3fr 4fr 3fr;
-  gap: 1.5rem;
-  align-items: end;
-  width: min(100%, 30rem);
-  margin-bottom: 2.5rem;
+@media (prefers-reduced-motion: no-preference) {
+  .hero > [aria-hidden='true'] [data-slot='icon'] {
+    animation: drift 2s var(--ease-move) 2;
+  }
+
+  .hero > [aria-hidden='true'] [data-slot='icon']:nth-child(even) {
+    animation-delay: 450ms;
+  }
 }
 
-.covers svg {
-  box-shadow: var(--shadow-glow);
+@keyframes drift {
+  50% {
+    transform: translateY(-0.75rem) rotate(12deg);
+  }
 }
 
 .title {
@@ -50,12 +55,15 @@
   justify-content: center;
 }
 
+.actions > :is(a, button) {
+  min-height: 2.75rem;
+}
+
 .actions > button {
   background: var(--color-night-text);
   color: var(--color-night-strong);
 }
 
-.covers,
 .title,
 .description,
 .actions {
@@ -82,7 +90,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .covers,
   .title,
   .description,
   .actions {
@@ -98,7 +105,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .actions > button:hover {
+  .hero .actions > button:hover:not(:disabled) {
     background: var(--color-night-hover);
   }
 }

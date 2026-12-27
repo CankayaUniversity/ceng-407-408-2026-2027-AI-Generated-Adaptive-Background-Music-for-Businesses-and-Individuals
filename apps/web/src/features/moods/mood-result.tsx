@@ -4,8 +4,8 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { Button } from '@/components/button'
-import { Cover } from '@/components/cover'
 import { MainAction } from '@/components/main-action'
+import { MoodCover } from '@/components/mood-cover'
 import { MoodTuning } from '@/components/mood-tuning'
 import { OptionsPanel } from '@/components/options-panel'
 import { SoundChoices } from '@/components/sound-choices'
@@ -40,7 +40,7 @@ export function MoodResult({ room, photo, onPlan, onOther }: MoodResultProps) {
         {photo ? (
           <Image src={photo} alt={text('photo.chosen')} fill unoptimized />
         ) : (
-          <Cover mood={found} look="tile" />
+          <MoodCover id={found.name} mood={found} look="tile" />
         )}
       </div>
 

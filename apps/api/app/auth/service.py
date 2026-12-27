@@ -19,7 +19,7 @@ from app.core.language import Language
 from app.core.limits import Limit, count_attempt
 from app.users.models import User
 from app.users.schemas import Role
-from app.users.service import NewUser, create_user, lock_person
+from app.users.service import CURRENT_TERMS, NewUser, create_user, lock_person
 
 LOGINS_OF_AN_ACCOUNT = Limit(name="login_account", attempts=10, period=timedelta(minutes=15))
 LINKS_OF_AN_EMAIL = Limit(name="links_email", attempts=3, period=timedelta(hours=1))
@@ -133,6 +133,7 @@ def create_account(session: Session, new_account: NewAccount, language: Language
             password_hash=hash_password(new_account.password),
             language=language,
             role=link.role or Role.USER,
+            accepted_terms=CURRENT_TERMS if new_account.accepted_terms is not None else None,
         ),
     )
 

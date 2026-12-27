@@ -71,9 +71,12 @@
     top: 1.5rem;
     flex-direction: column;
     height: fit-content;
+    max-height: calc(100dvh - 3rem);
+    overflow-y: auto;
+    flex-wrap: nowrap;
   }
 
   .contents a {
-    min-height: 2.25rem;
+    flex-shrink: 0;
   }
 }

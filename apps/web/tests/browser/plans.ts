@@ -1,25 +1,30 @@
 import { expect, type Page, type Route } from '@playwright/test'
 
+import type { Schema } from '../../src/lib/api/schema-type'
+
 import { answerForRooms } from './rooms'
 
-type Status = { id: string; state: string; place_in_line: number | null; failure: string | null }
+export type Status = Pick<Schema<'SongStatus'>, 'id' | 'state' | 'place_in_line' | 'failure'>
 
 export const planId = '11111111-1111-4111-8111-111111111111'
 
 const scores = { valence: 0, energy: 0, texture: 0 }
 const time = '2026-12-01T10:00:00Z'
 
-function showSong(number: number, status: Status | undefined) {
-  const seconds = { seconds_left: null, song: null, created_at: time, title: `Song ${number}` }
+function showSong(number: number, status: Status | undefined): Schema<'PlannedSong'> {
+  const title = `Song ${number}`
+  const genre = 'jazz'
 
   return {
     number,
-    title: `Song ${number}`,
+    title,
     description: 'Soft piano and a slow bass.',
-    genre: 'jazz',
+    genre,
     tempo: 80,
     tags: [],
-    status: status ? { ...scores, ...seconds, ...status } : null,
+    status: status
+      ? { ...scores, ...status, title, genre, seconds_left: null, song: null, created_at: time }
+      : null,
   }
 }
 
@@ -42,13 +47,15 @@ export async function answerForPlans(
 ) {
   const statuses = new Map<number, Status>()
 
-  const showPlan = () => ({
+  const showPlan = (): Schema<'Plan'> => ({
     ...scores,
     id: planId,
     created_at: time,
     state: 'ready',
     failure: null,
     mood_name: null,
+    summary: null,
+    tags: null,
     wish: '',
     instrumental: true,
     length_ms: 120_000,

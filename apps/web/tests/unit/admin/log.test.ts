@@ -18,6 +18,8 @@ test.each([
   ['change_budget', 'budget'],
   ['invite_person', '3c0e5cf3-faec-557e-8371-34b967bad6f1'],
   ['decide_report', '3c0e5cf3-faec-557e-8371-34b967bad6f1'],
+  ['hide_content', '3c0e5cf3-faec-557e-8371-34b967bad6f1'],
+  ['show_content', '3c0e5cf3-faec-557e-8371-34b967bad6f1'],
 ])('the action "%s" shows no internal name', (action, target) => {
   expect(findTarget({ action, target }, services)).toBeNull()
 })

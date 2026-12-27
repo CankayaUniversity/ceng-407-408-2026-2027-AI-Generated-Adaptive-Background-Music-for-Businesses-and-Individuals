@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.users.models import User, UserStyle
 from app.users.schemas import ChangedMe
-from app.users.service import lock_person
+from app.users.service import CURRENT_TERMS, lock_person
 
 FIELDS_OF_ONE_COLUMN = {"name", "username", "bio", "venue_type", "language"}
 FIELDS_THAT_CAN_BE_EMPTY = {"venue_type"}
@@ -49,6 +49,10 @@ def change_account(session: Session, user: User, changes: ChangedMe) -> None:
 
     if changes.favourite_styles is not None:
         user.styles = [UserStyle(slug=slug) for slug in changes.favourite_styles]
+
+    if changes.accepted_terms is not None and user.accepted_terms != CURRENT_TERMS:
+        user.accepted_terms = CURRENT_TERMS
+        user.accepted_terms_at = datetime.now(UTC)
 
     if changes.has_finished_onboarding and user.finished_onboarding_at is None:
         user.finished_onboarding_at = datetime.now(UTC)

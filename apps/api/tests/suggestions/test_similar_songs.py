@@ -28,6 +28,18 @@ def list_similar_titles(song: Song, client: TestClient | None = None) -> list[ob
     return read_titles(response.json())
 
 
+def test_similar_songs_include_plays_and_creation_date() -> None:
+    song = add_public_song("Start")
+    other = add_public_song("Next", play_count=114)
+
+    response = visit().get(f"/api/songs/{song.public_id}/similar")
+
+    assert response.status_code == 200
+    [suggestion] = response.json()
+    assert suggestion["play_count"] == other.play_count
+    assert datetime.fromisoformat(suggestion["made_at"]) == other.ended_at
+
+
 def test_a_calm_acoustic_song_suggests_calm_acoustic_songs_first() -> None:
     song = add_public_song("Start", **CALM_AND_ACOUSTIC)
 

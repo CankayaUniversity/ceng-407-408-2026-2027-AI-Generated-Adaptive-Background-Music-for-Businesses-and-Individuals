@@ -19,6 +19,6 @@ export default async function SongPicture({ params }: SongPictureProps) {
   return createSharePicture({
     title: song.title,
     details: `${song.maker.name} · ${text(song.genre)}`,
-    picture: <ShareCovers moods={[song]} />,
+    picture: <ShareCovers songs={[song]} />,
   })
 }

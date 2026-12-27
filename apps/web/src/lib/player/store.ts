@@ -39,9 +39,10 @@ export function createPlayerStore(tools: PlayerTools) {
     return {
       ...emptyPlayer,
 
-      play: (songs, start = 0) => {
+      play: (songs, start = 0, source) => {
         const { queue, isShuffled } = get()
 
+        set({ source: source ?? null })
         chooseSong(startQueue(queue, songs, start, isShuffled ? mixEntries : null))
       },
 
@@ -126,7 +127,7 @@ export function createPlayerStore(tools: PlayerTools) {
           startSong(startQueue(queue, songs, 0, null))
         }
 
-        set({ followsRoom: true })
+        set({ followsRoom: true, source: null })
       },
 
       leaveRoom: () => set({ followsRoom: false }),

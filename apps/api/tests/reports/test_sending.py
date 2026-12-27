@@ -64,12 +64,22 @@ def test_a_person_and_a_question_can_be_sent(user: User, other_user: User, moder
         {"kind": "picture"},
         {"kind": "question", "words": "a" * 1001},
         {"kind": "question", "words": "Hello", "reason": "boring"},
+        {"kind": "person", "username": "deniz_kaya", "reason": "copyright"},
+        {"kind": "person", "username": "deniz_kaya", "reason": "copyright", "words": "  "},
     ],
 )
-def test_a_report_has_exactly_the_target_of_its_kind(user: User, body: dict[str, str]) -> None:
+def test_a_report_has_exactly_the_target_of_its_kind_and_the_needed_words(
+    user: User, body: dict[str, str]
+) -> None:
     response = sign_in(user).post(REPORTS, json={"reason": "other"} | body)
 
     assert response.status_code == 422
+
+
+def test_a_copyright_report_says_whose_work_it_is(user: User, other_user: User) -> None:
+    body = report_person(other_user) | {"reason": "copyright", "words": "I wrote this song."}
+
+    assert sign_in(user).post(REPORTS, json=body).status_code == 204
 
 
 def test_what_a_person_cannot_see_cannot_be_reported(user: User, other_user: User) -> None:

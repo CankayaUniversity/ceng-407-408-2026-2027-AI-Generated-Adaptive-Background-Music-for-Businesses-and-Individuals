@@ -1,27 +1,31 @@
-.menu {
-  display: flex;
-  flex-direction: column;
-  width: 4rem;
-  padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
-  overflow-y: auto;
+.side {
+  display: grid;
+  grid-area: menu;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  width: 5rem;
+  min-height: 0;
+  margin: 0 0 0.5rem 0.5rem;
+}
+
+.panel {
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--color-line-strong) transparent;
+  scrollbar-width: thin;
+  border-radius: var(--radius-panel);
   background: var(--color-surface);
 }
 
-.logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 2.5rem;
-  margin-bottom: 0.75rem;
+.menu {
+  composes: panel;
+  padding: 0.5rem;
 }
 
-.logo a {
-  width: 2.125rem;
-  overflow: hidden;
-}
-
-.logo svg {
-  flex: none;
+.menu:only-child {
+  grid-row: 1 / -1;
 }
 
 .group {
@@ -29,72 +33,69 @@
   gap: 0.125rem;
 }
 
-.bottom {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: auto;
-  padding-top: 1rem;
-}
-
 .heading {
   height: 1px;
-  margin: 0.75rem 0.5rem;
+  margin: 0.5rem;
   overflow: hidden;
   background: var(--color-line-strong);
   color: transparent;
 }
 
 .link {
+  composes: press from './press.module.css';
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.75rem;
-  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  gap: 0.25rem;
+  align-content: center;
+  justify-items: center;
+  min-height: 3.75rem;
+  padding: 0.375rem 0.125rem;
   border-radius: var(--radius-control);
-  color: inherit;
+  color: var(--color-text-soft);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 0.875rem;
+  text-align: center;
   text-decoration: none;
 }
 
 .link svg {
   flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.link span {
-  position: absolute;
-  clip-path: inset(50%);
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .link[aria-current] {
-  background: var(--color-fill);
-  font-weight: 500;
+  color: var(--color-text);
+}
+
+.link[aria-current] svg {
+  color: var(--color-accent);
+}
+
+.link:focus-visible {
+  outline-offset: -2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--color-text);
+  }
+
   .link:hover:not([aria-current]) {
     background: var(--color-line);
   }
 }
 
 @media (min-width: 64rem) {
-  .menu {
-    width: 16.25rem;
-  }
-
-  .logo {
-    justify-content: start;
-    padding-inline: 0.5rem;
-  }
-
-  .logo a {
-    width: auto;
+  .side {
+    width: 17.5rem;
   }
 
   .heading {
     height: auto;
-    margin: 1rem 0.5rem 0.25rem;
+    margin: 0.75rem 0.75rem 0.25rem;
     background: none;
     color: var(--color-text-soft);
     font-size: 0.75rem;
@@ -103,25 +104,24 @@
   }
 
   .link {
-    gap: 0.625rem;
-    justify-content: start;
-    min-height: 2rem;
-    padding-inline: 0.5rem;
-  }
-
-  .link svg {
-    width: 1.125rem;
-    height: 1.125rem;
-  }
-
-  .link span {
-    position: static;
-    clip-path: none;
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    font-size: 0.9375rem;
+    text-align: start;
   }
 }
 
-@media (min-width: 64rem) and (pointer: coarse) {
+@media (max-height: 32rem) {
+  .side {
+    grid-template-rows: minmax(0, 1fr) minmax(3rem, 30%);
+  }
+
   .link {
     min-height: 2.75rem;
+    gap: 0;
+    padding-block: 0.125rem;
   }
 }

@@ -2,12 +2,12 @@ import { expect } from '@playwright/test'
 
 import { test } from './english'
 import { stateOf } from './people'
-import { answerForPlans, openSong, planId } from './plans'
+import { answerForPlans, openSong, planId, type Status } from './plans'
 
 test.use({ storageState: stateOf('ece') })
 
 test('a plan with a missing song counts its rows and makes the right song', async ({ page }) => {
-  const waiting = { id: 'song', state: 'waiting', place_in_line: 1, failure: null }
+  const waiting: Status = { id: 'song', state: 'waiting', place_in_line: 1, failure: null }
 
   await answerForPlans(page, () => Promise.resolve(waiting), [1, 2, 4])
   await page.goto(`/create?plan=${planId}`)

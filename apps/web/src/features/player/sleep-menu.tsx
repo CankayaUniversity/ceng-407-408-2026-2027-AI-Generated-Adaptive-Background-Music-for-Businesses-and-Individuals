@@ -18,6 +18,7 @@ export function SleepMenu() {
         <IconButton
           label={`${text('sleepTimer')}: ${text(`sleep.${sleep}`)}`}
           Icon={MoonIcon}
+          look="player"
           isPressed={sleep !== 'off'}
         />
       }

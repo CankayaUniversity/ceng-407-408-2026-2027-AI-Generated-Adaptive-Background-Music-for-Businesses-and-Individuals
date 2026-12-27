@@ -14,7 +14,10 @@
     "mood": "Ortam analizi",
     "profile": "Profil",
     "terms": "Kullanım koşulları",
-    "privacy": "Gizlilik ve kişisel veriler",
+    "privacy": "KVKK aydınlatma metni",
+    "cookies": "Çerezler ve cihaz verileri",
+    "copyright": "Telif hakkı ve yapay zekâ",
+    "imprint": "Künye ve iletişim",
     "login": "Giriş yap",
     "signUp": "Hesap aç",
     "forgotPassword": "Şifremi unuttum",
@@ -103,36 +106,69 @@
     "withdraw": "Tercihlerinizi dilediğiniz zaman değiştirebilirsiniz. Bir seçeneği kapatıp kaydettiğinizde o seçeneğe ait kayıtlar bu tarayıcıdan silinir."
   },
   "landing": {
-    "title": "Mekânınızın mood’una uyan <accent>müzik</accent>",
-    "description": "Zonedio mekânınızın mood’unu anlar ve bu mood’a uygun yeni şarkılar yapar.",
+    "title": "Mekânınızın havasına uyan <accent>müzik</accent>",
+    "description": "Bir fotoğraf seçin ya da mekânınızı anlatın. Zonedio sabahın sessizliğine de akşamın kalabalığına da uygun yeni şarkılar hazırlasın.",
     "open": "Zonedio’yu aç",
     "menu": "Sayfa bölümleri",
     "howItWorks": "Nasıl çalışır",
     "start": "Hemen başla",
+    "examples": {
+      "title": "Kafenin havasını seçin",
+      "warm": "Samimi",
+      "calm": "Günün ilk ışıkları. Hafif bir uğultunun üzerinde birkaç piyano notası duyuluyor.",
+      "friendly": "Öğle vakti masalar doluyor. Sohbete gitarın bossa nova ritmi eşlik ediyor.",
+      "electric": "Işıklar kısılıyor. Bas sesleriyle birlikte herkes aynı ritmi tutmaya başlıyor."
+    },
     "venues": {
       "title": "Her mekâna bir ses",
-      "link": "Mekânlar"
+      "link": "Mekânlar",
+      "cafe": "Günün ilk kahvelerine yumuşak caz ve fırçayla çalınan davul eşlik ediyor.",
+      "restaurant": "Akşam yemeğinde sohbeti bastırmayan ağır tempolu bir soul parçası.",
+      "shop": "Cumartesi kalabalığına ayak uyduran neşeli bir pop ritmi.",
+      "gym": "Bisiklette son yokuşu çıkarken tempoyu koruyan house ritimleri.",
+      "hotel": "Geç saatte gelen konukları lobide küçük bir yaylı grubu karşılıyor.",
+      "home": "Gece kitap okurken hafif bir plak çıtırtısı ve sakin bir melodi."
+    },
+    "questions": {
+      "link": "Sorular",
+      "title": "Sık sorulan sorular",
+      "photo": {
+        "question": "Fotoğraf şart mı?",
+        "answer": "Mekânı birkaç kelimeyle anlatabilirsiniz. Örneğin güneşli bir terasta kitap okuyan birkaç kişiden söz edin. Fotoğraf kullanırsanız Zonedio fotoğrafınızı saklamaz."
+      },
+      "sound": {
+        "question": "Şarkı hazırlanmadan önce havayı değiştirebilir miyim?",
+        "answer": "Evet. Ortam fazla sakin geldiyse enerjiyi artırabilirsiniz. Akustik sesleri öne çıkarabilir ya da daha elektronik bir tını seçebilirsiniz."
+      },
+      "save": {
+        "question": "Bir şarkıyı tekrar nasıl bulurum?",
+        "answer": "Beğendiğiniz şarkılar kitaplığınıza eklenir. Bir sonraki akşam yemeği için bu şarkıları bir çalma listesinde de toplayabilirsiniz."
+      },
+      "project": {
+        "question": "Zonedio’yu kim geliştirdi?",
+        "answer": "Çankaya Üniversitesi öğrencileri, bir mekânın yeni şarkılara nasıl ilham verebileceğini araştırmak için Zonedio’yu geliştirdi."
+      }
     },
     "guide": {
       "forward": "İleri",
       "goal": {
         "label": "Hedef",
         "title": "Hedefimiz",
-        "what": "Her mekâna kendine özel bir müzik sunmayı ve telif ücreti sorununu ortadan kaldırmayı hedefliyoruz.",
+        "what": "Aynı mekânda günün farklı saatlerinde farklı müzikler duymak isteyebilirsiniz.",
         "points": {
-          "first": "Şarkılar hazır bir listeden seçilmez, mekânınız için yeniden üretilir.",
-          "second": "Bu şarkıları işletmenizde ek lisans ücreti ödemeden çalabilmenizi amaçlıyoruz.",
-          "third": "Müzik Yayın İzin Belgesi gibi mekânla ilgili izinleri almak işletmenin sorumluluğundadır."
+          "first": "Önce mekânın o anki havasını anlatın.",
+          "second": "Müziğin ne kadar hareketli olacağını seçin.",
+          "third": "Yeni bir şarkı hazırlayıp mekânınızda dinleyin."
         }
       },
       "scope": {
         "label": "Kapsam",
         "title": "Projenin kapsamı",
-        "what": "Zonedio, Çankaya Üniversitesi öğrencilerinin yürüttüğü ücretsiz bir araştırma projesidir.",
+        "what": "Çankaya Üniversitesi öğrencileri olarak bir fotoğraftan yola çıkarak nasıl müzik yapabileceğimizi araştırıyoruz.",
         "points": {
-          "first": "Fotoğraf analizi, yeni şarkı üretimi ve müzik çalar bir arada çalışır.",
-          "second": "Hesabınızda çalma listeleri, şarkı kitaplığı ve gün içinde otomatik uyum bulunur.",
-          "third": "Ödeme alma ve kişileri tanıma projenin kapsamında değil."
+          "first": "Bir fotoğrafla ya da birkaç kelimeyle başlayın.",
+          "second": "Hazırladığınız şarkıları dinleyip sevdiklerinizi kaydedin.",
+          "third": "Sabah ve akşam için ayrı çalma listeleri oluşturun."
         }
       },
       "place": {
@@ -156,11 +192,11 @@
         }
       },
       "mood": {
-        "label": "Mood",
-        "title": "Mood’u kontrol edin",
-        "what": "Zonedio ortamın mood’unu üç ölçüyle gösterir.",
+        "label": "Hava",
+        "title": "Mekânın havasını ayarlayın",
+        "what": "Müziğin nasıl hissettireceğine siz karar verin.",
         "points": {
-          "first": "Duygu ölçüsü, mood’un hüzünlü mü coşkulu mu olduğunu gösterir.",
+          "first": "Duygu ayarıyla hüzünlü ya da neşeli bir hava seçin.",
           "second": "Enerji sakinlik ve hareketi, doku ise akustik ve elektronik sesi gösterir.",
           "third": "Sonuç size uymazsa kaydırıcılarla değiştirebilirsiniz."
         }
@@ -168,9 +204,9 @@
       "songs": {
         "label": "Yapım",
         "title": "Şarkılarınızı hazırlayın",
-        "what": "Müzik yap sayfasında şarkılar seçtiğiniz mood’a göre planlanır.",
+        "what": "Zonedio seçtiğiniz havaya uygun şarkılar planlar.",
         "points": {
-          "first": "Hazır bir başlangıç seçebilir veya istediğiniz mood’u anlatabilirsiniz.",
+          "first": "Bir tarz seçin ya da nasıl bir müzik istediğinizi anlatın.",
           "second": "Şarkıların süresini siz belirlersiniz.",
           "third": "Gerçek sanatçı ve şarkı adları kullanılmaz."
         }
@@ -191,23 +227,27 @@
     },
     "footer": {
       "menu": "Koşullar ve gizlilik",
+      "short": "Yasal bilgiler",
       "project": "Çankaya Üniversitesi öğrencilerinin ücretsiz araştırma projesi"
     }
   },
   "legal": {
     "changed": "Son değişiklik: {date}",
     "contents": "Bu sayfadaki bölümler",
+    "complaint": "Telif ihlali bildir",
     "operator": {
       "name": "Veri sorumlusu",
+      "site": "Siteyi işleten",
       "contact": "İletişim adresi",
-      "missing": "Bu bilgi henüz eklenmedi"
+      "missing": "Siteyi işletenin adı belirtilmemiş.",
+      "unavailable": "İletişim adresi belirtilmediği için e-posta ile bildirim yapılamıyor."
     },
     "companies": {
       "photo": "Oda fotoğrafını okur",
       "text": "Yazdığınız anlatımı okur",
       "music": "Şarkıları yapar",
       "mail": "E-postaları gönderir",
-      "none": "Şu anda hiçbir şirkete bilgi gitmiyor."
+      "none": "Burada listelenen bir dış hizmet yok."
     }
   },
   "notFound": {
@@ -218,16 +258,17 @@
   "navigation": {
     "label": "Ana menü",
     "skip": "İçeriğe geç",
-    "createHeading": "Oluştur",
     "moodShort": "Ortam",
     "account": "Hesap menüsü",
     "admin": "Yönetim",
-    "logOut": "Oturumu kapat"
+    "logOut": "Oturumu kapat",
+    "earlier": "Öncekiler",
+    "later": "Sonrakiler",
+    "seeAll": "Tümünü gör"
   },
   "home": {
     "title": "Merhaba, {name}",
-    "description": "Ortamınıza uyan müzik.",
-    "noSongsDescription": "Bir mood seçin ve ilk şarkınızı yapın.",
+    "noSongsDescription": "Nasıl bir müzik istediğinizi anlatın, ilk şarkınızı hazırlayalım.",
     "noMoodDescription": "Fotoğraf çekin veya yükleyin, ortamın mood’u burada görünsün.",
     "forYou": "Sizin için",
     "following": "Takip ettiklerinizden",
@@ -243,15 +284,13 @@
     }
   },
   "search": {
-    "description": "Şarkılar, çalma listeleri ve kişiler.",
-    "field": "Şarkı, çalma listesi ve kişi ara",
+    "field": "Ne dinlemek istersiniz?",
     "example": "“caz”, “kahve” veya bir isim yazın",
     "filter": "Sonuç türü",
     "recent": "Son aramalar",
     "forget": "“{words}” aramasını kaldır",
     "forgetAll": "Aramaları temizle",
     "start": {
-      "title": "Ne dinlemek istersiniz?",
       "description": "Bir şarkının, çalma listesinin veya kişinin adını yazın."
     },
     "nothing": {
@@ -260,31 +299,34 @@
     "nothingOfKind": "Burada sonuç yok. Diğer sonuçlar için Tümü seçeneğine dönün."
   },
   "explore": {
-    "description": "Popüler şarkılar, çalma listeleri ve profiller.",
+    "playlists": "Popüler çalma listeleri",
+    "people": "Çok takip edilenler",
     "popular": "Popüler şarkılar",
     "empty": "Henüz herkese açık şarkı yok.",
-    "genre": "Müzik türü",
-    "genreEmpty": "Bu türde henüz herkese açık şarkı yok. Başka bir tür seçin."
+    "genre": "Şarkı türü",
+    "filter": "Filtrele",
+    "search": "Bu seçkide ara",
+    "ranked": "Popülerlik",
+    "ascending": "A’dan Z’ye",
+    "descending": "Z’den A’ya",
+    "reset": "Filtreleri ve sıralamayı sıfırla",
+    "noMatch": "Başka bir ad deneyin veya tüm seçkiyi görmek için filtreleri temizleyin.",
+    "genreEmpty": "Seçkide bu türe ait şarkı yok. Başka bir tür deneyin."
   },
   "library": {
-    "description": "Çalma listeleriniz, beğenileriniz ve şarkılarınız.",
     "playlists": "Çalma listeleri",
-    "views": "Kitaplık görünümleri",
+    "views": "Kitaplık bölümleri",
     "tabs": {
-      "playlists": "Listeler ({count})",
-      "liked": "Beğenilen ({count})",
-      "mine": "Şarkılarım ({count})"
+      "playlists": "Listeler",
+      "liked": "Beğenilenler"
     },
     "titles": {
-      "liked": "Beğenilen şarkılar",
-      "mine": "Şarkılarım"
+      "liked": "Beğenilen şarkılar"
     },
     "noPlaylists": "Henüz listeniz yok",
-    "empty": "Çalma listeleriniz burada görünür.",
-    "likedEmpty": "Beğendiğiniz şarkılar burada görünür.",
-    "mineEmpty": "Yaptığınız şarkılar burada görünür.",
+    "empty": "Sevdiğiniz şarkıları bir listede toplayın.",
+    "likedEmpty": "Sevdiğiniz şarkının yanındaki kalbe dokunarak onu buraya ekleyin.",
     "search": "Kitaplıkta ara",
-    "example": "Ad veya yapan kişi",
     "sort": "Sıralama",
     "sorts": {
       "newest": "Önce yeniler",
@@ -292,7 +334,11 @@
       "title": "Ada göre"
     },
     "newSong": "Yeni şarkı",
-    "remove": "Kaldır"
+    "remove": "Kaldır",
+    "guest": {
+      "title": "Beğendikleriniz burada durur",
+      "description": "Hesap açın, şarkıları kaydedin ve kendi listelerinizi yapın."
+    }
   },
   "playlist": {
     "firstMaker": "İlk yapan: <person>{name}</person>",
@@ -322,7 +368,6 @@
     "described": "Nasıl tarif edildi",
     "plays": "{count, number} dinlenme",
     "likes": "{count, number} beğeni",
-    "tempo": "Dakikada {count} vuruş",
     "madeWithAi": "Yapay zekâ ile yapıldı",
     "similar": "Buna benzeyenler",
     "noSimilar": "Henüz buna benzeyen bir şarkı yok.",
@@ -359,6 +404,11 @@
       "songFailed": "{isNamed, select, yes {“{title}” yapılamadı.} other {Bir şarkınız yapılamadı.}} Kitaplığınızdan yeniden deneyebilirsiniz.",
       "newFollower": "{name} sizi takip etmeye başladı.",
       "playlistCopied": "{name}, {isNamed, select, yes {“{title}” listenizi} other {bir listenizi}} kendi kitaplığına kopyaladı.",
+      "reportAccepted": "{isNamed, select, yes {“{title}” hakkındaki şikâyetiniz üzerine işlem yaptık.} other {Şikâyetiniz üzerine işlem yaptık.}}",
+      "reportRefused": "{isNamed, select, yes {“{title}” hakkındaki şikâyetinizi reddettik.} other {Şikâyetinizi reddettik.}}",
+      "contentHidden": "{isNamed, select, yes {“{title}” artık başkalarına görünmüyor.} other {İçeriğinizi diğer kullanıcılardan gizledik.}}",
+      "contentShown": "{isNamed, select, yes {“{title}” üzerindeki kısıtlamayı kaldırdık.} other {İçeriğiniz üzerindeki kısıtlamayı kaldırdık.}}",
+      "questionRead": "Ekibimiz sorunuzu okudu.",
       "reportDecided": "{isNamed, select, yes {“{title}” hakkındaki bir şikâyeti sonuçlandırdık.} other {Gönderdiğiniz mesajı inceledik.}}"
     }
   },
@@ -712,6 +762,7 @@
       "description": "Şikâyetinizi ekibimiz inceler.",
       "reason": "Sorun nedir?",
       "words": "Sorunu anlatın",
+      "copyrightHint": "Bu alan zorunlu. Eserin adını ve nasıl izinsiz kullanıldığını yazın.",
       "send": "Şikâyeti gönder",
       "sent": "Şikâyetinizi aldık. Teşekkür ederiz."
     },
@@ -962,5 +1013,16 @@
       "title": "Dinleyin",
       "description": "Bu mood’a uygun şarkılar mekânınızda çalmaya başlar."
     }
+  },
+  "theme": {
+    "label": "Görünüm",
+    "switch": "Açık ve koyu görünüm arasında geç",
+    "light": "Açık",
+    "dark": "Koyu",
+    "system": "Cihaz"
+  },
+  "kinds": {
+    "song": "Şarkı",
+    "playlist": "Çalma listesi"
   }
 }

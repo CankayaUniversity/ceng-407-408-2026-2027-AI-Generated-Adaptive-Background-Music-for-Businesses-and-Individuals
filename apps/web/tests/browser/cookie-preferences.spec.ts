@@ -1,17 +1,21 @@
 import { expect, test, type Page } from '@playwright/test'
 
 import { chooseEnglish } from './english'
+import { openPanel } from './navigation'
 import { stateOf } from './people'
 
 const preferences = { name: 'Cookie preferences' }
 
 async function search(page: Page, words: string) {
-  const field = page.getByRole('searchbox')
+  const panel = await openPanel(page, 'Search')
+  const field = panel.getByRole('searchbox')
 
-  await field.fill(words)
+  await field.fill(` ${words} `)
   await field.press('Enter')
+  await expect(field).toHaveValue(words)
 
-  await expect(page).toHaveURL(`/search?words=${words}`)
+  await panel.getByRole('button', { name: 'Close window' }).click()
+  await expect(panel).toBeHidden()
 }
 
 function savedSearches(page: Page) {
@@ -22,21 +26,21 @@ function savedSearches(page: Page) {
   )
 }
 
-test('a Turkish visitor can decline and reopen the choice from the footer', async ({ page }) => {
+test('a Turkish visitor can decline and reopen the choice on the cookie page', async ({ page }) => {
   const name = 'Çerez tercihleri'
   const banner = page.getByRole('region', { name })
 
   await page.goto('/')
 
-  await expect(banner.getByRole('link')).toHaveAttribute('href', '/privacy#cookies')
+  await expect(banner.getByRole('link')).toHaveAttribute('href', '/cookies')
   await expect(banner.getByRole('button', { name: 'Tümünü kabul et' })).toBeVisible()
   await expect(banner.getByRole('button', { name: 'Özelleştir' })).toBeVisible()
 
   await banner.getByRole('button', { name: 'İsteğe bağlıları reddet' }).click()
   await expect(banner).toBeHidden()
 
-  await page.reload()
-  await page.getByRole('contentinfo').getByRole('button', { name }).click()
+  await page.goto('/cookies')
+  await page.getByRole('main').getByRole('button', { name }).click()
 
   const dialog = page.getByRole('dialog', { name })
 
@@ -71,9 +75,8 @@ test.describe('in English', () => {
     await other.close()
     await expect(banner).toBeHidden()
 
-    await page.goto('/privacy#cookies')
-    await expect(page.locator('#cookies')).toBeInViewport()
-    await page.getByRole('contentinfo').getByRole('button', preferences).click()
+    await page.goto('/cookies')
+    await page.getByRole('main').getByRole('button', preferences).click()
 
     const dialog = page.getByRole('dialog', preferences)
 
@@ -90,7 +93,7 @@ test.describe('in English', () => {
       const dialog = page.getByRole('dialog', preferences)
       const history = dialog.getByRole('switch', { name: 'Search history' })
 
-      await page.goto('/search')
+      await page.goto('/home')
       await expect(banner).toBeVisible()
 
       await search(page, 'piano')
@@ -117,7 +120,6 @@ test.describe('in English', () => {
       await expect(dialog).toBeHidden()
       expect(await savedSearches(page)).toEqual([])
 
-      await page.getByRole('link', { name: 'Search', exact: true }).click()
       await search(page, 'bass')
       await expect(banner).toBeHidden()
       expect(await savedSearches(page)).toEqual([])

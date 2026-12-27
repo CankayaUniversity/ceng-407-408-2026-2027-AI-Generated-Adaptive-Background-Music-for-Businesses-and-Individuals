@@ -85,7 +85,7 @@ Two tools stay on an older major version. `openapi-typescript` accepts only Type
 │       │   │   ├── (auth)/       login, sign-up, onboarding
 │       │   │   ├── (landing)/    landing page, legal pages
 │       │   │   ├── (main)/       all pages with the sidebar and the player
-│       │   │   └── admin/        admin panel
+│       │   │   └── [door]/       admin panel at a random address
 │       │   ├── components/       parts that two or more features use
 │       │   ├── features/         one folder for each part of the app
 │       │   ├── lib/              API client, generated types, player, formats

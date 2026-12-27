@@ -4,6 +4,7 @@ import { changeLanguage } from '@/locales/change-language'
 import { languageNames, languages } from '@/locales/languages'
 
 import styles from './language-switch.module.css'
+import { LanguageFlag } from './language-flag'
 
 export function LanguageSwitch() {
   const text = useTranslations('shared')
@@ -11,18 +12,21 @@ export function LanguageSwitch() {
 
   return (
     <form action={changeLanguage} className={styles.languages} aria-label={text('language')}>
-      {languages.map((language) => (
-        <button
-          key={language}
-          className={styles.language}
-          name="language"
-          value={language}
-          lang={language}
-          aria-pressed={language === openLanguage}
-        >
-          {languageNames[language]}
-        </button>
-      ))}
+      {languages
+        .filter((language) => language !== openLanguage)
+        .map((language) => (
+          <button
+            key={language}
+            className={styles.language}
+            name="language"
+            value={language}
+            lang={language}
+            aria-label={languageNames[language]}
+            title={languageNames[language]}
+          >
+            <LanguageFlag language={language} />
+          </button>
+        ))}
     </form>
   )
 }

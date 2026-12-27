@@ -13,6 +13,7 @@ from app.auth.invitations import end_invitations_of_admin
 from app.auth.sessions import end_all_sessions
 from app.core.errors import AppError, NotFound
 from app.core.pages import Page, read_page
+from app.playlists.models import Playlist
 from app.reports.decisions import close_reports_about_person
 from app.search.matches import has, make_search_form
 from app.songs.models import Song, SongState
@@ -36,8 +37,26 @@ def count_songs(session: Session, users: Sequence[User]) -> dict[int, int]:
     return dict(rows.all())
 
 
+def count_hidden(session: Session, users: Sequence[User]) -> dict[int, int]:
+    user_ids = [user.id for user in users]
+
+    hidden = sa.union_all(
+        *(
+            sa.select(content.user_id).where(
+                content.hidden_at.is_not(None), content.user_id.in_(user_ids)
+            )
+            for content in (Song, Playlist)
+        )
+    ).subquery()
+
+    rows = session.execute(sa.select(hidden.c.user_id, sa.func.count()).group_by(hidden.c.user_id))
+
+    return dict(rows.all())
+
+
 def show_accounts(session: Session, users: Sequence[User]) -> list[Account]:
     song_counts = count_songs(session, users)
+    hidden_counts = count_hidden(session, users)
 
     return [
         Account(
@@ -49,6 +68,7 @@ def show_accounts(session: Session, users: Sequence[User]) -> list[Account]:
             block_reason=user.block_reason,
             created_at=user.created_at,
             song_count=song_counts.get(user.id, 0),
+            hidden_count=hidden_counts.get(user.id, 0),
         )
         for user in users
     ]

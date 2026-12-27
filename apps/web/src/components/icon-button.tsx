@@ -13,14 +13,14 @@ type IconButtonProps = Omit<
   label: string
   Icon: ComponentType<SVGProps<SVGSVGElement>>
   isPressed?: boolean
-  isMain?: boolean
+  look?: 'standard' | 'player' | 'play'
 }
 
 export function IconButton({
   label,
   Icon,
   isPressed,
-  isMain = false,
+  look = 'standard',
   className,
   ...button
 }: IconButtonProps) {
@@ -29,7 +29,7 @@ export function IconButton({
       <button
         type="button"
         {...button}
-        className={clsx(styles.button, isMain && styles.main, className)}
+        className={clsx(styles.button, styles[look], className)}
         aria-label={label}
         aria-pressed={isPressed}
       >

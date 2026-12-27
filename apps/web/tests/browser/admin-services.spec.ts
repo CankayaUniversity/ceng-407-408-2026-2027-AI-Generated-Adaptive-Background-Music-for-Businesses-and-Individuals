@@ -2,6 +2,7 @@ import { expect } from '@playwright/test'
 
 import { test } from './english'
 import { stateOf } from './people'
+import { adminArea } from './visitors'
 
 test.use({ storageState: stateOf('ada') })
 
@@ -36,7 +37,7 @@ test('an admin chooses how many songs the app makes at the same time', async ({ 
     return route.fulfill({ status: 204 })
   })
 
-  await page.goto('/admin/services')
+  await page.goto(`${adminArea}/services`)
 
   const music = page.locator('#music')
   const number = music.getByRole('spinbutton', { name: 'Songs at the same time' })
@@ -74,7 +75,7 @@ test('the first music service leaves the words in the other forms alone', async 
     return route.fulfill({ json: services })
   })
 
-  await page.goto('/admin/services')
+  await page.goto(`${adminArea}/services`)
 
   const music = page.locator('#music')
   const model = page.locator('#text').getByRole('textbox', { name: 'Name of the model' })
@@ -102,7 +103,7 @@ test('an admin changes the service for texts to Claude and back', async ({ page 
     return route.fulfill({ json: [textService] })
   })
 
-  await page.goto('/admin/services')
+  await page.goto(`${adminArea}/services`)
 
   const form = page.locator('#text')
   const address = form.getByRole('textbox', { name: 'Address of the service' })
