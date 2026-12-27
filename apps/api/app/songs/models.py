@@ -76,6 +76,7 @@ class Wishes:
     valence: Mapped[float]
     texture: Mapped[float]
     energy: Mapped[float]
+    place: Mapped[str | None]
     summary: Mapped[str | None]
     tags: Mapped[list[str] | None] = mapped_column(postgresql.ARRAY(sa.String))
     wish: Mapped[str]

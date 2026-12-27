@@ -1,5 +1,5 @@
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any, override
@@ -14,8 +14,10 @@ from app.clients.language_model.service import Question
 from app.clients.music.service import MadeSong
 from app.core.database import engine
 from app.songs.checks import FEWEST_SUPPORTING_PLAYERS
+from app.songs.fitting import FittingRecipes
 from app.songs.making import make_song
 from app.songs.models import FailureReason, Song, SongState, Work, WorkKind
+from app.songs.recipes import RECIPES
 from app.songs.schemas import NewSong
 from app.songs.service import cancel_song, create_song
 from app.users.models import User
@@ -104,19 +106,36 @@ def follow_recipe(recipe: dict[str, Any], sections: int, **words: object) -> dic
     )
 
 
+FITTING_RECIPES = [recipe.name for recipe in RECIPES[::10]]
+
+
+def write_fitting(recipes: Sequence[str] = FITTING_RECIPES) -> str:
+    return json.dumps({"recipes": recipes})
+
+
+def asks_for_recipes(question: Question) -> bool:
+    return question.answer_schema.get("title") == FittingRecipes.__name__
+
+
 class SampleLanguageModel:
     service = "example"
     model = "words-1"
 
     def __init__(self, *answers: str | BaseException) -> None:
         self.answers = list(answers)
+        self.fitting: list[str | BaseException] = []
         self.texts: list[str] = []
+        self.rooms: list[str] = []
 
     def ask_about_text(self, question: Question, text: str) -> str:
         assert question.instructions
 
-        self.texts.append(text)
-        answer = self.answers.pop(0) if self.answers else answer_with()
+        if asks_for_recipes(question):
+            self.rooms.append(text)
+            answer = self.fitting.pop(0) if self.fitting else write_fitting()
+        else:
+            self.texts.append(text)
+            answer = self.answers.pop(0) if self.answers else answer_with()
 
         if isinstance(answer, BaseException):
             raise answer
@@ -127,6 +146,9 @@ class SampleLanguageModel:
 class FirstRecipeLanguageModel(SampleLanguageModel):
     @override
     def ask_about_text(self, question: Question, text: str) -> str:
+        if asks_for_recipes(question):
+            return super().ask_about_text(question, text)
+
         request = json.loads(text)
         title = f"Song {len(self.texts) + 1}"
 

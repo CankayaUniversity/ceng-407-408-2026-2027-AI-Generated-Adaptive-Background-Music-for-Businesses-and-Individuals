@@ -42,6 +42,7 @@ class SamplePlaylist(BaseModel):
 
 
 class SampleMood(BaseModel):
+    place: str | None
     name: str
     summary: str
     tags: list[str]

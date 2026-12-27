@@ -44,6 +44,7 @@ from tests.samples import (
     write_site_choices,
 )
 from tests.songs.samples import (
+    FITTING_RECIPES,
     LISTENER,
     FirstRecipeLanguageModel,
     SampleLanguageModel,
@@ -139,6 +140,7 @@ def test_a_mood_becomes_five_songs(
         "state": "working",
         "failure": None,
         **wishes,
+        "place": None,
         "summary": None,
         "instrumental": True,
         "length_ms": 120_000,
@@ -166,7 +168,7 @@ def test_a_mood_becomes_five_songs(
 
     plan_id = find_plan().id
 
-    assert [work.plan_id for work in find_work(WorkKind.PLAN)] == [plan_id] * SONGS_OF_A_PLAN
+    assert [work.plan_id for work in find_work(WorkKind.PLAN)] == [plan_id] * (SONGS_OF_A_PLAN + 1)
 
 
 class MeetingLanguageModel(SampleLanguageModel):
@@ -203,6 +205,53 @@ def test_five_songs_without_a_wish_come_from_five_recipes(maker: TestClient) -> 
 
     assert len({song.recipe for song in songs}) == SONGS_OF_A_PLAN
     assert len({song.lead for song in songs}) == SONGS_OF_A_PLAN
+
+
+def test_the_songs_come_from_the_recipes_that_fit_the_place(maker: TestClient) -> None:
+    ask_for_plan(maker, wish="", place="Kebab restaurant")
+    language_model = FirstRecipeLanguageModel()
+    make(language_model)
+
+    with Session(engine) as session:
+        songs = session.scalars(sa.select(SavedPlan)).one().songs
+
+    [room] = map(json.loads, language_model.rooms)
+
+    assert room == MOOD | {"place": "Kebab restaurant", "favourite_styles": []}
+    assert {song.recipe for song in songs} <= set(FITTING_RECIPES)
+    assert {json.loads(text)["place"] for text in language_model.texts} == {"Kebab restaurant"}
+
+
+def test_the_place_of_the_photo_comes_before_the_usual_place() -> None:
+    user = add_user()
+    change_user(user, venue_type="cafe")
+    ask_for_plan(sign_in(user), place="Kebab restaurant")
+    language_model = SampleLanguageModel(*write_songs())
+
+    make(language_model)
+
+    assert json.loads(language_model.rooms[0])["place"] == "Kebab restaurant"
+
+
+@pytest.mark.parametrize(
+    ("answers", "failure"),
+    [
+        (["", ""], "other"),
+        ([LanguageModelRefused()], "other"),
+        ([LanguageModelUnavailable()], "unavailable"),
+    ],
+)
+def test_a_plan_ends_when_nobody_chooses_its_recipes(
+    maker: TestClient, answers: list[str | BaseException], failure: str
+) -> None:
+    ask_for_plan(maker, place="Kebab restaurant")
+    language_model = SampleLanguageModel()
+    language_model.fitting = answers
+
+    make(language_model)
+
+    assert (find_plan().state, find_plan().failure_reason) == ("failed", failure)
+    assert language_model.texts == []
 
 
 class WatchingLanguageModel(SampleLanguageModel):

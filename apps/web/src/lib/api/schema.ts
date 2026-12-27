@@ -1907,6 +1907,8 @@ export interface components {
       length_ms?: number
       /** Mood Name */
       mood_name?: string | null
+      /** Place */
+      place?: string | null
       /** Summary */
       summary?: string | null
       /** Tags */
@@ -1971,6 +1973,8 @@ export interface components {
        * @default 120000
        */
       length_ms?: number
+      /** Place */
+      place?: string | null
       /**
        * Request Id
        * Format: uuid
@@ -2175,6 +2179,8 @@ export interface components {
       length_ms: number
       /** Mood Name */
       mood_name: string | null
+      /** Place */
+      place: string | null
       /** Songs */
       songs: components['schemas']['PlannedSong'][]
       state: components['schemas']['PlanState']
@@ -2344,6 +2350,8 @@ export interface components {
       name: string
       /** New Results */
       new_results: components['schemas']['Activity'][]
+      /** Place */
+      place: string | null
       /** Saved Id */
       saved_id: string | null
       /** Summary */
@@ -2427,6 +2435,8 @@ export interface components {
       id: string
       /** Name */
       name: string
+      /** Place */
+      place: string | null
       source: components['schemas']['MoodSource']
       /** Summary */
       summary: string

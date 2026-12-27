@@ -12,6 +12,7 @@ import { SoundChoices } from '@/components/sound-choices'
 import { StepCard } from '@/components/step-card'
 import { Tags } from '@/components/tags'
 import type { Schema } from '@/lib/api/schema-type'
+import { listRoomTags } from '@/lib/mood'
 import { usualSound, writeSound } from '@/lib/song-sound'
 
 import styles from './mood-result.module.css'
@@ -31,7 +32,7 @@ export function MoodResult({ room, photo, onPlan, onOther }: MoodResultProps) {
   const locale = useLocale()
   const [sound, setSound] = useState(usualSound)
   const { found, chosen } = room
-  const { name, summary, tags } = found
+  const { place, name, summary, tags } = found
   const vocalsTag = vocals(sound.hasVocals ? 'with' : 'without').toLocaleLowerCase(locale)
 
   return (
@@ -50,13 +51,13 @@ export function MoodResult({ room, photo, onPlan, onOther }: MoodResultProps) {
         <p className={styles.summary}>{summary}</p>
       </div>
 
-      <Tags tags={[...tags, vocalsTag]} />
+      <Tags tags={[...listRoomTags(found), vocalsTag]} />
 
       <MainAction>
         <Button
           look="primary"
           onClick={() =>
-            onPlan({ ...chosen, ...writeSound(sound), mood_name: name, summary, tags })
+            onPlan({ ...chosen, ...writeSound(sound), mood_name: name, place, summary, tags })
           }
         >
           <MusicalNoteIcon aria-hidden="true" />

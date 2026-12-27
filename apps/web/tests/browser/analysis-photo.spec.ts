@@ -60,6 +60,7 @@ test('the photo goes away when the user plans songs with the chosen options', as
       texture: -0.5,
       energy: -0.3,
       mood_name: 'Warm calm',
+      place: 'Tea garden',
       summary: 'A small warm room.',
       tags: ['warm', 'wooden'],
       instrumental: false,

@@ -114,7 +114,7 @@ docker compose run --build --rm --user "$(id -u)" --volume ./apps/api/migrations
 
 ## Mood
 
-The language model returns a name of one or two words, a summary, an activity level (`quiet`, `moderate`, `busy`), tags and three scores. The page shows words, not numbers. The instructions for the model are in `photo_prompt.txt` and `words_prompt.txt`.
+The language model returns the kind of place, a name of one or two words, a summary, an activity level (`quiet`, `moderate`, `busy`), tags and three scores. The page shows words, not numbers. The instructions for the model are in `photo_prompt.txt` and `words_prompt.txt`.
 
 | Score | Valence | Texture | Energy |
 | --- | --- | --- | --- |
@@ -124,7 +124,8 @@ The language model returns a name of one or two words, a summary, an activity le
 | 0.3 to 0.5 | Cheerful | Mostly electronic | Lively |
 | 0.6 to 1.0 | Joyful | Electronic | Energetic |
 
-- All three scores choose the recipes of a song. Inside a recipe, valence sets the harmony and energy sets the tempo. This is code in `songs/recipes.py`, and the model does not calculate it.
+- The model finds the kind of place first, for example a kebab restaurant, because the scores follow from it. It is absent when nobody can know it.
+- The place chooses the recipes of a song, not the scores. Inside a recipe, valence sets the harmony and energy sets the tempo. This is code in `songs/recipes.py`, and the model does not calculate it.
 - The closest songs have the smallest distance between the scores.
 
 Automatic mode:
@@ -149,13 +150,14 @@ ElevenLabs makes the songs. `app/clients/music/service.py` has the interface tha
 - The player and the download get the same MP3. A lossless WAV needs the ElevenLabs Pro plan or a larger plan.
 - A user can have three songs that wait or are in work, and make 10 songs each day. The admin can change the second number, and the day starts at midnight in Istanbul. A song that failed or was canceled counts only when it cost money. A deleted song still counts for the day of its request.
 - `add_song` in `songs/service.py` is the only way to a new song. It locks the row of the user with `lock_person`, so that two requests at the same time cannot pass a limit. The deletion of an account takes the same lock before it deletes the songs.
+- Before the songs, `songs/fitting.py` asks the language model which recipes belong in the place, the best first. The question has the photo's place, or the usual place of the person. A plan without any word about a place skips the question, and the scores choose the recipes.
 - A plan asks the language model one question for each of its five songs, all at the same time. Each song is saved when its answer arrives, so a plan in work can already show songs. The person chooses a song when the plan is ready.
 - One song without a good answer leaves the other four, and the log names it. The first refusal of a wish ends the plan at once and without songs. A plan that starts again asks only for the songs that are missing.
 - A planned song uses its saved music prompt. Only a new description needs a new question. The model then gets the planned song too and changes only what the person wants to be different.
 - The model writes two parts for each song. `listener` has the title, the description and the tags for the person. `arrangement` has the music. The question has no title of an earlier or a changed song, because a person can write a name there. Our code compares the titles and tells the model only which of its own titles is used. `songs/arrangement.py` makes the music prompt from it, and a person never sees it.
 - `songs/recipes.json` has the recipes: the tempo, rhythm, harmony, instruments and sound of four or more styles for each genre, and the moods that they fit. `core` has the players that the style needs.
 - Code makes the songs different, because the five questions do not know each other. `songs/recipes.py` gives each new song its own recipe and its own lead instrument, and `songs/directions.py` its own start, turn and end, and its own questions for the title and the description. A hint for a text is a question, because an answer can repeat a hint word for word. A changed song gets none of them.
-- The recipes of the last 20 songs are less likely, and the newest ones the least. Their genres and lead instruments are less likely too. The favourite genres are more likely. With a wish, each song gets one recipe of every genre and can also leave them. Its first recipe is the nearest one of another genre.
+- In a known place, all songs come from the recipes that fit it. Another recipe comes only with a wish. The recipes of the last 20 songs are less likely, and the newest ones the least. Their genres and lead instruments are less likely too. The favourite genres are more likely. With a wish, each song gets one recipe of every genre and can also leave them. Its first recipe is the one that it would get without a wish.
 - `songs/checks.py` compares each answer with the question, for example the recipe, the players, the voice and the number of steps.
 - `songs/prompt.txt` has the instructions and the form of the answer. The step of the tempo, the number of players and the forbidden words come from the code of the checks. Never write a finished song into the instructions, because the model copies it.
 - The language model refuses a wish or a new description with the name of an artist or with harmful text before the work starts.

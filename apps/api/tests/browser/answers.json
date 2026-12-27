@@ -1,11 +1,13 @@
 {
   "room": {
     "tr": {
+      "place": "Mahalle kahvesi",
       "name": "Sıcak huzur",
       "summary": "Ahşap masaları ve sıcak ışığıyla sakin bir kafe.",
       "tags": ["sıcak", "sakin", "ahşap", "sabah"]
     },
     "en": {
+      "place": "Neighbourhood café",
       "name": "Warm calm",
       "summary": "A calm café with wooden tables and warm light.",
       "tags": ["warm", "calm", "wooden", "morning"]

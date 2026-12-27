@@ -22,10 +22,16 @@ export function createWishes(room: RoomMood | undefined): Wishes {
   return { ...start, ...usualSound, words: '' }
 }
 
-function readRoom({ mood_name: name, summary, tags, ...plan }: Schema<'Plan'>): RoomMood | null {
+function readRoom({
+  mood_name: name,
+  place,
+  summary,
+  tags,
+  ...plan
+}: Schema<'Plan'>): RoomMood | null {
   return name === null || summary === null || tags === null
     ? null
-    : { ...pickMood(plan), name, summary, tags }
+    : { ...pickMood(plan), place, name, summary, tags }
 }
 
 export function readWishes(plan: Schema<'Plan'>): Wishes {
@@ -37,6 +43,7 @@ export function writePlan({ mood, room, words, ...sound }: Wishes): Schema<'NewP
     ...mood,
     ...writeSound(sound),
     mood_name: room?.name ?? null,
+    place: room?.place ?? null,
     summary: room?.summary ?? null,
     tags: room?.tags ?? null,
     wish: words.trim(),

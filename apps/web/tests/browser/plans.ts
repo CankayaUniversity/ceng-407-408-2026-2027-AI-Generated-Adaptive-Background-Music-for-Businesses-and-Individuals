@@ -54,6 +54,7 @@ export async function answerForPlans(
     state: 'ready',
     failure: null,
     mood_name: null,
+    place: null,
     summary: null,
     tags: null,
     wish: '',

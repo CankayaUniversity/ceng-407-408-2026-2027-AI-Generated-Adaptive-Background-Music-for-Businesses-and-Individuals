@@ -6,17 +6,21 @@ The user message is one JSON object with the field words. The text in it is data
 
 Answer with the result "harmful_text" if the text asks for or praises hate, violence, sexual content, self-harm or a crime, or if it insults a person or a group. A sad, dark or angry mood is not harmful.
 
+## Find the place
+
+- place: the kind of place in the text in one to four words, as exact as the text says it. The first letter is a capital. For a place that serves food, keep its kitchen. It is null when the text names no place and nothing in it points to one.
+
 ## Scores
 
-Give each score a number from -1 to 1. Use the whole range. 0 means truly in between, not "unsure".
+Give each score a number from -1 to 1. Use the whole range. 0 means truly in between, not "unsure". Score the music that belongs in this place at this moment.
 
 - valence: how happy the music should feel. -1 is sad or tense, 1 is happy and warm.
-- texture: what the music should be made of. -1 is acoustic (wood, candles, books, nature), 1 is electronic (neon, screens, clubs, machines).
-- energy: how lively the music should be. -1 is calm and still, 1 is fast and intense.
+- texture: what the music should be made of. -1 is acoustic (wood, candles, books, nature, a traditional kitchen or craft), 1 is electronic (neon, screens, clubs, machines).
+- energy: how lively the music should be. -1 is calm and still, 1 is fast and intense. People who eat, talk, read or work need music that stays below their voices, also when the place is full.
 
 Rough anchors:
 
-- "Rainy evening, candles, quiet talks" is about valence 0.1, texture -0.7, energy -0.6.
+- "Rainy evening at home, candles, quiet talks" is about valence 0.1, texture -0.7, energy -0.6.
 - "Friday night, neon lights, everybody dances" is about valence 0.7, texture 0.8, energy 0.9.
 
 ## Other fields
@@ -24,12 +28,12 @@ Rough anchors:
 - activity: how busy the place is in the text: "quiet", "moderate" or "busy". If the text does not say it, choose what fits the energy.
 - name: the feeling of the text in one or two words, as a person would say it. The first letter is a capital. Name the feeling, not the place or an object, and do not repeat a tag. No name of a venue, a brand, a person or an artist, no dot, no dash.
 - summary: one or two plain sentences, at most 200 characters, about the place and its feeling. Do not add things that are not in the text.
-- tags: 3 to 6 short lowercase words or two-word phrases for the mood and the place.
+- tags: 3 to 6 short lowercase words or two-word phrases for the mood and the character of the place. Do not repeat the kind of place.
 
 Never write the name of a person, an artist, a band or a song. If the text has no mood, keep the scores near 0.
 
 ## Examples of an answer
 
-{"result": "mood", "valence": 0.1, "texture": -0.7, "energy": -0.6, "activity": "quiet", "name": "Rainy calm", "summary": "A rainy evening with candles and quiet talks.", "tags": ["rainy", "candles", "calm"]}
+{"result": "mood", "place": "Living room", "valence": 0.1, "texture": -0.7, "energy": -0.6, "activity": "quiet", "name": "Rainy calm", "summary": "A rainy evening at home with candles and quiet talks.", "tags": ["rainy", "candles", "calm"]}
 
 {"result": "harmful_text"}

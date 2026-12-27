@@ -17,15 +17,18 @@ from app.plans.models import SavedPlan, SavedPlannedSong
 from app.plans.schemas import SONGS_OF_A_PLAN, PlanState
 from app.songs.arrangement import read_music
 from app.songs.checks import is_used_title
+from app.songs.fitting import find_fitting_recipes
 from app.songs.models import FailureReason, Song, Work
 from app.songs.planning import (
     ERRORS_WITHOUT_A_PLAN,
+    describe_room,
     find_failure_reason,
     make_song_requests,
     plan_song,
     read_recent_songs,
 )
 from app.songs.questions import RecordedLanguageModel
+from app.songs.recipes import RecipeHints
 from app.songs.schemas import RECENT_SONGS, RecentSong, SongPlan, SongRequest
 from app.songs.work import end_interrupted_work
 
@@ -128,13 +131,21 @@ def select_recent_songs(user_id: int) -> sa.Select[Any]:
     )
 
 
-def make_requests(plan: SavedPlan) -> dict[int, SongRequest]:
+def choose_recipes(language_model: LanguageModel, plan: SavedPlan) -> list[str]:
+    with Session(engine) as session:
+        room = describe_room(session, plan.user_id, plan)
+
+    return find_fitting_recipes(language_model, room)
+
+
+def make_requests(plan: SavedPlan, fitting_recipes: Sequence[str]) -> dict[int, SongRequest]:
     planned = sa.select(SavedPlannedSong.number).where(SavedPlannedSong.plan_id == plan.id)
 
     with Session(engine) as session:
         numbers = sorted({*range(1, SONGS_OF_A_PLAN + 1)} - {*session.scalars(planned)})
         recent_songs = read_recent_songs(session, select_recent_songs(plan.user_id))
-        requests = make_song_requests(session, plan.user_id, plan, recent_songs, len(numbers))
+        hints = RecipeHints(recent_songs, fitting_recipes)
+        requests = make_song_requests(session, plan.user_id, plan, hints, len(numbers))
 
     return dict(zip(numbers, requests, strict=True))
 
@@ -171,7 +182,13 @@ def plan_songs(connect_planner: Connect[LanguageModel], plan: SavedPlan) -> list
         return [FailureReason.UNAVAILABLE]
 
     recorded = RecordedLanguageModel(language_model, partial(start_question, plan.id))
-    requests = make_requests(plan)
+
+    try:
+        fitting_recipes = choose_recipes(recorded, plan)
+    except (LanguageModelUnavailable, *ERRORS_WITHOUT_A_PLAN) as error:
+        return [find_failure_reason(error)]
+
+    requests = make_requests(plan, fitting_recipes)
 
     with ThreadPoolExecutor(QUESTIONS_AT_THE_SAME_TIME) as places:
         reasons = places.map(

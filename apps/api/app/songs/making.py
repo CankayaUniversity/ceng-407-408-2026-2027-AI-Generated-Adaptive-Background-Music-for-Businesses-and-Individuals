@@ -32,10 +32,12 @@ from app.core.database import Connect, engine
 from app.songs.arrangement import read_music
 from app.songs.audio import find_length_ms, is_good_audio
 from app.songs.budget import fits_in_budget, round_cost
+from app.songs.fitting import find_fitting_recipes
 from app.songs.lock import lock_song
 from app.songs.models import FailureReason, Song, SongState, Work, WorkError, WorkKind
 from app.songs.planning import (
     ERRORS_WITHOUT_A_PLAN,
+    describe_room,
     find_failure_reason,
     make_change_request,
     make_song_requests,
@@ -43,6 +45,7 @@ from app.songs.planning import (
     read_recent_songs,
 )
 from app.songs.questions import RecordedLanguageModel
+from app.songs.recipes import RecipeHints
 from app.songs.schemas import (
     RECENT_SONGS,
     PresentSong,
@@ -118,20 +121,35 @@ def select_recent_songs(song: Song) -> sa.Select[Any]:
     )
 
 
-def make_request(song: Song) -> SongRequest:
+def request_change(song: Song, new_description: str) -> SongRequest:
+    change = SongChange(
+        present_song=PresentSong.model_validate(song, from_attributes=True),
+        new_description=new_description,
+    )
+
     with Session(engine) as session:
-        if song.new_description is None:
-            recent_songs = read_recent_songs(session, select_recent_songs(song))
-            [request] = make_song_requests(session, song.user_id, song, recent_songs, songs=1)
-
-            return request
-
-        change = SongChange(
-            present_song=PresentSong.model_validate(song, from_attributes=True),
-            new_description=song.new_description,
-        )
-
         return make_change_request(session, song.user_id, song, change)
+
+
+def request_new_song(language_model: LanguageModel, song: Song) -> SongRequest:
+    with Session(engine) as session:
+        room = describe_room(session, song.user_id, song)
+
+    fitting_recipes = find_fitting_recipes(language_model, room)
+
+    with Session(engine) as session:
+        recent_songs = read_recent_songs(session, select_recent_songs(song))
+        hints = RecipeHints(recent_songs, fitting_recipes)
+        [request] = make_song_requests(session, song.user_id, song, hints, songs=1)
+
+    return request
+
+
+def make_request(language_model: LanguageModel, song: Song) -> SongRequest:
+    if song.new_description is None:
+        return request_new_song(language_model, song)
+
+    return request_change(song, song.new_description)
 
 
 def fail_without_music(song_id: int, reason: FailureReason) -> NoReturn:
@@ -174,7 +192,9 @@ def make_prompt(language_model: LanguageModel, song: Song) -> str:
     recorded = RecordedLanguageModel(language_model, partial(start_work, song.id))
 
     try:
-        return plan_song(recorded, make_request(song), partial(save_plan, song.id))
+        request = make_request(recorded, song)
+
+        return plan_song(recorded, request, partial(save_plan, song.id))
     except LanguageModelUnavailable:
         stop_without_language_model(song.id)
     except ERRORS_WITHOUT_A_PLAN as error:

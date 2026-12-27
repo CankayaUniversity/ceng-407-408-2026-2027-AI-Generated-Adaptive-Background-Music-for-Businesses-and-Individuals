@@ -27,7 +27,7 @@ from app.songs.checks import (
 )
 from app.songs.directions import draw_directions
 from app.songs.models import FailureReason, Wishes, copy_wishes
-from app.songs.recipes import draw_recipes
+from app.songs.recipes import RecipeHints, draw_recipes
 from app.songs.schemas import (
     FEWEST_SECTIONS,
     MOST_SECTIONS,
@@ -37,6 +37,7 @@ from app.songs.schemas import (
     RecentSong,
     Refusal,
     RefusalReason,
+    Room,
     SongChange,
     SongPlan,
     SongRequest,
@@ -102,21 +103,29 @@ def describe_work(session: Session, user_id: int, wishes: Wishes) -> dict[str, A
 
     return values | {
         "sections": count_sections(values.pop("length_ms")),
-        "place": session.get_one(User, user_id).venue_type,
+        "place": wishes.place or session.get_one(User, user_id).venue_type,
         "favourite_styles": find_style_words(slugs),
     }
 
 
+def describe_room(session: Session, user_id: int, wishes: Wishes) -> Room:
+    work = describe_work(session, user_id, wishes)
+
+    return Room.model_validate({name: work[name] for name in Room.model_fields})
+
+
 def make_song_requests(
-    session: Session, user_id: int, wishes: Wishes, recent_songs: list[RecentSong], songs: int
+    session: Session, user_id: int, wishes: Wishes, hints: RecipeHints, songs: int
 ) -> list[SongRequest]:
     work = describe_work(session, user_id, wishes)
     mood = Scores(valence=wishes.valence, texture=wishes.texture, energy=wishes.energy)
     genres = find_genres(find_chosen_styles(session, user_id))
-    hands = draw_recipes(mood, wishes.wish, recent_songs, genres, songs)
+    hands = draw_recipes(mood, wishes.wish, genres, hints, songs)
 
     return [
-        SongRequest(**work, recent_songs=recent_songs, recipes=recipes, direction=direction)
+        SongRequest(
+            **work, recent_songs=[*hints.recent_songs], recipes=recipes, direction=direction
+        )
         for recipes, direction in zip(hands, draw_directions(songs), strict=True)
     ]
 

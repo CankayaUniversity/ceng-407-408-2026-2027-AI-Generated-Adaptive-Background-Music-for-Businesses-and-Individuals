@@ -1,5 +1,7 @@
 from collections import Counter
 from collections.abc import Callable, Collection, Sequence
+from dataclasses import dataclass
+from itertools import cycle
 from math import hypot
 from pathlib import Path
 from secrets import SystemRandom
@@ -15,7 +17,9 @@ WEIGHT_OF_ENERGY = 1.5
 WEIGHT_OF_A_FAVOURITE = 0.3
 WEIGHT_OF_A_USED_RECIPE = 0.8
 WEIGHT_OF_A_RECENT_GENRE = 0.08
-WEIGHT_OF_THE_SAME_GENRE = 0.6
+WEIGHT_OF_THE_SAME_GENRE = 0.06
+WEIGHT_OF_A_LOWER_RANK = 0.05
+WEIGHT_OF_ANOTHER_PLACE = 10
 
 TEMPO_PLAY = 3
 
@@ -57,6 +61,12 @@ class Recipe(Input):
     support: Choices
     sound: str
     avoid: Choices
+
+
+@dataclass(frozen=True)
+class RecipeHints:
+    recent_songs: Sequence[RecentSong]
+    fitting_recipes: Sequence[RecipeName]
 
 
 type Measure = Callable[[Recipe], float]
@@ -102,15 +112,20 @@ def measure_freshness(recent_songs: Sequence[RecentSong]) -> dict[str | None, fl
     return {song.recipe: 1 - place / RECENT_SONGS for place, song in reversed(list(from_newest))}
 
 
-def make_measure(
-    mood: Scores, recent_songs: Sequence[RecentSong], favourite_genres: Collection[Genre]
-) -> Measure:
-    songs_of_genre = Counter(song.genre for song in recent_songs)
-    freshness = measure_freshness(recent_songs)
+def make_measure(mood: Scores, favourite_genres: Collection[Genre], hints: RecipeHints) -> Measure:
+    songs_of_genre = Counter(song.genre for song in hints.recent_songs)
+    freshness = measure_freshness(hints.recent_songs)
+    ranks = {name: rank for rank, name in enumerate(hints.fitting_recipes)}
+
+    def measure_fit(recipe: Recipe) -> float:
+        if recipe.name in ranks:
+            return WEIGHT_OF_A_LOWER_RANK * ranks[recipe.name]
+
+        return WEIGHT_OF_ANOTHER_PLACE + measure_distance(recipe, mood)
 
     def measure(recipe: Recipe) -> float:
         return (
-            measure_distance(recipe, mood)
+            measure_fit(recipe)
             + WEIGHT_OF_A_USED_RECIPE * freshness.get(recipe.name, 0)
             + WEIGHT_OF_A_RECENT_GENRE * songs_of_genre[recipe.genre]
             - WEIGHT_OF_A_FAVOURITE * (recipe.genre in favourite_genres)
@@ -147,15 +162,14 @@ def group_by_genre(ranked: Sequence[Recipe]) -> list[list[Recipe]]:
 
 
 def deal_all_genres(measure: Measure, songs: int) -> list[list[Recipe]]:
+    firsts = [recipe for [recipe] in deal_one_recipe_each(measure, songs)]
     mixed = DICE.sample(RECIPES, len(RECIPES))
-    places = list(enumerate(group_by_genre(sorted(mixed, key=measure))))
+    others = [recipe for recipe in sorted(mixed, key=measure) if recipe not in firsts]
+    of_genre = {group[0].genre: cycle(group) for group in group_by_genre([*others, *firsts])}
 
     return [
-        [
-            group[(place - number) % songs % len(group)]
-            for place, group in (*places[number:songs], *places[:number], *places[songs:])
-        ]
-        for number in range(songs)
+        [first, *(next(recipes) for genre, recipes in of_genre.items() if genre is not first.genre)]
+        for first in firsts
     ]
 
 
@@ -191,13 +205,13 @@ def prepare_recipe(recipe: Recipe, mood: Scores, leads: list[str]) -> DrawnRecip
 def draw_recipes(
     mood: Scores,
     wish: str,
-    recent_songs: Sequence[RecentSong],
     favourite_genres: Collection[Genre],
+    hints: RecipeHints,
     songs: int,
 ) -> list[list[DrawnRecipe]]:
-    measure = make_measure(mood, recent_songs, favourite_genres)
+    measure = make_measure(mood, favourite_genres, hints)
     hands = deal_all_genres(measure, songs) if wish else deal_one_recipe_each(measure, songs)
-    dealer = LeadDealer(recent_songs)
+    dealer = LeadDealer(hints.recent_songs)
 
     return [
         [

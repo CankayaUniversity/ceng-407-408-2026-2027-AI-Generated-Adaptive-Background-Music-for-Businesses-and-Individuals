@@ -31,6 +31,7 @@ from tests.songs.samples import (
     add_finished_song,
     add_song,
     answer_with,
+    asks_for_recipes,
     cancel,
     find_song,
     find_work,
@@ -50,7 +51,11 @@ pytestmark = pytest.mark.usefixtures("empty_queue", "music_settings", "large_bud
 class EchoLanguageModel(SampleLanguageModel):
     @override
     def ask_about_text(self, question: Question, text: str) -> str:
-        super().ask_about_text(question, text)
+        answer = super().ask_about_text(question, text)
+
+        if asks_for_recipes(question):
+            return answer
+
         wish = json.loads(text)["wish"]
 
         return answer_with(title=wish, mood=wish)

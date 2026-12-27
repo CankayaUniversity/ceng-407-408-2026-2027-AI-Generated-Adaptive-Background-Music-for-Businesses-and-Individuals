@@ -12,6 +12,7 @@ from app.songs.recipes import (
     RECIPES,
     LeadDealer,
     Recipe,
+    RecipeHints,
     choose_harmony,
     choose_tempo,
     draw_recipes,
@@ -45,10 +46,32 @@ each_recipe = pytest.mark.parametrize("recipe", RECIPES, ids=lambda recipe: reci
 each_room = pytest.mark.parametrize("mood", ROOMS.values(), ids=ROOMS)
 
 
+KEBAB_RESTAURANT = Scores(valence=0.6, texture=0, energy=0.4)
+
+FITTING = [
+    "southeastern Anatolian evening circle",
+    "slow bağlama folk melody",
+    "modern acoustic Anatolian trio",
+    "Thracian clarinet dance",
+    "1970s Anatolian psychedelic groove",
+    "nostalgic Turkish string pop",
+    "Turkish summer pop",
+    "Mediterranean guitar duo",
+    "Aegean zeybek",
+    "Balkan village waltz",
+]
+
+NO_HINTS = RecipeHints(recent_songs=[], fitting_recipes=[])
+
+
 def draw_plan(
-    mood: Scores, recent_songs: Sequence[RecentSong] = (), favourites: Sequence[Genre] = ()
+    mood: Scores,
+    recent_songs: Sequence[RecentSong] = (),
+    favourites: Sequence[Genre] = (),
+    fitting: Sequence[str] = (),
 ) -> list[DrawnRecipe]:
-    hands = draw_recipes(mood, "", recent_songs, favourites, SONGS_OF_A_PLAN)
+    hints = RecipeHints(recent_songs, fitting)
+    hands = draw_recipes(mood, "", favourites, hints, SONGS_OF_A_PLAN)
 
     return [recipe for [recipe] in hands]
 
@@ -60,12 +83,12 @@ def remember(drawn: list[DrawnRecipe]) -> list[RecentSong]:
     ]
 
 
-def draw_plans(mood: Scores, count: int) -> list[list[DrawnRecipe]]:
+def draw_plans(mood: Scores, count: int, fitting: Sequence[str] = ()) -> list[list[DrawnRecipe]]:
     plans: list[list[DrawnRecipe]] = []
     recent_songs: list[RecentSong] = []
 
     for _ in range(count):
-        plan = draw_plan(mood, recent_songs)
+        plan = draw_plan(mood, recent_songs, fitting=fitting)
 
         plans.append(plan)
         recent_songs = [*remember(plan), *recent_songs][:RECENT_SONGS]
@@ -144,6 +167,40 @@ def test_four_plans_in_a_row_visit_many_genres(mood: Scores) -> None:
     assert len(genres) >= 7
 
 
+@pytest.mark.parametrize("mood", CORNERS)
+@pytest.mark.parametrize("favourites", [[], [Genre.ROCK, Genre.HOUSE]])
+def test_a_known_place_gets_only_recipes_that_fit_it(mood: Scores, favourites: list[Genre]) -> None:
+    recent_songs = remember([recipe for plan in draw_plans(mood, 4, FITTING) for recipe in plan])
+    drawn = draw_plan(mood, recent_songs, favourites, FITTING)
+
+    assert {recipe.name for recipe in drawn} <= set(FITTING)
+
+
+def test_the_first_plan_of_a_place_has_its_best_recipe_and_several_genres() -> None:
+    drawn = draw_plan(KEBAB_RESTAURANT, fitting=FITTING)
+
+    assert drawn[0].name == FITTING[0]
+    assert {recipe.name for recipe in drawn} <= set(FITTING[:8])
+    assert 2 <= sum(recipe.genre is Genre.ANATOLIAN for recipe in drawn) <= 4
+
+
+def test_the_second_plan_of_a_place_has_other_recipes_that_fit_it() -> None:
+    first, second = draw_plans(KEBAB_RESTAURANT, 2, FITTING)
+
+    assert {one.name for one in first} | {one.name for one in second} == set(FITTING)
+
+
+def test_each_song_with_a_wish_starts_from_its_own_recipe_of_the_place() -> None:
+    fitting = [name for name in FITTING if RECIPE_OF_NAME[name].genre is Genre.ANATOLIAN]
+    hints = RecipeHints(recent_songs=[], fitting_recipes=fitting)
+    hands = draw_recipes(KEBAB_RESTAURANT, "ud", [], hints, SONGS_OF_A_PLAN)
+    firsts = {hand[0].name for hand in hands}
+
+    assert len(firsts) == SONGS_OF_A_PLAN
+    assert firsts <= set(fitting)
+    assert [len({recipe.genre for recipe in hand}) for hand in hands] == [len(Genre)] * 5
+
+
 def test_a_genre_with_many_recent_songs_waits() -> None:
     jazz = RecentSong(title="Old", genre=Genre.JAZZ, recipe=None, lead=None)
 
@@ -181,7 +238,7 @@ def test_the_mood_sets_the_harmony_and_the_tempo_of_a_drawn_recipe(
 
 
 def test_a_wish_gives_each_song_all_genres_and_another_first_genre() -> None:
-    hands = draw_recipes(CAFE, "ud", [], [], SONGS_OF_A_PLAN)
+    hands = draw_recipes(CAFE, "ud", [], NO_HINTS, SONGS_OF_A_PLAN)
 
     assert [len({recipe.genre for recipe in hand}) for hand in hands] == [len(Genre)] * 5
     assert [len(hand) for hand in hands] == [len(Genre)] * 5
@@ -190,7 +247,7 @@ def test_a_wish_gives_each_song_all_genres_and_another_first_genre() -> None:
 
 @each_room
 def test_the_first_recipe_with_a_wish_fits_the_room(mood: Scores) -> None:
-    hands = draw_recipes(mood, "ud", [], [], SONGS_OF_A_PLAN)
+    hands = draw_recipes(mood, "ud", [], NO_HINTS, SONGS_OF_A_PLAN)
 
     assert max(measure_distance(RECIPE_OF_NAME[hand[0].name], mood) for hand in hands) < 0.3
 
@@ -206,14 +263,14 @@ def test_a_player_in_the_rhythm_does_not_only_lead(recipe: Recipe) -> None:
 @pytest.mark.parametrize("genre", Genre)
 def test_a_wish_for_one_genre_gives_different_recipes_of_it(genre: Genre) -> None:
     recipes = sum(recipe.genre is genre for recipe in RECIPES)
-    hands = draw_recipes(CAFE, "one genre", [], [], SONGS_OF_A_PLAN)
+    hands = draw_recipes(CAFE, "one genre", [], NO_HINTS, SONGS_OF_A_PLAN)
     names = {recipe.name for hand in hands for recipe in hand if recipe.genre is genre}
 
     assert len(names) == min(recipes, SONGS_OF_A_PLAN)
 
 
 def test_a_wish_sees_all_lead_instruments() -> None:
-    [hand] = draw_recipes(CAFE, "ud", [], [], 1)
+    [hand] = draw_recipes(CAFE, "ud", [], NO_HINTS, 1)
 
     assert all(sorted(one.leads) == sorted(RECIPE_OF_NAME[one.name].leads) for one in hand)
 
