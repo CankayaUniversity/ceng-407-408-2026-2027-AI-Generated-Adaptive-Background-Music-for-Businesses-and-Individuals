@@ -34,7 +34,7 @@ export function createRoomFollower() {
 
     if (reading.level !== last?.level) {
       unanswered = reading
-      showRoom(reading, 'other')
+      showRoom(reading)
     }
 
     last = reading

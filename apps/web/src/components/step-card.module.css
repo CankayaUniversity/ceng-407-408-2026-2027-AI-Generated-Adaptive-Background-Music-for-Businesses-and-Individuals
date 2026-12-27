@@ -1,0 +1,10 @@
+.card {
+  composes: surface from './card.module.css';
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  width: 100%;
+  max-width: var(--width-step);
+  margin-inline: auto;
+  padding: 1.25rem;
+}

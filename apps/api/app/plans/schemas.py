@@ -5,7 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel
 
 from app.core.schemas import Input
-from app.moods.schemas import Scores
+from app.moods.schemas import MoodName, Scores
 from app.songs.models import FailureReason
 from app.songs.schemas import Description, Genre, SongWishes, Title
 from app.songs.statuses import SongStatus
@@ -20,7 +20,7 @@ class PlanState(StrEnum):
 
 
 class NewPlan(SongWishes):
-    pass
+    mood_name: MoodName | None = None
 
 
 class ChosenSong(Input):
@@ -44,6 +44,7 @@ class Plan(Scores):
     state: PlanState
     failure: FailureReason | None
     wish: str
+    mood_name: str | None
     summary: str | None
     tags: list[str] | None
     instrumental: bool

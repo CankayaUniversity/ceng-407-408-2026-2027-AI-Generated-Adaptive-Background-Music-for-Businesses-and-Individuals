@@ -1,12 +1,13 @@
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './english'
+import { openOptions } from './options'
 import { stateOf } from './people'
 import { openMoodPage, quietRoom } from './rooms'
 
 test.use({ storageState: stateOf('ece') })
 
-const busy = { ...quietRoom, summary: 'A full loud room.', activity: 'busy' }
+const busy = { ...quietRoom, name: 'Loud joy', summary: 'A full loud room.', activity: 'busy' }
 
 async function startAutomaticMode(page: Page, readings: object[] = [quietRoom]) {
   const photos = { sent: 0, addresses: new Array<string>() }
@@ -46,15 +47,19 @@ test('automatic mode takes a new photo after each interval until it stops', asyn
 test('a choice of the user stops automatic mode', async ({ page }) => {
   await startAutomaticMode(page)
 
+  await openOptions(page)
   await page.getByRole('slider').first().fill('1')
+  await page.keyboard.press('Escape')
 
-  await expect(page.getByRole('button', { name: 'Start automatic mode' })).toBeVisible()
+  await expect(page.getByText('Automatic mode is on.')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Show another room' })).toBeVisible()
 })
 
 test('automatic mode is off after the camera stops', async ({ page }) => {
   await startAutomaticMode(page)
 
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
+  await page.getByRole('button', { name: 'Show another room' }).click()
   await page.getByRole('button', { name: 'Start camera' }).click()
 
   await expect(page.getByRole('button', { name: 'Start automatic mode' })).toBeVisible()

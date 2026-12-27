@@ -18,6 +18,7 @@ MOOD = {
     "texture": -0.6,
     "energy": -0.3,
     "activity": "quiet",
+    "name": "Warm calm",
     "summary": "A small cafe with warm light.",
     "tags": ["warm", "calm"],
 }

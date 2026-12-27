@@ -6,7 +6,6 @@ import { Cover } from '@/components/cover'
 import { IconButton } from '@/components/icon-button'
 import type { Schema } from '@/lib/api/schema-type'
 import { useTimeTexts } from '@/lib/use-time-texts'
-import { useMoodWords } from '@/lib/use-mood-words'
 
 import styles from './mood-row.module.css'
 
@@ -19,28 +18,25 @@ type MoodRowProps = {
 export function MoodRow({ mood, onUse, onDelete }: MoodRowProps) {
   const text = useTranslations('mood.earlier')
   const { writeMoment } = useTimeTexts()
-  const words = useMoodWords(mood).map(({ word }) => word)
 
   return (
     <li className={styles.row}>
       <Cover mood={mood} />
 
       <div>
+        <p className={styles.name}>{mood.name}</p>
+
         <p className={styles.summary}>{mood.summary}</p>
 
-        <p className={styles.details}>{[writeMoment(mood.created_at), ...words].join(' · ')}</p>
+        <p className={styles.time}>{writeMoment(mood.created_at)}</p>
       </div>
 
       <div className={styles.actions}>
-        <Button aria-label={`${text('use')}: ${mood.summary}`} onClick={onUse}>
+        <Button aria-label={`${text('use')}: ${mood.name}`} onClick={onUse}>
           {text('use')}
         </Button>
 
-        <IconButton
-          label={`${text('delete')}: ${mood.summary}`}
-          Icon={TrashIcon}
-          onClick={onDelete}
-        />
+        <IconButton label={`${text('delete')}: ${mood.name}`} Icon={TrashIcon} onClick={onDelete} />
       </div>
     </li>
   )

@@ -70,6 +70,8 @@
   --space-above-tabs: calc(4.75rem + env(safe-area-inset-bottom));
   --space-above-player: calc(9.25rem + env(safe-area-inset-bottom));
 
+  --width-step: 34rem;
+
   --radius-card: 0.75rem;
   --radius-control: 0.625rem;
 

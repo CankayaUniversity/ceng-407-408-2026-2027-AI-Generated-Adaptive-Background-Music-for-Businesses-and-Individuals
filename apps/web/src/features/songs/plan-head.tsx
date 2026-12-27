@@ -1,42 +1,39 @@
-import { ArrowPathIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/components/button'
-import { SoftChange } from '@/components/soft-change'
+import { Cover } from '@/components/cover'
 import type { Schema } from '@/lib/api/schema-type'
+import { readSound } from '@/lib/song-sound'
 
-import { FirstSong } from './first-song'
 import styles from './plan-head.module.css'
-import { findStage } from './song-stage'
-import { useFirstSong } from './use-first-song'
+import { usePlanName } from './use-plan-name'
 
 type PlanHeadProps = {
-  songs: readonly Schema<'PlannedSong'>[]
-  onPlanAgain: () => void
+  plan: Schema<'Plan'>
+  count: number
+  onChange: () => void
 }
 
-export function PlanHead({ songs, onPlanAgain }: PlanHeadProps) {
+export function PlanHead({ plan, count, onChange }: PlanHeadProps) {
   const text = useTranslations('plan')
-  const stages = songs.map((song) => findStage(song).name)
-  const ready = stages.filter((name) => name === 'ready').length
-  const isFirstSong = useFirstSong(ready)
-  const isMaking = stages.some((name) => name === 'waiting' || name === 'working')
 
   return (
-    <div className={styles.head}>
-      <div className={styles.notes} role="status">
-        <SoftChange name={isFirstSong ? 'first song' : 'songs'}>
-          {isFirstSong ? <FirstSong /> : <p>{text('ready', { ready, count: songs.length })}</p>}
-        </SoftChange>
-
-        {isMaking && <p>{text('goesOn')}</p>}
+    <header className={styles.head}>
+      <div className={styles.cover}>
+        <Cover mood={plan} />
       </div>
 
-      <Button look="quiet" onClick={onPlanAgain}>
-        <ArrowPathIcon aria-hidden="true" />
+      <div className={styles.texts}>
+        <h2 className={styles.name}>{usePlanName(plan)}</h2>
 
-        {text('again')}
+        <p className={styles.details}>
+          {text('details', { count, minutes: readSound(plan).length })}
+        </p>
+      </div>
+
+      <Button look="quiet" onClick={onChange}>
+        {text('change')}
       </Button>
-    </div>
+    </header>
   )
 }

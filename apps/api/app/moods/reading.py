@@ -33,7 +33,7 @@ class UnreadableMood(AppError):
 def write_instructions(prompt: Path, language: Language, answer: dict[str, Any]) -> str:
     return (
         f"{prompt.read_text(encoding='utf-8')}\n"
-        f"Write the summary and the tags in {language.english_name}.\n"
+        f"Write the name, the summary and the tags in {language.english_name}.\n"
         f"{describe_answer(answer)}"
     )
 

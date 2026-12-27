@@ -1,10 +1,13 @@
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 import { test } from './english'
 import { stateOf } from './people'
 import { openMoodPage } from './rooms'
 
 test.use({ storageState: stateOf('ece') })
+
+const statusWith = (page: Page, words: string) =>
+  page.getByRole('main').getByRole('status').filter({ hasText: words })
 
 test.beforeEach(async ({ page }) => {
   await openMoodPage(page)
@@ -64,7 +67,7 @@ for (const [error, help] of [
 
     await page.getByRole('button', { name: 'Start camera' }).click()
 
-    await expect(page.getByRole('main').getByRole('status')).toContainText(help)
+    await expect(statusWith(page, help)).toBeVisible()
   })
 }
 
@@ -74,7 +77,7 @@ test('an unknown error shows help and stays visible for the team', async ({ page
   await page.evaluate(() => Object.defineProperty(navigator, 'mediaDevices', { value: undefined }))
   await page.getByRole('button', { name: 'Start camera' }).click()
 
-  await expect(page.getByRole('main').getByRole('status')).toContainText('does not start')
+  await expect(statusWith(page, 'does not start')).toBeVisible()
 
   expect((await reported).name).toBe('TypeError')
 })
@@ -88,7 +91,7 @@ test('the page says when the camera disappears', async ({ page }) => {
     }
   })
 
-  await expect(page.getByRole('main').getByRole('status')).toContainText('The camera stopped.')
+  await expect(statusWith(page, 'The camera stopped.')).toBeVisible()
 })
 
 test('the page says when the browser cannot make the photo', async ({ page }) => {
@@ -99,7 +102,7 @@ test('the page says when the browser cannot make the photo', async ({ page }) =>
   await page.getByRole('button', { name: 'Start camera' }).click()
   await page.getByRole('button', { name: 'Take photo' }).click()
 
-  await expect(page.getByRole('main').getByRole('status')).toContainText('does not start')
+  await expect(statusWith(page, 'does not start')).toBeVisible()
 })
 
 test('the camera stops when the user leaves before it starts', async ({ page }) => {

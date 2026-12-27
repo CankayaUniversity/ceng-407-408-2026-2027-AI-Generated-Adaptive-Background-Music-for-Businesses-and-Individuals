@@ -1,0 +1,59 @@
+import { expect } from '@playwright/test'
+
+import { test } from './english'
+import { openOptions } from './options'
+import { stateOf } from './people'
+import { answerForRooms } from './rooms'
+
+test.use({ storageState: stateOf('ece') })
+
+test('a mood bar shows a word from red to green and no number', async ({ page }) => {
+  await answerForRooms(page)
+  await page.goto('/create')
+
+  const card = await openOptions(page)
+  const valence = page.getByRole('slider', { name: 'Valence' })
+
+  const word = (name: string) => card.getByText(name, { exact: true }).first()
+
+  await expect(valence).toHaveAttribute('aria-valuetext', 'Neutral')
+
+  await expect(async () => {
+    await valence.fill('0')
+    await valence.fill('-1')
+    await expect(valence).toHaveAttribute('aria-valuetext', 'Sad', { timeout: 1000 })
+  }).toPass()
+
+  await expect(word('Sad')).toHaveCSS('color', 'rgb(198, 40, 40)')
+
+  await valence.fill('1')
+  await expect(word('Joyful')).toHaveCSS('color', 'rgb(21, 122, 60)')
+
+  await expect(card).not.toContainText(/\d[.,]\d|→|—/)
+})
+
+test('a starting point moves the three bars', async ({ page }) => {
+  await answerForRooms(page)
+  await page.goto('/create')
+
+  const tile = page.getByRole('button', { name: 'Lunch rush' })
+
+  await tile.click()
+  await expect(tile).toHaveAttribute('aria-pressed', 'true')
+  await openOptions(page)
+
+  await expect(page.getByRole('slider', { name: 'Valence' })).toHaveAttribute(
+    'aria-valuetext',
+    'Joyful',
+  )
+
+  await expect(page.getByRole('slider', { name: 'Energy' })).toHaveAttribute(
+    'aria-valuetext',
+    'Energetic',
+  )
+
+  await expect(page.getByRole('slider', { name: 'Texture' })).toHaveAttribute(
+    'aria-valuetext',
+    'Mixed',
+  )
+})

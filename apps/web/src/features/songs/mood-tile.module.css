@@ -1,0 +1,72 @@
+.tile {
+  composes: press from '../../components/press.module.css';
+  display: grid;
+  gap: 0.5rem;
+  align-content: center;
+  justify-items: center;
+  min-width: 0;
+  min-height: 6.5rem;
+  padding: 0.75rem 0.125rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.tile[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.tile:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.accent {
+  color: var(--color-accent);
+}
+
+.yellow {
+  color: var(--color-mood-3);
+}
+
+.orange {
+  color: var(--color-mood-2);
+}
+
+.red {
+  color: var(--color-mood-1);
+}
+
+.blue {
+  color: var(--color-wave-sky);
+}
+
+.green {
+  color: var(--color-mood-5);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover:not(:disabled) {
+    background: var(--color-fill);
+  }
+}

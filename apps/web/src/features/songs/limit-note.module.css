@@ -1,0 +1,6 @@
+.note {
+  min-height: 1.25rem;
+  color: var(--color-text-soft);
+  text-align: center;
+  text-wrap: balance;
+}
