@@ -1,5 +1,3 @@
-import styles from './logo.module.css'
-
 const letters = [
   'M636 262H780L632 433H778',
   'M820 371a69 67 0 1 0 138 0a69 67 0 1 0-138 0',
@@ -10,12 +8,19 @@ const letters = [
   'M1627 371a69 67 0 1 0 138 0a69 67 0 1 0-138 0',
 ]
 
-export function LogoWord() {
+export function drawLogoWord() {
   return (
-    <>
-      <path className={styles.word} d={letters.join('')} />
+    <g>
+      <path
+        d={letters.join('')}
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="43"
+      />
 
-      <circle className={styles.dot} cx="1568" cy="245" r="31" />
-    </>
+      <circle cx="1568" cy="245" r="31" fill="currentColor" />
+    </g>
   )
 }

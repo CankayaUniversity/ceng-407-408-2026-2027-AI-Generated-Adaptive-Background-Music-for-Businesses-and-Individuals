@@ -2,16 +2,5 @@
   display: block;
   width: auto;
   height: clamp(1.25rem, 6vw, 1.75rem);
-}
-
-.word {
-  fill: none;
-  stroke: var(--color-brand);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 43;
-}
-
-.dot {
-  fill: var(--color-brand);
+  color: var(--color-brand);
 }
