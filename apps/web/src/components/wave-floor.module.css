@@ -1,7 +1,8 @@
 .floor {
   position: absolute;
-  bottom: 0;
+  bottom: var(--floor-offset, 0px);
   left: 0;
+  overflow: visible;
   width: 100%;
   height: clamp(7rem, 22vh, 13rem);
 }

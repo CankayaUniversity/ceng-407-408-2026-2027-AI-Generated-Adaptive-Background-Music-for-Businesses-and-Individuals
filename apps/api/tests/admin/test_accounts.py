@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -15,6 +16,7 @@ from app.songs.models import SongState
 from app.users.models import User
 from app.users.schemas import Role
 from tests.admin.samples import find_actions
+from tests.playlists.samples import add_playlist
 from tests.reports.samples import add_report, add_song_report, find_news, find_report
 from tests.samples import (
     WORDS_TO_LOG_IN,
@@ -64,8 +66,27 @@ def test_the_list_shows_each_account(admin: User, user: User) -> None:
         "block_reason": None,
         "created_at": newest["created_at"],
         "song_count": 2,
+        "hidden_count": 0,
     }
     assert (oldest["name"], oldest["role"], oldest["song_count"]) == ("Ada Aksoy", "admin", 0)
+
+
+def test_the_list_counts_what_moderators_have_hidden(
+    admin: User, user: User, other_user: User
+) -> None:
+    now = datetime.now(UTC)
+    add_ready_song(user, hidden_at=now)
+    add_playlist(user, hidden_at=now)
+    add_playlist(user)
+    add_ready_song(other_user)
+
+    accounts = sign_in(admin).get(ACCOUNTS).json()["items"]
+
+    assert {account["name"]: account["hidden_count"] for account in accounts} == {
+        user.name: 2,
+        other_user.name: 0,
+        admin.name: 0,
+    }
 
 
 def test_the_search_looks_at_name_username_and_email(
@@ -147,7 +168,7 @@ def test_a_block_decides_the_open_reports_about_the_person(
 
     assert find_report(about_person.public_id).decision == "hide"
     assert find_report(about_song.public_id).decision is None
-    assert find_news(other_user) == [("report_decided", None, None)]
+    assert find_news(other_user) == [("report_accepted", None, None)]
 
 
 def test_an_admin_deletes_an_account_with_its_songs_and_files(

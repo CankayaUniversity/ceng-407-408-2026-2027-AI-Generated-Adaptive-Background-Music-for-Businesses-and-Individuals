@@ -15,12 +15,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <PageHeader title={text('home.title', { name })} description={text('home.description')}>
-        <ButtonLink href="/mood" look="primary">
-          {text('shared.analyzeMood')}
+      <PageHeader title={text('home.title', { name })}>
+        <ButtonLink href="/create" look="primary">
+          {text('pages.create')}
         </ButtonLink>
-
-        <ButtonLink href="/create">{text('pages.create')}</ButtonLink>
       </PageHeader>
 
       <HomeContent />

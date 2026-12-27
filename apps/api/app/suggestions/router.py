@@ -9,6 +9,7 @@ from app.core.database import DatabaseSession
 from app.core.limits import Limit
 from app.moods.schemas import Scores
 from app.songs.cards import SongCard
+from app.songs.details import SongSummary
 from app.suggestions import home, service
 from app.suggestions.schemas import Home
 from app.users.models import User
@@ -30,7 +31,7 @@ def list_similar_songs(
     viewer: Annotated[User | None, Depends(visitor(SIMILAR_SONGS_LIMIT))],
     session: DatabaseSession,
     song_id: UUID,
-) -> list[SongCard]:
+) -> list[SongSummary]:
     return service.list_similar_songs(session, viewer, song_id)
 
 

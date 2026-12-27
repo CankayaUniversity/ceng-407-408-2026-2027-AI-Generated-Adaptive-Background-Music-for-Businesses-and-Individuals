@@ -1,0 +1,7 @@
+.panel {
+  composes: panel from './popup.module.css';
+  width: 21rem;
+  max-width: var(--available-width);
+  padding: 0.75rem;
+  border-radius: 1rem;
+}

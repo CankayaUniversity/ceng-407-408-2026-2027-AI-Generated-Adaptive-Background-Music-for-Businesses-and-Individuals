@@ -12,7 +12,7 @@ export function PlaylistCard({ playlist }: { playlist: Schema<'PlaylistCard'> })
 
   return (
     <Link className={styles.card} href={writePlaylistAddress(playlist.id)}>
-      <PlaylistCover moods={playlist.covers} />
+      <PlaylistCover songs={playlist.covers} />
 
       <p className={styles.title}>{playlist.title}</p>
 

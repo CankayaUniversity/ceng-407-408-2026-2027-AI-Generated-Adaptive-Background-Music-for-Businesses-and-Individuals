@@ -18,6 +18,7 @@ export function VolumeControl() {
     <div className={styles.volume}>
       <IconButton
         label={text(volume === 0 ? 'unmute' : 'mute')}
+        look="player"
         Icon={volume === 0 ? SpeakerXMarkIcon : SpeakerWaveIcon}
         onClick={toggleMute}
       />

@@ -6,7 +6,6 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.core.errors import NotFound
-from app.moods.schemas import Scores
 from app.playlists.contents import (
     is_own_playlist,
     is_shown_in_playlist,
@@ -14,9 +13,9 @@ from app.playlists.contents import (
 )
 from app.playlists.models import Playlist, PlaylistSave, PlaylistSong
 from app.playlists.schemas import PlaylistCard, PlaylistDetails, PlaylistEntry
-from app.songs.cards import make_song_cards
+from app.songs.cards import CoverSong, make_song_cards
 from app.songs.models import Song
-from app.songs.schemas import Visibility
+from app.songs.schemas import Genre, Visibility
 from app.users.models import User
 from app.users.schemas import Maker
 from app.users.service import find_makers, make_maker
@@ -28,7 +27,7 @@ SONGS_ON_A_COVER = 4
 class PlaylistContents:
     song_count: int
     length_ms: int
-    covers: list[Scores] = field(default_factory=list)
+    covers: list[CoverSong] = field(default_factory=list)
 
 
 def is_free_to_show() -> sa.ColumnElement[bool]:
@@ -89,7 +88,7 @@ def find_saved_playlists(
 
 def select_first_songs(
     playlist_ids: Collection[int], viewer: User | None
-) -> sa.Select[int, int, int, float, float, float]:
+) -> sa.Select[int, int, int, UUID, Genre | None, float, float, float]:
     in_playlist = PlaylistSong.playlist_id
     place = sa.func.row_number().over(partition_by=in_playlist, order_by=PlaylistSong.position)
 
@@ -100,6 +99,8 @@ def select_first_songs(
             place.label("place"),
             sa.func.count().over(partition_by=in_playlist).label("song_count"),
             sa.func.sum(Song.real_length_ms).over(partition_by=in_playlist).label("length_ms"),
+            Song.public_id,
+            Song.genre,
             Song.valence,
             Song.texture,
             Song.energy,
@@ -114,6 +115,8 @@ def select_first_songs(
             songs.playlist_id,
             songs.song_count,
             songs.length_ms,
+            songs.public_id,
+            songs.genre,
             songs.valence,
             songs.texture,
             songs.energy,
@@ -129,11 +132,21 @@ def find_contents(
     found: dict[int, PlaylistContents] = {}
 
     for song in session.execute(select_first_songs(playlist_ids, viewer)):
-        playlist_id, song_count, length_ms, valence, texture, energy = song
+        playlist_id, song_count, length_ms, public_id, genre, valence, texture, energy = song
 
         contents = found.setdefault(playlist_id, PlaylistContents(song_count, length_ms))
 
-        contents.covers.append(Scores(valence=valence, texture=texture, energy=energy))
+        contents.covers.append(
+            CoverSong.model_validate(
+                {
+                    "id": public_id,
+                    "genre": genre,
+                    "valence": valence,
+                    "texture": texture,
+                    "energy": energy,
+                }
+            )
+        )
 
     return found
 

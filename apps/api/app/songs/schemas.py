@@ -6,7 +6,7 @@ from pydantic import Field
 
 from app.core.language import Language
 from app.core.schemas import Input, text
-from app.moods.schemas import Scores, Summary, Tags
+from app.moods.schemas import PlaceName, Scores, Summary, Tags
 
 SHORTEST_SONG_MS = 30_000
 LONGEST_SONG_MS = 300_000
@@ -60,6 +60,7 @@ class Genre(StrEnum):
 
 
 class SongWishes(Scores, Input):
+    place: PlaceName | None = None
     summary: Summary | None = None
     tags: Tags | None = None
 
@@ -122,16 +123,19 @@ class Direction(Input):
     view: str
 
 
-class SongRequest(Scores, Input):
+class Room(Scores, Input):
+    place: PlaceName | None
     summary: Summary | None
     tags: Tags | None
-    place: str | None
 
+    favourite_styles: list[str]
+
+
+class SongRequest(Room):
     wish: Annotated[str, text(LONGEST_DESCRIPTION, 0)]
     instrumental: bool
 
     title_language: Language
-    favourite_styles: list[str]
 
     recipes: list[DrawnRecipe]
     sections: Sections

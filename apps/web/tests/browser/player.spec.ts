@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 
 import { expectAccessWhenStill } from './access'
 import { answerForSongs, test } from './listener'
+import { songs } from './visitors'
 
 function findPlayer(page: Page) {
   return page.getByRole('region', { name: 'Player' })
@@ -25,9 +26,14 @@ test('a song plays and stays on the next page', async ({ page }) => {
   await player.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Help', exact: true }).filter({ visible: true }).click()
+  const title = 'Pencere Kenarı'
+  const song = page.getByRole('main').getByRole('link', { name: title, exact: true })
 
-  await expect(page).toHaveURL('/help')
+  await expect(song).toHaveAttribute('href', songs.public)
+  await song.click()
+
+  await expect(page).toHaveURL(songs.public)
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible()
   await expect(player.getByText('First light')).toBeVisible()
 })
@@ -121,6 +127,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`the bar and the full screen are accessible in ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     await expect(findPlayer(page)).toBeVisible()
+    await expect(findPlayer(page)).toHaveCSS('opacity', '1')
 
     await expectAccessWhenStill(page)
 

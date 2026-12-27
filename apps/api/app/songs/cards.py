@@ -14,11 +14,14 @@ from app.users.schemas import Maker
 from app.users.service import find_makers
 
 
-class SongCard(Scores):
+class CoverSong(Scores):
     id: UUID
+    genre: Genre
+
+
+class SongCard(CoverSong):
     title: str
     maker: Maker
-    genre: Genre
     length_ms: int
     visibility: Visibility
     is_mine: bool

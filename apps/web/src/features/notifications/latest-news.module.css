@@ -1,0 +1,51 @@
+.news {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.5rem 0;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.all {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.list {
+  max-height: min(28rem, 60dvh);
+  padding: 0 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.empty {
+  padding: 1.5rem 0;
+  color: var(--color-text-soft);
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .all:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}

@@ -125,6 +125,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/admin/door': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Change Door */
+    post: operations['change_door']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/admin/invitations': {
     parameters: {
       query?: never
@@ -568,7 +585,8 @@ export interface paths {
     get: operations['list_notifications']
     put?: never
     post?: never
-    delete?: never
+    /** Clear Notifications */
+    delete: operations['clear_notifications']
     options?: never
     head?: never
     patch?: never
@@ -1284,6 +1302,8 @@ export interface components {
       created_at: string
       /** Email */
       email: string
+      /** Hidden Count */
+      hidden_count: number
       /**
        * Id
        * Format: uuid
@@ -1339,6 +1359,7 @@ export interface components {
     }
     /** ChangedMe */
     ChangedMe: {
+      accepted_terms?: components['schemas']['TermsVersion'] | null
       /** Bio */
       bio?: string | null
       /** Favourite Styles */
@@ -1453,6 +1474,21 @@ export interface components {
       /** Works */
       works: boolean
     }
+    /** CoverSong */
+    CoverSong: {
+      /** Energy */
+      energy: number
+      genre: components['schemas']['Genre']
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Texture */
+      texture: number
+      /** Valence */
+      valence: number
+    }
     /** Credentials */
     Credentials: {
       /** Email */
@@ -1512,6 +1548,11 @@ export interface components {
       last_used_at: string
       /** System */
       system: string | null
+    }
+    /** Door */
+    Door: {
+      /** Word */
+      word: string
     }
     /** EmailAddress */
     EmailAddress: {
@@ -1659,12 +1700,16 @@ export interface components {
     }
     /** Me */
     Me: {
+      /** Admin Door */
+      admin_door: string | null
       /** Bio */
       bio: string
       /** Email */
       email: string
       /** Favourite Styles */
       favourite_styles: string[]
+      /** Has Accepted Terms */
+      has_accepted_terms: boolean
       /** Has Finished Onboarding */
       has_finished_onboarding: boolean
       /**
@@ -1722,11 +1767,9 @@ export interface components {
     }
     /** NewAccount */
     NewAccount: {
-      /**
-       * Accepts Terms
-       * @constant
-       */
-      accepts_terms: true
+      accepted_terms?: components['schemas']['TermsVersion'] | null
+      /** Accepts Terms */
+      accepts_terms?: true | null
       /**
        * Is Adult
        * @constant
@@ -1864,6 +1907,8 @@ export interface components {
       length_ms?: number
       /** Mood Name */
       mood_name?: string | null
+      /** Place */
+      place?: string | null
       /** Summary */
       summary?: string | null
       /** Tags */
@@ -1928,6 +1973,8 @@ export interface components {
        * @default 120000
        */
       length_ms?: number
+      /** Place */
+      place?: string | null
       /**
        * Request Id
        * Format: uuid
@@ -1976,7 +2023,16 @@ export interface components {
      * @enum {string}
      */
     NotificationKind:
-      'song_ready' | 'song_failed' | 'new_follower' | 'playlist_copied' | 'report_decided'
+      | 'song_ready'
+      | 'song_failed'
+      | 'new_follower'
+      | 'playlist_copied'
+      | 'report_decided'
+      | 'report_accepted'
+      | 'report_refused'
+      | 'content_hidden'
+      | 'content_shown'
+      | 'question_read'
     /** OpenAiFormatSettings */
     OpenAiFormatSettings: {
       /** Address */
@@ -2123,6 +2179,8 @@ export interface components {
       length_ms: number
       /** Mood Name */
       mood_name: string | null
+      /** Place */
+      place: string | null
       /** Songs */
       songs: components['schemas']['PlannedSong'][]
       state: components['schemas']['PlanState']
@@ -2174,7 +2232,7 @@ export interface components {
     /** PlaylistCard */
     PlaylistCard: {
       /** Covers */
-      covers: components['schemas']['Scores'][]
+      covers: components['schemas']['CoverSong'][]
       /**
        * Id
        * Format: uuid
@@ -2196,7 +2254,7 @@ export interface components {
     /** PlaylistDetails */
     PlaylistDetails: {
       /** Covers */
-      covers: components['schemas']['Scores'][]
+      covers: components['schemas']['CoverSong'][]
       /** Description */
       description: string
       /** Entries */
@@ -2292,6 +2350,8 @@ export interface components {
       name: string
       /** New Results */
       new_results: components['schemas']['Activity'][]
+      /** Place */
+      place: string | null
       /** Saved Id */
       saved_id: string | null
       /** Summary */
@@ -2331,7 +2391,7 @@ export interface components {
      * ReportDecision
      * @enum {string}
      */
-    ReportDecision: 'keep' | 'hide'
+    ReportDecision: 'keep' | 'hide' | 'show'
     /**
      * ReportKind
      * @enum {string}
@@ -2375,6 +2435,8 @@ export interface components {
       id: string
       /** Name */
       name: string
+      /** Place */
+      place: string | null
       source: components['schemas']['MoodSource']
       /** Summary */
       summary: string
@@ -2395,15 +2457,6 @@ export interface components {
       /** Last Four */
       last_four: string
       settings: components['schemas']['ProviderSettings']
-    }
-    /** Scores */
-    Scores: {
-      /** Energy */
-      energy: number
-      /** Texture */
-      texture: number
-      /** Valence */
-      valence: number
     }
     /** SearchResults */
     SearchResults: {
@@ -2542,6 +2595,7 @@ export interface components {
       /** Energy */
       energy: number
       failure: components['schemas']['FailureReason'] | null
+      genre: components['schemas']['Genre'] | null
       /**
        * Id
        * Format: uuid
@@ -2560,6 +2614,38 @@ export interface components {
       /** Valence */
       valence: number
     }
+    /** SongSummary */
+    SongSummary: {
+      /** Energy */
+      energy: number
+      genre: components['schemas']['Genre']
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Is Liked */
+      is_liked: boolean
+      /** Is Mine */
+      is_mine: boolean
+      /** Length Ms */
+      length_ms: number
+      /**
+       * Made At
+       * Format: date-time
+       */
+      made_at: string
+      maker: components['schemas']['Maker']
+      /** Play Count */
+      play_count: number
+      /** Texture */
+      texture: number
+      /** Title */
+      title: string
+      /** Valence */
+      valence: number
+      visibility: components['schemas']['Visibility']
+    }
     /** Style */
     Style: {
       kind: components['schemas']['StyleKind']
@@ -2573,6 +2659,11 @@ export interface components {
      * @enum {string}
      */
     StyleKind: 'genre' | 'artist'
+    /**
+     * TermsVersion
+     * @enum {string}
+     */
+    TermsVersion: '2026-12-25'
     /** UsernameAnswer */
     UsernameAnswer: {
       /** Is Free */
@@ -2887,6 +2978,35 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Dashboard']
+        }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  change_door: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Door']
         }
       }
       /** @description Default Response */
@@ -3893,6 +4013,35 @@ export interface operations {
         content: {
           'application/json': components['schemas']['Page_Notification_']
         }
+      }
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorAnswer']
+        }
+      }
+    }
+  }
+  clear_notifications: {
+    parameters: {
+      query: {
+        until: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
       /** @description Default Response */
       default: {
@@ -5016,7 +5165,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['SongCard'][]
+          'application/json': components['schemas']['SongSummary'][]
         }
       }
       /** @description Default Response */

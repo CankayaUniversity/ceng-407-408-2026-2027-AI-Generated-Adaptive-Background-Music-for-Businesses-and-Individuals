@@ -45,6 +45,7 @@ class Plan(Scores):
     failure: FailureReason | None
     wish: str
     mood_name: str | None
+    place: str | None
     summary: str | None
     tags: list[str] | None
     instrumental: bool

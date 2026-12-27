@@ -5,13 +5,13 @@ import { IconButton } from '@/components/icon-button'
 import { LikeButton } from '@/components/song-list/like-button'
 import type { Song } from '@/lib/player/song'
 
-import { NextButton } from './next-button'
 import { PlayButton } from './play-button'
 import styles from './player-bar.module.css'
 import { PlayerMessage } from './player-message'
 import type { PlayerView, ViewTab } from './player-view'
 import { ProgressLine } from './progress-line'
 import { SeekBar } from './seek-bar'
+import { SkipButton } from './skip-button'
 import { SleepMenu } from './sleep-menu'
 import { SongSummary } from './song-summary'
 import { TransportControls } from './transport-controls'
@@ -44,7 +44,7 @@ export function PlayerBar({ song, view, onView }: PlayerBarProps) {
       <div className={styles.quick}>
         <PlayButton />
 
-        <NextButton />
+        <SkipButton direction="next" />
       </div>
 
       <div className={styles.center}>
@@ -58,6 +58,7 @@ export function PlayerBar({ song, view, onView }: PlayerBarProps) {
           <span key={tab} className={styles.panelButton}>
             <IconButton
               label={text(`view.${tab}`)}
+              look="player"
               Icon={Icon}
               isPressed={isOpen(tab)}
               onClick={() => onView({ place: isOpen(tab) ? 'bar' : 'panel', tab })}
@@ -71,7 +72,12 @@ export function PlayerBar({ song, view, onView }: PlayerBarProps) {
           <VolumeControl />
         </span>
 
-        <IconButton label={text('full')} Icon={ArrowsPointingOutIcon} onClick={open} />
+        <IconButton
+          label={text('full')}
+          look="player"
+          Icon={ArrowsPointingOutIcon}
+          onClick={open}
+        />
       </div>
 
       <div className={styles.message}>

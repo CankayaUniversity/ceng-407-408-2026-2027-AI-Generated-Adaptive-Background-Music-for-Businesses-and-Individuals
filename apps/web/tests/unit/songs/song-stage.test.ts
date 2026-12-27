@@ -7,6 +7,7 @@ import { isInWork } from '../../../src/lib/song-status'
 const status: Schema<'SongStatus'> = {
   id: 'song',
   title: 'Rain',
+  genre: null,
   created_at: '2026-12-01T10:00:00Z',
   state: 'waiting',
   failure: null,

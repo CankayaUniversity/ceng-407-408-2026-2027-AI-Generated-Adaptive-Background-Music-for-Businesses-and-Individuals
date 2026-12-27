@@ -1,0 +1,87 @@
+{
+  "cookies": {
+    "description": "Zonedio tarayıcınızda hangi bilgileri tutar, bunlar ne kadar kalır ve nasıl silinir?",
+    "sections": [
+      {
+        "id": "cookies",
+        "title": "Çerezler ve tarayıcı tercihleri",
+        "content": [
+          "Zonedio kendi çerezlerini yerleştirir ve siteyi ziyaret ettiğinizde okur. Reklam veya takip çerezi kullanmayız. İsteğe bağlı seçeneklerin tümünü reddetseniz bile oturumunuzu açık tutmak ve tercihlerinizi uygulamak için şu çerezleri kullanırız.",
+          [
+            "“session” çerezi oturumunuzu açık tutar. Çıkış yaptığınızda veya siteyi 30 gün boyunca kullanmadığınızda silinir.",
+            "“language” çerezi, Türkçe veya İngilizce seçiminizi bir yıl boyunca hatırlar.",
+            "“theme” çerezi, açık tema, koyu tema veya cihaz ayarı seçiminizi bir yıl boyunca hatırlar.",
+            "“preferences” çerezi hangi seçenekleri ne zaman seçtiğinizi ve gördüğünüz formun sürümünü kaydeder. Süresi 180 gündür. İsteğe bağlı seçeneklerin tümünü reddettiğinizde de aynı süre geçerlidir."
+          ],
+          "Aşağıdaki bilgileri bir sonraki ziyaretiniz için kaydetmeden de siteyi kullanabilirsiniz. Başlangıçta tüm seçenekler kapalıdır. Bu tarayıcıda yalnızca izin verdiğiniz bilgilerin kopyalarını saklar ve okuruz.",
+          [
+            "Müzik çalar, çalma sıranızı, şarkıda kaldığınız yeri, ses düzeyini ve çalma ayarlarınızı hatırlayabilir.",
+            "Siteye döndüğünüzde son sekiz aramanızı görebilirsiniz.",
+            "Son şarkı planınızda düzenlediğiniz açıklamaları ve plandan çıkardığınız şarkıları hatırlayabiliriz."
+          ],
+          "Rızanızı değiştirmek veya geri almak için bu sayfadaki ya da Ayarlar’daki Çerez tercihleri bölümünü açın. Dilediğiniz seçenekleri kapatıp kaydedin veya isteğe bağlı seçeneklerin tümünü reddedin. Her tarayıcıda ayrı seçim yapın.",
+          "Bir seçeneği kapattığınızda ilgili kopyaları, oturumunuzu kapattığınızda ise tüm isteğe bağlı kopyaları sileriz. Tercihinizin süresi dolarsa bu kopyaları siteyi bir sonraki kullanışınızda temizleriz. Site verilerini tarayıcınızdan da silebilirsiniz. Hesabınızı ve dinleme geçmişinizi ayrı ayarlardan yönetebilirsiniz."
+        ]
+      },
+      {
+        "id": "controller",
+        "title": "Tercihlerinizi silme",
+        "content": [
+          "Ortak bir cihazda çıkış yapın ve tarayıcı ayarlarından Zonedio’ya ait çerezleri ve site verilerini temizleyin. Çerezleri engellerseniz oturum açamayabilirsiniz veya site tercihlerinizi hatırlamayabilir. Tarayıcıyı temizlemek hesabınızı silmez.",
+          "Veri sorumlusunun iletişim bilgileri, hukuki sebepler ve haklarınız için aydınlatma metnini okuyun."
+        ]
+      }
+    ]
+  },
+  "copyright": {
+    "description": "Yapay zekâyla üretilen müzik, işletmelerin kontrol etmesi gereken izinler ve hak ihlali bildirimi.",
+    "sections": [
+      {
+        "id": "origin",
+        "title": "Müziği kim üretiyor?",
+        "content": [
+          "Zonedio müziği, varsa şarkı sözlerini ve vokalleri yapay zekâyla üretir. Sonuçlar mevcut eserlere veya başka kullanıcıların şarkılarına benzeyebilir. Şarkıda görünen ad hesabı belirtir. Eser sahipliğini, tek başına kullanım hakkını veya başka bir hak sahibinin izin verdiğini kanıtlamaz."
+        ]
+      },
+      {
+        "id": "permissions",
+        "title": "İşletmede müzik çalmak",
+        "content": [
+          "Bir şarkıyı indirmek veya herkese açık bağlantısını almak, umuma açık yerde çalma izni vermez. Korunan müziği müşterilerinize dinletmeden önce 5846 sayılı Kanun’un 41. maddesi uyarınca hak sahiplerinden veya meslek birliklerinden almanız gereken izinleri kontrol edin. Yerel izinleri ayrıca araştırın."
+        ]
+      },
+      {
+        "id": "complaint",
+        "title": "Oturum açmadan bildirim gönderin",
+        "content": [
+          "Bir şarkı, görsel veya metin hakkınızı ihlal ediyorsa siteyi işletene e-posta gönderin. Oturum açtıysanız içeriğin menüsünden de şikâyette bulunabilirsiniz.",
+          [
+            "Adınızı, yanıt alabileceğiniz adresi ve içeriğin bağlantısını yazın.",
+            "Asıl eseri belirtin. Hangi hakkın size ait olduğunu veya kimi temsil ettiğinizi açıklayın.",
+            "İtiraz ettiğiniz kullanımı ve talebinizi anlatın. İlgisiz kişisel bilgileri ve kimlik belgelerini göndermeyin."
+          ],
+          "İçeriğinizin kaldırılmasına itiraz ediyorsanız bağlantıyı ekleyin ve kullanım izninizi açıklayın. Zonedio’ya yazmanız yasal yollara başvurma hakkınızı sınırlamaz."
+        ]
+      }
+    ]
+  },
+  "imprint": {
+    "description": "Zonedio’yu kimin işlettiğini ve siteyle ilgili sorularınızı nereye iletebileceğinizi öğrenin.",
+    "sections": [
+      {
+        "id": "publisher",
+        "title": "İşleten ve iletişim",
+        "content": [
+          "Zonedio, Çankaya Üniversitesi öğrencilerinin yürüttüğü ücretsiz bir araştırma projesidir. Siteyle ilgili sorularınızı aşağıdaki adrese yazabilirsiniz. İlgili sayfanın bağlantısını ekleyin."
+        ]
+      },
+      {
+        "id": "contributions",
+        "title": "Sitedeki içerikler",
+        "content": [
+          "Profil bilgilerini, görselleri, müzik isteklerini ve çalma listelerini kullanıcılar ekler. Bir içeriğin herkese açık olması hakların devredildiği anlamına gelmez. İhlal şüpheniz varsa aşağıdaki telif bildirimi bağlantısını kullanın."
+        ]
+      }
+    ]
+  }
+}

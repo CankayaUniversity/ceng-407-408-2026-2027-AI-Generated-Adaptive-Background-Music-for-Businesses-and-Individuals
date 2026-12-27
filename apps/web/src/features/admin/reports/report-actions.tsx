@@ -5,29 +5,39 @@ import { Button } from '@/components/button'
 import { ButtonLink } from '@/components/button-link'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useMessages } from '@/components/use-messages'
-import { writeAccountsAddress } from '@/lib/addresses'
 import { api } from '@/lib/api/browser'
 import type { Schema } from '@/lib/api/schema-type'
 import { useMe } from '@/lib/session/session-provider'
 
+import { useAdminAddress } from '../navigation/use-admin-address'
 import { FormActions } from '../parts/form-actions'
 
 export function ReportActions({ report }: { report: Schema<'Report'> }) {
   const text = useTranslations('admin.reports')
   const isAdmin = useMe()?.role === 'admin'
+  const writeAddress = useAdminAddress()
   const { showMessage, showProblem } = useMessages()
-  const [isHiding, setIsHiding] = useState(false)
+  const [isConfirming, setIsConfirming] = useState(false)
   const { id, kind, person } = report
   const isQuestion = kind === 'question'
+  const isHidden = report.decision === 'hide'
+  const action = isHidden ? 'show' : 'hide'
 
   const decision = api.useMutation('post', '/api/reports/{report_id}/decision', {
     onSuccess: (_, { body }) => {
-      const kept = isQuestion ? 'closed' : 'kept'
+      setIsConfirming(false)
 
-      showMessage(text(body.decision === 'hide' ? 'hidden' : kept))
+      switch (body.decision) {
+        case 'keep':
+          return showMessage(text(isQuestion ? 'closed' : 'kept'))
+        case 'hide':
+          return showMessage(text('hidden'))
+        case 'show':
+          return showMessage(text('shown'))
+      }
     },
     onError: (problem) => {
-      setIsHiding(false)
+      setIsConfirming(false)
       showProblem(problem)
     },
   })
@@ -41,31 +51,41 @@ export function ReportActions({ report }: { report: Schema<'Report'> }) {
 
   return (
     <FormActions>
-      <Button disabled={decision.isPending} onClick={() => decide('keep')}>
-        {text(isQuestion ? 'close' : 'keep')}
-      </Button>
+      {!isHidden && (
+        <Button disabled={decision.isPending} onClick={() => decide('keep')}>
+          {text(isQuestion ? 'close' : 'keep')}
+        </Button>
+      )}
 
       {(kind === 'song' || kind === 'playlist') && (
         <>
-          <Button look="danger" disabled={decision.isPending} onClick={() => setIsHiding(true)}>
-            {text('hide')}
+          <Button
+            look={isHidden ? 'primary' : 'danger'}
+            disabled={decision.isPending}
+            onClick={() => setIsConfirming(true)}
+          >
+            {text(action)}
           </Button>
 
           <ConfirmDialog
-            title={text('hideTitle')}
-            description={text('hideDescription')}
-            action={text('hide')}
-            isDangerous
+            title={text(`${action}Title`)}
+            description={text(`${action}Description`)}
+            action={text(action)}
+            isDangerous={!isHidden}
             isWaiting={decision.isPending}
-            isOpen={isHiding}
-            onOpenChange={setIsHiding}
-            onConfirm={() => decide('hide')}
+            isOpen={isConfirming}
+            onOpenChange={setIsConfirming}
+            onConfirm={() => decide(action)}
           />
         </>
       )}
 
       {isAdmin && person && (
-        <ButtonLink href={writeAccountsAddress(person.username)}>{text('findPerson')}</ButtonLink>
+        <ButtonLink
+          href={writeAddress(`/people?${new URLSearchParams({ words: person.username })}`)}
+        >
+          {text('findPerson')}
+        </ButtonLink>
       )}
     </FormActions>
   )

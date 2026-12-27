@@ -13,6 +13,13 @@ from app.songs.models import Song
 from app.users.models import User
 from tests.samples import add_ready_song, save
 
+KINDS_WITHOUT_A_LINK = {
+    NotificationKind.REPORT_DECIDED,
+    NotificationKind.REPORT_ACCEPTED,
+    NotificationKind.REPORT_REFUSED,
+    NotificationKind.QUESTION_READ,
+}
+
 
 def find_notifications() -> list[Notification]:
     with Session(engine) as session:
@@ -53,16 +60,14 @@ def test_a_notification_starts_unread_with_its_links(user: User, other_user: Use
 
 def test_a_notification_goes_away_with_a_transaction_that_fails(user: User) -> None:
     with Session(engine) as session:
-        notify(session, user.id, NotificationKind.REPORT_DECIDED)
+        notify(session, user.id, NotificationKind.QUESTION_READ)
         session.flush()
         session.rollback()
 
     assert find_notifications() == []
 
 
-@pytest.mark.parametrize(
-    "kind", [kind for kind in NotificationKind if kind is not NotificationKind.REPORT_DECIDED]
-)
+@pytest.mark.parametrize("kind", sorted(set(NotificationKind) - KINDS_WITHOUT_A_LINK))
 def test_the_database_refuses_a_notification_without_its_link(
     kind: NotificationKind, user: User
 ) -> None:
@@ -86,7 +91,7 @@ def test_the_database_refuses_a_playlist_without_a_title(user: User) -> None:
     with pytest.raises(IntegrityError):
         save(
             Notification(
-                user_id=user.id, kind=NotificationKind.REPORT_DECIDED, playlist_public_id=uuid4()
+                user_id=user.id, kind=NotificationKind.QUESTION_READ, playlist_public_id=uuid4()
             )
         )
 
@@ -97,7 +102,7 @@ def test_a_notification_goes_away_with_its_person_or_its_song(user: User, other_
     with Session(engine) as session, session.begin():
         notify(session, user.id, NotificationKind.NEW_FOLLOWER, person_id=other_user.id)
         notify(session, user.id, NotificationKind.SONG_FAILED, song_id=song.id)
-        notify(session, other_user.id, NotificationKind.REPORT_DECIDED)
+        notify(session, other_user.id, NotificationKind.QUESTION_READ)
 
     with engine.begin() as connection:
         connection.execute(sa.delete(User).where(User.id == other_user.id))

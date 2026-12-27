@@ -191,12 +191,8 @@
     "emptyDecided": "No decisions yet",
     "emptyDescription": "New reports appear here.",
     "emptyDecidedDescription": "The reports that you decided appear here.",
-    "kinds": {
-      "song": "Song",
-      "playlist": "Playlist",
-      "person": "Person",
-      "question": "Question"
-    },
+    "person": "Person",
+    "question": "Question",
     "gone": "Deleted content",
     "noTitle": "No title",
     "from": "From {name}",
@@ -205,17 +201,22 @@
     "keep": "Keep",
     "hide": "Hide",
     "hideTitle": "Hide this content?",
-    "hideDescription": "Only its maker can still open it. You cannot change this decision later.",
+    "hideDescription": "Only the owner will be able to open it. This closes all open reports about this content.",
+    "show": "Show again",
+    "showTitle": "Show this content again?",
+    "showDescription": "The owner’s visibility settings will apply again. We’ll notify the owner and the people who reported it.",
     "close": "Close the question",
     "findPerson": "Manage the person",
     "onlyAdmin": "Only admins decide about reports of people.",
     "decisions": {
       "keep": "Kept",
-      "hide": "Hidden"
+      "hide": "Hidden",
+      "show": "Restored"
     },
     "kept": "The decision is saved. The content stays.",
     "closed": "The question is closed.",
     "hidden": "The decision is saved. The content is hidden.",
+    "shown": "The restriction has been lifted.",
     "decidedOn": "Decided on {moment}"
   },
   "work": {
@@ -263,7 +264,19 @@
       "block_account": "Blocked an account",
       "unblock_account": "Unblocked an account",
       "delete_account": "Deleted an account",
-      "decide_report": "Decided a report"
+      "decide_report": "Closed a report or question",
+      "hide_content": "Hid content",
+      "show_content": "Restored hidden content",
+      "change_door": "Administration address changed"
     }
+  },
+  "door": {
+    "title": "Administration address",
+    "description": "The address of these pages is random. Only moderators and administrators see it.",
+    "copy": "Copy",
+    "change": "Make a new address",
+    "changeTitle": "Make a new address?",
+    "changeDescription": "The old address closes at once. Tell the team, so that they renew their bookmarks.",
+    "changed": "The administration address changed."
   }
 }

@@ -2,6 +2,7 @@ import { expect, type Browser, type Page } from '@playwright/test'
 
 import { guest, password, stateOf } from './people'
 import { rememberChoices } from './returning'
+import { adminArea } from './visitors'
 
 export type NewPerson = { email: string; name: string; username: string }
 
@@ -17,7 +18,7 @@ export async function openPageAs(browser: Browser, person: 'ada' | 'guest' | 'ku
 
 export async function invite(admin: Page, email: string) {
   await admin.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-  await admin.goto('/admin/people')
+  await admin.goto(`${adminArea}/people`)
   await admin.getByText('Davetler', { exact: true }).click()
   await admin.getByRole('textbox', { name: 'E-posta adresi' }).fill(email)
   await admin.getByRole('button', { name: 'Davet et', exact: true }).click()

@@ -9,6 +9,7 @@ import { QueryContent } from '@/components/query-content'
 import { TwoColumns } from '@/components/two-columns'
 import { api } from '@/lib/api/browser'
 
+import { DoorCard } from './door-card'
 import { MailForm } from './mail-form'
 import { SiteForm } from './site-form'
 import styles from './site-settings.module.css'
@@ -28,6 +29,8 @@ export function SiteSettings() {
             {(saved) => <SiteForm saved={saved} />}
           </QueryContent>
         </Card>
+
+        {site.data && <DoorCard webAddress={site.data.web_address} />}
 
         <div id="mail" className={styles.place}>
           <Card title={text('setup.steps.mail')} description={text('mail.description')}>

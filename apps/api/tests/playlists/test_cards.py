@@ -111,8 +111,14 @@ def test_a_card_shows_the_first_four_songs_that_the_viewer_may_see(
         "song_count": 5,
         "length_ms": 300_000,
         "covers": [
-            {"valence": valence, "texture": -0.6, "energy": -0.3}
-            for valence in (0.1, 0.2, 0.3, 0.4)
+            {
+                "id": str(song.public_id),
+                "genre": "folk",
+                "valence": song.valence,
+                "texture": -0.6,
+                "energy": -0.3,
+            }
+            for song in songs[1:5]
         ],
         "is_mine": False,
         "is_saved": True,

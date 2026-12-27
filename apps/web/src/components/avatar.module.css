@@ -21,6 +21,14 @@
   font-size: 0.8125rem;
 }
 
+.full {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: none;
+  font-size: clamp(1.5rem, 8cqi, 3rem);
+}
+
 .large {
   width: 8rem;
   height: 8rem;

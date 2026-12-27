@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/components/button'
-import { Cover } from '@/components/cover'
+import { MoodCover } from '@/components/mood-cover'
 import type { Schema } from '@/lib/api/schema-type'
 import { readSound } from '@/lib/song-sound'
 
@@ -20,7 +20,7 @@ export function PlanHead({ plan, count, onChange }: PlanHeadProps) {
   return (
     <header className={styles.head}>
       <div className={styles.cover}>
-        <Cover mood={plan} />
+        <MoodCover id={plan.id} mood={plan} />
       </div>
 
       <div className={styles.texts}>

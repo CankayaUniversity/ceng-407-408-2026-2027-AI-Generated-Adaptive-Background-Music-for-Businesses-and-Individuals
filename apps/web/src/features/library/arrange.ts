@@ -39,6 +39,10 @@ function order<Item>(
 export function arrange<Item>(items: readonly Item[], arrangement: Arrangement<Item>): Item[] {
   const wanted = simplify(arrangement.words.trim())
 
+  if (!wanted) {
+    return order(items, arrangement)
+  }
+
   const fitting = items.filter((item) => {
     const { title, maker } = arrangement.readNames(item)
 

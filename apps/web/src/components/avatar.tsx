@@ -8,7 +8,7 @@ import { findInitials } from './initials'
 type AvatarProps = {
   name: string
   picture: string | null
-  size?: 'large' | 'small'
+  size?: 'full' | 'large' | 'small'
 }
 
 export function Avatar({ name, picture, size = 'small' }: AvatarProps) {

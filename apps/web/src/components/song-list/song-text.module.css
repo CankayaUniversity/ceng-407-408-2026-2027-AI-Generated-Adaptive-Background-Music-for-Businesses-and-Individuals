@@ -12,10 +12,14 @@
 }
 
 .title {
-  font-weight: 500;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  font-weight: 600;
 }
 
 .title a {
+  position: relative;
+  z-index: 1;
   color: inherit;
   text-decoration: none;
 }
@@ -30,15 +34,8 @@
   }
 }
 
-@media (min-width: 48rem) {
-  .title a {
-    position: relative;
-    z-index: 1;
-  }
-}
-
 .details {
   color: var(--color-text-soft);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
 }

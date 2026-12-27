@@ -75,7 +75,7 @@ def sign_up(
 
     start_session(session, user, request, response)
 
-    return make_me(user)
+    return make_me(session, user)
 
 
 @router.post("/login", dependencies=[Depends(public(LOGINS_OF_A_NETWORK))])
@@ -86,7 +86,7 @@ def log_in(
 
     start_session(session, user, request, response)
 
-    return make_me(user)
+    return make_me(session, user)
 
 
 @router.post("/logout", status_code=HTTPStatus.NO_CONTENT, dependencies=[Depends(signed_in)])

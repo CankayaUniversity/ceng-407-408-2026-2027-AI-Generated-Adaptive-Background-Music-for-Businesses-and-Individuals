@@ -2,7 +2,7 @@ import { TrashIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/components/button'
-import { Cover } from '@/components/cover'
+import { MoodCover } from '@/components/mood-cover'
 import { IconButton } from '@/components/icon-button'
 import type { Schema } from '@/lib/api/schema-type'
 import { useTimeTexts } from '@/lib/use-time-texts'
@@ -21,7 +21,7 @@ export function MoodRow({ mood, onUse, onDelete }: MoodRowProps) {
 
   return (
     <li className={styles.row}>
-      <Cover mood={mood} />
+      <MoodCover id={mood.id} mood={mood} />
 
       <div>
         <p className={styles.name}>{mood.name}</p>

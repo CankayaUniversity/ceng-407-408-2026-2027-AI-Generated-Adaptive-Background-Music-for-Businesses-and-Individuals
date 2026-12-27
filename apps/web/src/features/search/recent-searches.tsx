@@ -16,11 +16,7 @@ export function RecentSearches({ onSearch }: { onSearch: (words: string) => void
 
   if (searches.length === 0) {
     return (
-      <EmptyState
-        look="quiet"
-        title={text('start.title')}
-        description={text('start.description')}
-      />
+      <EmptyState look="quiet" title={text('example')} description={text('start.description')} />
     )
   }
 
@@ -30,7 +26,12 @@ export function RecentSearches({ onSearch }: { onSearch: (words: string) => void
         <Rows>
           {searches.map((words) => (
             <li key={words} className={styles.row}>
-              <button type="button" className={styles.search} onClick={() => onSearch(words)}>
+              <button
+                type="button"
+                data-recent=""
+                className={styles.search}
+                onClick={() => onSearch(words)}
+              >
                 <ClockIcon aria-hidden="true" />
 
                 <span>{words}</span>

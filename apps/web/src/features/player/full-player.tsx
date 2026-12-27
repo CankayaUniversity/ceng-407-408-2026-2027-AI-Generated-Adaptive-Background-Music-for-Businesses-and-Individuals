@@ -2,13 +2,13 @@ import { Drawer } from '@base-ui/react/drawer'
 import { ChevronDownIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
-import { Cover } from '@/components/cover'
 import { IconButton } from '@/components/icon-button'
 import { SoftChange } from '@/components/soft-change'
 import { LikeButton } from '@/components/song-list/like-button'
 import { SongText } from '@/components/song-list/song-text'
 import type { Song } from '@/lib/player/song'
 
+import { CurrentCover } from './current-cover'
 import styles from './full-player.module.css'
 import { KeysHelp } from './keys-help'
 import { PlayerMessage } from './player-message'
@@ -43,7 +43,12 @@ export function FullPlayer({ song, tab, onSelect, onClose }: FullPlayerProps) {
           }}
         >
           <div className={styles.header}>
-            <IconButton label={text('close')} Icon={ChevronDownIcon} onClick={onClose} />
+            <IconButton
+              label={text('close')}
+              look="player"
+              Icon={ChevronDownIcon}
+              onClick={onClose}
+            />
 
             <div className={styles.choice}>
               <ViewChoice tab={tab} onSelect={onSelect} />
@@ -53,10 +58,10 @@ export function FullPlayer({ song, tab, onSelect, onClose }: FullPlayerProps) {
           </div>
 
           <div className={styles.content} data-tab={tab}>
-            <div className={styles.song}>
+            <div className={styles.song} data-view="now">
               <div className={styles.cover}>
                 <SoftChange name={song.id}>
-                  <Cover mood={song} />
+                  <CurrentCover song={song} />
                 </SoftChange>
               </div>
 
@@ -79,7 +84,7 @@ export function FullPlayer({ song, tab, onSelect, onClose }: FullPlayerProps) {
               </div>
             </div>
 
-            <div className={styles.queue}>
+            <div className={styles.queue} data-view="queue">
               <QueueList current={song} />
             </div>
           </div>

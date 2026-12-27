@@ -1,5 +1,6 @@
 from collections.abc import Collection, Sequence
 from dataclasses import asdict, dataclass
+from datetime import date
 from hashlib import sha256
 from itertools import count
 
@@ -7,15 +8,17 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 
+from app.admin.door import find_door_for
 from app.core.errors import NotFound
 from app.core.language import TEXTS, Language
 from app.songs.schemas import Genre
 from app.users.models import User, UserStyle
-from app.users.schemas import Maker, Me, Preferences, Role, Style
+from app.users.schemas import Maker, Me, Preferences, Role, Style, TermsVersion
 from app.users.styles import ARTISTS, StyleKind
 from app.users.usernames import make_username
 
 VERSION_LENGTH = 8
+CURRENT_TERMS = date.fromisoformat(TermsVersion.CURRENT)
 
 
 @dataclass(frozen=True)
@@ -25,6 +28,7 @@ class NewUser:
     password_hash: str
     language: Language
     role: Role = Role.USER
+    accepted_terms: date | None = None
 
 
 def create_user(session: Session, new_user: NewUser) -> User:
@@ -35,7 +39,11 @@ def create_user(session: Session, new_user: NewUser) -> User:
 
         user: User | None = session.scalar(
             postgresql.insert(User)
-            .values(asdict(new_user) | {"username": username})
+            .values(
+                **asdict(new_user),
+                username=username,
+                accepted_terms_at=sa.func.now() if new_user.accepted_terms is not None else None,
+            )
             .on_conflict_do_nothing(index_elements=[User.username])
             .returning(User)
         )
@@ -90,19 +98,21 @@ def find_makers(session: Session, user_ids: Collection[int]) -> dict[int, Maker]
     return {user.id: make_maker(user) for user in users}
 
 
-def make_me(user: User) -> Me:
+def make_me(session: Session, user: User) -> Me:
     return Me(
         id=user.public_id,
         email=user.email,
         username=user.username,
         name=user.name,
         role=user.role,
+        admin_door=find_door_for(session, user),
         bio=user.bio,
         picture=find_picture_address(user),
         venue_type=user.venue_type,
         favourite_styles=[style.slug for style in user.styles],
         language=user.language,
         preferences=Preferences.model_validate(user, from_attributes=True),
+        has_accepted_terms=user.accepted_terms == CURRENT_TERMS,
         has_finished_onboarding=user.finished_onboarding_at is not None,
     )
 

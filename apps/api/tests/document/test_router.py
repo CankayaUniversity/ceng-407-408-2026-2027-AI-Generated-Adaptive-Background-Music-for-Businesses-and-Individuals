@@ -78,6 +78,7 @@ def test_the_notes_of_a_route_come_from_the_code(schema: dict[str, Any]) -> None
         {"status": 404, "code": "not_found"},
         {"status": 409, "code": "already_decided"},
         {"status": 409, "code": "nothing_to_hide"},
+        {"status": 409, "code": "nothing_to_show"},
         {"status": 413, "code": "too_large"},
         {"status": 422, "code": "wrong_input"},
         {"status": 500, "code": "unexpected"},

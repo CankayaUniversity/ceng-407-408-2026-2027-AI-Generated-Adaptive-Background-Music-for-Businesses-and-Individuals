@@ -1,5 +1,4 @@
 .button {
-  composes: press from './press.module.css';
   display: grid;
   flex: none;
   place-items: center;
@@ -7,9 +6,6 @@
   height: 2rem;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--color-text);
   cursor: pointer;
 }
 
@@ -23,27 +19,33 @@
   opacity: 0.5;
 }
 
-.button[data-popup-open] {
+.standard {
+  composes: press from './press.module.css';
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text);
+}
+
+.standard[data-popup-open] {
   background: var(--color-fill);
 }
 
-.button[aria-pressed='true'] {
+.standard[aria-pressed='true'] {
   background: var(--color-fill);
   color: var(--color-accent);
 }
 
-.main {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+.play {
+  composes: play from './player-button.module.css';
+}
+
+.player {
+  composes: player from './player-button.module.css';
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .button:hover:not(:disabled) {
+  .standard:hover:enabled {
     background: var(--color-fill-hover);
-  }
-
-  .main:hover:not(:disabled) {
-    background: var(--color-accent-hover);
   }
 }
 

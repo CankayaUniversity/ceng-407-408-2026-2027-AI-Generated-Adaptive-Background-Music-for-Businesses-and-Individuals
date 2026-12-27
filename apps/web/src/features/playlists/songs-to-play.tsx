@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { LongList } from '@/components/song-list/long-list'
 import type { MenuEntry } from '@/components/menu-entry'
 import { SongRow } from '@/components/song-list/song-row'
+import { writePlaylistAddress } from '@/lib/addresses'
 import type { Schema } from '@/lib/api/schema-type'
 import { usePlayer } from '@/lib/player/player'
 
@@ -38,7 +39,7 @@ export function SongsToPlay({ playlist, onRemove }: SongsToPlayProps) {
           <SongRow
             song={song}
             moreEntries={listOwnEntries(song.id)}
-            onPlay={() => play(songs, songs.indexOf(song))}
+            onPlay={() => play(songs, songs.indexOf(song), writePlaylistAddress(playlist.id))}
           />
         ) : (
           <HiddenSong />

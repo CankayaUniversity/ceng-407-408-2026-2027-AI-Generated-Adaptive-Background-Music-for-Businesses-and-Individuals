@@ -20,6 +20,6 @@ export default async function PlaylistPicture({ params }: PlaylistPictureProps) 
   return createSharePicture({
     title: playlist.title,
     details: `${playlist.maker.name} · ${songCount}`,
-    picture: <ShareCovers moods={playlist.covers} />,
+    picture: <ShareCovers songs={playlist.covers} />,
   })
 }

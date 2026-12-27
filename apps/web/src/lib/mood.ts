@@ -5,6 +5,7 @@ export type MoodAxis = (typeof moodAxes)[number]
 export type Mood = Record<MoodAxis, number>
 
 export type RoomMood = Mood & {
+  place: string | null
   name: string
   summary: string
   tags: string[]
@@ -14,6 +15,10 @@ export const neutralMood: Mood = { valence: 0, energy: 0, texture: 0 }
 
 export function pickMood({ valence, energy, texture }: Mood): Mood {
   return { valence, energy, texture }
+}
+
+export function listRoomTags({ place, tags }: Pick<RoomMood, 'place' | 'tags'>): string[] {
+  return place === null ? tags : [place, ...tags]
 }
 
 export function isSameMood(one: Mood, other: Mood): boolean {

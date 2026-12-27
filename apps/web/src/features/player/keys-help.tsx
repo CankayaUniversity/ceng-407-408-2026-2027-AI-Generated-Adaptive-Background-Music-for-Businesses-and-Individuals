@@ -17,6 +17,7 @@ export function KeysHelp() {
       <span className={styles.trigger}>
         <IconButton
           label={text('keys.title')}
+          look="player"
           Icon={QuestionMarkCircleIcon}
           onClick={() => setIsOpen(true)}
         />

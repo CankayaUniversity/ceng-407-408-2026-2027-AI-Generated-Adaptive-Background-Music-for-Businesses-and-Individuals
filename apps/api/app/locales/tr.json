@@ -75,6 +75,7 @@
     "not_found": "Bunu bulamadık. Bağlantı eski ya da yanlış olabilir.",
     "not_signed_in": "Oturumunuz açık değil. Giriş yapıp yeniden deneyin.",
     "nothing_to_hide": "Bu bildirimde gizlenecek bir şey yok. Bir kişi için hesabı engelleyin.",
+    "nothing_to_show": "Bu içerik gizli değil. Sayfayı yenileyin.",
     "other_origin": "Bu işlem yalnızca uygulamanın kendi sayfalarından yapılabilir. Sayfayı yeniden açıp deneyin.",
     "own_account": "Bunu kendi hesabınızda yapamazsınız. Başka bir yöneticiden isteyin.",
     "provider_refused": "Servis bu isteği kabul etmedi. Anahtarı, anahtarın izinlerini ve modeli kontrol edin.",

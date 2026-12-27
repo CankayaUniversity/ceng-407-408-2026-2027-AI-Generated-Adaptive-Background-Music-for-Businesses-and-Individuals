@@ -19,7 +19,7 @@ function KnownSong({ song }: { song: Song }) {
   return (
     <span className={styles.song}>
       <span className={styles.cover}>
-        <Cover mood={song} />
+        <Cover song={song} />
       </span>
 
       <SongText song={song} details={useSongDetails(song)} isPlain />

@@ -15,7 +15,7 @@ from app.auth.models import LinkKind
 from app.clients.mail import MailRefused, MailUnavailable
 from app.core.database import engine
 from app.users.models import User
-from app.users.schemas import Role
+from app.users.schemas import Role, TermsVersion
 from tests.admin.samples import find_actions
 from tests.auth.samples import EMAIL, NEW_WORDS, add_token
 from tests.samples import (
@@ -160,7 +160,7 @@ def sign_up(client: TestClient, link: str) -> Response:
         "name": "Mert",
         "password": NEW_WORDS,
         "is_adult": True,
-        "accepts_terms": True,
+        "accepted_terms": TermsVersion.CURRENT,
     }
 
     return client.post("/api/auth/sign-up", json=account)

@@ -1,5 +1,6 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 56rem);
   margin: auto;
   overflow: hidden;
@@ -11,6 +12,7 @@
 
 .picture {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 1.5rem;
   background: linear-gradient(160deg, var(--color-page-top), var(--color-page));

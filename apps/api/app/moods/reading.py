@@ -32,7 +32,7 @@ class UnreadableMood(AppError):
 def write_question(prompt: Path, language: Language, answer_schema: dict[str, Any]) -> Question:
     instructions = (
         f"{prompt.read_text(encoding='utf-8')}\n"
-        f"Write the name, the summary and the tags in {language.english_name}."
+        f"Write the place, the name, the summary and the tags in {language.english_name}."
     )
 
     return Question(instructions, answer_schema)

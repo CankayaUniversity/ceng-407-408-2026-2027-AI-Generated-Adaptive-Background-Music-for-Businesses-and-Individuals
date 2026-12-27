@@ -66,6 +66,7 @@ def test_a_mood_becomes_a_song_in_the_language_of_the_person() -> None:
         "failure": None,
         "place_in_line": None,
         "seconds_left": None,
+        "genre": None,
         "created_at": first.json()["created_at"],
         "song": None,
     }

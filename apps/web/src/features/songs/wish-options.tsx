@@ -10,7 +10,7 @@ import { isSameMood, neutralMood, pickMood } from '@/lib/mood'
 
 import { EarlierRooms } from './earlier-rooms'
 import type { WishesForm } from './use-wishes'
-import { startFromRoom } from './wishes'
+import { startFromMood, startFromRoom } from './wishes'
 
 export function WishOptions({ form }: { form: WishesForm }) {
   const text = useTranslations('create')
@@ -28,8 +28,8 @@ export function WishOptions({ form }: { form: WishesForm }) {
           mood={wishes.mood}
           resetLabel={text('reset')}
           canReset={!isSameMood(wishes.mood, start)}
-          onChange={(mood) => change({ mood, room: wishes.room })}
-          onReset={() => change({ mood: start, room: wishes.room })}
+          onChange={(mood) => change(startFromMood(mood, wishes.room))}
+          onReset={() => change(startFromMood(start, wishes.room))}
         />
       )}
 

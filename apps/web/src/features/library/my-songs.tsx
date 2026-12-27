@@ -1,24 +1,29 @@
+import { MusicalNoteIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
 import { ButtonLink } from '@/components/button-link'
 import { EmptyState } from '@/components/empty-state'
 import { LoadingRows } from '@/components/loading-rows'
-import type { ListQuery } from '@/lib/api/pages'
-import type { Schema } from '@/lib/api/schema-type'
+import { api } from '@/lib/api/browser'
+import { pageByPage } from '@/lib/api/pages'
 
 import { LibraryList } from './library-list'
 import { OwnSongs } from './own-songs'
 
-export function MySongs({ query }: { query: ListQuery<Schema<'SongStatus'>> }) {
+export function MySongs() {
   const text = useTranslations()
+  const query = api.useInfiniteQuery('get', '/api/songs', {}, pageByPage)
 
   return (
     <LibraryList
-      title={text('library.titles.mine')}
       query={query}
       loading={<LoadingRows />}
       empty={
-        <EmptyState title={text('shared.noSongs')} description={text('library.mineEmpty')}>
+        <EmptyState
+          icon={<MusicalNoteIcon aria-hidden="true" />}
+          title={text('shared.noSongs')}
+          description={text('home.noSongsDescription')}
+        >
           <ButtonLink href="/create">{text('pages.create')}</ButtonLink>
         </EmptyState>
       }

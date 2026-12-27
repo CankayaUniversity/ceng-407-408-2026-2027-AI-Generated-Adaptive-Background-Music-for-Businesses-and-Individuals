@@ -47,7 +47,7 @@ def test_a_new_user_starts_with_the_usual_choices() -> None:
     assert user.block_reason is None
 
     with Session(engine) as session:
-        me = make_me(session.merge(user))
+        me = make_me(session, session.merge(user))
 
     assert me.preferences.model_dump() == {
         "keeps_history": True,
@@ -109,12 +109,12 @@ def test_the_styles_of_a_user_go_with_the_user() -> None:
         found.styles = [UserStyle(slug="jazz"), UserStyle(slug="bossa_nova")]
         session.commit()
 
-        assert make_me(found).favourite_styles == ["bossa_nova", "jazz"]
+        assert make_me(session, found).favourite_styles == ["bossa_nova", "jazz"]
 
         found.styles = [UserStyle(slug="jazz")]
         session.commit()
 
-        assert make_me(found).favourite_styles == ["jazz"]
+        assert make_me(session, found).favourite_styles == ["jazz"]
 
         session.execute(sa.delete(User).where(User.id == user.id))
 

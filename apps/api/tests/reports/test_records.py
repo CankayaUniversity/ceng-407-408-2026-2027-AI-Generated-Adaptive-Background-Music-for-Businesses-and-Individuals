@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.database import engine
 from app.users.models import User
+from tests.playlists.samples import add_playlist
 from tests.reports.samples import add_playlist_report, add_report
 
 
@@ -19,6 +20,7 @@ from tests.reports.samples import add_playlist_report, add_report
         {"kind": "song", "playlist_public_id": uuid4(), "playlist_title": "Rain"},
         {"kind": "question"},
         {"kind": "question", "words": "Hello", "decision": "hide", "decided_at": sa.func.now()},
+        {"kind": "question", "words": "Hello", "decision": "show", "decided_at": sa.func.now()},
         {"kind": "question", "words": "Hello", "decision": "keep"},
         {"kind": "question", "words": "Hello", "decided_at": sa.func.now()},
     ],
@@ -30,18 +32,21 @@ def test_the_database_refuses_a_report_that_does_not_fit(
         add_report(user, **values)
 
 
-def test_a_playlist_has_one_open_report_of_a_person(user: User, other_user: User) -> None:
-    first = add_playlist_report(user)
-    same = {
-        "kind": "playlist",
-        "playlist_public_id": first.playlist_public_id,
-        "playlist_title": "Rainy Evening",
-    }
+def test_only_content_can_be_shown_again(user: User, other_user: User) -> None:
+    with pytest.raises(IntegrityError):
+        add_report(
+            user, kind="person", person_id=other_user.id, decision="show", decided_at=sa.func.now()
+        )
 
-    add_report(other_user, **same)
+
+def test_a_playlist_has_one_open_report_of_a_person(user: User, other_user: User) -> None:
+    playlist = add_playlist(user)
+
+    add_playlist_report(user, playlist)
+    add_playlist_report(other_user, playlist)
 
     with pytest.raises(IntegrityError):
-        add_report(user, **same)
+        add_playlist_report(user, playlist)
 
 
 def test_the_reports_of_a_deleted_person_go_away(user: User, other_user: User) -> None:

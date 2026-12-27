@@ -17,6 +17,7 @@ from tests.admin.samples import find_actions
 from tests.playlists.samples import add_playlist, find_address
 from tests.reports.samples import (
     REPORTS,
+    add_playlist_report,
     add_report,
     add_song_report,
     find_news,
@@ -50,8 +51,10 @@ def test_hiding_a_song_closes_all_its_reports_and_tells_everyone(
     assert is_hidden(song)
     assert sign_in(other_user).get(REPORTS).status_code == 403
 
-    for person in (user, other_user, second_reporter):
-        assert find_news(person) == [("report_decided", song.id, None)]
+    assert find_news(user) == [("content_hidden", song.id, None)]
+
+    for reporter in (other_user, second_reporter):
+        assert find_news(reporter) == [("report_accepted", song.id, None)]
 
     [open_report] = client.get(REPORTS).json()["items"]
     decided = client.get(REPORTS, params={"is_open": False}).json()["items"]
@@ -59,7 +62,7 @@ def test_hiding_a_song_closes_all_its_reports_and_tells_everyone(
     assert open_report["id"] == str(other_report.public_id)
     assert [entry["decision"] for entry in decided] == ["hide", "hide"]
     assert all(entry["decided_at"] for entry in decided)
-    assert find_actions() == [(moderator.username, "decide_report", str(report.public_id))]
+    assert find_actions() == [(moderator.username, "hide_content", str(song.public_id))]
 
 
 def test_keeping_a_song_tells_only_the_reporter(
@@ -74,8 +77,80 @@ def test_keeping_a_song_tells_only_the_reporter(
 
     assert not is_hidden(song)
     assert find_news(user) == []
-    assert find_news(other_user) == [("report_decided", song.id, None)]
+    assert find_news(other_user) == [("report_refused", song.id, None)]
     assert find_report(same_song.public_id).decision is None
+    assert find_actions() == [(moderator.username, "decide_report", str(report.public_id))]
+
+
+def test_a_song_that_is_shown_again_tells_its_maker_and_all_reporters(
+    client: TestClient, user: User, other_user: User, moderator: User
+) -> None:
+    song = add_ready_song(user, visibility=Visibility.PUBLIC)
+    second_reporter = add_user(name="Ece")
+    report = add_song_report(other_user, song)
+    add_song_report(second_reporter, song)
+    judge = sign_in(moderator)
+
+    assert decide(judge, report, "hide").status_code == 204
+    assert client.get(f"/api/songs/{song.public_id}").status_code == 404
+
+    assert decide(judge, report, "show").status_code == 204
+    assert client.get(f"/api/songs/{song.public_id}").status_code == 200
+
+    decided = judge.get(REPORTS, params={"is_open": False}).json()["items"]
+
+    assert [entry["decision"] for entry in decided] == ["show", "show"]
+    assert find_news(user)[-1] == ("content_shown", song.id, None)
+
+    for reporter in (other_user, second_reporter):
+        assert find_news(reporter)[-1] == ("report_refused", song.id, None)
+
+    assert [action for _, action, _ in find_actions()] == ["hide_content", "show_content"]
+    assert {target for _, _, target in find_actions()} == {str(song.public_id)}
+
+
+def test_a_song_can_be_hidden_a_second_time(user: User, other_user: User, moderator: User) -> None:
+    song = add_ready_song(user, visibility=Visibility.PUBLIC)
+    first = add_song_report(other_user, song)
+    client = sign_in(moderator)
+
+    decide(client, first, "hide")
+    decide(client, first, "show")
+    second = add_song_report(other_user, song)
+
+    assert decide(client, second, "hide").status_code == 204
+    assert is_hidden(song)
+    assert find_report(first.public_id).decision == "show"
+
+
+@pytest.mark.parametrize("decision", [None, "keep"])
+def test_only_hidden_content_is_shown_again(
+    user: User, other_user: User, moderator: User, decision: str | None
+) -> None:
+    song = add_ready_song(user, visibility=Visibility.PUBLIC)
+    report = add_song_report(other_user, song)
+    client = sign_in(moderator)
+
+    if decision is not None:
+        decide(client, report, decision)
+
+    refused = decide(client, report, "show")
+
+    assert (refused.status_code, refused.json()["code"]) == (409, "nothing_to_show")
+    assert find_news(user) == []
+
+
+def test_a_person_and_a_question_are_never_shown_again(
+    user: User, other_user: User, admin: User
+) -> None:
+    client = sign_in(admin)
+
+    for report in (
+        add_report(other_user, kind="person", person_id=user.id),
+        add_report(user, kind="question", words="How do I start?"),
+    ):
+        assert decide(client, report, "show").json()["code"] == "nothing_to_show"
+        assert find_report(report.public_id).decision is None
 
 
 @pytest.mark.parametrize("decision", ["hide", "keep"])
@@ -143,10 +218,45 @@ def test_hiding_a_playlist_takes_it_away_and_tells_its_owner(
     assert found["playlist"] == {"id": str(playlist.public_id), "title": "Rainy Evening"}
     assert decision.status_code == 204
     assert client.get(address).status_code == 404
-    assert find_news(user) == find_news(other_user) == [("report_decided", None, "Rainy Evening")]
+    assert find_news(user) == [("content_hidden", None, "Rainy Evening")]
+    assert find_news(other_user) == [("report_accepted", None, "Rainy Evening")]
 
 
-@pytest.mark.parametrize("decision", ["keep", "hide"])
+def test_a_playlist_is_shown_again(
+    client: TestClient, user: User, other_user: User, moderator: User
+) -> None:
+    playlist = add_playlist(user, visibility="public")
+    report = add_playlist_report(other_user, playlist)
+    judge = sign_in(moderator)
+
+    assert decide(judge, report, "hide").status_code == 204
+    assert client.get(find_address(playlist)).status_code == 404
+    assert decide(judge, report, "show").status_code == 204
+    assert client.get(find_address(playlist)).status_code == 200
+
+
+def test_a_report_about_a_deleted_playlist_can_still_be_closed(
+    user: User, other_user: User, moderator: User
+) -> None:
+    playlist = add_playlist(user, visibility="public")
+    report = add_playlist_report(other_user, playlist)
+    client = sign_in(moderator)
+
+    assert sign_in(user).delete(find_address(playlist)).status_code == 204
+    assert decide(client, report, "hide").status_code == 204
+    assert decide(client, report, "show").json()["code"] == "nothing_to_show"
+    assert find_news(other_user) == [("report_accepted", None, "Rainy Evening")]
+    assert find_news(user) == []
+
+    address = find_address(playlist)
+
+    assert sign_in(user).post(f"{address}/restore").status_code == 204
+    assert client.get(address).status_code == 404
+    assert decide(client, report, "show").status_code == 204
+    assert client.get(address).status_code == 200
+
+
+@pytest.mark.parametrize("decision", ["keep", "hide", "show"])
 def test_only_an_admin_decides_about_a_person(
     user: User, other_user: User, moderator: User, decision: str
 ) -> None:
@@ -166,7 +276,7 @@ def test_an_admin_keeps_a_person_but_blocks_the_account_to_hide_it(
     assert find_actions() == []
     assert decide(client, report, "keep").status_code == 204
     assert find_news(user) == []
-    assert find_news(other_user) == [("report_decided", None, None)]
+    assert find_news(other_user) == [("report_refused", None, None)]
 
 
 def test_a_question_is_closed_and_never_hidden(user: User, moderator: User) -> None:
@@ -175,6 +285,7 @@ def test_a_question_is_closed_and_never_hidden(user: User, moderator: User) -> N
 
     assert decide(client, report, "hide").json()["code"] == "nothing_to_hide"
     assert decide(client, report, "keep").status_code == 204
+    assert find_news(user) == [("question_read", None, None)]
 
 
 def test_a_report_gets_one_decision(user: User, other_user: User, moderator: User) -> None:

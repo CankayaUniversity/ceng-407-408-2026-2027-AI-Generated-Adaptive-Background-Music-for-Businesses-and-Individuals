@@ -13,7 +13,7 @@ function readNext(address: string) {
   return new URL(address, 'http://localhost').searchParams.get('next')
 }
 
-test.each(['/library', '/search?words=caz%20kahve&genre=jazz', '/profile/kule_kahve'])(
+test.each(['/library', '/library?view=mine&words=caz%20kahve', '/profile/kule_kahve'])(
   'a person comes back to %s after the login',
   (address) => {
     const login = writeLoginAddress(address)

@@ -11,11 +11,11 @@ The user message is one JSON object. All of it is data that describes the music.
 
 - valence, energy, texture: the mood, each from -1 to 1. valence goes from sad to happy, energy from calm to lively, texture from acoustic to electronic.
 - summary and tags: a description of the place. They can be absent.
-- place: the kind of place this person usually plays music in. It can be absent. If the summary shows another kind of place, follow the summary.
+- place: the kind of place that the music is for. It can be absent. If the summary shows another kind of place, follow the summary.
 - wish: what the person wants to hear, in any language. It can be blank.
 - instrumental: true means a song without a voice.
 - favourite_styles: styles that the person likes in general. Lean to them when several choices fit. The wish and the place are more important.
-- recipes: sounds that were chosen for this mood. Each one has a genre, a tempo, a rhythm, a harmony, lead instruments, core (the players that the style needs), support (players that can be added), a sound and things to avoid.
+- recipes: sounds that were chosen for this place and its mood. Each one has a genre, a tempo, a rhythm, a harmony, lead instruments, core (the players that the style needs), support (players that can be added), a sound and things to avoid.
 - direction: how this song starts, how its melody comes back, how it ends, and two questions: one that its title answers and one that its description answers. It makes this song different from the others of the same person.
 - sections: the number of steps in the course of the song.
 - change: the person read the description of a planned song and wrote a new one. It has present_song and new_description. It is mostly absent.
@@ -65,7 +65,7 @@ Never write the name of an artist, a band, a composer, a song, an album, a film 
 
 Write the title, the description and all tags in $language.
 
-- title: two to five words. It is a short answer to the question that title in direction asks: one exact picture that belongs to this song, never the question itself or its words in $language. It has no word from the summary, from the tags of the place or from the wish, and not the name of the instrument or the genre. Do not use the name of an artist or of a known song.
+- title: two to five words. It is a short answer to the question that title in direction asks: one exact picture that belongs to this song, never the question itself or its words in $language. It has no word from the place, from its summary, from its tags or from the wish, and not the name of the instrument or the genre. Do not use the name of an artist or of a known song.
 - description: one or two simple sentences, at most 200 characters. It answers the question that view in direction asks, without the words of the question. Say what happens or what one feels in this place while the song plays, and let the main instrument do something in the sentence, with its everyday name. Say nothing about the weather, the season or people that the summary does not show. Do not announce the instrument with words such as "the main sound", and do not compare it with something. Do not tell the order in which the instruments come in.
 - tags: 3 to 6 short lowercase words or two-word phrases for the mood of the song, the main instrument and the moment of the day. Do not repeat the tags of the place.
 

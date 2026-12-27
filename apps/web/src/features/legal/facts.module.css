@@ -26,5 +26,9 @@
 }
 
 .value a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  max-width: 100%;
   color: var(--color-accent);
 }

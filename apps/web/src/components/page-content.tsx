@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, ViewTransition, type ReactNode } from 'react'
 
 import styles from './page-frame.module.css'
 
@@ -30,13 +30,15 @@ export function PageContent({ children }: { children: ReactNode }) {
   }, [pathname])
 
   return (
-    <main
-      ref={content}
-      id="content"
-      className={styles.content}
-      onScroll={(event) => positions.current.set(pathname, event.currentTarget.scrollTop)}
-    >
-      {children}
-    </main>
+    <ViewTransition key={pathname} default="none" enter="page" exit="page">
+      <main
+        ref={content}
+        id="content"
+        className={styles.main}
+        onScroll={(event) => positions.current.set(pathname, event.currentTarget.scrollTop)}
+      >
+        <div className={styles.content}>{children}</div>
+      </main>
+    </ViewTransition>
   )
 }

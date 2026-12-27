@@ -37,7 +37,7 @@ export function NewAccount({ email, token, oldLink }: NewAccountProps) {
 
   function send() {
     signUp.mutate({
-      body: { token, name: wantedName, password, is_adult: true, accepts_terms: true },
+      body: { token, name: wantedName, password, is_adult: true, accepted_terms: '2026-12-25' },
     })
   }
 

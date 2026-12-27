@@ -6,16 +6,9 @@ import { useInView } from 'motion/react'
 import { useId, useRef } from 'react'
 
 import { MusicPattern } from './music-pattern'
+import { nightCorner, nightWaves } from './night-shapes'
 
 import styles from './night-backdrop.module.css'
-
-const waves = [
-  { name: 'back', line: 'M0 880q150 -130 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V1040H0Z' },
-  {
-    name: 'front',
-    line: 'M0 935q150 -110 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V1040H0Z',
-  },
-] as const
 
 export function NightBackdrop({ still = false }: { still?: boolean }) {
   const id = useId()
@@ -35,10 +28,10 @@ export function NightBackdrop({ still = false }: { still?: boolean }) {
           <stop className={styles.clear} offset="1" />
         </linearGradient>
 
-        <path fill={`url(#${id}corner)`} d="M0 0H330C220 20 190 70 130 115S50 150 0 150Z" />
+        <path fill={`url(#${id}corner)`} d={nightCorner} />
       </svg>
 
-      {waves.map(({ name, line }) => (
+      {nightWaves.map(({ name, line }) => (
         <svg
           key={name}
           className={clsx(styles.wave, styles[name])}

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID, uuid4
 
 import sqlalchemy as sa
@@ -23,6 +23,10 @@ class User(Base):
 
     __table_args__ = (
         sa.CheckConstraint("email = lower(email)", name="email_in_lower_case"),
+        sa.CheckConstraint(
+            "(accepted_terms IS NULL) = (accepted_terms_at IS NULL)",
+            name="terms_acceptance_is_complete",
+        ),
         sa.CheckConstraint(f"username ~ '{USERNAME_PATTERN}'", name="username"),
         sa.CheckConstraint(
             f"crossfade_seconds BETWEEN 0 AND {LONGEST_CROSSFADE_SECONDS}",
@@ -56,6 +60,8 @@ class User(Base):
     allows_photos: Mapped[bool] = mapped_column(default=False)
 
     created_at: Mapped[datetime] = mapped_column(server_default=sa.func.now())
+    accepted_terms: Mapped[date | None]
+    accepted_terms_at: Mapped[datetime | None]
     finished_onboarding_at: Mapped[datetime | None]
 
     styles: Mapped[list[UserStyle]] = relationship(

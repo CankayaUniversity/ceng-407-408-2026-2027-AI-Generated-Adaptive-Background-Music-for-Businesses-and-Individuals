@@ -8,6 +8,7 @@ from app.moods.schemas import Scores
 from app.songs.cards import SongCard, make_song_cards
 from app.songs.line import find_place_in_line, find_starts_of_taken_places, find_usual_seconds
 from app.songs.models import FailureReason, Song, SongState
+from app.songs.schemas import Genre
 from app.songs.states import OPEN_STATES
 from app.users.models import User
 
@@ -20,6 +21,7 @@ class SongStatus(Scores):
     place_in_line: int | None
     seconds_left: int | None
     created_at: datetime
+    genre: Genre | None
     song: SongCard | None
 
 
@@ -80,6 +82,7 @@ def make_song_statuses(session: Session, songs: Sequence[Song], user: User) -> l
                 valence=song.valence,
                 texture=song.texture,
                 energy=song.energy,
+                genre=song.genre,
             )
         )
 

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import styles from './card.module.css'
 
 type CardProps = {
+  plain?: boolean
   title: string
   icon?: ReactNode
   description?: string
@@ -10,9 +11,9 @@ type CardProps = {
   children: ReactNode
 }
 
-export function Card({ title, icon, description, action, children }: CardProps) {
+export function Card({ title, icon, description, action, children, plain }: CardProps) {
   return (
-    <section className={styles.card}>
+    <section className={plain ? styles.plain : styles.card}>
       <header className={styles.header}>
         <div>
           <h2 className={styles.title}>

@@ -6,19 +6,8 @@
         "id": "about",
         "title": "What is Zonedio?",
         "content": [
-          "Zonedio is a free research project by students of Çankaya University. It reads the mood of your place and uses AI to make songs that fit this mood. There are no payments and no advertisements.",
-          "Because this is a student project, the site can be offline for a while, change or end completely. Download and keep the songs that matter to you."
-        ]
-      },
-      {
-        "id": "account",
-        "title": "Your account",
-        "content": [
-          [
-            "Only people who are 18 or older can use Zonedio.",
-            "Do not share your password. You are responsible for what happens with your account.",
-            "You can delete your account in Settings at any time."
-          ]
+          "Zonedio is a free student research project that uses AI to make music for your space. The service may change, pause or end.",
+          "You must be at least 18. If you act for a business, you need its permission. Keep your password private. You can delete your account in Settings."
         ]
       },
       {
@@ -27,7 +16,7 @@
         "content": [
           "AI makes the songs. The song of another person can therefore sound similar to yours.",
           [
-            "You can listen to the songs in Zonedio, play them in your place and download them for yourself.",
+            "Listen in Zonedio, download your own songs for personal listening and share links to songs you make public. Play other people’s songs through Zonedio.",
             "Do not sell the songs, do not upload them to music platforms and do not use them in film, television, radio or games.",
             "Do not build a music library for other people with the songs, and do not use them to train AI.",
             "Do not hide that a song was made with AI when you share it.",
@@ -55,31 +44,16 @@
         "id": "public",
         "title": "Public content",
         "content": [
-          "At first, only you see your songs and playlists. Other people can listen to, like and add what you make public, and it can appear in their suggestions. You can make it private again at any time.",
-          "We can hide content that breaks these rules, and we can block the account. If your account is blocked, we show you the reason."
+          "Only share material you have permission to use. People can pass on links. Public songs can appear in recommendations and other people’s playlists.",
+          "We may hide content or block accounts for violations. To challenge a decision, contact the site operator with the link and your reasons."
         ]
       },
       {
-        "id": "copyright",
-        "title": "Copyright",
+        "id": "reports",
+        "title": "Rights and complaints",
         "content": [
-          "If you think that a song, a picture or a text violates your rights, use the report option in the menu of the content or write to us. Say which content you mean, which right is yours and how we can reach you.",
-          "We look at each report. When a report is right, we hide the content and tell both sides about the result."
-        ]
-      },
-      {
-        "id": "responsibility",
-        "title": "Responsibility",
-        "content": [
-          "We build Zonedio with care, but we cannot promise that it always works without interruptions and mistakes. Listen to a song yourself before you play it in your place.",
-          "These terms do not limit the rights that the law gives you."
-        ]
-      },
-      {
-        "id": "law",
-        "title": "Changes and law",
-        "content": [
-          "When the terms change, the date at the top of the page changes too. The law of the Republic of Türkiye applies to these terms."
+          "Turkish law applies. Your mandatory legal rights remain in place. The date above identifies this version of the terms.",
+          "You can report a possible infringement without opening an account."
         ]
       }
     ]
@@ -154,23 +128,10 @@
         ]
       },
       {
-        "id": "cookies",
-        "title": "Cookies and browser preferences",
+        "id": "device",
+        "title": "On this device",
         "content": [
-          "Zonedio uses no advertising or tracking cookies. We set and read our own cookies to keep you signed in and apply your choices, even if you reject all optional uses.",
-          [
-            "The “session” cookie keeps you signed in until you log out or 30 days pass without activity.",
-            "The “language” cookie remembers your choice of Turkish or English for one year.",
-            "The “preferences” cookie records your choices, the time you made them and which version of the form you saw. It expires after 180 days. The same period applies if you reject all optional uses."
-          ],
-          "You can use the site without saving any of the following between visits. The options are off by default. Only with your permission do we save and read these copies in your browser.",
-          [
-            "The player can remember your queue, where you stopped, the volume and your playback settings.",
-            "Recent searches can show your last eight searches when you return.",
-            "Song plans can keep edited descriptions and remember which songs you removed from your latest plan."
-          ],
-          "To change or withdraw consent, open Cookie preferences at the bottom of this page or in Settings. Turn off individual options and save, or reject all optional uses. Make your choices separately in each browser.",
-          "We remove the corresponding saved copies when you turn an option off or log out. When your choice expires, we clear these copies the next time you use the site. You can also clear site data in your browser. Your account and listening history have separate settings."
+          "Your browser remembers choices such as language and appearance. It remembers playback settings only with your permission."
         ]
       },
       {

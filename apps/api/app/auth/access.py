@@ -11,7 +11,7 @@ from app.core.database import DatabaseSession
 from app.core.errors import AppError
 from app.core.limits import Limit
 from app.users.models import User
-from app.users.schemas import Role
+from app.users.schemas import MODERATOR_ROLES, Role
 
 
 class NotSignedIn(AppError):
@@ -101,7 +101,7 @@ class VisitorAccess(AccessRule):
 
 
 signed_in = SignedInAccess()
-moderator = AccessWithRole(frozenset({Role.MODERATOR, Role.ADMIN}))
+moderator = AccessWithRole(MODERATOR_ROLES)
 admin = AccessWithRole(frozenset({Role.ADMIN}))
 
 SignedIn = Annotated[User, Depends(signed_in)]

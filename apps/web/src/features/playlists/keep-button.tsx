@@ -1,6 +1,7 @@
 import { CheckIcon, PlusIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 
+import { ActionLabel } from '@/components/media/action-label'
 import { MemberButton } from '@/components/member-button'
 import type { Schema } from '@/lib/api/schema-type'
 
@@ -19,7 +20,7 @@ export function KeepButton({ playlist: { is_saved: isSaved }, onChange }: KeepBu
     <MemberButton onClick={() => onChange(keepInLibrary(!isSaved))}>
       <Icon aria-hidden="true" />
 
-      {text(isSaved ? 'unsave' : 'save')}
+      <ActionLabel>{text(isSaved ? 'unsave' : 'save')}</ActionLabel>
     </MemberButton>
   )
 }

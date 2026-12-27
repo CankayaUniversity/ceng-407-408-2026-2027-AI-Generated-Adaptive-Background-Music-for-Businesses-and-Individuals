@@ -1,0 +1,64 @@
+.icon {
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.part {
+  transform-box: view-box;
+  transform-origin: var(--origin, 12px 12px);
+}
+
+.filled {
+  fill: currentcolor;
+  fill-opacity: 0;
+  transition: fill-opacity var(--time-enter) var(--ease-out);
+}
+
+:is([aria-current], [aria-pressed='true']) > * .filled,
+:is([aria-current], [aria-pressed='true']) > .icon .filled {
+  fill-opacity: 0.28;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .part {
+    transition: transform var(--time-wobble) var(--ease-wobble) var(--wait);
+  }
+
+  .filled {
+    transition:
+      fill-opacity var(--time-enter) var(--ease-out),
+      transform var(--time-wobble) var(--ease-wobble) var(--wait);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(a, button, label, summary):hover .part:not(.returning) {
+    transform: var(--hover);
+  }
+
+  :is(a, button, label, summary):hover .returning {
+    animation: swing var(--time-enter) var(--ease-out) var(--wait);
+  }
+}
+
+@keyframes swing {
+  35% {
+    transform: var(--hover);
+  }
+}
+
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  [aria-current] .part {
+    animation: arrive var(--time-wobble) var(--ease-wobble) var(--wait) backwards;
+  }
+}
+
+@keyframes arrive {
+  from {
+    transform: var(--hover);
+  }
+}

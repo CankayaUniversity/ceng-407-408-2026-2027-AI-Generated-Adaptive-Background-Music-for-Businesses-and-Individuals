@@ -1,7 +1,23 @@
 .bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  gap: 0.25rem;
   align-items: center;
   justify-content: space-between;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+@media (width < 23rem) {
+  .tools {
+    gap: 0;
+  }
+
+  .tools > a {
+    padding-inline: 0.5rem;
+  }
 }

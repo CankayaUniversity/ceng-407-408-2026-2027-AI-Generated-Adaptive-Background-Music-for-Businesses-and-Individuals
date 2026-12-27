@@ -19,13 +19,17 @@ function measure(cards: Locator) {
 test('cards in one row have the same height at each size', async ({ browserName, page }) => {
   await page.goto('/home')
 
-  const cards = page.getByRole('main').locator('section')
+  const main = page.getByRole('main')
+  const cards = main.getByRole('article')
 
   await expect(page.getByRole('heading', { name: 'Sizin için' })).toBeVisible()
+  await expect(main.getByRole('button', { name: /^Çal: / }).first()).toBeInViewport()
 
   for (const size of layoutSizes[browserName]) {
     await test.step(`${size.width}x${size.height}`, async () => {
       await page.setViewportSize(size)
+
+      expect(await findHiddenWidth(page)).toBe(0)
 
       const boxes = await measure(cards)
 
@@ -43,6 +47,7 @@ const mood = {
   activity: 'quiet',
   created_at: '2026-12-01T10:00:00Z',
   energy: 0.2,
+  place: 'Mahalle kahvesi',
   name: 'Sakin',
   source: 'photo',
   summary: 'Sakin bir kafe.',

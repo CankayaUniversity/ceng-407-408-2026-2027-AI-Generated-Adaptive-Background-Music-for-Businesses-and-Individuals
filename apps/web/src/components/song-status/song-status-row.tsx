@@ -1,22 +1,25 @@
 import type { ReactNode } from 'react'
 
 import { Cover } from '@/components/cover'
-import type { Mood } from '@/lib/mood'
+import type { Schema } from '@/lib/api/schema-type'
 
 import styles from './song-status-row.module.css'
 
 type SongStatusRowProps = {
   title: string
-  mood: Mood
+  status: Schema<'SongStatus'>
   details: string
   actions: ReactNode
   children?: ReactNode
 }
 
-export function SongStatusRow({ title, mood, details, actions, children }: SongStatusRowProps) {
+export function SongStatusRow({ title, status, details, actions, children }: SongStatusRowProps) {
   return (
     <div className={styles.row}>
-      <Cover mood={mood} />
+      <Cover
+        song={{ ...status, genre: status.genre ?? 'ambient' }}
+        isLive={status.state === 'working'}
+      />
 
       <div>
         <p className={styles.title}>{title}</p>

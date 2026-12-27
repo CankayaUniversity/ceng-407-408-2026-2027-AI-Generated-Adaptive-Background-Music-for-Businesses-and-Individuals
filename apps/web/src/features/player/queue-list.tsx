@@ -23,7 +23,7 @@ export function QueueList({ current }: { current: Song }) {
           <h3>{text('view.now')}</h3>
         </div>
 
-        <QueueSong song={current} />
+        <QueueSong song={current} isCurrent />
       </section>
 
       <section>

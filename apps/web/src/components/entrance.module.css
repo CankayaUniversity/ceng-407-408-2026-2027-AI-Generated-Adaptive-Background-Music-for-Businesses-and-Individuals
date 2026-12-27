@@ -15,13 +15,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .entrance > * {
-    animation-name: appear;
-    animation-delay: 0ms;
+  .entrance > :nth-child(n) {
+    animation: none;
   }
 }
 
-.entrance > [data-loading] {
+.entrance > [data-loading],
+.entrance:has(> [data-media-header]) > * {
   animation-name: none;
 }
 
@@ -29,11 +29,5 @@
   from {
     opacity: 0;
     transform: translateY(0.5rem);
-  }
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
   }
 }

@@ -37,16 +37,20 @@ export function MoodTiles({ form: { rooms, wishes, change } }: { form: WishesFor
           onChoose={() => (room ? change(startFromRoom(room)) : router.push('/mood'))}
         />
 
-        {startingPoints.map(({ name, Icon, color, mood }) => (
-          <MoodTile
-            key={name}
-            label={text(`create.startingPoints.${name}`)}
-            Icon={Icon}
-            color={color}
-            isChosen={wishes.room === null && isSameMood(wishes.mood, mood)}
-            onChoose={() => change({ mood, room: null })}
-          />
-        ))}
+        {startingPoints.map(({ name, Icon, color, mood, isPlace }) => {
+          const label = text(`create.startingPoints.${name}`)
+
+          return (
+            <MoodTile
+              key={name}
+              label={label}
+              Icon={Icon}
+              color={color}
+              isChosen={wishes.room === null && isSameMood(wishes.mood, mood)}
+              onChoose={() => change({ mood, room: null, place: isPlace ? label : null })}
+            />
+          )
+        })}
       </div>
     </div>
   )

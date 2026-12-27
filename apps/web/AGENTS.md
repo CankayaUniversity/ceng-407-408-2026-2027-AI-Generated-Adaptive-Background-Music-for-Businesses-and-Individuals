@@ -4,19 +4,19 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 
 ## Pages and data
 
-- `(landing)`, `(auth)`, `(main)` and `admin` each have one layout. Each page with the sidebar and the player is in `(main)`, so that the music continues when the page changes.
+- `(landing)`, `(auth)`, `(main)` and `[door]` each have one layout. `[door]` is the admin area. Each page with the sidebar and the player is in `(main)`, so that the music continues when the page changes.
 - Landing, legal, help, song, playlist and profile pages are public. They are Server Components with a title, a description and a share image. Help, song, playlist and profile pages are in `(main)`, because a visitor can play music there.
 - Each other page checks the session on the server. A check in the layout is not sufficient, because a layout does not run again when the page changes.
 - Signed-in pages load data in the browser with TanStack Query and the typed client in `src/lib/api`. `scripts/create-types.sh` makes the types there from the API. The browser asks for the progress of a song each 2 seconds.
 - A signed-in page starts with `await requireMe()` from `src/lib/session/me.ts`. It sends a visitor to the login and a new person to the onboarding. The onboarding page uses `requireAccount()`, and a public page uses `readMe()`.
 - `readVisitor()` tells a guest, a blocked person and a signed-in person apart. `readMe()` sends a blocked person to the login, and the login shows the reason.
 - `preparePhoto` from `src/lib/prepare-photo.ts` checks and shrinks each photo before it leaves the browser. `sendFile` sends a file as the body of a request.
-- An admin page starts with `await requireAdmin()`, and the page of the reports with `await requireModerator()`. Its title comes from `createAdminTitle`, which checks the role too, because a title is part of the page source.
+- An admin page starts with `await requireAdmin(door)`, and the page of the reports with `await requireModerator(door)`. The door is the first part of the address. It is random, and `me.admin_door` tells it only to moderators and admins. Each other address opens the same page as an unknown address. In the browser, `useAdminAddress` writes the links. Its title comes from `createAdminTitle`, which checks the role too, because a title is part of the page source.
 - A form for saved settings uses `useDraft` from `src/lib/use-draft.ts`. It keeps the changes until the saved data is new.
 - A Server Component reads with `serverApi` and `readData`. `readPageData` reads the main content of a public page: it opens the page for a wrong address, for no access or the login when the API refuses. A Client Component uses `api` from `src/lib/api/browser.ts`. A 401 there opens the login, thus a public page asks `useMe()` first and sends no signed-in request for a visitor.
 - Show a failed request with `useProblemText`, `ErrorState` or `showProblem`. Do not write a text for a status code.
-- `(main)` and `admin` use `PageFrame` and `SideMenu` from `src/components` for the menu, the bar of the phone and the content.
-- The layouts of `(main)`, `(auth)` and `admin` put `Providers` from `src/components/providers.tsx` around their pages.
+- `(main)` and `[door]` use `PageFrame` and `SideMenu` from `src/components` for the menu, the bar of the phone and the content.
+- The layouts of `(main)`, `(auth)` and `[door]` put `Providers` from `src/components/providers.tsx` around their pages.
 - `src/lib/addresses.ts` writes the addresses of the login, songs, playlists and profiles.
 - No page is for search engines until it says so. A public page uses `createPublicPage` from `src/lib/public-page.ts` or `createShareMetadata`. `pagesForSearch` in that file also makes the sitemap. Never name the admin area there or in `robots.ts`.
 - `StructuredData` from `src/components/structured-data.tsx` writes facts for search engines. It holds only facts that the page also shows.
@@ -29,7 +29,7 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 - A text field can get text before the scripts of the page arrive. `TextField`, `TextArea` and `SearchField` take this text with `useEarlyText`. A new kind of text field uses it too.
 - All text is in `src/locales/tr.json` and `src/locales/en.json`. Turkish is the default, and the cookie `language` holds the choice of the user. Names of pages are in `pages`, and texts that two parts use are in `shared`. A test fails when a language has no such text or when a text has two names.
 - The source of each page contains all texts of these files. Thus the texts of the admin area go to `src/locales/admin`, and only the admin layout loads them.
-- The terms and the privacy notice are in `src/locales/legal`. If the app starts to use other personal data, another cookie or another service, change the notice in the same pull request, together with its date.
+- The terms, privacy, cookies, copyright and publisher notices are in `src/locales/legal`. If the app starts to use other personal data, another cookie or another service, change the notice in the same pull request, together with its date.
 - `src/proxy.ts` gives each page a strict content policy. A script, a picture or a sound from a new place needs a change there.
 - A package that adds a style tag gets the nonce from `useNonce()` in `src/components/nonce.tsx`. Sonner cannot use a nonce, thus the policy permits the hash of its style. A test fails when a new version of Sonner has a different style.
 - `generated-files.mjs` names the generated files. Only these files can contain comments, and `tests/unit/comments.test.ts` checks all others.
@@ -62,13 +62,13 @@ Read `/AGENTS.md` first. Next.js changed after your training. Before you write c
 
 ## Design
 
-- The look of the pages on `main` is final. Build new pages with the same parts, spacing, corners, icons and background.
+- Use the shared frame, backdrop and page gutters. Align the first cover of each shelf with its title. Keep global search in the top bar and put selection filters inside Explore.
 - The look comes from the design of Karya. Use the colours in `src/app/globals.css` and the parts in `src/components`. Write normal CSS in CSS modules.
 - A mood bar has a label and one word, for example "Valence" and "Cheerful". The colour of the word goes from red to green. The bar fills from the middle.
 - The mood page and the page for new songs show one step at a time in a `StepCard`. A finished step leaves the page, and each step has one blue button. `StepPlace` brings the next step into view and tells a screen reader about it. All other settings are in `OptionsPanel`, which is a drawer on a phone.
 - The photo of a room stays visible in the open page until the person plans songs, shows another room or leaves the page. Only the memory of the browser holds it.
 - On a phone, bottom tabs replace the menu.
-- A song without a picture shows the wave cover. Its colour comes from the mood.
+- `components/cover-art` draws each song from its public id, genre and mood. A playlist uses the same covers as its visible tracks. The landing hero uses three wave panels.
 
 ## Player
 
@@ -103,15 +103,15 @@ Speak about music, rooms and people. Never speak about the system.
 
 - The layout of `(main)` moves the parts of a page in one time. `Rows` does it for a list and `QueryContent` fades from the loading shapes to the content. `SoftChange` fades between the named states of one place. Do not add a second entrance.
 - First ask if it must move. Name the purpose: feedback, place, state or a smooth change. If there is no purpose, do not animate.
-- No animation for keyboard actions and for actions that a user repeats all day: play, pause, next, seek and volume.
-- Animate only `transform` and `opacity`. Never use `transition: all`.
+- Keep keyboard focus, playback, seeking and volume immediate. A play symbol may morph to show the new state.
+- Prefer `transform` and `opacity`. Limit shape changes to small icons and the theme reveal. Never use `transition: all`.
 - Enter and leave with `cubic-bezier(0.23, 1, 0.32, 1)`. Move on the screen with `cubic-bezier(0.77, 0, 0.175, 1)`. Open a drawer with `cubic-bezier(0.32, 0.72, 0, 1)`. Never use `ease-in`.
 - Press: 100 to 160 ms. Tooltip: 125 to 200 ms. Menu: 150 to 250 ms. Dialog and drawer: 200 to 500 ms. All other UI: less than 300 ms.
 - A menu grows from its button. Start from a scale of 0.95, never from 0.
 - The user can stop or reverse each animation at any time. A click never waits for an animation.
 - With `prefers-reduced-motion`, keep the fade and remove the movement.
 - Put hover effects inside `@media (hover: hover) and (pointer: fine)`.
-- Use special motion only for rare moments: the first song and the end of onboarding.
+- Reserve decorative bursts for a deliberate selection or like. Keep them out of the keyboard focus order.
 
 ## Responsive layout
 

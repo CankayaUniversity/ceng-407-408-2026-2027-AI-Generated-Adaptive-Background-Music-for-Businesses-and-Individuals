@@ -19,3 +19,29 @@
 .end {
   color: var(--color-text-soft);
 }
+
+.queue li:nth-child(-n + 6) {
+  transition: opacity var(--time-menu) var(--ease-out) 90ms;
+}
+
+.queue li:first-child {
+  transition-delay: 0ms;
+}
+
+.queue li:nth-child(2) {
+  transition-delay: 30ms;
+}
+
+.queue li:nth-child(3) {
+  transition-delay: 60ms;
+}
+
+.queue li:focus-within {
+  transition: none;
+}
+
+@starting-style {
+  .queue li:nth-child(-n + 6) {
+    opacity: 0.35;
+  }
+}

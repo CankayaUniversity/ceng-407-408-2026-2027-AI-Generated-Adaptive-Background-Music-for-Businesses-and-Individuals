@@ -59,6 +59,8 @@ def delete_person(session: Session, user: User) -> None:
 
     file_names = delete_songs_of_person(session, user)
 
+    session.execute(sa.delete(SavedPlan).where(SavedPlan.user_id == user.id))
+
     lock_rows(session, Report, Report.reporter_id == user.id, Report.person_id == user.id)
 
     if user.picture_file is not None:

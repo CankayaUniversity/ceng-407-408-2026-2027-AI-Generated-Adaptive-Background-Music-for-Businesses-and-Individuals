@@ -27,6 +27,7 @@ export function QueueRow({ entry: { key, song }, place }: QueueRowProps) {
       <IconButton
         label={`${text('remove')}: ${song.title}`}
         Icon={XMarkIcon}
+        look="player"
         onClick={({ currentTarget }) => {
           focusNextRow(currentTarget)
           removeFromQueue(key)
@@ -36,6 +37,7 @@ export function QueueRow({ entry: { key, song }, place }: QueueRowProps) {
       <IconButton
         label={`${text('play')}: ${song.title}`}
         Icon={PlayIcon}
+        look="player"
         onClick={({ currentTarget }) => {
           focusNextRow(currentTarget)
           jump(key)

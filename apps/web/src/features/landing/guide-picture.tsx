@@ -12,12 +12,10 @@ import { Cover } from '@/components/cover'
 
 import styles from './guide-picture.module.css'
 import type { GuideStep } from './guide-steps'
+import { sampleCovers } from './sample-covers'
 import { VenueIcon } from './venue-icon'
 
-const calm = { valence: 0.4, texture: -0.8, energy: -0.6 }
-const friendly = { valence: 0.6, texture: -0.4, energy: 0.2 }
-const electric = { valence: 0.2, texture: 0.9, energy: 0.7 }
-const covers = [calm, friendly, electric]
+const covers = [sampleCovers.calm, sampleCovers.friendly, sampleCovers.electric]
 
 const venues = ['cafe', 'restaurant', 'shop', 'gym', 'hotel', 'home'] as const
 
@@ -43,9 +41,9 @@ export function GuidePicture({ step }: { step: GuideStep }) {
     case 'songs':
       return (
         <div className={styles.covers} aria-hidden="true">
-          {covers.map((mood) => (
-            <span key={mood.texture} className={styles.cover}>
-              <Cover mood={mood} />
+          {covers.map((song) => (
+            <span key={song.id} className={styles.cover}>
+              <Cover song={song} />
 
               {step === 'songs' && <MusicalNoteIcon />}
             </span>
@@ -105,7 +103,7 @@ export function GuidePicture({ step }: { step: GuideStep }) {
     case 'listen':
       return (
         <div className={styles.player} aria-hidden="true">
-          <Cover mood={friendly} />
+          <Cover song={sampleCovers.friendly} />
 
           <PlayIcon />
         </div>

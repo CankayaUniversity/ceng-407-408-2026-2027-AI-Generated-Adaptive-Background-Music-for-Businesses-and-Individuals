@@ -28,19 +28,21 @@ from app.clients.storage import (
 from app.core.database import engine
 from app.songs import making
 from app.songs.lock import lock_song
-from app.songs.making import TryAgainLater
+from app.songs.making import TryAgainLater, make_song
 from app.songs.models import FailureReason, Song, SongState, WorkError, WorkKind, WorkResult
 from app.songs.planning import read_recent_songs
 from app.songs.schemas import Visibility
 from app.users.models import User
-from tests.samples import add_ready_song
+from tests.samples import add_ready_song, add_user, change_user
 from tests.songs.samples import (
     ARRANGEMENT,
+    FITTING_RECIPES,
     GOOD_AUDIO,
     LISTENER,
     PRICE,
     PROMPT,
     FirstRecipeLanguageModel,
+    LanguageModelOfALeavingPerson,
     SampleLanguageModel,
     SampleMusicService,
     add_song,
@@ -99,11 +101,11 @@ def test_a_song_becomes_ready_with_its_audio_and_its_records() -> None:
     assert music.prompts == [PROMPT]
     assert json.loads(language_model.texts[0])["wish"] == "piano"
 
-    [plan] = find_work(WorkKind.PLAN)
+    [fitting, plan] = find_work(WorkKind.PLAN)
     [paid] = find_work(WorkKind.MUSIC)
 
     assert (plan.service, plan.model, plan.cost) == ("example", "words-1", None)
-    assert plan.result is WorkResult.SUCCEEDED
+    assert fitting.result is plan.result is WorkResult.SUCCEEDED
     assert (paid.service, paid.model, paid.cost) == ("sample", "music-1", PRICE)
     assert paid.result is WorkResult.SUCCEEDED
     assert paid.ended_at is not None
@@ -126,7 +128,7 @@ def test_a_song_keeps_its_plan_beside_the_wishes() -> None:
 def test_each_question_has_a_record() -> None:
     run(add_song(), SampleMusicService(), SampleLanguageModel("not json"))
 
-    assert find_errors(WorkKind.PLAN) == [None, None]
+    assert find_errors(WorkKind.PLAN) == [None, None, None]
 
 
 def test_the_last_twenty_songs_of_the_user_come_from_the_database(user: User) -> None:
@@ -164,12 +166,36 @@ def test_a_song_without_a_wish_comes_from_a_recipe() -> None:
     [recipe, *_] = json.loads(language_model.texts[0])["recipes"]
 
     assert made.state is SongState.READY
+    assert made.recipe in FITTING_RECIPES
     assert [made.lead] == recipe["leads"]
     assert (made.recipe, made.genre, made.tempo) == (
         recipe["name"],
         recipe["genre"],
         recipe["tempo"],
     )
+
+
+def test_a_song_fails_without_music_when_nobody_chooses_its_recipes() -> None:
+    language_model = SampleLanguageModel()
+    language_model.fitting = ["", ""]
+    music = SampleMusicService()
+
+    song = run(add_song(), music, language_model)
+
+    assert (song.state, song.failure_reason) == (SongState.FAILED, FailureReason.OTHER)
+    assert (language_model.texts, music.prompts) == ([], [])
+
+
+def test_a_song_of_a_person_who_leaves_during_the_question_ends() -> None:
+    user = add_user()
+    change_user(user, venue_type="cafe")
+    song = add_song(user=user)
+    language_model = LanguageModelOfALeavingPerson(user.id)
+    music = SampleMusicService()
+
+    make_song(lambda _: language_model, lambda _: music, song.id)
+
+    assert (len(language_model.rooms), language_model.texts, music.prompts) == (1, [], [])
 
 
 def test_a_finished_song_is_not_made_again() -> None:
@@ -277,7 +303,7 @@ def test_a_stop_during_the_plan_asks_again() -> None:
         run(song, music, SampleLanguageModel(Crash()))
 
     assert run(song, music).state is SongState.READY
-    assert find_errors(WorkKind.PLAN) == [WorkError.INTERRUPTED, None]
+    assert find_errors(WorkKind.PLAN) == [None, WorkError.INTERRUPTED, None, None]
 
 
 def test_a_stop_during_the_paid_request_keeps_the_cost() -> None:
@@ -315,7 +341,7 @@ def test_a_service_that_starts_no_work_gets_three_tries(error: type[Exception]) 
     assert failed.failure_reason is FailureReason.OTHER
     assert len(music.prompts) == 3
     assert [work.cost for work in find_work(WorkKind.MUSIC)] == [Decimal(0)] * 3
-    assert len(find_work(WorkKind.PLAN)) == 1
+    assert len(find_work(WorkKind.PLAN)) == 2
 
 
 def test_a_busy_service_can_answer_later() -> None:

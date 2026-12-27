@@ -42,6 +42,9 @@ class Report(Base):
             "decision <> 'hide' OR kind <> 'question'", name="question_is_never_hidden"
         ),
         sa.CheckConstraint(
+            "decision <> 'show' OR kind IN ('song', 'playlist')", name="only_content_is_shown"
+        ),
+        sa.CheckConstraint(
             "(decision IS NULL) = (decided_at IS NULL)", name="only_decided_has_a_time"
         ),
         allow_one_open_report("song_id"),

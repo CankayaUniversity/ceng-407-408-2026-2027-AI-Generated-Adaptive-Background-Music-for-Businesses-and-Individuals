@@ -39,7 +39,7 @@ export function OwnPlaylists({ isDisabled, onChoose }: OwnPlaylistsProps) {
                     onClick={() => onChoose(playlist)}
                   >
                     <span className={styles.cover}>
-                      <PlaylistCover moods={playlist.covers} />
+                      <PlaylistCover songs={playlist.covers} />
                     </span>
 
                     <span className={styles.title}>{playlist.title}</span>

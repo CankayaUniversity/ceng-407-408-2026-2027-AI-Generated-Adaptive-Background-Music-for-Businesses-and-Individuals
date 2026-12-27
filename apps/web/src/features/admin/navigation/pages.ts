@@ -8,36 +8,24 @@ import {
   ServerStackIcon,
   UsersIcon,
 } from '@heroicons/react/24/outline'
-import {
-  BanknotesIcon as BanknotesSolidIcon,
-  ChartBarIcon as ChartBarSolidIcon,
-  ClipboardDocumentListIcon as ClipboardDocumentListSolidIcon,
-  FlagIcon as FlagSolidIcon,
-  GlobeAltIcon as GlobeAltSolidIcon,
-  QueueListIcon as QueueListSolidIcon,
-  ServerStackIcon as ServerStackSolidIcon,
-  UsersIcon as UsersSolidIcon,
-} from '@heroicons/react/24/solid'
 
 import type { MenuPage } from '@/components/page-link'
-import { adminAddress, reportsAddress } from '@/lib/addresses'
+import type { AdminPlace } from '@/lib/addresses'
 import type { Schema } from '@/lib/api/schema-type'
 import type { AdminPageName } from '@/locales/admin-texts'
 
-export const adminPages = {
-  overview: { href: adminAddress, Icon: ChartBarIcon, OpenIcon: ChartBarSolidIcon },
-  services: { href: '/admin/services', Icon: ServerStackIcon, OpenIcon: ServerStackSolidIcon },
-  budget: { href: '/admin/budget', Icon: BanknotesIcon, OpenIcon: BanknotesSolidIcon },
-  site: { href: '/admin/site', Icon: GlobeAltIcon, OpenIcon: GlobeAltSolidIcon },
-  people: { href: '/admin/people', Icon: UsersIcon, OpenIcon: UsersSolidIcon },
-  reports: { href: reportsAddress, Icon: FlagIcon, OpenIcon: FlagSolidIcon },
-  work: { href: '/admin/work', Icon: QueueListIcon, OpenIcon: QueueListSolidIcon },
-  log: {
-    href: '/admin/log',
-    Icon: ClipboardDocumentListIcon,
-    OpenIcon: ClipboardDocumentListSolidIcon,
-  },
-} satisfies Record<AdminPageName, MenuPage>
+type AdminPage = { place: AdminPlace; Icon: MenuPage['Icon'] }
+
+export const adminPages: Record<AdminPageName, AdminPage> = {
+  overview: { place: '', Icon: ChartBarIcon },
+  services: { place: '/services', Icon: ServerStackIcon },
+  budget: { place: '/budget', Icon: BanknotesIcon },
+  site: { place: '/site', Icon: GlobeAltIcon },
+  people: { place: '/people', Icon: UsersIcon },
+  reports: { place: '/reports', Icon: FlagIcon },
+  work: { place: '/work', Icon: QueueListIcon },
+  log: { place: '/log', Icon: ClipboardDocumentListIcon },
+}
 
 const allPages: AdminPageName[] = [
   'overview',

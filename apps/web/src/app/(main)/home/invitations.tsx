@@ -18,15 +18,15 @@ export function Invitations({ hasMood, hasSongs }: InvitationsProps) {
 
   return (
     <TwoColumns heights="equal">
-      {!hasMood && (
-        <EmptyState title={text('shared.noMood')} description={text('home.noMoodDescription')}>
-          <ButtonLink href="/mood">{text('shared.analyzeMood')}</ButtonLink>
-        </EmptyState>
-      )}
-
       {!hasSongs && (
         <EmptyState title={text('shared.noSongs')} description={text('home.noSongsDescription')}>
           <ButtonLink href="/create">{text('pages.create')}</ButtonLink>
+        </EmptyState>
+      )}
+
+      {!hasMood && (
+        <EmptyState title={text('shared.noMood')} description={text('home.noMoodDescription')}>
+          <ButtonLink href="/mood">{text('shared.analyzeMood')}</ButtonLink>
         </EmptyState>
       )}
     </TwoColumns>

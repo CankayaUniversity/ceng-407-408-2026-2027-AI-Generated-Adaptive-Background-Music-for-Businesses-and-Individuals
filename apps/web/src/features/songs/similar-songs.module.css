@@ -1,0 +1,30 @@
+.info {
+  display: flex;
+  flex: 0 0 38%;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.info > * {
+  flex: 1;
+}
+
+@container page (width < 46rem) {
+  .info {
+    order: 1;
+    flex: 0 0 100%;
+    flex-wrap: wrap;
+    padding-left: 3.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .info > * {
+    flex: none;
+  }
+
+  .info time::before {
+    content: '· ';
+  }
+}

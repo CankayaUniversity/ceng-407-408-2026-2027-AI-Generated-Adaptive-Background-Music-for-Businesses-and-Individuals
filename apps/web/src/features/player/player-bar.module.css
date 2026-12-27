@@ -1,5 +1,6 @@
 .bar {
-  composes: surface from '../../components/card.module.css';
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
   position: fixed;
   right: calc(0.5rem + env(safe-area-inset-right));
   bottom: calc(4.25rem + env(safe-area-inset-bottom));
@@ -72,11 +73,15 @@
 
 @media (min-width: 48rem) {
   .bar {
-    bottom: calc(0.5rem + env(safe-area-inset-bottom));
-    left: calc(4.5rem + env(safe-area-inset-left));
+    position: relative;
+    inset: auto;
+    grid-area: player;
+    border-radius: 0;
+    background: var(--color-frame);
+    box-shadow: none;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
     column-gap: 1rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 1.5rem calc(0.75rem + env(safe-area-inset-bottom));
   }
 
   .song {
@@ -102,12 +107,6 @@
   .panelButton,
   .volume {
     display: none;
-  }
-}
-
-@media (min-width: 64rem) {
-  .bar {
-    left: calc(16.75rem + env(safe-area-inset-left));
   }
 }
 

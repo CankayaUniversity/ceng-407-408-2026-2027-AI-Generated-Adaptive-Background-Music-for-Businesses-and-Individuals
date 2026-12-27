@@ -11,6 +11,8 @@ export function SectionLinks() {
       <Link href="/#how">{text('howItWorks')}</Link>
 
       <Link href="/#venues">{text('venues.link')}</Link>
+
+      <Link href="/#questions">{text('questions.link')}</Link>
     </nav>
   )
 }

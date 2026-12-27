@@ -11,6 +11,7 @@ from app.clients.language_model.claude import OWN_FIELDS, ClaudeModel
 from app.clients.language_model.service import WHILE_A_PERSON_WAITS, Pace, Question
 from app.moods.reading import WORDS_ANSWER
 from app.moods.schemas import Mood
+from app.songs.fitting import FittingRecipes
 from app.songs.planning import PLAN_ANSWER
 from tests.clients.language_model.samples import KEY, QUESTION, connect_claude
 
@@ -200,9 +201,10 @@ def find_schemas(value: object) -> Iterator[dict[str, Any]]:
         Mood.model_json_schema(),
         WORDS_ANSWER.json_schema(),
         PLAN_ANSWER.json_schema(),
+        FittingRecipes.model_json_schema(),
         ShortAnswer.model_json_schema(),
     ],
-    ids=["a photo", "words", "a plan", "a test"],
+    ids=["a photo", "words", "a plan", "recipes", "a test"],
 )
 def test_each_form_has_only_what_claude_accepts(answer_schema: dict[str, Any]) -> None:
     form = find_form(answer_schema)

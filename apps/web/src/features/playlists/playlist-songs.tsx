@@ -36,7 +36,11 @@ export function PlaylistSongs({ playlist, onChange }: PlaylistSongsProps) {
   )
 
   return (
-    <Card title={text('songs')} action={!isVisitor && (isEditing ? stopEditing : startEditing)}>
+    <Card
+      plain
+      title={text('songs')}
+      action={!isVisitor && (isEditing ? stopEditing : startEditing)}
+    >
       {isEditing ? (
         <EditSongs playlist={playlist} onChange={onChange} onRemove={removeSongs} />
       ) : (

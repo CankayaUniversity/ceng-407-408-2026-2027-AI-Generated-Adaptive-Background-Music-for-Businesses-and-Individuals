@@ -23,6 +23,12 @@ test.beforeEach(async ({ page }) => {
   await expect(chosenPhoto(page)).toBeVisible()
 })
 
+test('the kind of place is the first tag of the result', async ({ page }) => {
+  const tags = page.getByRole('listitem').filter({ hasText: /^(Tea garden|warm|wooden)$/ })
+
+  await expect(tags.filter({ visible: true })).toHaveText(['Tea garden', 'warm', 'wooden'])
+})
+
 test('the photo goes away when the user shows another room', async ({ page }) => {
   await page.getByRole('button', { name: 'Show another room' }).click()
 
@@ -60,6 +66,7 @@ test('the photo goes away when the user plans songs with the chosen options', as
       texture: -0.5,
       energy: -0.3,
       mood_name: 'Warm calm',
+      place: 'Tea garden',
       summary: 'A small warm room.',
       tags: ['warm', 'wooden'],
       instrumental: false,

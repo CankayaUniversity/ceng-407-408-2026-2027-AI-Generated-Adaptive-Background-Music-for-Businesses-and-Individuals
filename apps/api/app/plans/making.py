@@ -17,15 +17,18 @@ from app.plans.models import SavedPlan, SavedPlannedSong
 from app.plans.schemas import SONGS_OF_A_PLAN, PlanState
 from app.songs.arrangement import read_music
 from app.songs.checks import is_used_title
+from app.songs.fitting import find_fitting_recipes
 from app.songs.models import FailureReason, Song, Work
 from app.songs.planning import (
     ERRORS_WITHOUT_A_PLAN,
+    describe_room,
     find_failure_reason,
     make_song_requests,
     plan_song,
     read_recent_songs,
 )
 from app.songs.questions import RecordedLanguageModel
+from app.songs.recipes import RecipeHints
 from app.songs.schemas import RECENT_SONGS, RecentSong, SongPlan, SongRequest
 from app.songs.work import end_interrupted_work
 
@@ -51,11 +54,9 @@ def open_plan(plan_id: int) -> Iterator[tuple[Session, SavedPlan]]:
         yield session, plan
 
 
-def take_plan(plan_id: int) -> SavedPlan:
+def take_plan(plan_id: int) -> None:
     with open_plan(plan_id) as (session, plan):
         end_interrupted_work(session, Work.plan_id == plan.id)
-
-    return plan
 
 
 def start_question(plan_id: int, work: Work) -> int:
@@ -128,15 +129,28 @@ def select_recent_songs(user_id: int) -> sa.Select[Any]:
     )
 
 
-def make_requests(plan: SavedPlan) -> dict[int, SongRequest]:
-    planned = sa.select(SavedPlannedSong.number).where(SavedPlannedSong.plan_id == plan.id)
+def choose_recipes(language_model: LanguageModel, plan_id: int) -> list[str]:
+    with open_plan(plan_id) as (session, plan):
+        room = describe_room(session, plan.user_id, plan)
 
-    with Session(engine) as session:
-        numbers = sorted({*range(1, SONGS_OF_A_PLAN + 1)} - {*session.scalars(planned)})
+    return find_fitting_recipes(language_model, room)
+
+
+def make_requests(plan_id: int, fitting_recipes: Sequence[str]) -> dict[int, SongRequest]:
+    with open_plan(plan_id) as (session, plan):
+        planned = {song.number for song in plan.songs}
+        numbers = sorted({*range(1, SONGS_OF_A_PLAN + 1)} - planned)
         recent_songs = read_recent_songs(session, select_recent_songs(plan.user_id))
-        requests = make_song_requests(session, plan.user_id, plan, recent_songs, len(numbers))
+        hints = RecipeHints(recent_songs, fitting_recipes)
+        requests = make_song_requests(session, plan.user_id, plan, hints, len(numbers))
 
     return dict(zip(numbers, requests, strict=True))
+
+
+def report_missing_recipes(plan_id: int, reason: FailureReason) -> None:
+    details = {"plan_id": plan_id, "reason": reason}
+
+    logger.warning("nobody chose the recipes of a plan", extra={"details": details})
 
 
 def report_missing_song(plan_id: int, number: int, reason: FailureReason) -> None:
@@ -163,19 +177,29 @@ def plan_one_song(
     return None
 
 
-def plan_songs(connect_planner: Connect[LanguageModel], plan: SavedPlan) -> list[FailureReason]:
+def plan_songs(connect_planner: Connect[LanguageModel], plan_id: int) -> list[FailureReason]:
     try:
         with Session(engine) as session:
             language_model = connect_planner(session)
     except ServiceNotReady:
         return [FailureReason.UNAVAILABLE]
 
-    recorded = RecordedLanguageModel(language_model, partial(start_question, plan.id))
-    requests = make_requests(plan)
+    recorded = RecordedLanguageModel(language_model, partial(start_question, plan_id))
+
+    try:
+        fitting_recipes = choose_recipes(recorded, plan_id)
+    except (LanguageModelUnavailable, *ERRORS_WITHOUT_A_PLAN) as error:
+        reason = find_failure_reason(error)
+
+        report_missing_recipes(plan_id, reason)
+
+        return [reason]
+
+    requests = make_requests(plan_id, fitting_recipes)
 
     with ThreadPoolExecutor(QUESTIONS_AT_THE_SAME_TIME) as places:
         reasons = places.map(
-            lambda number: plan_one_song(recorded, plan.id, number, requests[number]), requests
+            lambda number: plan_one_song(recorded, plan_id, number, requests[number]), requests
         )
 
     return [reason for reason in reasons if reason is not None]
@@ -183,8 +207,7 @@ def plan_songs(connect_planner: Connect[LanguageModel], plan: SavedPlan) -> list
 
 def make_plan(connect_planner: Connect[LanguageModel], plan_id: int) -> None:
     try:
-        plan = take_plan(plan_id)
-
-        end_plan(plan_id, plan_songs(connect_planner, plan))
+        take_plan(plan_id)
+        end_plan(plan_id, plan_songs(connect_planner, plan_id))
     except PlanNotInWork:
         return

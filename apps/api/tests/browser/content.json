@@ -643,6 +643,7 @@
   ],
   "moods_of_kule": [
     {
+      "place": "Mahalle kahvesi",
       "name": "Sıcak huzur",
       "summary": "Ahşap masaları ve sıcak ışığıyla sakin bir kafe.",
       "tags": ["sıcak", "sakin", "ahşap"],
@@ -651,6 +652,7 @@
       "activity": "quiet"
     },
     {
+      "place": null,
       "name": "Canlı akşam",
       "summary": "Kalabalık bir akşam. Neredeyse her masa dolu.",
       "tags": ["canlı", "akşam"],
@@ -659,6 +661,7 @@
       "activity": "busy"
     },
     {
+      "place": "Mahalle kahvesi",
       "name": "Yağmur molası",
       "summary": "Yağmurlu bir öğle arası, camlar buğulu.",
       "tags": ["yağmur", "loş"],
@@ -667,6 +670,7 @@
       "activity": "quiet"
     },
     {
+      "place": null,
       "name": "Ferah yaz",
       "summary": "Açık kapı, bol güneş, birkaç bitki.",
       "tags": ["ferah", "yaz"],

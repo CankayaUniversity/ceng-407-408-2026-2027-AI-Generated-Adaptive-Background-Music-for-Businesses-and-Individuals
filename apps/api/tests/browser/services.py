@@ -13,6 +13,8 @@ from PIL import Image
 from app.admin.connection import COLOURS, RESULT
 from app.clients.language_model.service import Question
 from app.clients.music.service import MadeSong, MusicAccount
+from app.songs.fitting import FittingRecipes
+from app.songs.recipes import RECIPES
 
 FOLDER = Path(__file__).parent
 
@@ -145,6 +147,9 @@ class SamplePlanner:
 
     def ask_about_text(self, question: Question, text: str) -> str:
         sleep(SECONDS_FOR_AN_ANSWER)
+
+        if question.answer_schema.get("title") == FittingRecipes.__name__:
+            return json.dumps({"recipes": [recipe.name for recipe in RECIPES[::10]]})
 
         request = json.loads(text)
 

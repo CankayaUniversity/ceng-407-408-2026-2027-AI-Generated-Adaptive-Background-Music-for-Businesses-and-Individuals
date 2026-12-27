@@ -12,6 +12,8 @@ export const playlists = {
   emptyOfKule: '/playlist/f198e3f4-dfa2-5b23-9186-fe27bc5ceb11',
 }
 
+export const adminArea = '/door0for0samples'
+
 const longestProfile = '/profile/karadeniz_universitesi_spor_01'
 
 export const visitors = [
@@ -23,6 +25,9 @@ export const visitors = [
       '/',
       '/terms',
       '/privacy',
+      '/cookies',
+      '/copyright',
+      '/imprint',
       '/login',
       '/sign-up',
       '/forgot-password',
@@ -42,8 +47,6 @@ export const visitors = [
     storageState: stateOf('kule'),
     pages: [
       '/home',
-      '/search',
-      '/search?words=a',
       '/explore',
       '/library',
       '/library?view=liked',
@@ -75,21 +78,21 @@ export const visitors = [
     name: 'a moderator',
     isUser: false,
     storageState: stateOf('mert'),
-    pages: ['/admin/reports'],
+    pages: [`${adminArea}/reports`],
   },
   {
     name: 'an admin',
     isUser: false,
     storageState: stateOf('ada'),
     pages: [
-      '/admin',
-      '/admin/services',
-      '/admin/budget',
-      '/admin/site',
-      '/admin/people',
-      '/admin/reports',
-      '/admin/work',
-      '/admin/log',
+      adminArea,
+      `${adminArea}/services`,
+      `${adminArea}/budget`,
+      `${adminArea}/site`,
+      `${adminArea}/people`,
+      `${adminArea}/reports`,
+      `${adminArea}/work`,
+      `${adminArea}/log`,
     ],
   },
 ]

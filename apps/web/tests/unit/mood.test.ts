@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest'
 
-import { chooseCoverColor } from '../../src/components/cover-color'
 import { findMoodLevel } from '../../src/lib/mood'
 
 test.each([
@@ -17,15 +16,4 @@ test.each([
   [1, 'veryHigh'],
 ])('the score %d has the level %s', (value, level) => {
   expect(findMoodLevel(value)).toBe(level)
-})
-
-test.each([
-  [{ valence: 0, energy: 0, texture: 0.9 }, 'violet'],
-  [{ valence: 0.6, energy: 0.8, texture: 0 }, 'yellow'],
-  [{ valence: -0.4, energy: 0.8, texture: 0 }, 'orange'],
-  [{ valence: -0.4, energy: 0, texture: 0 }, 'teal'],
-  [{ valence: 0.4, energy: -0.6, texture: 0 }, 'green'],
-  [{ valence: 0.4, energy: 0, texture: 0 }, 'blue'],
-])('a cover for %o is %s', (mood, color) => {
-  expect(chooseCoverColor(mood)).toBe(color)
 })

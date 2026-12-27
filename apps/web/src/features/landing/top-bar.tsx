@@ -1,8 +1,9 @@
 import { getTranslations } from 'next-intl/server'
 
 import { ButtonLink } from '@/components/button-link'
+import { LanguageSwitch } from '@/components/language-switch'
 import { LogoLink } from '@/components/logo-link'
-import { LogoMark } from '@/components/logo-mark'
+import { ThemeButton } from '@/components/theme/theme-button'
 import { homeAddress, loginAddress } from '@/lib/addresses'
 import { readMe } from '@/lib/session/me'
 
@@ -19,11 +20,15 @@ export async function TopBar() {
 
       {!me && <SectionLinks />}
 
-      <ButtonLink href={me ? homeAddress : loginAddress} look="primary">
-        <LogoMark />
+      <div className={styles.tools}>
+        <LanguageSwitch />
 
-        {text(me ? 'landing.open' : 'pages.login')}
-      </ButtonLink>
+        <ThemeButton />
+
+        <ButtonLink href={me ? homeAddress : loginAddress} look="primary">
+          {text(me ? 'landing.open' : 'pages.login')}
+        </ButtonLink>
+      </div>
     </header>
   )
 }

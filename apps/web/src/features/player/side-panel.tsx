@@ -42,11 +42,11 @@ export function SidePanel({ song, tab, onSelect, onClose }: SidePanelProps) {
         <span className={styles.buttons}>
           <KeysHelp />
 
-          <IconButton label={text('close')} Icon={XMarkIcon} onClick={onClose} />
+          <IconButton label={text('close')} look="player" Icon={XMarkIcon} onClick={onClose} />
         </span>
       </div>
 
-      <div className={styles.content}>
+      <div key={tab} className={styles.content} data-view={tab}>
         {tab === 'now' ? <NowPlaying song={song} /> : <QueueList current={song} />}
       </div>
     </motion.aside>

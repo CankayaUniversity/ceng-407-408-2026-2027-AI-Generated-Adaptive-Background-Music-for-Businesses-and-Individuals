@@ -1,0 +1,89 @@
+.panel {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.person {
+  composes: press from '../../components/press.module.css';
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.625rem;
+  border-radius: var(--radius-card);
+  background: var(--color-fill);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.names {
+  display: grid;
+  min-width: 0;
+}
+
+.names > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.names strong {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.names span {
+  color: var(--color-text-soft);
+}
+
+.links {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  composes: press from '../../components/press.module.css';
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link svg {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.link:disabled {
+  opacity: 0.5;
+}
+
+.choices {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 0.625rem;
+  border-block: 1px solid var(--color-line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .person:hover {
+    background: var(--color-fill-hover);
+  }
+
+  .link:hover:not(:disabled) {
+    background: var(--color-fill);
+  }
+}

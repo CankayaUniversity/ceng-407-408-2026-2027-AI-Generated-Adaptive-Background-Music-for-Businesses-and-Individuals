@@ -1,3 +1,5 @@
+export const logoArea = '205 190 1595 315'
+
 export const logoBars = [
   {
     name: 'violet',

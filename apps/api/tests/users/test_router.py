@@ -15,6 +15,7 @@ def test_a_user_reads_only_the_own_account(user: User, other_user: User) -> None
         "username": "kule_kahve",
         "name": "Kule Kahve",
         "role": "user",
+        "admin_door": None,
         "bio": "Coffee",
         "picture": None,
         "venue_type": "cafe",
@@ -27,6 +28,7 @@ def test_a_user_reads_only_the_own_account(user: User, other_user: User) -> None
             "crossfade_seconds": 0,
             "allows_photos": False,
         },
+        "has_accepted_terms": False,
         "has_finished_onboarding": True,
     }
     assert sign_in(other_user).get("/api/users/me").json()["email"] == other_user.email

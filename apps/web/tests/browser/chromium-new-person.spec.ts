@@ -1,10 +1,10 @@
 import { expect, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
+import { openPanel } from './navigation'
 import { answerTheQuestions, deleteAccount, invite, openPageAs, signUp } from './new-account'
 import {
   addToNewPlaylist,
-  chooseInMenu,
   expectMovingTime,
   makeSong,
   openPlaylistToEveryone,
@@ -21,13 +21,14 @@ function makePerson() {
 }
 
 async function findSong(page: Page, title: string, maker: string) {
-  await page.goto('/search')
-  await page.getByRole('searchbox').fill(title)
+  await page.goto('/home')
 
-  const row = page.getByRole('main').getByRole('listitem').filter({ hasText: maker })
+  const search = await openPanel(page, 'Ara')
 
-  await chooseInMenu(row, title, 'Şarkıya git')
+  await search.getByRole('searchbox', { name: 'Ne dinlemek istersiniz?' }).fill(title)
+  await search.getByRole('link', { name: `${title} ${maker}`, exact: true }).click()
 
+  await expect(search).toBeHidden()
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 
   return new URL(page.url()).pathname
@@ -101,6 +102,14 @@ test('a new person makes a song, shares it and leaves', async ({ browser, page }
 
     await expect(page.getByText('Kule Kahve sizi takip etmeye başladı.')).toBeVisible()
     await expect(page.getByText(`“${title}” hazır.`)).toBeVisible()
+  })
+
+  await test.step('clears the news for good', async () => {
+    await page.getByRole('main').getByRole('button', { name: 'Temizle' }).click()
+    await expect(page.getByText('Bildiriminiz yok')).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByText('Bildiriminiz yok')).toBeVisible()
   })
 
   await test.step('a visitor plays the public playlist', async () => {

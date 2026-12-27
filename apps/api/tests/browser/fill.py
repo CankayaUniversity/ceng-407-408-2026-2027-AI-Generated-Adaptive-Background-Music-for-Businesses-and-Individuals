@@ -3,6 +3,7 @@ from datetime import timedelta
 
 import sqlalchemy as sa
 
+from app.admin.models import AdminDoor
 from app.auth.models import LoginSession
 from app.core.database import engine
 from app.core.models import Attempt
@@ -46,6 +47,8 @@ SITE_CHOICES = {
     "contact_email": "iletisim@example.com",
 }
 
+KNOWN_DOOR = "door0for0samples"
+
 NEWS_THAT_WAS_READ = 3
 REPORTED_SONG = 33
 
@@ -58,6 +61,11 @@ def set_up_the_app(admin: User) -> None:
 
     ask(client, "PUT", "/admin/budget", {"monthly_budget": "50"})
     ask(client, "PUT", "/admin/site", SITE_CHOICES)
+
+
+def open_known_door() -> None:
+    with engine.begin() as connection:
+        connection.execute(sa.update(AdminDoor).values(word=KNOWN_DOOR))
 
 
 def add_notifications(
@@ -115,6 +123,7 @@ def fill_the_app() -> None:
     people = add_people()
 
     set_up_the_app(people["ada"])
+    open_known_door()
 
     songs = add_songs(people)
     playlists = add_playlists(people, songs)

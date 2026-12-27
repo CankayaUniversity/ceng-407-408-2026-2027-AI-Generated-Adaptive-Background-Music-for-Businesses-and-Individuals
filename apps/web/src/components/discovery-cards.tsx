@@ -1,9 +1,12 @@
-import type { Schema } from '@/lib/api/schema-type'
+'use client'
 
-import { Card } from './card'
-import { PeopleList } from './people-list'
-import { PlaylistCards } from './playlist-cards'
-import { SongList } from './song-list/song-list'
+import type { Schema } from '@/lib/api/schema-type'
+import { usePlayer } from '@/lib/player/player'
+
+import { PersonTile } from './media/person-tile'
+import { PlaylistTile } from './media/playlist-tile'
+import { Shelf } from './media/shelf'
+import { SongTile } from './media/song-tile'
 
 type SongsCardProps = {
   title: string
@@ -11,12 +14,12 @@ type SongsCardProps = {
 }
 
 export function SongsCard({ title, songs }: SongsCardProps) {
+  const play = usePlayer((state) => state.play)
+
   return (
-    songs.length > 0 && (
-      <Card title={title}>
-        <SongList songs={songs} />
-      </Card>
-    )
+    <Shelf title={title} items={songs} findKey={(song) => song.id}>
+      {(song, place) => <SongTile song={song} onPlay={() => play(songs, place)} />}
+    </Shelf>
   )
 }
 
@@ -27,11 +30,9 @@ type PlaylistsCardProps = {
 
 export function PlaylistsCard({ title, playlists }: PlaylistsCardProps) {
   return (
-    playlists.length > 0 && (
-      <Card title={title}>
-        <PlaylistCards playlists={playlists} />
-      </Card>
-    )
+    <Shelf title={title} items={playlists} findKey={(playlist) => playlist.id}>
+      {(playlist) => <PlaylistTile playlist={playlist} />}
+    </Shelf>
   )
 }
 
@@ -42,10 +43,8 @@ type PeopleCardProps = {
 
 export function PeopleCard({ title, people }: PeopleCardProps) {
   return (
-    people.length > 0 && (
-      <Card title={title}>
-        <PeopleList label={title} people={people} />
-      </Card>
-    )
+    <Shelf title={title} items={people} findKey={(person) => person.username}>
+      {(person) => <PersonTile person={person} />}
+    </Shelf>
   )
 }

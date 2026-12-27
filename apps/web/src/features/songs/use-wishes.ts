@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { api } from '@/lib/api/browser'
 import type { Schema } from '@/lib/api/schema-type'
 
-import { createWishes, readWishes, type Wishes } from './wishes'
+import { createWishes, readWishes, type Wishes, type WishesChange } from './wishes'
 
 export function useWishes(plan: Schema<'Plan'> | undefined) {
   const moods = api.useQuery('get', '/api/moods')
@@ -16,7 +16,7 @@ export function useWishes(plan: Schema<'Plan'> | undefined) {
     rooms,
     wishes: { ...start, ...changes },
     isUnknown: moods.isPending && !plan && !changes.mood,
-    change: (change: Partial<Wishes>) => setChanges((current) => ({ ...current, ...change })),
+    change: (change: WishesChange) => setChanges((current) => ({ ...current, ...change })),
   }
 }
 

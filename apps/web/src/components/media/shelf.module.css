@@ -1,0 +1,126 @@
+.shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+}
+
+.header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.25rem;
+}
+
+.title {
+  font-size: clamp(1.1875rem, 3cqi, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.75rem;
+  text-wrap: balance;
+}
+
+.description {
+  color: var(--color-text-soft);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.all {
+  color: var(--color-text-soft);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.arrows {
+  display: none;
+}
+
+.row {
+  --columns: 2.25;
+
+  display: grid;
+  grid-auto-columns: calc((100cqi - 2 * var(--page-side) + 1.5rem) / var(--columns));
+  grid-auto-flow: column;
+  margin: 0 calc(-1 * var(--page-side));
+  padding: 0 calc(var(--page-side) - 0.75rem);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: calc(var(--page-side) - 0.75rem);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.row > li {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@container page (width < 44rem) {
+  .header {
+    min-height: 1.75rem;
+  }
+
+  .row {
+    mask-image: linear-gradient(to right, transparent, black 1rem calc(100% - 1rem), transparent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .all:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .arrows {
+    display: flex;
+  }
+}
+
+@container page (width >= 30rem) {
+  .row {
+    --columns: 3.25;
+  }
+}
+
+@container page (width >= 44rem) {
+  .row {
+    --columns: 4;
+
+    margin-inline: -0.75rem;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+}
+
+@container page (width >= 58rem) {
+  .row {
+    --columns: 5;
+  }
+}
+
+@container page (width >= 68rem) {
+  .row {
+    --columns: 6;
+  }
+}
+
+@container page (width >= 81rem) {
+  .row {
+    --columns: 7;
+  }
+}
+
+@container page (width >= 94rem) {
+  .row {
+    --columns: 8;
+  }
+}

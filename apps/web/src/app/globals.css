@@ -1,21 +1,31 @@
+@property --moon {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
   color-scheme: light dark;
+  view-transition-name: none;
 
-  --color-page: light-dark(#f2f5fa, #101a26);
-  --color-page-top: light-dark(#dbecff, #243f66);
-  --color-surface: light-dark(#ffffff, #19232f);
-  --color-quiet: light-dark(#f2f5fab3, #101a26b3);
-  --color-text: light-dark(#0a1440, #ffffff);
-  --color-text-soft: light-dark(#43506b, #a7b4c9);
+  --color-frame: light-dark(#eef3f9, #101a26);
+  --color-panel: light-dark(#f8fafd2b, #0b162854);
+  --color-page: light-dark(#f8fafd, #131a24);
+  --color-page-top: light-dark(#eaf2ff, #1c2a40);
+  --color-surface: light-dark(#ffffff, #1d2633);
+  --color-quiet: light-dark(#f8fafdb3, #131a24b3);
+  --color-text: light-dark(#101b36, #f5f8ff);
+  --color-text-soft: light-dark(#374968, #c9d6e9);
   --color-brand: light-dark(#001a5e, #ffffff);
 
   --color-accent: light-dark(#1352cc, #83b8ff);
   --color-accent-hover: light-dark(#0f45ad, #a1caff);
   --color-on-accent: light-dark(#ffffff, #0a1420);
 
-  --color-fill: light-dark(#0000000f, #ffffff1a);
-  --color-fill-hover: light-dark(#0000001a, #ffffff29);
-  --color-line: light-dark(#0000000d, #ffffff14);
+  --color-fill: light-dark(#174a9c10, #b8d7ff17);
+  --color-fill-hover: light-dark(#174a9c1d, #b8d7ff25);
+  --color-selected: light-dark(#1352cc1a, #80b5ff26);
+  --color-line: light-dark(#132e6214, #ffffff14);
   --color-line-strong: light-dark(#cfdaea, #43566f);
 
   --color-control: light-dark(#7f8ca3, #6b7d97);
@@ -46,6 +56,8 @@
   --color-night-strong: #001a5e;
   --color-night-hover: #e8f2ff;
 
+  --color-shade: #0a142099;
+
   --color-wave-green: #6df0a8;
   --color-wave-clear: #1fc7b0;
   --color-wave-blue: #1f6fe5;
@@ -60,18 +72,25 @@
   --picture-highlight: linear-gradient(90deg, #a6f77b, #8fe8d0 35%, #7cc6ff);
   --picture-banner: linear-gradient(100deg, #7dbfff, #1f8fff 50%, #0546b8);
 
+  --picture-liked: linear-gradient(135deg, #5b3df5, #e0529c 70%, #ffb072);
+
   --shadow-popup: 0 0.5rem 2rem light-dark(#0a144029, #00000080);
   --shadow-night: 0 1.25rem 3rem #1352cc40;
   --shadow-glow: 0 0 1.25rem #7fc4ff55;
   --shadow-tile: 0 0.5rem 1.5rem #1352cc26;
   --shadow-card: 0 0.125rem 0.5rem #0000001a;
   --shadow-raised: 0 0.25rem 1.5rem #00000026;
+  --shadow-cover: 0 0.25rem 0.75rem light-dark(#0a144019, #00000042);
 
   --space-above-tabs: calc(4.75rem + env(safe-area-inset-bottom));
   --space-above-player: calc(9.25rem + env(safe-area-inset-bottom));
 
   --width-step: 34rem;
+  --height-picture: 24rem;
 
+  --shadow-hero: 0 1rem 3rem light-dark(#0a144047, #000000a6);
+
+  --radius-panel: 0.875rem;
   --radius-card: 0.75rem;
   --radius-control: 0.625rem;
 
@@ -80,6 +99,9 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   --time-press: 140ms;
+  --time-spring: 520ms;
+  --time-wobble: 900ms;
+  --time-theme: 700ms;
   --time-tooltip: 140ms;
   --time-menu: 180ms;
   --time-enter: 240ms;

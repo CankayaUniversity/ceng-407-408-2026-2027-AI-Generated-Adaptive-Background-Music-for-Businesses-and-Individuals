@@ -5,7 +5,7 @@ import { expect, test } from 'vitest'
 import { barColors } from '../../src/lib/bar-colors'
 
 test.each([
-  ['main', '--color-surface'],
+  ['main', '--color-frame'],
   ['landing', '--color-landing-top'],
   ['account', '--color-account-top'],
 ] as const)('the bar of the browser has the colour of the %s pages', (area, name) => {

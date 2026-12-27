@@ -1,60 +1,35 @@
-import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 import { longestSearch } from '@/lib/limits'
-import { writeInAddress } from '@/lib/use-address-choice'
-
-import { cleanWords, followAddress, sendToAddress, type TypedWords } from './typed-words'
+import { rememberSearch } from '@/lib/recent-searches'
 
 const waitAfterTyping = 250
 
-type SearchWords = {
-  typed: string
-  words: string
-  type: (typed: string) => void
-  search: (words: string) => void
-}
-
-export function useSearchWords(): SearchWords {
-  const words = cleanWords(useSearchParams().get('words') ?? '')
-
-  const [state, setState] = useState<TypedWords>({ typed: words, inAddress: words, onTheWay: [] })
-
-  if (state.inAddress !== words) {
-    setState(followAddress(state, words))
-  }
-
-  const { typed, inAddress, onTheWay } = state
-  const wanted = cleanWords(typed)
-  const isSent = (onTheWay.at(-1) ?? inAddress) === wanted
-
-  const send = (sent: string) => {
-    setState((current) => sendToAddress(current, sent))
-    writeInAddress('words', sent)
-  }
+export function useSearchWords() {
+  const [typed, type] = useState('')
+  const [submitted, submit] = useState('')
+  const words = typed.trim()
 
   useEffect(() => {
-    if (isSent) {
+    if (words === submitted) {
       return
     }
 
-    const wait = setTimeout(() => send(wanted), waitAfterTyping)
+    const wait = setTimeout(() => submit(words), waitAfterTyping)
 
     return () => clearTimeout(wait)
-  }, [isSent, wanted])
+  }, [words, submitted])
 
-  return {
-    typed,
-    words,
-    type: (next) => setState((current) => ({ ...current, typed: next.slice(0, longestSearch) })),
-    search: (next) => {
-      const cleaned = cleanWords(next)
+  function search(value: string) {
+    const wanted = value.slice(0, longestSearch).trim()
 
-      setState((current) => ({ ...current, typed: next }))
+    type(wanted)
+    submit(wanted)
 
-      if ((onTheWay.at(-1) ?? inAddress) !== cleaned) {
-        send(cleaned)
-      }
-    },
+    if (wanted) {
+      rememberSearch(wanted)
+    }
   }
+
+  return { typed, type, words, search, submitted, waiting: words !== submitted }
 }

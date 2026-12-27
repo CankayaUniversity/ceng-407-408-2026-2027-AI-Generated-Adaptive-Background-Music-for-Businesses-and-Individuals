@@ -46,15 +46,15 @@ def list_styles(user: SignedIn) -> list[Style]:
 
 
 @router.get("/me")
-def read_me(user: SignedIn) -> Me:
-    return make_me(user)
+def read_me(user: SignedIn, session: DatabaseSession) -> Me:
+    return make_me(session, user)
 
 
 @router.patch("/me")
 def change_me(user: SignedIn, changes: ChangedMe, session: DatabaseSession) -> Me:
     change_account(session, user, changes)
 
-    return make_me(user)
+    return make_me(session, user)
 
 
 @router.post("/me/deletion", status_code=HTTPStatus.NO_CONTENT)
@@ -72,14 +72,14 @@ def save_my_picture(
 ) -> Me:
     save_picture(session, user, photo)
 
-    return make_me(user)
+    return make_me(session, user)
 
 
 @router.delete("/me/picture")
 def delete_my_picture(user: SignedIn, session: DatabaseSession) -> Me:
     delete_picture(session, user)
 
-    return make_me(user)
+    return make_me(session, user)
 
 
 @router.get("/me/username")

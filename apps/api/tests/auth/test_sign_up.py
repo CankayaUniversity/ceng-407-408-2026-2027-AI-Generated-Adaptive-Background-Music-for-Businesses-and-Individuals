@@ -11,7 +11,7 @@ from app.auth.passwords import COMMON_PASSWORDS
 from app.auth.schemas import SHORTEST_PASSWORD
 from app.core.database import engine
 from app.users.models import User
-from app.users.schemas import Role
+from app.users.schemas import Role, TermsVersion
 from tests.auth.samples import EMAIL, NEW_WORDS, add_token
 from tests.samples import SampleMailSender, visit, write_site_choices
 
@@ -41,7 +41,7 @@ def sign_up(client: TestClient, token: str, **changes: object) -> Response:
         "name": "Kule Kahve",
         "password": NEW_WORDS,
         "is_adult": True,
-        "accepts_terms": True,
+        "accepted_terms": TermsVersion.CURRENT,
     }
 
     return client.post(PATH, json=account | changes)
@@ -73,6 +73,7 @@ def test_a_visitor_signs_up_with_the_link_of_the_email(
     assert answer.json() == client.get("/api/users/me").json()
     assert (answer.json()["email"], answer.json()["role"]) == (EMAIL, "user")
     assert answer.json()["language"] == "en"
+    assert answer.json()["has_accepted_terms"]
     assert not answer.json()["has_finished_onboarding"]
 
     assert sign_up(client, token).json()["code"] == "link_ended"
@@ -164,6 +165,21 @@ def test_a_link_makes_no_second_account(client: TestClient, user: User) -> None:
     assert count(User) == 1
 
 
+def test_an_unversioned_signup_does_not_claim_the_current_terms(client: TestClient) -> None:
+    account = {
+        "token": add_token(LinkKind.SIGN_UP, role=Role.USER),
+        "name": "Kule Kahve",
+        "password": NEW_WORDS,
+        "is_adult": True,
+    }
+
+    assert client.post(PATH, json=account).status_code == 422
+    answer = client.post(PATH, json=account | {"accepts_terms": True})
+
+    assert answer.status_code == 201
+    assert not answer.json()["has_accepted_terms"]
+
+
 def test_a_link_for_a_new_password_makes_no_account(client: TestClient) -> None:
     assert sign_up(client, add_token(LinkKind.RESET)).json()["code"] == "link_ended"
     assert count(User) == 0
@@ -173,7 +189,10 @@ def test_a_link_for_a_new_password_makes_no_account(client: TestClient) -> None:
     "changes",
     [
         {"is_adult": False},
+        {"accepted_terms": True},
+        {"accepts_terms": True},
         {"accepts_terms": False},
+        {"accepted_terms": "2026-12-24"},
         {"is_adult": None},
         {"password": "a" * 9},
         {"password": "a" * 201},

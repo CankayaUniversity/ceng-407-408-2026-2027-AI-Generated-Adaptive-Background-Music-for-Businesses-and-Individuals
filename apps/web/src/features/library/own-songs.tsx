@@ -8,7 +8,7 @@ import { OwnSong } from './own-song'
 import { useOwnSongs } from './use-own-songs'
 
 export function OwnSongs({ listed }: { listed: Schema<'SongStatus'>[] }) {
-  const text = useTranslations('library')
+  const text = useTranslations()
   const play = usePlayer((player) => player.play)
   const { songs, remove } = useOwnSongs(listed)
 
@@ -24,7 +24,7 @@ export function OwnSongs({ listed }: { listed: Schema<'SongStatus'>[] }) {
   }
 
   return (
-    <LongList label={text('titles.mine')} items={songs} findKey={({ id }) => id}>
+    <LongList label={text('home.mine')} items={songs} findKey={({ id }) => id}>
       {(song) => <OwnSong status={song} onPlay={playFrom} onRemove={() => remove(song.id)} />}
     </LongList>
   )

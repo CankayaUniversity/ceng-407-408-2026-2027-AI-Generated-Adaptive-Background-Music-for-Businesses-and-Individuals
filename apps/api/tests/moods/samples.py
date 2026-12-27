@@ -15,6 +15,7 @@ from app.users.models import User
 from tests.samples import save
 
 MOOD = {
+    "place": "neighbourhood café",
     "valence": 0.4,
     "texture": -0.6,
     "energy": -0.3,

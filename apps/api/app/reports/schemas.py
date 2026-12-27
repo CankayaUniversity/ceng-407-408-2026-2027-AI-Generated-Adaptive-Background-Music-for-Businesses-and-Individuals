@@ -26,13 +26,14 @@ class ReportReason(StrEnum):
 class ReportDecision(StrEnum):
     KEEP = "keep"
     HIDE = "hide"
+    SHOW = "show"
 
 
 class WrongTarget(ValueError):
     pass
 
 
-class QuestionWithoutWords(ValueError):
+class WordsAreMissing(ValueError):
     pass
 
 
@@ -60,9 +61,11 @@ class NewReport(Input):
         return self
 
     @model_validator(mode="after")
-    def check_question(self) -> Self:
-        if self.kind is ReportKind.QUESTION and not self.words:
-            raise QuestionWithoutWords
+    def check_words(self) -> Self:
+        needs_words = self.kind is ReportKind.QUESTION or self.reason is ReportReason.COPYRIGHT
+
+        if needs_words and not self.words:
+            raise WordsAreMissing
 
         return self
 

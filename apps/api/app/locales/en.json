@@ -75,6 +75,7 @@
     "not_found": "We could not find this. The link is old or not correct.",
     "not_signed_in": "You are not signed in. Sign in and try again.",
     "nothing_to_hide": "There is nothing to hide in this report. For a person, block the account.",
+    "nothing_to_show": "This content is not hidden. Load the page again.",
     "other_origin": "You can do this only on the pages of the app. Open the page again and try once more.",
     "own_account": "You cannot do this to your own account. Ask another admin.",
     "provider_refused": "The service did not accept this request. Check the key, the permissions of the key and the model.",

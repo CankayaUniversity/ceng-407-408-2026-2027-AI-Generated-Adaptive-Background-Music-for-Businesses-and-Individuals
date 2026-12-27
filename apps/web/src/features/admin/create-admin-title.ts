@@ -4,10 +4,14 @@ import { getLocale } from 'next-intl/server'
 import { requireModerator } from '@/lib/session/me'
 import { adminTexts, type AdminPageName } from '@/locales/admin-texts'
 
-export async function createAdminTitle(page: AdminPageName): Promise<Metadata> {
-  await requireModerator()
+type AdminPageProps = { params: Promise<{ door: string }> }
 
-  const { name, pages } = adminTexts[await getLocale()]
+export function createAdminTitle(page: AdminPageName) {
+  return async ({ params }: AdminPageProps): Promise<Metadata> => {
+    await requireModerator((await params).door)
 
-  return { title: `${pages[page]} · ${name}`, robots: { index: false } }
+    const { name, pages } = adminTexts[await getLocale()]
+
+    return { title: `${pages[page]} · ${name}`, robots: { index: false } }
+  }
 }

@@ -1,7 +1,8 @@
 .links {
   display: flex;
   order: 1;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0 clamp(0.75rem, 3vw, 1.5rem);
   justify-content: center;
   width: 100%;
 }

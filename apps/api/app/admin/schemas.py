@@ -301,6 +301,10 @@ class AuditEntry(BaseModel):
     target: str
 
 
+class Door(BaseModel):
+    word: str
+
+
 class MailAccount(Settings):
     server: MailServerName
     port: Annotated[int, Field(ge=1, le=LARGEST_PORT)]
@@ -362,6 +366,7 @@ class Account(BaseModel):
     block_reason: str | None
     created_at: datetime
     song_count: int
+    hidden_count: int
 
 
 class ChangedRole(Input):
