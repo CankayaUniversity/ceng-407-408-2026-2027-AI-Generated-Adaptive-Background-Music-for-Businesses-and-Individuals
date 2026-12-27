@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import islice
-from typing import Any, Literal, Protocol
+from typing import Any, Protocol
 
 from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError
 
@@ -14,11 +14,10 @@ PROBLEMS_IN_A_REASON = 5
 @dataclass(frozen=True)
 class Pace:
     seconds: float
-    effort: Literal["low", "medium"]
 
 
-WHILE_A_PERSON_WAITS = Pace(seconds=12, effort="low")
-FOR_A_PLAN = Pace(seconds=60, effort="medium")
+WHILE_A_PERSON_WAITS = Pace(seconds=12)
+FOR_A_PLAN = Pace(seconds=60)
 
 
 @dataclass(frozen=True)
